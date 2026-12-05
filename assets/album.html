@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>剑灵卡组伤害计算器</title>
+<style>
+@font-face{font-family:"ChillRound";src:url("chill.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
+  :root{
+    --bg:#F4F3EE; --panel:#FFFFFF; --ink:#1F211D; --muted:#6D6C64; --faint:#97968D;
+    --line:#E5E2D8; --line2:#D3D0C4; --accent:#1B5B84; --accent2:#2C7BA8; --soft:#EAF2F8;
+    --good:#0D6B51; --good-soft:#E4F4ED; --warn:#8A5308; --warn-soft:#FBF0DC;
+    --bad:#A63B33; --bad-soft:#FBEAE8; --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-size:14px; line-height:1.62;
+    font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px 80px}
+  header.top{position:sticky; top:0; z-index:40; background:rgba(244,243,238,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--line)}
+  .top-in{max-width:1120px; margin:0 auto; padding:13px 20px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .brand h1{font-size:17px; font-weight:660; margin:0; letter-spacing:-.2px}
+  .brand span{font-size:11.5px; color:var(--faint)}
+
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; margin-top:16px}
+  .panel-h{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+  .panel-h h2{font-size:13.5px; font-weight:660; margin:0; letter-spacing:.2px}
+  .panel-h .sub{font-size:11.5px; color:var(--faint)}
+  .panel-h .right{margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+
+  .grid{display:grid; gap:12px}
+  .g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  label.f{display:block; font-size:11.5px; color:var(--muted); margin-bottom:5px; white-space:nowrap}
+  input[type=number],input[type=text],textarea{
+    width:100%; padding:8px 10px; border:1px solid var(--line2); border-radius:8px; font:inherit; font-size:13.5px;
+    color:var(--ink); background:#fff; outline:none; transition:border-color .15s, box-shadow .15s;
+  }
+  input[type=number]{font-variant-numeric:tabular-nums}
+  input:focus,textarea:focus{border-color:var(--accent2); box-shadow:0 0 0 3px rgba(44,123,168,.12)}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  .hint{font-size:11px; color:var(--faint); margin-top:4px}
+
+  .btn{border:1px solid var(--line2); background:#fff; color:var(--ink); padding:6px 12px; border-radius:8px; font:inherit; font-size:12.5px; cursor:pointer; transition:background .15s,border-color .15s,color .15s; white-space:nowrap}
+  .btn:hover{background:#FAF9F5; border-color:#C3BFB0}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn.primary:hover{background:#174C6F}
+  .btn.ghost{background:transparent}
+  .btn.danger:hover{color:var(--bad); border-color:#DDB3AE}
+  .icon-btn{border:0; background:transparent; color:var(--faint); font-size:17px; line-height:1; cursor:pointer; padding:3px 7px; border-radius:6px}
+  .icon-btn:hover{background:var(--bad-soft); color:var(--bad)}
+
+  .tbl-wrap{overflow:auto; border:1px solid var(--line); border-radius:10px}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  table.cards{min-width:740px}
+  thead th{
+    position:sticky; top:0; z-index:2; background:#FAF9F4; text-align:left; font-weight:500; font-size:11.5px;
+    color:var(--muted); padding:8px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  th.num{text-align:right}
+  tbody td{border-bottom:1px solid #F2F0E8; padding:4px 6px}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:#FCFBF7}
+  tr.off td{opacity:.45}
+  td.num{text-align:right}
+  td.num input{text-align:right}
+  td input[type=text],td input[type=number]{padding:6px 8px; font-size:13px; border-color:transparent; background:transparent}
+  td input:hover{border-color:var(--line2); background:#fff}
+  td input:focus{background:#fff}
+  .chk{width:15px; height:15px; accent-color:var(--accent); cursor:pointer; margin:0; vertical-align:middle}
+  .c-chk{width:38px; text-align:center}
+  .c-del{width:38px; text-align:center}
+  .empty{padding:26px 10px; text-align:center; color:var(--faint); font-size:13px}
+
+  .kpi-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:14px}
+  .kpi{background:#fff; padding:13px 16px}
+  .kpi .k{font-size:11.5px; color:var(--muted); margin-bottom:3px}
+  .kpi .v{font-size:25px; font-weight:650; letter-spacing:-.6px; font-variant-numeric:tabular-nums; line-height:1.25}
+  .kpi .v small{font-size:12.5px; font-weight:500; color:var(--faint); letter-spacing:0; margin-left:2px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px}
+  .chip{display:inline-flex; align-items:center; gap:6px; background:var(--soft); border:1px solid #CDE0EE; color:#14425F; padding:4px 9px; border-radius:7px; font-size:12.5px}
+  .chip b{font-weight:600}
+  .chip i{font-style:normal; font-size:11px; color:#4C7893; background:#fff; border-radius:4px; padding:0 4px}
+
+  .metrics{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:14px}
+  .metric{border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#FCFBF7}
+  .metric .k{font-size:11px; color:var(--muted)}
+  .metric .v{font-size:18px; font-weight:640; font-variant-numeric:tabular-nums; letter-spacing:-.3px; margin-top:2px}
+  .metric .v em{font-style:normal; font-size:11.5px; color:var(--muted); font-weight:400; margin-left:3px}
+  .metric .d{font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; margin-top:1px}
+
+  .formula{display:flex; flex-wrap:wrap; align-items:center; gap:6px 9px; background:#F7F6F1; border:1px solid var(--line); border-radius:10px; padding:11px 14px; font-size:13px; font-variant-numeric:tabular-nums}
+  .formula b{font-weight:650}
+  .formula .op{color:var(--muted); font-size:12px}
+  .formula .res{font-size:16px; font-weight:700; color:var(--accent)}
+  .formula .tip{margin-left:auto; font-size:11px; color:var(--faint)}
+
+  .plan-cards{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-bottom:12px}
+  .pcard{border:1px solid var(--line); background:#FCFBF7; border-radius:10px; padding:9px 10px; cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s}
+  .pcard:hover{border-color:#C9DCEA; background:#fff}
+  .pcard.on{border-color:var(--accent2); background:#fff; box-shadow:0 0 0 3px rgba(44,123,168,.10)}
+  .pcard .ph{font-size:11px; color:var(--muted); display:flex; justify-content:space-between; gap:4px}
+  .pcard .ph i{font-style:normal; color:var(--good); font-size:10.5px; background:var(--good-soft); border-radius:4px; padding:0 4px}
+  .pcard .pe{font-size:19px; font-weight:660; letter-spacing:-.4px; font-variant-numeric:tabular-nums; margin-top:2px}
+  .pcard .pd{font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums}
+  .pcard .pm{font-size:11px; color:var(--muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  .plan-detail{border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .plan-detail .pdt{display:flex; align-items:center; gap:12px; padding:10px 14px; background:#FAF9F4; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .plan-detail .pdt .nm{font-weight:600; font-size:13px}
+  .plan-detail .pdt .meta{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .plan-detail .pdt .sp{margin-left:auto}
+  table.plan-t{font-size:12.5px; min-width:560px}
+  table.plan-t td,table.plan-t th{padding:6px 10px}
+  table.plan-t tfoot td{padding:6px 10px; font-variant-numeric:tabular-nums}
+  table.plan-t tfoot tr.sum td{background:#F7F6F1; font-weight:600}
+  table.plan-t tfoot tr.baseline td{color:var(--muted)}
+  table.plan-t tfoot tr.final td{background:var(--soft); font-weight:650; color:#14425F}
+  table.plan-t .gp{color:var(--accent); margin-left:4px; font-size:11.5px}
+  .pnote{padding:9px 14px; font-size:11.5px; color:var(--muted); border-top:1px solid var(--line); background:#FCFBF7}
+  .pnote b{color:var(--ink)}
+
+  .banner{border-radius:9px; padding:9px 12px; font-size:12.5px; margin-bottom:12px; background:var(--warn-soft); color:var(--warn); border:1px solid #EDD9B4}
+  .banner.err{background:var(--bad-soft); color:var(--bad); border-color:#EBCAC5}
+
+
+  @media (max-width:900px){
+    .g6{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .plan-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:600px){
+    .wrap{padding:0 12px 60px}
+    .top-in{padding:12px}
+    .g6{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .panel{padding:14px 13px}
+    .panel-h .right{margin-left:0}
+    .panel-h .right .btn{padding:5px 9px; font-size:12px}
+    .formula .tip{margin-left:0; width:100%}
+  }
+
+/* ==== 站内主题覆盖 ==== */
+:root{
+  --bg:#F6F3EC; --panel:#FFFFFF; --ink:#1F211D; --muted:#6D6C64; --faint:#98958B;
+  --line:#E4E0D4; --line2:#D4D0C3;
+  --accent:#A4342A; --accent2:#BF4A3C; --soft:#F7EEEC;
+  --r:3px;
+}
+body{font-family:"ChillRound","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:none; padding:0 0 34px}
+.panel{border-radius:3px; padding:16px 18px; margin-top:12px}
+.btn{border-radius:2px}
+input[type=number],input[type=text],textarea,select{border-radius:2px}
+header.top{display:none}
+.tbl-wrap{max-height:430px; overflow:auto}
+@media (max-width:600px){ .tbl-wrap{max-height:330px} }
+
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+  <div class="panel">
+    <div class="panel-h">
+      <h2>基础面板</h2>
+      <span class="sub">不带卡时的角色属性</span>
+      <div class="right">
+        <button class="btn ghost" id="btnResetBase">恢复默认</button>
+      </div>
+    </div>
+    <div class="grid g6">
+      <div><label class="f">攻击力</label><input type="number" id="b-atk" step="1" value="2491"></div>
+      <div><label class="f">暴击率 %</label><input type="number" id="b-crit" step="0.01" value="60.43"></div>
+      <div><label class="f">暴击伤害 %</label><input type="number" id="b-cd" step="0.01" value="283.84"></div>
+      <div><label class="f">功力（数值）</label><input type="number" id="b-gong" step="1" value="0"></div>
+      <div><label class="f">赛季神兽加成 %</label><input type="number" id="b-beast" step="0.01" value="0"></div>
+      <div><label class="f">点数上限</label><input type="number" id="cap" step="1" min="0" value="22"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h">
+      <h2>卡组配置</h2>
+      <span class="sub" id="countTip">0 张</span>
+      <div class="right">
+        <button class="btn" id="btnAdd">+ 添加卡牌</button>
+        <button class="btn" id="btnImport">导入 / 导出</button>
+        <button class="btn" id="btnMyCards" title="载入内置的 42 张卡">我的卡池</button>
+        <button class="btn danger" id="btnClear">清空</button>
+      </div>
+    </div>
+
+    <div id="ioBox" style="display:none; margin-bottom:14px">
+      <textarea id="ioText" rows="5" placeholder="每行一张卡：名称,点数,攻击,暴击率,爆伤,功力&#10;例：魔女的面具,3,101,0,20,217"></textarea>
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center">
+        <button class="btn" id="btnImportAppend">追加导入</button>
+        <button class="btn" id="btnImportReplace">替换导入</button>
+        <label class="btn" style="display:inline-block">选择 JSON 文件
+          <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+        </label>
+        <span style="flex:1"></span>
+        <button class="btn" id="btnExportJson">导出 JSON</button>
+        <button class="btn" id="btnExportCsv">导出 CSV</button>
+      </div>
+      <div class="hint">支持逗号 / 制表符 / 分号分隔；表头行会自动跳过。导出内容不含基础面板。</div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="cards">
+        <thead>
+          <tr>
+            <th class="c-chk"><input type="checkbox" class="chk" id="chkAll" title="全选 / 全不选"></th>
+            <th style="width:27%">卡名</th>
+            <th class="num" style="width:76px">点数</th>
+            <th class="num" style="width:88px">攻击</th>
+            <th class="num" style="width:96px">暴击率 %</th>
+            <th class="num" style="width:96px">爆伤 %</th>
+            <th class="num" style="width:96px">功力</th>
+            <th class="c-del"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="emptyTip" style="display:none">还没有卡牌。点「添加卡牌」逐行填写，或用「导入 / 导出」批量粘贴。</div>
+    </div>
+  </div>
+
+  <div class="panel" id="resultPanel">
+    <div class="panel-h">
+      <h2>计算结果</h2>
+      <span class="sub" id="runInfo"></span>
+    </div>
+    <div id="result"><div class="empty">添加卡牌后自动计算</div></div>
+  </div>
+
+  <div class="panel" id="planPanel" style="display:none">
+    <div class="panel-h">
+      <h2>方案对比</h2>
+      <span class="sub" id="planHint"></span>
+    </div>
+    <div class="plan-cards" id="planCards"></div>
+    <div class="plan-detail" id="planDetail"></div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   一、计算引擎（纯函数）
+   ===================================================================== */
+const GONG_A = 0.008059, GONG_B = 6.0494e-7, GONG_KNEE = 6000;
+
+function gongPct(x){
+  x = +x || 0;
+  if (x < 0) x = 0;
+  if (x <= GONG_KNEE){
+    const v = GONG_A * x - GONG_B * x * x;
+    return v > 0 ? v : 0;
+  }
+  const yk = GONG_A * GONG_KNEE - GONG_B * GONG_KNEE * GONG_KNEE;
+  const slope = GONG_A - 2 * GONG_B * GONG_KNEE;
+  return yk + slope * (x - GONG_KNEE);
+}
+
+function evalState(base, s){
+  s = s || {};
+  const ATK = (+base.atk || 0) + (+s.atkMax || 0);
+  let P = (+base.crit || 0) + (+s.dp || 0);
+  if (P > 100) P = 100;
+  if (P < 0) P = 0;
+  const CD = (+base.cd || 0) + (+s.dcd || 0);
+  const G  = (+base.gong || 0) + (+s.dg || 0);
+  const gp = gongPct(G);
+  const beast = +base.beast || 0;
+  const cm = 1 + (P / 100) * (CD / 100 - 1);
+  return {
+    ATK: ATK, P: P, CD: CD, G: G, gp: gp, beast: beast, cm: cm,
+    E: ATK * cm * (1 + gp / 100) * (1 + beast / 100)
+  };
+}
+
+/* 返回 { best, alts, baseState, full, truncated, nodes, ms } */
+function solve(base, cards, cap, opts){
+  opts = opts || {};
+  const budgetMs = opts.budgetMs || 2600;
+  const LIMIT = opts.limit || 6;
+  const KEEP  = Math.max(60, LIMIT * 12);
+  const MAXN  = 8e6;
+  const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  const free = { atkMax: 0, dp: 0, dcd: 0, dg: 0 };
+  const paid = [];
+  for (let k = 0; k < cards.length; k++){
+    const c = cards[k];
+    const o = {
+      ref: c,
+      name: c.name || '',
+      cost: Math.max(0, Math.floor(+c.cost || 0)),
+      atk: +c.atk || 0,
+      crit: +c.crit || 0,
+      cd: +c.cd || 0,
+      gong: +c.gong || 0,
+      idx: paid.length
+    };
+    if (o.cost <= 0){
+      if (o.atk > free.atkMax) free.atkMax = o.atk;
+      free.dp += o.crit; free.dcd += o.cd; free.dg += o.gong;
+    } else {
+      paid.push(o);
+    }
+  }
+
+  const noCard = evalState(base, free);
+  const emptyPlan = { picks: [], cost: 0, res: noCard };
+  if (!paid.length || cap <= 0){
+    return { best: emptyPlan, alts: [], baseState: noCard, exact: true,
+             truncated: false, nodes: 0, ms: 0, free: free, full: true };
+  }
+
+  const wP  = noCard.ATK * (noCard.CD / 100 - 1) * (1 + noCard.gp / 100) * 0.01;
+  const wCD = noCard.ATK * (noCard.P / 100) * (1 + noCard.gp / 100) * 0.01;
+  const wG  = noCard.ATK * noCard.cm * (GONG_A - 2 * GONG_B * noCard.G) / 100;
+  const wA  = noCard.cm * (1 + noCard.gp / 100);
+
+  paid.sort(function(x, y){
+    const vx = (wP * x.crit + wCD * x.cd + wG * x.gong + wA * x.atk * 0.5) / (x.cost || 1);
+    const vy = (wP * y.crit + wCD * y.cd + wG * y.gong + wA * y.atk * 0.5) / (y.cost || 1);
+    return vy - vx;
+  });
+  for (let i = 0; i < paid.length; i++) paid[i].idx = i;
+
+  const pool = [];
+  function threshold(){
+    return pool.length >= KEEP ? pool[pool.length - 1].E : -Infinity;
+  }
+  function offer(picks, cost, res){
+    if (pool.length >= KEEP && res.E <= pool[pool.length - 1].E) return;
+    pool.push({ picks: picks.slice(), cost: cost, res: res, E: res.E });
+    pool.sort(function(a, b){ return b.E - a.E; });
+    if (pool.length > KEEP) pool.length = KEEP;
+  }
+
+  // 贪心种子
+  let gc = 0, ga = free.atkMax, gdp = free.dp, gcd2 = free.dcd, gg = free.dg;
+  const gpicks = [];
+  for (let i = 0; i < paid.length; i++){
+    const c = paid[i];
+    if (gc + c.cost <= cap){
+      gc += c.cost;
+      if (c.atk > ga) ga = c.atk;
+      gdp += c.crit; gcd2 += c.cd; gg += c.gong;
+      gpicks.push(c);
+    }
+  }
+  offer(gpicks, gc, evalState(base, { atkMax: ga, dp: gdp, dcd: gcd2, dg: gg }));
+
+  const n = paid.length;
+  let nodes = 0, truncated = false;
+
+  if (n <= 20){
+    const cCost = new Int32Array(n);
+    const cAtk  = new Float64Array(n);
+    const cCrit = new Float64Array(n);
+    const cCd   = new Float64Array(n);
+    const cG    = new Float64Array(n);
+    for (let i = 0; i < n; i++){
+      const c = paid[i];
+      cCost[i] = c.cost; cAtk[i] = c.atk; cCrit[i] = c.crit; cCd[i] = c.cd; cG[i] = c.gong;
+    }
+    const total = 1 << n;
+    for (let mask = 1; mask < total; mask++){
+      let cost = 0, atk = free.atkMax, dp = free.dp, dcd = free.dcd, dg = free.dg, ok = true;
+      for (let i = 0; i < n; i++){
+        if (mask & (1 << i)){
+          cost += cCost[i];
+          if (cost > cap){ ok = false; break; }
+          if (cAtk[i] > atk) atk = cAtk[i];
+          dp += cCrit[i]; dcd += cCd[i]; dg += cG[i];
+        }
+      }
+      if (!ok) continue;
+      const r = evalState(base, { atkMax: atk, dp: dp, dcd: dcd, dg: dg });
+      if (r.E > threshold()){
+        const pk = [];
+        for (let i = 0; i < n; i++) if (mask & (1 << i)) pk.push(paid[i]);
+        offer(pk, cost, r);
+      }
+    }
+    nodes = total;
+  } else {
+    const sufA  = new Float64Array(n + 1);
+    const sufP  = new Float64Array(n + 1);
+    const sufCD = new Float64Array(n + 1);
+    const sufG  = new Float64Array(n + 1);
+    const denP  = new Float64Array(n + 1);
+    const denCD = new Float64Array(n + 1);
+    const denG  = new Float64Array(n + 1);
+    for (let i = n - 1; i >= 0; i--){
+      const c = paid[i];
+      sufA[i]  = Math.max(sufA[i + 1], c.atk);
+      sufP[i]  = sufP[i + 1] + c.crit;
+      sufCD[i] = sufCD[i + 1] + c.cd;
+      sufG[i]  = sufG[i + 1] + c.gong;
+      denP[i]  = Math.max(denP[i + 1],  c.crit / c.cost);
+      denCD[i] = Math.max(denCD[i + 1], c.cd / c.cost);
+      denG[i]  = Math.max(denG[i + 1],  c.gong / c.cost);
+    }
+
+    const picks = [];
+    let timeUp = false;
+
+    function dfs(i, rem, atk, dp, dcd, dg, cost){
+      if (timeUp) return;
+      nodes++;
+      if (nodes > MAXN){ truncated = true; return; }
+      if ((nodes & 2047) === 0){
+        const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        if (now - t0 > budgetMs){ timeUp = true; truncated = true; return; }
+      }
+      if (i === n){
+        const r = evalState(base, { atkMax: atk, dp: dp, dcd: dcd, dg: dg });
+        if (r.E > threshold()) offer(picks, cost, r);
+        return;
+      }
+      if (pool.length >= KEEP){
+        const ub = evalState(base, {
+          atkMax: Math.max(atk, sufA[i]),
+          dp:  dp  + rem * denP[i],
+          dcd: dcd + rem * denCD[i],
+          dg:  dg  + rem * denG[i]
+        }).E;
+        if (ub <= pool[pool.length - 1].E + 1e-9) return;
+      }
+      const c = paid[i];
+      if (c.cost <= rem){
+        picks.push(c);
+        dfs(i + 1, rem - c.cost, Math.max(atk, c.atk), dp + c.crit, dcd + c.cd, dg + c.gong, cost + c.cost);
+        picks.pop();
+      }
+      dfs(i + 1, rem, atk, dp, dcd, dg, cost);
+    }
+    dfs(0, cap, free.atkMax, free.dp, free.dcd, free.dg, 0);
+  }
+
+  function sig(r, cost){
+    return r.ATK.toFixed(0) + '|' + r.P.toFixed(2) + '|' + r.CD.toFixed(2) + '|' +
+           Math.round(r.G * 10) + '|' + cost;
+  }
+  const uniq = [], seen = Object.create(null);
+  for (let i = 0; i < pool.length && uniq.length < LIMIT; i++){
+    const p = pool[i];
+    const k = sig(p.res, p.cost);
+    if (seen[k]) continue;
+    seen[k] = 1;
+    uniq.push(p);
+  }
+
+  let best = uniq[0] || emptyPlan;
+  if (!uniq.length || best.E <= noCard.E + 1e-9) best = emptyPlan;
+
+  let alts = uniq.filter(function(p){ return p !== best; }).slice(0, LIMIT - 1);
+  if (best === emptyPlan) alts = [];
+  const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  function toPlan(p){
+    return {
+      picks: p.picks.map(function(o){ return o.ref || o; }),
+      cost: p.cost, res: p.res, E: p.E
+    };
+  }
+
+  return {
+    best: toPlan(best), alts: alts.map(toPlan), baseState: noCard,
+    truncated: truncated, nodes: nodes, ms: t1 - t0,
+    free: free, full: n <= 20
+  };
+}
+
+/* =====================================================================
+   二、状态
+   ===================================================================== */
+const LS_KEY = 'bns_card_calc_lite_v2';
+const LS_OLD = 'bns_card_calc_lite_v1';
+const DEFAULT_BASE = { atk: 2491, crit: 60.43, cd: 283.84, gong: 0, beast: 0 };
+const DEFAULT_CAP = 22;
+
+/* 内置卡池：[卡名, 点数, 攻击, 暴击率, 爆伤, 功力] */
+const DEFAULT_CARDS = [
+  ["孽缘魔轮",4,0,5,0,0],
+  ["特：孽缘魔轮",4,0,5.5,0,0],
+  ["黑暗的诱惑",5,71,5,0,0],
+  ["揭秘仙幻的真实",3,0,0,20,0],
+  ["特：揭秘仙幻的真实",3,0,0,23.5,0],
+  ["虚伤的仙境",4,0,3,16,0],
+  ["特：虚伤的仙境",4,0,3.5,18,0],
+  ["致命的伪装",2,71,5,0,0],
+  ["特：致命的伪装",2,78,6,0,0],
+  ["魔女的面具",3,101,0,20,217],
+  ["特：魔女的面具",3,118,0,20,612],
+  ["神物觉醒的记忆",5,0,5,0,0],
+  ["神物苏醒的未来",5,101,0,10,0],
+  ["破灭中的觉醒",3,0,0,10,464],
+  ["命运的傀儡",5,0,0,12,640],
+  ["命运的漩涡",4,0,0,18.5,427],
+  ["特：命运的漩涡",4,0,0,20,1059],
+  ["雪山奇缘",4,0,0,20,0],
+  ["与复仇结下的孽缘",3,0,0,20,0],
+  ["特：与复仇结下的孽缘",3,0,0,22,0],
+  ["记忆里的师徒",2,0,2,0,0],
+  ["特：记忆里的师徒",2,0,3.5,0,0],
+  ["魔皇的容器",3,0,0,20,0],
+  ["特：魔皇的容器",3,0,0,22,0],
+  ["那日的无日峰",2,0,0,5,0],
+  ["特：那日的无日峰",2,0,0,8,0],
+  ["交错的复仇",4,78,3,10,0],
+  ["特：交错的复仇",4,128,3.5,11,0],
+  ["天下四杰",4,0,5,0,0],
+  ["特：天下四杰",4,0,5.5,0,0],
+  ["重要的是坚定不移的信念",4,0,5,0,0],
+  ["特：重要的是坚定不移的信念",4,0,5.5,0,0],
+  ["风又一次扰动",4,0,5,0,0],
+  ["特：风又一次扰动",4,0,5.5,0,0],
+  ["漆黑的因缘",5,78,0,25,0],
+  ["特：漆黑的因缘",5,93,0,28.5,0],
+  ["与冥河交汇",3,0,0,20,0],
+  ["特：与冥河交汇",3,0,0,22.5,0],
+  ["魔王的诅咒",3,0,2,5,0],
+  ["特：魔王的诅咒",3,0,3,7,0],
+  ["相信我，加入黑龙教没错的",3,0,0,20,0],
+  ["特：相信我，加入黑龙教没错的",3,0,0,22.5,0]
+].map(function(t){
+  return { name: t[0], cost: t[1], atk: t[2], crit: t[3], cd: t[4], gong: t[5] };
+});
+
+function makeCard(c, enabled){
+  return { id: uid(), name: c.name, cost: c.cost, atk: c.atk, crit: c.crit, cd: c.cd, gong: c.gong, enabled: enabled !== false };
+}
+
+let S = { base: Object.assign({}, DEFAULT_BASE), cap: DEFAULT_CAP, cards: [], seq: 1 };
+let lastRes = null;
+let planIdx = 0;
+
+function uid(){ return 'k' + (S.seq++); }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function nf(v, d){
+  const x = +v;
+  if (!isFinite(x)) return '0';
+  return x.toLocaleString('zh-CN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+}
+function pct(v, d){
+  const x = +v;
+  return (x >= 0 ? '+' : '') + x.toFixed(d === undefined ? 2 : d) + '%';
+}
+function num(v){ const x = parseFloat(v); return isNaN(x) ? 0 : x; }
+
+function save(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({ base: S.base, cap: S.cap, cards: S.cards, seq: S.seq }));
+  }catch(e){}
+}
+function load(){
+  let raw = null, old = false;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){ raw = null; }
+  if (!raw){
+    try{ raw = localStorage.getItem(LS_OLD); }catch(e){ raw = null; }
+    old = !!raw;
+  }
+  if (!raw) return false;
+  let o;
+  try{ o = JSON.parse(raw); }catch(e){ return false; }
+  if (!o || typeof o !== 'object') return false;
+  if (o.base) S.base = {
+    atk: num(o.base.atk), crit: num(o.base.crit), cd: num(o.base.cd),
+    gong: num(o.base.gong), beast: num(o.base.beast)
+  };
+  if (o.cap != null) S.cap = Math.max(0, Math.floor(num(o.cap)));
+  if (Array.isArray(o.cards)){
+    S.cards = o.cards.filter(function(c){ return c && typeof c === 'object'; }).map(function(c){
+      return {
+        id: c.id || uid(),
+        name: String(c.name || ''),
+        cost: Math.max(0, Math.floor(num(c.cost))),
+        atk: num(c.atk), crit: num(c.crit), cd: num(c.cd), gong: num(c.gong),
+        enabled: c.enabled !== false
+      };
+    });
+  }
+  S.seq = Math.max(1, parseInt(o.seq, 10) || 1);
+  const seen = Object.create(null);
+  S.cards.forEach(function(c){
+    if (!c.id || seen[c.id]) c.id = uid();
+    seen[c.id] = 1;
+  });
+  if (old && !S.cards.length) return false;
+  return true;
+}
+
+/* =====================================================================
+   三、卡池
+   ===================================================================== */
+const $ = function(id){ return document.getElementById(id); };
+
+function syncCount(){
+  const total = S.cards.length;
+  const on = S.cards.filter(function(c){ return c.enabled !== false; }).length;
+  $('countTip').textContent = total ? (on + ' / ' + total + ' 张参与计算') : '0 张';
+  const all = $('chkAll');
+  if (all) all.checked = total > 0 && on === total;
+}
+
+function renderTable(){
+  $('tbody').innerHTML = S.cards.map(function(c){
+    return '<tr data-id="' + c.id + '" class="' + (c.enabled === false ? 'off' : '') + '">' +
+      '<td class="c-chk"><input type="checkbox" class="chk" data-act="toggle" ' + (c.enabled === false ? '' : 'checked') + ' title="参与计算"></td>' +
+      '<td><input type="text" data-f="name" value="' + esc(c.name) + '" placeholder="卡名"></td>' +
+      '<td class="num"><input type="number" data-f="cost" min="0" step="1" value="' + c.cost + '"></td>' +
+      '<td class="num"><input type="number" data-f="atk" step="1" value="' + c.atk + '"></td>' +
+      '<td class="num"><input type="number" data-f="crit" step="0.01" value="' + c.crit + '"></td>' +
+      '<td class="num"><input type="number" data-f="cd" step="0.01" value="' + c.cd + '"></td>' +
+      '<td class="num"><input type="number" data-f="gong" step="1" value="' + c.gong + '"></td>' +
+      '<td class="c-del"><button class="icon-btn" data-act="del" title="删除">×</button></td>' +
+    '</tr>';
+  }).join('');
+  $('emptyTip').style.display = S.cards.length ? 'none' : 'block';
+  syncCount();
+  save();
+}
+
+function cardById(id){
+  for (let i = 0; i < S.cards.length; i++) if (S.cards[i].id === id) return S.cards[i];
+  return null;
+}
+
+$('tbody').addEventListener('input', function(e){
+  const t = e.target;
+  const tr = t.closest('tr');
+  if (!tr) return;
+  const c = cardById(tr.getAttribute('data-id'));
+  if (!c) return;
+  const f = t.getAttribute('data-f');
+  if (!f) return;
+  if (f === 'name') c.name = t.value;
+  else c[f] = Math.max(0, num(t.value));
+  save();
+  scheduleRun();
+});
+
+$('tbody').addEventListener('change', function(e){
+  const t = e.target;
+  if (!t || t.getAttribute('data-act') !== 'toggle') return;
+  const tr = t.closest('tr');
+  const c = cardById(tr.getAttribute('data-id'));
+  if (!c) return;
+  c.enabled = !!t.checked;
+  tr.classList.toggle('off', !c.enabled);
+  syncCount();
+  save();
+  scheduleRun();
+});
+
+$('tbody').addEventListener('click', function(e){
+  const btn = e.target.closest('[data-act="del"]');
+  if (!btn) return;
+  const tr = btn.closest('tr');
+  const i = S.cards.findIndex(function(c){ return c.id === tr.getAttribute('data-id'); });
+  if (i < 0) return;
+  S.cards.splice(i, 1);
+  renderTable();
+  scheduleRun();
+});
+
+$('chkAll').addEventListener('change', function(e){
+  const v = !!e.target.checked;
+  S.cards.forEach(function(c){ c.enabled = v; });
+  Array.prototype.forEach.call($('tbody').querySelectorAll('tr'), function(tr){
+    tr.classList.toggle('off', !v);
+    const box = tr.querySelector('[data-act="toggle"]');
+    if (box) box.checked = v;
+  });
+  syncCount();
+  save();
+  scheduleRun();
+});
+
+$('btnAdd').addEventListener('click', function(){
+  S.cards.push({ id: uid(), name:'', cost:1, atk:0, crit:0, cd:0, gong:0, enabled:true });
+  renderTable();
+  const inputs = $('tbody').querySelectorAll('input[data-f="name"]');
+  if (inputs.length){
+    const last = inputs[inputs.length - 1];
+    last.focus();
+    if (typeof last.scrollIntoView === 'function') last.scrollIntoView({ block:'center' });
+  }
+});
+
+$('btnClear').addEventListener('click', function(){
+  if (!S.cards.length) return;
+  if (!confirm('清空全部卡牌？此操作不可撤销。')) return;
+  S.cards = [];
+  renderTable();
+  runNow();
+});
+
+$('btnMyCards').addEventListener('click', function(){
+  if (S.cards.length && !confirm('用内置的 42 张卡替换当前卡池？替换后全部为未勾选状态。')) return;
+  S.cards = DEFAULT_CARDS.map(function(c){ return makeCard(c, false); });
+  renderTable();
+  runNow();
+});
+
+$('btnImport').addEventListener('click', function(){
+  const box = $('ioBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+});
+
+function parseRows(text){
+  const out = [];
+  text.split(/\r?\n/).forEach(function(line){
+    const s = line.trim();
+    if (!s) return;
+    const parts = s.split(/[,\t;]/).map(function(x){ return x.trim(); });
+    if (parts.length < 2) return;
+    if (/点数|cost/i.test(parts[1]) && /名称|name/i.test(parts[0])) return;
+    out.push({
+      name: parts[0] || '',
+      cost: Math.max(0, Math.floor(num(parts[1]))),
+      atk: num(parts[2]), crit: num(parts[3]), cd: num(parts[4]), gong: num(parts[5])
+    });
+  });
+  return out;
+}
+
+function importText(replace){
+  const rows = parseRows($('ioText').value);
+  if (!rows.length){ alert('没有解析到有效数据。每行格式：名称,点数,攻击,暴击率,爆伤,功力'); return; }
+  const created = rows.map(function(r){
+    return { id: uid(), name:r.name, cost:r.cost, atk:r.atk, crit:r.crit, cd:r.cd, gong:r.gong, enabled:true };
+  });
+  S.cards = replace ? created : S.cards.concat(created);
+  renderTable();
+  $('ioText').value = '';
+  runNow();
+}
+$('btnImportAppend').addEventListener('click', function(){ importText(false); });
+$('btnImportReplace').addEventListener('click', function(){ importText(true); });
+
+$('fileInput').addEventListener('change', function(e){
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function(){
+    try{
+      const o = JSON.parse(r.result);
+      const arr = Array.isArray(o) ? o : (o && Array.isArray(o.cards) ? o.cards : null);
+      if (!arr) throw new Error('未找到 cards 数组');
+      S.cards = arr.map(function(c){
+        return {
+          id: uid(), name:String(c.name || ''), cost:Math.max(0, Math.floor(num(c.cost))),
+          atk:num(c.atk), crit:num(c.crit), cd:num(c.cd), gong:num(c.gong), enabled:c.enabled !== false
+        };
+      });
+      if (o && o.base){
+        S.base = { atk:num(o.base.atk), crit:num(o.base.crit), cd:num(o.base.cd), gong:num(o.base.gong), beast:num(o.base.beast) };
+        writeBaseInputs();
+      }
+      if (o && o.cap != null){ S.cap = Math.max(0, Math.floor(num(o.cap))); $('cap').value = S.cap; }
+      renderTable(); runNow();
+    }catch(err){
+      alert('文件解析失败：' + err.message);
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+function download(name, text, mime){
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+$('btnExportJson').addEventListener('click', function(){
+  download('卡组配置.json', JSON.stringify({ base:S.base, cap:S.cap, cards:S.cards }, null, 2), 'application/json');
+});
+$('btnExportCsv').addEventListener('click', function(){
+  const head = '名称,点数,攻击,暴击率,爆伤,功力\n';
+  const body = S.cards.map(function(c){
+    return [c.name, c.cost, c.atk, c.crit, c.cd, c.gong].join(',');
+  }).join('\n');
+  download('卡组配置.csv', '\uFEFF' + head + body, 'text/csv;charset=utf-8');
+});
+
+/* 基础面板 */
+function writeBaseInputs(){
+  $('b-atk').value = S.base.atk;
+  $('b-crit').value = S.base.crit;
+  $('b-cd').value = S.base.cd;
+  $('b-gong').value = S.base.gong;
+  $('b-beast').value = S.base.beast;
+  $('cap').value = S.cap;
+}
+function readBaseInputs(){
+  S.base = {
+    atk: num($('b-atk').value), crit: num($('b-crit').value), cd: num($('b-cd').value),
+    gong: num($('b-gong').value), beast: num($('b-beast').value)
+  };
+  S.cap = Math.max(0, Math.floor(num($('cap').value)));
+}
+['b-atk','b-crit','b-cd','b-gong','b-beast','cap'].forEach(function(id){
+  $(id).addEventListener('input', function(){
+    readBaseInputs();
+    save();
+    scheduleRun();
+  });
+});
+$('btnResetBase').addEventListener('click', function(){
+  if (!confirm('把基础面板与点数上限恢复为默认值？卡池不受影响。')) return;
+  S.base = Object.assign({}, DEFAULT_BASE);
+  S.cap = DEFAULT_CAP;
+  writeBaseInputs();
+  save();
+  runNow();
+});
+
+/* =====================================================================
+   四、计算结果
+   ===================================================================== */
+let timer = null;
+let runSeq = 0;
+
+function scheduleRun(){
+  clearTimeout(timer);
+  timer = setTimeout(runNow, 350);
+}
+
+function runNow(){
+  const active = S.cards.filter(function(c){ return c.enabled !== false; });
+  if (!S.cards.length || !active.length){
+    renderResult();
+    return;
+  }
+  const token = ++runSeq;
+  $('result').innerHTML = '<div class="empty">计算中…</div>';
+  $('runInfo').textContent = '';
+  setTimeout(function(){
+    if (token !== runSeq) return;
+    try{
+      renderResult();
+    }catch(err){
+      $('result').innerHTML = '<div class="banner err">计算出错：' + esc(err.message) + '</div>';
+    }
+  }, 20);
+}
+
+function renderResult(){
+  const active = S.cards.filter(function(c){ return c.enabled !== false; });
+  const box = $('result');
+  $('planPanel').style.display = 'none';
+
+  if (!S.cards.length){
+    box.innerHTML = '';
+    $('resultPanel').style.display = 'none';
+    $('runInfo').textContent = '';
+    return;
+  }
+  $('resultPanel').style.display = '';
+  if (!active.length){
+    box.innerHTML = '<div class="empty">当前没有勾选任何卡牌<br><span style="font-size:12px">勾选左侧方框后才会参与计算</span></div>';
+    $('runInfo').textContent = '';
+    return;
+  }
+
+  const res = solve(S.base, active, S.cap, { budgetMs: 2600, limit: 6 });
+  lastRes = res;
+  planIdx = 0;
+
+  const bs = res.baseState, best = res.best, r = best.res;
+  const total = best.picks.reduce(function(a, c){ return a + c.cost; }, 0);
+  const gain = bs.E > 0 ? (best.E / bs.E - 1) * 100 : 0;
+
+  $('runInfo').textContent =
+    (res.full ? '精确枚举' : (res.truncated ? '近似解（已达上限）' : '分支定界 · 最优')) + ' · ' +
+    res.nodes.toLocaleString('en-US') + ' 节点 · ' + res.ms.toFixed(0) + ' ms';
+
+  let html = '';
+
+  if (!best.picks.length){
+    html += '<div class="banner">当前卡池里没有能提升期望伤害的卡，结论是不带卡。</div>';
+  }
+
+  html += '<div class="kpi-row">' +
+    '<div class="kpi"><div class="k">期望伤害</div><div class="v">' + nf(r.E, 1) + '</div></div>' +
+    '<div class="kpi"><div class="k">较不带卡</div><div class="v" style="color:var(--good)">' + pct(gain, 2) + '</div></div>' +
+    '<div class="kpi"><div class="k">点数占用</div><div class="v">' + total + '<small>/ ' + S.cap + ' 点</small></div></div>' +
+    '<div class="kpi"><div class="k">卡牌数量</div><div class="v">' + best.picks.length + '<small>张</small></div></div>' +
+  '</div>';
+
+  const idxOf = new Map();
+  active.forEach(function(c, i){ idxOf.set(c, i); });
+  const sortedPicks = best.picks.slice().sort(function(a, b){
+    return (idxOf.get(a) || 0) - (idxOf.get(b) || 0);
+  });
+
+  html += '<div class="chips">' + (sortedPicks.length
+    ? sortedPicks.map(function(c){
+        return '<span class="chip"><b>' + esc(c.name || '未命名') + '</b><i>' + c.cost + '点</i></span>';
+      }).join('')
+    : '<span class="chip" style="background:#F1EFE7;border-color:#E1DED3;color:#6D6C64">不带卡</span>') + '</div>';
+
+  html += '<div class="metrics">' +
+    '<div class="metric"><div class="k">攻击力（取卡最大值）</div><div class="v">' + nf(r.ATK,0) + '</div><div class="d">' + nf(S.base.atk,0) + ' + ' + nf(r.ATK - S.base.atk,0) + '</div></div>' +
+    '<div class="metric"><div class="k">暴击率</div><div class="v">' + nf(r.P,2) + '<em>%</em></div><div class="d">' + nf(S.base.crit,2) + ' + ' + nf(r.P - S.base.crit,2) + '</div></div>' +
+    '<div class="metric"><div class="k">暴击伤害</div><div class="v">' + nf(r.CD,2) + '<em>%</em></div><div class="d">' + nf(S.base.cd,2) + ' + ' + nf(r.CD - S.base.cd,2) + '</div></div>' +
+    '<div class="metric"><div class="k">功力</div><div class="v">' + nf(r.G,0) + '<em>→ ' + r.gp.toFixed(2) + '%</em></div><div class="d">' + nf(S.base.gong,0) + ' + ' + nf(r.G - S.base.gong,0) + '</div></div>' +
+    '<div class="metric"><div class="k">赛季神兽</div><div class="v">' + r.beast.toFixed(2) + '<em>%</em></div><div class="d">独立乘区</div></div>' +
+  '</div>';
+
+  html += '<div class="formula">' +
+    '<b>' + nf(r.ATK,0) + '</b><span class="op">攻击 ×</span>' +
+    '<b>' + r.cm.toFixed(3) + '</b><span class="op">暴击期望 ×</span>' +
+    '<b>' + (1 + r.gp / 100).toFixed(4) + '</b><span class="op">功力 ' + r.gp.toFixed(2) + '% ×</span>' +
+    '<b>' + (1 + r.beast / 100).toFixed(4) + '</b><span class="op">神兽 ' + r.beast.toFixed(2) + '% =</span>' +
+    '<span class="res">' + nf(r.E,1) + '</span>' +
+    '<span class="tip">暴击期望 = 1 + 暴击率 × (爆伤 − 1)</span>' +
+  '</div>';
+
+  if (!res.full){
+    html += '<div class="banner" style="margin-top:12px">' + (res.truncated
+      ? '卡牌较多，搜索已到时间/节点上限，当前结果是最优候选；想严格精确可以少勾选几张（≤20 张为完全枚举）。'
+      : '卡牌超过 20 张，用分支定界求解（' + res.nodes.toLocaleString('en-US') + ' 节点，未截断），结果即最优解。') + '</div>';
+  }
+
+  box.innerHTML = html;
+  renderPlans();
+  $('planPanel').style.display = 'block';
+}
+
+/* 方案对比 */
+function renderPlans(){
+  if (!lastRes) return;
+  const plans = [lastRes.best].concat(lastRes.alts || []);
+  if (planIdx >= plans.length) planIdx = 0;
+  const bestE = lastRes.best.E;
+
+  $('planCards').innerHTML = plans.map(function(p, i){
+    const d = i === 0 ? 0 : (p.E / bestE - 1) * 100;
+    const diff = i === 0 ? '基准' : ((d >= 0 ? '+' : '') + d.toFixed(2) + '%');
+    const names = p.picks.map(function(c){ return c.name || '未命名'; }).join(' · ');
+    return '<div class="pcard ' + (i === planIdx ? 'on' : '') + '" data-pi="' + i + '">' +
+      '<div class="ph"><span>方案 ' + (i + 1) + '</span>' + (i === 0 ? '<i>最优</i>' : '') + '</div>' +
+      '<div class="pe">' + nf(p.E, 1) + '</div>' +
+      '<div class="pd">' + diff + '</div>' +
+      '<div class="pm">' + p.cost + '/' + S.cap + ' 点 · ' + p.picks.length + ' 张</div>' +
+      '<div class="pm">' + esc(names || '不带卡') + '</div>' +
+    '</div>';
+  }).join('');
+
+  $('planHint').textContent = plans.length + ' 组' +
+    (lastRes.full ? ' · 完全枚举，备选也是精确次优' : ' · 分支定界，备选为搜索保留的次优解');
+  renderPlanDetail();
+}
+
+function renderPlanDetail(){
+  if (!lastRes) return;
+  const plans = [lastRes.best].concat(lastRes.alts || []);
+  const p = plans[planIdx];
+  if (!p) return;
+  const r = p.res;
+  const bestE = lastRes.best.E;
+  const diff = planIdx === 0 ? '' : ' · ' + (((p.E / bestE - 1) * 100).toFixed(2) + '%');
+
+  const idxOf = new Map();
+  S.cards.forEach(function(c, i){ idxOf.set(c, i); });
+  const picks = p.picks.slice().sort(function(a, b){
+    return (idxOf.get(a) || 0) - (idxOf.get(b) || 0);
+  });
+
+  const rows = picks.map(function(c){
+    return '<tr><td>' + esc(c.name || '未命名') + '</td><td>' + c.cost + '</td>' +
+      '<td>' + (c.atk ? nf(c.atk, 0) : '—') + '</td>' +
+      '<td>' + (c.crit ? '+' + nf(c.crit, 2) : '—') + '</td>' +
+      '<td>' + (c.cd ? '+' + nf(c.cd, 2) : '—') + '</td>' +
+      '<td>' + (c.gong ? '+' + nf(c.gong, 0) : '—') + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="color:var(--faint)">不带卡</td></tr>';
+
+  const sumAtk = picks.reduce(function(a, c){ return Math.max(a, c.atk); }, 0);
+  const sumCrit = picks.reduce(function(a, c){ return a + c.crit; }, 0);
+  const sumCd = picks.reduce(function(a, c){ return a + c.cd; }, 0);
+  const sumGong = picks.reduce(function(a, c){ return a + c.gong; }, 0);
+  const names = picks.map(function(c){ return c.name || '未命名'; }).join(' · ');
+
+  $('planDetail').innerHTML =
+    '<div class="pdt">' +
+      '<span class="nm">' + (planIdx === 0 ? '最优方案' : '方案 ' + (planIdx + 1)) + '</span>' +
+      '<span class="meta">' + p.cost + ' / ' + S.cap + ' 点 · ' + picks.length + ' 张 · 期望 ' + nf(p.E,1) + diff + '</span>' +
+      '<span class="sp"><button class="btn" id="btnCopyNames">复制卡名</button></span>' +
+    '</div>' +
+    '<div style="overflow:auto"><table class="plan-t">' +
+      '<thead><tr><th style="width:30%">卡组</th><th style="width:9%">点数</th><th style="width:15%">攻击</th><th style="width:15%">暴击率</th><th style="width:15%">爆伤</th><th style="width:16%">功力</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+      '<tfoot>' +
+        '<tr class="sum"><td>卡牌合计 · 攻击取大</td><td>' + p.cost + '</td><td>+' + nf(sumAtk,0) + '</td><td>+' + nf(sumCrit,2) + '</td><td>+' + nf(sumCd,2) + '</td><td>+' + nf(sumGong,0) + '</td></tr>' +
+        '<tr class="baseline"><td>基础面板</td><td>—</td><td>' + nf(S.base.atk,0) + '</td><td>' + nf(S.base.crit,2) + '</td><td>' + nf(S.base.cd,2) + '</td><td>' + nf(S.base.gong,0) + '</td></tr>' +
+        '<tr class="final"><td>最终面板</td><td>—</td><td>' + nf(r.ATK,0) + '</td><td>' + nf(r.P,2) + '</td><td>' + nf(r.CD,2) + '</td><td>' + nf(r.G,0) + '<span class="gp">' + r.gp.toFixed(2) + '%</span></td></tr>' +
+      '</tfoot>' +
+    '</table></div>' +
+    '<div class="pnote">攻击力只取所选卡的最大值 <b>' + nf(sumAtk,0) + '</b>，不叠加；其余属性相加。功力 ' + nf(r.G,0) + ' → ' + r.gp.toFixed(2) + '%，最终期望 <b>' + nf(r.E,1) + '</b>' + (planIdx === 0 ? '' : '（比最优低 ' + ((1 - p.E / bestE) * 100).toFixed(2) + '%）') + '。</div>';
+
+  const btn = $('btnCopyNames');
+  if (btn){
+    btn.addEventListener('click', function(){
+      const text = names;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){
+          btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = '复制卡名'; }, 1200);
+        }, function(){ btn.textContent = '复制失败'; });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); btn.textContent = '已复制'; }catch(e){ btn.textContent = '复制失败'; }
+        ta.remove();
+        setTimeout(function(){ btn.textContent = '复制卡名'; }, 1200);
+      }
+    });
+  }
+}
+
+$('planCards').addEventListener('click', function(e){
+  const card = e.target.closest('[data-pi]');
+  if (!card) return;
+  planIdx = parseInt(card.getAttribute('data-pi'), 10) || 0;
+  Array.prototype.forEach.call($('planCards').children, function(x, i){
+    x.classList.toggle('on', i === planIdx);
+  });
+  renderPlanDetail();
+});
+
+/* =====================================================================
+   五、初始化
+   ===================================================================== */
+(function init(){
+  const had = load();
+  if (!had){
+    S.base = Object.assign({}, DEFAULT_BASE);
+    S.cap = DEFAULT_CAP;
+    S.cards = DEFAULT_CARDS.map(function(c){ return makeCard(c, false); });
+  }
+  writeBaseInputs();
+  renderTable();
+  runNow();
+})();
+
+window.BNS = { gongPct: gongPct, evalState: evalState, solve: solve, state: S };
+
+})();
+</script>
+
+<script>
+(function(){
+  function send(){
+    try{
+      parent.postMessage({__album:1, h: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)}, '*');
+    }catch(e){}
+  }
+  addEventListener('load', send);
+  if(window.ResizeObserver){ new ResizeObserver(send).observe(document.body); }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>
