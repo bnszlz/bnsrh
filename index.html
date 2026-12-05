@@ -143,7 +143,10 @@ main{min-width:0;padding:0}
 .site-foot span{font-size:11px;letter-spacing:.06em;color:var(--ink3)}
 main#app{display:block}
 .boss-sec{padding:40px 0 44px}
-.boss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:13px}
+.boss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:13px}
+.boss-n{margin-left:auto;font-size:10.5px;color:var(--ink3);letter-spacing:.06em}
+.boss-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:0 26px;margin-top:2px}
+.boss-item h3{margin-top:8px}
 .boss{background:var(--card);border:1px solid var(--line);padding:15px 17px 14px;display:flex;flex-direction:column}
 .boss-t{display:flex;align-items:baseline;gap:7px}
 .boss-t b{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--seal);letter-spacing:.01em;line-height:1.2}
@@ -571,7 +574,8 @@ footer li a:hover{color:var(--seal)}
   .badge{margin-left:0;font-size:9px;padding:4px 8px}
   .site-foot{padding:11px 0 13px}
   .site-foot span{font-size:10.5px}
-  .boss-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .boss-grid{grid-template-columns:1fr;gap:10px}
+  .boss-items{grid-template-columns:1fr;gap:0}
   .boss{padding:12px 13px}
   .boss-t b{font-size:17px}
   .boss h3{font-size:14.5px;margin:6px 0 7px;padding-bottom:6px}
@@ -737,6 +741,8 @@ function home(){
   const now = new Date();
   const wdName = WD[now.getDay()];
   const bossRows = (D.boss.rows||[]).filter(r => r[0] === wdName).map(r => r.slice(1));
+  const bossGroups = [];
+  bossRows.forEach(r=>{ let g=bossGroups.find(x=>x.t===r[0]); if(!g){ g={t:r[0],items:[]}; bossGroups.push(g);} g.items.push(r); });
   const guideCards = [
     {href:'#/grow/weapon', icon:'sword', name:'装备成长', desc:'7 个部位 × 5 个版本，+0 到 +15 的数值与材料'},
     {href:'#/data/bagua', icon:'shield', name:'八卦属性', desc:'太平 / 飞凤 / 鬼灵墓 / 修罗王 / 妙然逐位对比'},
@@ -752,14 +758,17 @@ function home(){
     <div class="wrap">
       <div class="sec-head"><h2>今日世界BOSS</h2><span class="en">World Boss</span>
         <span class="more">${wdName} · ${now.getMonth()+1}/${now.getDate()}</span></div>
-      ${bossRows.length ? `<div class="boss-grid">${bossRows.map(r=>`
+      ${bossGroups.length ? `<div class="boss-grid">${bossGroups.map(g=>`
         <div class="boss">
-          <div class="boss-t"><b>${esc(r[0])}</b><small>刷新</small></div>
-          <h3>${esc(r[1])}</h3>
-          <dl>
-            <dt>位置</dt><dd>${esc(r[2])}</dd>
-            <dt>龙脉</dt><dd>${esc(r[3])}</dd>
-          </dl>
+          <div class="boss-t"><b>${esc(g.t)}</b><small>刷新</small>${g.items.length>1?`<span class="boss-n">${g.items.length} 处</span>`:''}</div>
+          <div class="boss-items">${g.items.map(r=>`
+            <div class="boss-item">
+              <h3>${esc(r[1])}</h3>
+              <dl>
+                <dt>位置</dt><dd>${esc(r[2])}</dd>
+                <dt>龙脉</dt><dd>${esc(r[3])}</dd>
+              </dl>
+            </div>`).join('')}</div>
         </div>`).join('')}</div>`
         : `<div class="empty">今天没有世界BOSS刷新。</div>`}
       <p class="boss-note">每天 21:00 刷新，周六、周日 15:00 加开一轮 · 按访问当天自动切换</p>
