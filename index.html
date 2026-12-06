@@ -353,16 +353,16 @@ main#app{display:block}
 .cls-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .cls-spec{font-size:.48em;color:var(--seal);letter-spacing:.08em;margin-left:10px;font-weight:600;vertical-align:3px}
 .cls-head .prof-hero{grid-template-columns:repeat(2,1fr);margin:18px 0 0}
-.cls-pc{margin:14px 0 0}
+.cls-pc{margin:-1px 0 0;gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
+.cls-pc>div{border:0}
 .cls-pc ul{min-height:126px}
 .cls-art{flex:0 0 264px;margin:0;border:1px solid var(--line);background:transparent;overflow:hidden}
 .cls-art img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 .cls-rail{
-  position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:40;
-  display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);
-  box-shadow:0 12px 32px -20px rgba(0,0,0,.5)
+  display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);
+  margin:22px 0 26px;box-shadow:0 12px 32px -26px rgba(0,0,0,.4)
 }
-.cls-rail a{display:block;background:var(--card);padding:6px 11px;font-size:11.5px;color:var(--ink2);text-align:center;white-space:nowrap;transition:.16s}
+.cls-rail a{flex:1 1 0;min-width:66px;display:block;background:var(--card);padding:8px 6px;font-size:11.5px;color:var(--ink2);text-align:center;white-space:nowrap;transition:.16s}
 .cls-rail a:hover{color:var(--seal);background:var(--paper2)}
 .cls-rail a.on{color:var(--seal);font-weight:700;background:var(--paper2)}
 
@@ -521,7 +521,8 @@ footer li a:hover{color:var(--seal)}
   .spot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cls-head{flex-direction:column;gap:20px}
   .cls-art{flex:auto;width:min(262px,72%);align-self:center}
-  .cls-rail{display:none}
+  .cls-rail{display:flex;flex-wrap:wrap;margin:0 0 20px}
+  .cls-rail a{flex:1 1 18%;min-width:0;padding:7px 2px;font-size:11px}
   .cls-pc ul{min-height:0}
   .zt{min-width:760px}
   .zt th:first-child{width:150px}
@@ -1201,10 +1202,7 @@ function classPage(ckey, skey){
   const si = Math.max(0, c.specs.findIndex(s=>s.key===(skey||'s0')));
   const sp = c.specs[si] || c.specs[0];
   const slots = Object.keys(sp.slots).filter(k => (sp.slots[k]||[]).length);
-  const classSw = sw('职业', D.classes.map(x=>({key:x.key, href:'#/class/'+x.key+'/s0', label:x.name})), c.key);
-  const specSw = c.specs.length > 1
-    ? sw('流派', c.specs.map(s=>({key:s.key, href:'#/class/'+c.key+'/'+s.key, label:s.name})), sp.key)
-    : '';
+  const specSw = sw('流派', c.specs.map(s=>({key:s.key, href:'#/class/'+c.key+'/'+s.key, label:s.name})), sp.key);
 
   return `<nav class="cls-rail">${D.classes.map(x=>`<a href="#/class/${x.key}/s0"${x.key===c.key?' class="on"':''}>${esc(x.name)}</a>`).join('')}</nav>
   <div class="page-head cls-head">
@@ -1225,14 +1223,13 @@ function classPage(ckey, skey){
     <figure class="cls-art"><img src="${profArt(c, si)}" alt="${esc(c.name)} ${esc(sp.name)} 立绘" loading="lazy"></figure>
   </div>
 
-  ${classSw}
   ${specSw}
 
   <div class="block-title">推荐技能加点 <small>SKILL POINTS</small></div>
   <div class="chips">${sp.adds.map(a=>`<span class="chip dark">${skillIcon(c.key,a)}${esc(a)}</span>`).join('')||'<span class="chip">原站未单独列出</span>'}</div>
 
   <div class="block-title">技能锁定 <small>LOCKED</small></div>
-  <div class="chips">${sp.locks.map(a=>`<span class="chip">${skillIcon(c.key,a)}${esc(a)}</span>`).join('')||'<span class="chip">原站未单独列出</span>'}</div>
+  <div class="chips">${sp.locks.map(a=>`<span class="chip">${skillIcon(c.key,a)}${esc(a)}</span>`).join('')||'<span class="chip">无</span>'}</div>
 
   <div class="block-title">装备部位技能 <small>BY SLOT</small></div>
   <div class="slots">
