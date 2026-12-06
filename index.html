@@ -678,6 +678,25 @@ footer li a:hover{color:var(--seal)}
 .mb-rf button{border:0;background:var(--paper2);color:var(--seal);font:inherit;font-size:12.5px;cursor:pointer;grid-column:3;grid-row:1/span 2}
 .mb-rf input.rf-name{grid-column:1/span 2;grid-row:1}
 .mb-rf input.rf-text{grid-column:1/span 2;grid-row:2}
+.q-box{margin:0 0 14px}
+.q-in{width:100%;box-sizing:border-box;padding:15px 17px;border:1px solid var(--line2);background:var(--card);
+  font:inherit;font-size:15px;color:var(--ink);outline:0;letter-spacing:.01em}
+.q-in:focus{border-color:rgba(164,52,42,.45)}
+.q-in::placeholder{color:var(--ink3)}
+.q-tip{font-size:12.5px;color:var(--ink3);margin:0 0 24px}
+.q-grp{margin:0 0 28px}
+.q-grp>h3{font-size:10.5px;letter-spacing:.2em;color:var(--seal);font-weight:700;margin:0 0 6px}
+.q-row{display:flex;align-items:baseline;gap:14px;padding:10px 2px;border-bottom:1px solid var(--line);
+  text-decoration:none;color:inherit;transition:.15s}
+.q-row:hover{background:rgba(164,52,42,.03)}
+.q-row:hover .q-n{color:var(--seal)}
+.q-n{font-size:13.5px;color:var(--ink);font-weight:500;letter-spacing:.01em}
+.q-s{font-size:11.5px;color:var(--ink3);margin-left:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.q-row mark{background:rgba(164,52,42,.13);color:var(--seal);padding:0 1px}
+@media(max-width:760px){
+  .q-s{display:none}
+  .q-in{padding:12px 13px;font-size:14px}
+}
 @media (max-width:680px){
   .mb-bar{gap:9px;padding:9px 11px}
   .mb-bar .mb-go{display:none}
@@ -700,6 +719,7 @@ footer li a:hover{color:var(--seal)}
     <a class="brand" href="#/"><span class="mark">剑灵资料站怀旧服</span><span class="domain">bnszlz.xyz.ci</span></a>
     <div class="top-actions">
       <a class="home" href="#/">首页</a>
+      <a class="search" href="#/q">搜索</a>
       <a href="#qq" data-qq>Q群</a>
       <a class="msg" href="#/msg">留言</a>
     </div>
@@ -1524,6 +1544,97 @@ function msgPage(){
   <div class="mb-list" id="mbList"></div>`;
 }
 
+/* ================= 搜索 ================= */
+let SEARCH_INDEX = null;
+function buildSearchIndex(){
+  const out = [], seen = new Set();
+  const push = (k,n,s2,u)=>{
+    if(!n) return;
+    const key = k+'|'+n+'|'+u;
+    if(seen.has(key)) return;
+    seen.add(key); out.push({k:k, n:String(n), s:s2||'', u:u});
+  };
+  PAGES_SEQ.forEach(p=>push('页面', p.label, p.group, p.href));
+  D.classes.forEach(c=>c.specs.forEach(sp=>{
+    const cn = c.name + (c.specs.length>1 ? ' · '+sp.name : '');
+    push('职业', cn, c.weapon+' · '+c.race, '#/class/'+c.key+'/'+sp.key);
+    const names = new Set();
+    (sp.adds||[]).forEach(x=>names.add(x));
+    (sp.locks||[]).forEach(x=>names.add(x));
+    Object.keys(sp.slots||{}).forEach(slot=>(sp.slots[slot]||[]).forEach(r=>{ if(r && r[0]) names.add(r[0]); }));
+    names.forEach(nm=>push('技能', nm, cn, '#/class/'+c.key+'/'+sp.key));
+  }));
+  D.growth.forEach(g=>{
+    push('装备', '装备成长 · '+g.name, g.versions.join(' / '), '#/grow/'+g.key);
+    g.versions.forEach(v=>push('装备', g.name+' · '+v, '成长数值与材料', '#/grow/'+g.key));
+  });
+  ((D.bagua.stages[0]||{}).rows||[]).forEach(r=>push('数据', '八卦 · '+r.name, '五套八卦总属性与逐位数值', '#/data/bagua'));
+  (D.gongpai.sets||[]).forEach(x=>push('数据', x.name+'功牌', '强化 0~10 属性', '#/data/gongpai'));
+  (D.zhenyan.items||[]).forEach(x=>push('数据', x.name, x.good||'', '#/data/zhenyan'));
+  push('数据', '洪门星级', '星级经验与四维提升', '#/data/star');
+  (D.taskDaily||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/daily')));
+  (D.taskRoutes||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/route')));
+  (D.taskSagas||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[1], t.title+' · 第'+r[0]+'章', '#/task/side')));
+  D.achievements.forEach((a,i)=>(a.items||[]).forEach(it=>
+    push('成就', it.name+' · '+it.title, a.region+' · 任务 '+it.task, '#/ach/'+i)));
+  D.explore.forEach((e,i)=>{
+    (e.spots||[]).forEach(sp=>push('地图', sp, e.region+' · 探险搜集', '#/explore/'+i));
+    push('地图', e.region, '探险搜集', '#/explore/'+i);
+  });
+  ((D.boss||{}).rows||[]).forEach(r=>push('地图', r[3], r[0]+' '+r[1]+' · '+r[2]+' 世界BOSS', '#/'));
+  return out;
+}
+function searchPage(){
+  return `<div class="page-head"><div><h1>搜索</h1></div></div>
+  <div class="q-box"><input id="qIn" class="q-in" placeholder="搜职业、技能、装备、任务、成就、地图…" autocomplete="off" spellcheck="false"></div>
+  <p class="q-tip" id="qTip">多个关键字用空格分开，例如「火龙 戒指」「白青山脉」「太平」。最多显示 60 条。</p>
+  <div id="qOut"></div>`;
+}
+function qMark(text, words){
+  let t = esc(text);
+  if(!words.length) return t;
+  const pat = words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).filter(Boolean).join('|');
+  if(!pat) return t;
+  try{ return t.replace(new RegExp('('+pat+')','gi'), '<mark>$1</mark>'); }catch(e){ return t; }
+}
+function qBind(){
+  const inp = document.getElementById('qIn'), out = document.getElementById('qOut'), tip = document.getElementById('qTip');
+  if(!inp || !out) return;
+  if(!SEARCH_INDEX) SEARCH_INDEX = buildSearchIndex();
+  const ORDER = ['页面','职业','技能','装备','数据','任务','成就','地图'];
+  let timer = null;
+  const run = ()=>{
+    const kw = (inp.value||'').trim();
+    if(!kw){ out.innerHTML = ''; tip.style.display = ''; return; }
+    tip.style.display = 'none';
+    const words = kw.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = [];
+    for(let i=0;i<SEARCH_INDEX.length;i++){
+      const it = SEARCH_INDEX[i];
+      const hay = (it.n+' '+(it.s||'')).toLowerCase();
+      let ok = true;
+      for(let w=0;w<words.length;w++){ if(hay.indexOf(words[w]) < 0){ ok = false; break; } }
+      if(ok){ hits.push(it); if(hits.length >= 60) break; }
+    }
+    if(!hits.length){ out.innerHTML = '<div class="mb-empty">没有找到「'+esc(kw)+'」</div>'; return; }
+    hits.sort((a,b)=>{
+      const an = a.n.toLowerCase().indexOf(words[0])===0 ? 0 : 1;
+      const bn = b.n.toLowerCase().indexOf(words[0])===0 ? 0 : 1;
+      return an - bn;
+    });
+    const groups = {};
+    hits.forEach(h=>{ (groups[h.k]=groups[h.k]||[]).push(h); });
+    out.innerHTML = ORDER.filter(k=>groups[k]).map(k=>
+      '<div class="q-grp"><h3>'+k+' · '+groups[k].length+'</h3>'
+      + groups[k].map(h=>'<a class="q-row" href="'+h.u+'"><span class="q-n">'+qMark(h.n, words)+'</span>'
+      + (h.s?'<span class="q-s">'+qMark(h.s, words)+'</span>':'')+'</a>').join('')
+      + '</div>').join('');
+  };
+  inp.addEventListener('input', ()=>{ clearTimeout(timer); timer = setTimeout(run, 150); });
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ clearTimeout(timer); run(); } });
+  inp.focus();
+}
+
 /* ================= 路由 ================= */
 function parseRoute(){
   const h = location.hash.replace(/^#\/?/, '');
@@ -1538,6 +1649,7 @@ function parseRoute(){
   if(p[0]==='album') return {id:'album', kind:'album', args:[]};
   if(p[0]==='download') return {id:'download', kind:'download', args:[]};
   if(p[0]==='msg') return {id:'msg', kind:'msg', args:[]};
+  if(p[0]==='q') return {id:'q', kind:'q', args:[]};
   return {id:'home', kind:'home', args:[]};
 }
 
@@ -1554,6 +1666,7 @@ function render(){
   else if(r.kind==='album') inner = albumPage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='msg') inner = msgPage();
+  else if(r.kind==='q') inner = searchPage();
 
   const app = document.getElementById('app');
   if(full){ app.innerHTML = inner; }
@@ -1569,6 +1682,7 @@ function bind(){
   if(document.getElementById('mbTrack')) gbMarquee();
   if(document.getElementById('mbForm')) gbBindForm();
   if(document.getElementById('mbList')) gbBindList();
+  if(document.getElementById('qIn')) qBind();
   const bt = document.getElementById('baguaTabs');
   if(bt){
     bt.addEventListener('click', e=>{
