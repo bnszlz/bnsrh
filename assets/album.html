@@ -75,6 +75,7 @@
   .c-chk{width:38px; text-align:center}
   .c-del{width:38px; text-align:center}
   .empty{padding:26px 10px; text-align:center; color:var(--faint); font-size:13px}
+  #result > .empty{padding:10px 10px 14px}
 
   .kpi-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:14px}
   .kpi{background:#fff; padding:13px 16px}
@@ -1077,7 +1078,16 @@ window.BNS = { gongPct: gongPct, evalState: evalState, solve: solve, state: S };
 (function(){
   function send(){
     try{
-      parent.postMessage({__album:1, h: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)}, '*');
+      var panels = document.querySelectorAll('.wrap .panel');
+      var h = 0;
+      for(var i=0;i<panels.length;i++){
+        if(panels[i].style.display !== 'none'){
+          var b = panels[i].getBoundingClientRect().bottom + (window.scrollY||0);
+          if(b > h) h = b;
+        }
+      }
+      h = h ? Math.ceil(h + 6) : Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      parent.postMessage({__album:1, h: h}, '*');
     }catch(e){}
   }
   addEventListener('load', send);
