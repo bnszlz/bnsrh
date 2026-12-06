@@ -203,7 +203,7 @@ main#app{display:block}
 .boss-n{margin-left:auto;font-size:10.5px;color:var(--ink3);letter-spacing:.06em}
 .boss-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:0 26px;margin-top:2px}
 .boss-item h3{margin-top:8px}
-.boss{background:var(--card);border:1px solid var(--line);padding:15px 17px 14px;display:flex;flex-direction:column}
+.boss{background:var(--card);border:1px solid var(--line);padding:15px 14px 14px 17px;display:flex;flex-direction:column}
 .boss-t{display:flex;align-items:baseline;gap:7px}
 .boss-t b{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--seal);letter-spacing:.01em;line-height:1.2}
 .boss-t small{font-size:10px;letter-spacing:.16em;color:var(--ink3)}
@@ -212,6 +212,23 @@ main#app{display:block}
 .boss dt{font-size:10.5px;letter-spacing:.1em;color:var(--ink3);white-space:nowrap}
 .boss dd{margin:0;color:var(--ink2)}
 .boss-note{font-size:11.5px;color:var(--ink3);margin:14px 0 0;letter-spacing:.03em}
+.boss-layout{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(306px,.96fr);gap:16px;align-items:start}
+.boss-layout .boss-grid{grid-template-columns:1fr}
+.boss-main{min-width:0}
+.boss-t{flex-wrap:wrap;row-gap:2px}
+.boss-t .note-b{font-family:var(--mono);font-size:18.5px;font-weight:700;color:var(--ink2);letter-spacing:0;line-height:1.25;min-width:0}
+.boss-ad .guild-band{grid-template-columns:1fr;gap:9px;min-height:0;padding:114px 16px 13px 18px;
+  background-image:
+    linear-gradient(180deg,rgba(246,243,236,.02) 0%,rgba(246,243,236,.07) 58px,rgba(246,243,236,.55) 90px,rgba(246,243,236,.985) 112px,rgba(246,243,236,.985) 100%),
+    url(assets/guild-band2.jpg);
+  background-size:100% auto,100% auto;
+  background-position:0 0, 52% 2%;
+  background-repeat:no-repeat,no-repeat}
+.boss-ad .guild-band .gb-l h3{font-size:15.5px;line-height:1.5}
+.boss-ad .guild-band .gb-l p{font-size:11.5px}
+.boss-ad .gb-seal{writing-mode:horizontal-tb;justify-self:start;padding:5px 10px;font-size:10.5px}
+.boss-ad .guild-band .gb-r{text-align:left;padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:9px}
+.boss-ad .guild-band .gb-r .pp{font-size:13.5px}
 .section.alt{background:var(--paper2)}
 .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px;flex-wrap:wrap}
 .sec-head h2{font-size:26px;font-weight:700}
@@ -642,6 +659,8 @@ footer li a:hover{color:var(--seal)}
   .site-foot{padding:11px 0 13px}
   .site-foot span{font-size:10.5px}
   .boss-grid{grid-template-columns:1fr;gap:10px}
+  .boss-layout{grid-template-columns:1fr;gap:12px}
+  .boss-t .note-b{font-size:14px;line-height:1.5}
   .boss-items{grid-template-columns:1fr;gap:0}
   .boss{padding:12px 13px}
   .boss-t b{font-size:17px}
@@ -1053,6 +1072,12 @@ function home(){
   const bossRows = (D.boss.rows||[]).filter(r => r[0] === wdName).map(r => r.slice(1));
   const bossGroups = [];
   bossRows.forEach(r=>{ let g=bossGroups.find(x=>x.t===r[0]); if(!g){ g={t:r[0],items:[]}; bossGroups.push(g);} g.items.push(r); });
+  // 只显示当前有效场次：周六、周日 15:00 前看 15:00；15:10 之后看 21:00；平日看 21:00
+  const _mins = now.getHours()*60 + now.getMinutes();
+  const _wkend = now.getDay()===0 || now.getDay()===6;
+  const _pick = _wkend && _mins < 15*60+10 ? '15：00' : '21：00';
+  const _one = bossGroups.filter(g => g.t === _pick);
+  const showGroups = _one.length ? _one : bossGroups;
   const guideCards = [
     {href:'#/grow/weapon', icon:'sword', name:'装备成长', desc:'7 个部位 × 5 个版本，+0 到 +15 的数值与材料'},
     {href:'#/data/bagua', icon:'shield', name:'八卦属性', desc:'太平 / 飞凤 / 鬼灵墓 / 修罗王 / 妙然逐位对比'},
@@ -1078,9 +1103,11 @@ function home(){
     <div class="wrap">
       <div class="sec-head"><h2>今日世界BOSS</h2><span class="en">World Boss</span>
         <span class="more">${wdName} · ${now.getMonth()+1}/${now.getDate()}</span></div>
-      ${bossGroups.length ? `<div class="boss-grid">${bossGroups.map(g=>`
+      <div class="boss-layout">
+      <div class="boss-main">
+      ${bossGroups.length ? `<div class="boss-grid">${showGroups.map(g=>`
         <div class="boss">
-          <div class="boss-t"><b>${esc(g.t)}</b><small>刷新</small>${g.items.length>1?`<span class="boss-n">${g.items.length} 处</span>`:''}</div>
+          <div class="boss-t"><b>${esc(g.t)}</b><small>刷新</small><span class="note-b">世界boss每天 21:00 刷新，周六、周日 15:00 加开一轮</span></div>
           <div class="boss-items">${g.items.map(r=>`
             <div class="boss-item">
               <h3>${esc(r[1])}</h3>
@@ -1091,19 +1118,22 @@ function home(){
             </div>`).join('')}</div>
         </div>`).join('')}</div>`
         : `<div class="empty">今天没有世界BOSS刷新。</div>`}
-      <p class="boss-note">世界boss每天 21:00 刷新，周六、周日 15:00 加开一轮</p>
+      </div>
 
-      <div class="guild-band">
-        <div class="gb-l">
-          <div class="hd"><span class="gb-k">公会招募</span><span class="gb-en">Recruit</span><span class="gb-srv">大区 · 重逢无限</span></div>
-          <h3>忆绿名炊烟起メ共守洪门心未凉</h3>
-          <p>长期在线 · 一起刷本跑图 · 站内留言联系</p>
-        </div>
-        <div class="gb-seal">绿明村</div>
-        <div class="gb-r">
-          <span class="lb">联系人</span>
-          <span class="pp">九メ思 · 丷富贵 · 夜月影声寒</span>
-        </div>
+        <aside class="boss-ad">
+          <div class="guild-band">
+            <div class="gb-l">
+              <div class="hd"><span class="gb-k">公会招募</span><span class="gb-en">Recruit</span><span class="gb-srv">大区 · 重逢无限</span></div>
+              <h3>忆绿名炊烟起メ共守洪门心未凉</h3>
+              <p>长期在线 · 一起刷本跑图 · 站内留言联系</p>
+            </div>
+            <div class="gb-seal">绿明村</div>
+            <div class="gb-r">
+              <span class="lb">联系人</span>
+              <span class="pp">九メ思 · 丷富贵 · 夜月影声寒</span>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
