@@ -632,7 +632,7 @@ footer li a:hover{color:var(--seal)}
 }
 
 /* ===== 留言板 / 跑马灯 ===== */
-.mb-sec{padding:16px 0 0}
+.mb-sec{padding:16px 0 0;border-bottom:0}
 .mb-bar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
   padding:10px 14px;font-size:13px;color:var(--ink2);text-decoration:none;overflow:hidden}
 .mb-bar:hover{border-color:var(--line2)}
@@ -662,6 +662,22 @@ footer li a:hover{color:var(--seal)}
 .mb-item time{font-size:11.5px;color:var(--ink3);letter-spacing:.05em}
 .mb-item p{grid-column:1/-1;font-size:13.5px;color:var(--ink2);line-height:1.8;margin:0;word-break:break-word;white-space:pre-wrap}
 .mb-empty{padding:34px 0;text-align:center;font-size:13px;color:var(--ink3)}
+.mb-tools{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:1px}
+.mb-re-btn{background:none;border:0;padding:0;font:inherit;font-size:11.5px;color:var(--ink3);cursor:pointer;letter-spacing:.04em}
+.mb-re-btn:hover{color:var(--seal)}
+.mb-reps{grid-column:1/-1;margin:4px 0 0;padding:2px 0 2px 14px;border-left:1px solid var(--line2)}
+.mb-reply{padding:6px 0}
+.mb-reply .rn{font-size:12.5px;color:var(--ink);font-weight:600}
+.mb-reply .rt{font-size:11px;color:var(--ink3);margin-left:8px}
+.mb-reply p{margin:2px 0 0;font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.mb-badge{display:inline-block;margin-left:6px;padding:0 5px;font-style:normal;font-size:10px;line-height:15px;color:#fff;background:var(--seal);letter-spacing:.06em;vertical-align:1px}
+.mb-rf{grid-column:1/-1;display:grid;grid-template-columns:120px 1fr 96px;grid-template-rows:auto;gap:1px;margin-top:9px;background:var(--line);border:1px solid var(--line)}
+.mb-rf[hidden]{display:none}
+.mb-rf input.rf-name,.mb-rf input.rf-text{border:0;outline:0;font:inherit;font-size:13px;padding:9px 11px;background:var(--card);color:var(--ink)}
+.mb-rf .rf-own{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3);padding:0 8px;background:var(--card);grid-column:2;grid-row:2}
+.mb-rf button{border:0;background:var(--paper2);color:var(--seal);font:inherit;font-size:12.5px;cursor:pointer;grid-column:3;grid-row:1/span 2}
+.mb-rf input.rf-name{grid-column:1/span 2;grid-row:1}
+.mb-rf input.rf-text{grid-column:1/span 2;grid-row:2}
 @media (max-width:680px){
   .mb-bar{gap:9px;padding:9px 11px}
   .mb-bar .mb-go{display:none}
@@ -669,6 +685,11 @@ footer li a:hover{color:var(--seal)}
   .mb-form .f-name{grid-column:1;grid-row:1}
   .mb-form .f-text{grid-column:1;grid-row:2}
   .mb-form button{grid-column:1;grid-row:3;padding:12px}
+  .mb-rf{grid-template-columns:1fr 84px;grid-template-rows:auto auto auto}
+  .mb-rf input.rf-name{grid-column:1/span 2;grid-row:1}
+  .mb-rf input.rf-text{grid-column:1/span 2;grid-row:2}
+  .mb-rf .rf-own{grid-column:1;grid-row:3;padding:8px 11px}
+  .mb-rf button{grid-column:2;grid-row:3;padding:9px}
 }
 </style>
 </head>
@@ -754,23 +775,33 @@ const skillIcon = (ck, name) => {
 const tidy = s => String(s==null?'':s).replace(/[ \t]{2,}/g,' ').trim();
 
 /* ================= 留言板数据层（Supabase REST；未配置时降级本机存储） ================= */
-const GB_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9' };
+const GB_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9', op:'bns2026' };
 const GB_LKEY = 'bns_msgs_v1';
+const GB_OKEY = 'bns_owner_ok';
 const gbOn = () => !!(GB_CFG.url && GB_CFG.key);
 const gbBase = () => GB_CFG.url.replace(/\/+$/,'') + '/rest/v1/messages';
 function gbLocal(){ try{ return JSON.parse(localStorage.getItem(GB_LKEY)||'[]'); }catch(e){ return []; } }
 function gbLocalSave(a){ try{ localStorage.setItem(GB_LKEY, JSON.stringify(a.slice(-100))); }catch(e){} }
-async function gbList(n){
-  const lim = n || 20;
-  if(!gbOn()) return gbLocal().slice(-lim).reverse();
-  const r = await fetch(gbBase()+'?select=name,content,created_at&order=created_at.desc&limit='+lim,
-    {headers:{apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key}});
+async function gbList(){
+  if(!gbOn()){
+    const a = gbLocal();
+    return a.map((r,i)=>Object.assign({id:r.id||('l'+i)}, r));
+  }
+  const url = gbBase()+'?select=id,name,content,created_at,parent_id,is_owner&order=created_at.asc&limit=800';
+  const r = await fetch(url, {headers:{apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key}});
   if(!r.ok) throw new Error('HTTP '+r.status);
   return await r.json();
 }
-async function gbAdd(name, content){
-  const row = {name:name||'匿名玩家', content:content, created_at:new Date().toISOString()};
-  if(!gbOn()){ const a=gbLocal(); a.push(row); gbLocalSave(a); return row; }
+async function gbAdd(name, content, parent, owner){
+  const row = {name:name||'匿名玩家', content:content};
+  if(parent) row.parent_id = gbOn() ? +parent : String(parent);
+  if(owner) row.is_owner = true;
+  if(!gbOn()){
+    const a = gbLocal();
+    row.id = 'l'+Date.now()+Math.floor(Math.random()*99);
+    row.created_at = new Date().toISOString();
+    a.push(row); gbLocalSave(a); return row;
+  }
   const r = await fetch(gbBase(), {method:'POST',
     headers:{apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key, 'Content-Type':'application/json', Prefer:'return=minimal'},
     body: JSON.stringify(row)});
@@ -782,27 +813,95 @@ function gbTime(iso){
   const p = n => String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
 }
+function gbShort(iso){
+  const d = new Date(iso); if(isNaN(d)) return '';
+  const p = n => String(n).padStart(2,'0');
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function gbGroup(rows){
+  const tops = rows.filter(r=>!r.parent_id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  const map = {};
+  rows.filter(r=>r.parent_id).forEach(r=>{ (map[r.parent_id]=map[r.parent_id]||[]).push(r); });
+  Object.keys(map).forEach(k=>map[k].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)));
+  return {tops, map};
+}
 async function gbMarquee(){
   const track = document.getElementById('mbTrack'); if(!track) return;
-  let rows = []; try{ rows = await gbList(10); }catch(e){ rows = []; }
-  if(!rows.length){
+  let rows = []; try{ rows = await gbList(); }catch(e){ rows = []; }
+  const tops = rows.filter(r=>!r.parent_id)
+    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,10);
+  if(!tops.length){
     track.innerHTML = '<span class="mb-c">还没有留言，点这里写下第一条</span>';
     track.style.animation = 'none';
     return;
   }
-  const seg = rows.map(r=>'<span class="mb-c"><b>'+esc(r.name||'匿名玩家')+'</b>'+esc(tidy(r.content))+'</span>').join('');
+  const seg = tops.map(r=>'<span class="mb-c"><b>'+esc(r.name||'匿名玩家')+'</b>'+esc(tidy(r.content))+'</span>').join('');
   track.innerHTML = seg + seg;
   track.style.animation = '';
   const half = track.scrollWidth / 2;
   track.style.animationDuration = Math.max(18, Math.round(half/62)) + 's';
 }
+function gbItemHtml(top, reps){
+  const badge = top.is_owner ? '<em class="mb-badge">站长</em>' : '';
+  const repHtml = reps.length ? '<div class="mb-reps">'+reps.map(r=>
+    '<div class="mb-reply"><span class="rn">'+esc(r.name||'匿名玩家')+(r.is_owner?'<em class="mb-badge">站长</em>':'')+'</span>'
+    + '<span class="rt">'+esc(gbShort(r.created_at))+'</span><p>'+esc(r.content)+'</p></div>').join('')+'</div>' : '';
+  return '<div class="mb-item" data-id="'+top.id+'">'
+    + '<h4>'+esc(top.name||'匿名玩家')+badge+'</h4>'
+    + '<time>'+esc(gbTime(top.created_at))+'</time>'
+    + '<p>'+esc(top.content)+'</p>'
+    + '<div class="mb-tools"><button type="button" class="mb-re-btn" data-id="'+top.id+'">回复'+(reps.length?' · '+reps.length:'')+'</button></div>'
+    + repHtml
+    + '<form class="mb-rf" data-parent="'+top.id+'" hidden>'
+    +   '<input class="rf-name" maxlength="12" placeholder="昵称（可留空）" autocomplete="off">'
+    +   '<input class="rf-text" maxlength="200" placeholder="回复这条留言…" autocomplete="off">'
+    +   '<label class="rf-own"><input type="checkbox" class="rf-chk">站长</label>'
+    +   '<button type="submit">发送</button>'
+    + '</form>'
+    + '</div>';
+}
 async function gbRenderList(){
   const box = document.getElementById('mbList'); if(!box) return;
-  let rows = []; try{ rows = await gbList(50); }catch(e){
+  let rows = []; try{ rows = await gbList(); }catch(e){
     box.innerHTML = '<div class="mb-empty">留言读取失败，请刷新重试</div>'; return;
   }
-  if(!rows.length){ box.innerHTML = '<div class="mb-empty">还没有留言，来写第一条吧</div>'; return; }
-  box.innerHTML = rows.map(r=>'<div class="mb-item"><h4>'+esc(r.name||'匿名玩家')+'</h4><time>'+esc(gbTime(r.created_at))+'</time><p>'+esc(r.content)+'</p></div>').join('');
+  const g = gbGroup(rows);
+  if(!g.tops.length){ box.innerHTML = '<div class="mb-empty">还没有留言，来写第一条吧</div>'; return; }
+  box.innerHTML = g.tops.slice(0,50).map(t=>gbItemHtml(t, g.map[t.id]||[])).join('');
+}
+function gbAskOwner(){
+  if(localStorage.getItem(GB_OKEY)==='1') return true;
+  const v = prompt('输入站长口令');
+  if(v===null) return false;
+  if(String(v).trim()===GB_CFG.op){ try{localStorage.setItem(GB_OKEY,'1');}catch(e){} return true; }
+  alert('口令不对'); return false;
+}
+function gbBindList(){
+  const box = document.getElementById('mbList'); if(!box || box.dataset.bound) return;
+  box.dataset.bound = '1';
+  box.addEventListener('click', e=>{
+    const b = e.target.closest('.mb-re-btn'); if(!b) return;
+    const f = box.querySelector('.mb-rf[data-parent="'+b.dataset.id+'"]'); if(!f) return;
+    f.hidden = !f.hidden;
+    if(!f.hidden) f.querySelector('.rf-text').focus();
+  });
+  box.addEventListener('submit', async e=>{
+    const f = e.target.closest('.mb-rf'); if(!f) return;
+    e.preventDefault();
+    const te = f.querySelector('.rf-text'), btn = f.querySelector('button[type=submit]');
+    const txt = (te.value||'').trim(); if(!txt){ te.focus(); return; }
+    let owner = false;
+    if(f.querySelector('.rf-chk').checked){
+      if(!gbAskOwner()) return;
+      owner = true;
+    }
+    btn.disabled = true; const old = btn.textContent; btn.textContent = '发送中…';
+    try{
+      await gbAdd((f.querySelector('.rf-name').value||'').trim().slice(0,12), txt.slice(0,200), f.dataset.parent, owner);
+      await gbRenderList();
+      gbMarquee();
+    }catch(err){ btn.textContent = old; btn.disabled = false; alert('发送失败，请稍后重试'); }
+  });
 }
 function gbBindForm(){
   const f = document.getElementById('mbForm'); if(!f) return;
@@ -819,6 +918,7 @@ function gbBindForm(){
     }catch(err){ btn.textContent = old; alert('提交失败，请稍后重试'); }
     finally{ btn.disabled = false; }
   });
+  gbBindList();
   gbRenderList();
 }
 
@@ -1415,7 +1515,7 @@ function downloadPage(){
 /* ================= 留言板 ================= */
 function msgPage(){
   return `<div class="page-head"><div><h1>留言板</h1></div></div>
-  <p class="mb-intro">数据纠错、找队友、问问题都可以留在这里；首页顶部会滚动显示最近 10 条，昵称留空则显示“匿名玩家”。</p>
+  <p class="mb-intro">数据纠错、找队友、问问题都可以留在这里；点每条留言右下角的「回复」可以在下面接话，站长回复会带上红色标记。首页顶部只滚动显示最近 10 条主留言。</p>
   <form class="mb-form" id="mbForm" autocomplete="off">
     <input class="f-name" maxlength="12" placeholder="昵称（可留空）">
     <textarea class="f-text" maxlength="200" placeholder="想说点什么…（200 字以内）"></textarea>
@@ -1468,6 +1568,7 @@ function render(){
 function bind(){
   if(document.getElementById('mbTrack')) gbMarquee();
   if(document.getElementById('mbForm')) gbBindForm();
+  if(document.getElementById('mbList')) gbBindList();
   const bt = document.getElementById('baguaTabs');
   if(bt){
     bt.addEventListener('click', e=>{
