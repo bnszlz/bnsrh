@@ -630,6 +630,46 @@ footer li a:hover{color:var(--seal)}
   #lb{padding:12px}
   #lb .x{top:12px;right:12px;font-size:11.5px;padding:5px 10px}
 }
+
+/* ===== 留言板 / 跑马灯 ===== */
+.mb-sec{padding:16px 0 0}
+.mb-bar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  padding:10px 14px;font-size:13px;color:var(--ink2);text-decoration:none;overflow:hidden}
+.mb-bar:hover{border-color:var(--line2)}
+.mb-bar .mb-k{flex:0 0 auto;font-size:10.5px;letter-spacing:.16em;color:var(--seal);font-weight:700;
+  padding-right:12px;border-right:1px solid var(--line)}
+.mb-bar .mb-wrap{flex:1;min-width:0;overflow:hidden;position:relative;height:19px;display:flex;align-items:center}
+.mb-bar .mb-track{display:inline-flex;white-space:nowrap;animation:mbMove 26s linear infinite;will-change:transform}
+.mb-bar:hover .mb-track{animation-play-state:paused}
+.mb-bar .mb-c{display:inline-block;padding-right:60px;font-size:13px;color:var(--ink2);line-height:19px}
+.mb-bar .mb-c b{color:var(--seal);font-weight:600;margin-right:8px}
+.mb-bar .mb-go{flex:0 0 auto;font-size:11.5px;color:var(--seal);letter-spacing:.04em}
+@keyframes mbMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mb-intro{font-size:13.5px;color:var(--ink3);line-height:1.8;margin:0 0 22px}
+.mb-form{display:grid;grid-template-columns:1fr 132px;grid-template-rows:auto auto;gap:1px;
+  background:var(--line);border:1px solid var(--line);margin:0 0 28px}
+.mb-form>*{background:var(--card);border:0;outline:0;font-family:inherit;font-size:13.5px;color:var(--ink);padding:13px 15px}
+.mb-form .f-name{grid-column:1;grid-row:1}
+.mb-form .f-text{grid-column:1;grid-row:2;resize:vertical;min-height:64px;line-height:1.7}
+.mb-form input::placeholder,.mb-form textarea::placeholder{color:var(--ink3)}
+.mb-form button{grid-column:2;grid-row:1 / span 2;cursor:pointer;background:var(--seal);color:#fff;
+  font-weight:600;letter-spacing:.1em;font-size:13px;transition:.16s}
+.mb-form button:hover{filter:brightness(1.08)}
+.mb-form button:disabled{opacity:.55;cursor:default}
+.mb-list{border-top:1px solid var(--line)}
+.mb-item{display:grid;grid-template-columns:1fr auto;gap:5px 18px;padding:17px 2px;border-bottom:1px solid var(--line)}
+.mb-item h4{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink);margin:0}
+.mb-item time{font-size:11.5px;color:var(--ink3);letter-spacing:.05em}
+.mb-item p{grid-column:1/-1;font-size:13.5px;color:var(--ink2);line-height:1.8;margin:0;word-break:break-word;white-space:pre-wrap}
+.mb-empty{padding:34px 0;text-align:center;font-size:13px;color:var(--ink3)}
+@media (max-width:680px){
+  .mb-bar{gap:9px;padding:9px 11px}
+  .mb-bar .mb-go{display:none}
+  .mb-form{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+  .mb-form .f-name{grid-column:1;grid-row:1}
+  .mb-form .f-text{grid-column:1;grid-row:2}
+  .mb-form button{grid-column:1;grid-row:3;padding:12px}
+}
 </style>
 </head>
 <body>
@@ -640,6 +680,7 @@ footer li a:hover{color:var(--seal)}
     <div class="top-actions">
       <a class="home" href="#/">首页</a>
       <a href="#qq" data-qq>Q群</a>
+      <a class="msg" href="#/msg">留言</a>
     </div>
   </div>
 </header>
@@ -712,6 +753,75 @@ const skillIcon = (ck, name) => {
 };
 const tidy = s => String(s==null?'':s).replace(/[ \t]{2,}/g,' ').trim();
 
+/* ================= 留言板数据层（Supabase REST；未配置时降级本机存储） ================= */
+const GB_CFG = { url:'', key:'' };
+const GB_LKEY = 'bns_msgs_v1';
+const gbOn = () => !!(GB_CFG.url && GB_CFG.key);
+const gbBase = () => GB_CFG.url.replace(/\/+$/,'') + '/rest/v1/messages';
+function gbLocal(){ try{ return JSON.parse(localStorage.getItem(GB_LKEY)||'[]'); }catch(e){ return []; } }
+function gbLocalSave(a){ try{ localStorage.setItem(GB_LKEY, JSON.stringify(a.slice(-100))); }catch(e){} }
+async function gbList(n){
+  const lim = n || 20;
+  if(!gbOn()) return gbLocal().slice(-lim).reverse();
+  const r = await fetch(gbBase()+'?select=name,content,created_at&order=created_at.desc&limit='+lim,
+    {headers:{apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key}});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+async function gbAdd(name, content){
+  const row = {name:name||'匿名玩家', content:content, created_at:new Date().toISOString()};
+  if(!gbOn()){ const a=gbLocal(); a.push(row); gbLocalSave(a); return row; }
+  const r = await fetch(gbBase(), {method:'POST',
+    headers:{apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key, 'Content-Type':'application/json', Prefer:'return=minimal'},
+    body: JSON.stringify(row)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return row;
+}
+function gbTime(iso){
+  const d = new Date(iso); if(isNaN(d)) return '';
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+async function gbMarquee(){
+  const track = document.getElementById('mbTrack'); if(!track) return;
+  let rows = []; try{ rows = await gbList(10); }catch(e){ rows = []; }
+  if(!rows.length){
+    track.innerHTML = '<span class="mb-c">还没有留言，点这里写下第一条</span>';
+    track.style.animation = 'none';
+    return;
+  }
+  const seg = rows.map(r=>'<span class="mb-c"><b>'+esc(r.name||'匿名玩家')+'</b>'+esc(tidy(r.content))+'</span>').join('');
+  track.innerHTML = seg + seg;
+  track.style.animation = '';
+  const half = track.scrollWidth / 2;
+  track.style.animationDuration = Math.max(18, Math.round(half/62)) + 's';
+}
+async function gbRenderList(){
+  const box = document.getElementById('mbList'); if(!box) return;
+  let rows = []; try{ rows = await gbList(50); }catch(e){
+    box.innerHTML = '<div class="mb-empty">留言读取失败，请刷新重试</div>'; return;
+  }
+  if(!rows.length){ box.innerHTML = '<div class="mb-empty">还没有留言，来写第一条吧</div>'; return; }
+  box.innerHTML = rows.map(r=>'<div class="mb-item"><h4>'+esc(r.name||'匿名玩家')+'</h4><time>'+esc(gbTime(r.created_at))+'</time><p>'+esc(r.content)+'</p></div>').join('');
+}
+function gbBindForm(){
+  const f = document.getElementById('mbForm'); if(!f) return;
+  f.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const ne = f.querySelector('.f-name'), te = f.querySelector('.f-text'), btn = f.querySelector('button[type=submit]');
+    const content = (te.value||'').trim();
+    if(!content){ te.focus(); return; }
+    btn.disabled = true; const old = btn.textContent; btn.textContent = '提交中…';
+    try{
+      await gbAdd((ne.value||'').trim().slice(0,12), content.slice(0,200));
+      te.value = ''; await gbRenderList();
+      btn.textContent = '已发布'; setTimeout(()=>{ btn.textContent = old; }, 1400);
+    }catch(err){ btn.textContent = old; alert('提交失败，请稍后重试'); }
+    finally{ btn.disabled = false; }
+  });
+  gbRenderList();
+}
+
 /* ================= 45 页顺序表（侧栏 / 翻页共用） ================= */
 const PAGES_SEQ = [{id:'home', href:'#/', label:'首页', group:'总览'}];
 D.classes.forEach(c => c.specs.forEach(s => PAGES_SEQ.push({
@@ -755,6 +865,16 @@ function home(){
     {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'}
   ];
   return `
+  <section class="section mb-sec" id="mbSec">
+    <div class="wrap">
+      <a class="mb-bar" id="mbBar" href="#/msg" title="查看全部留言">
+        <span class="mb-k">留言</span>
+        <span class="mb-wrap"><span class="mb-track" id="mbTrack"></span></span>
+        <span class="mb-go">去留言 ↗</span>
+      </a>
+    </div>
+  </section>
+
   <section class="section home-first boss-sec" id="today-boss">
     <div class="wrap">
       <div class="sec-head"><h2>今日世界BOSS</h2><span class="en">World Boss</span>
@@ -1292,6 +1412,18 @@ function downloadPage(){
   <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], 'RAR · 捏脸数据', f[0][0])).join('')}</div>`;
 }
 
+/* ================= 留言板 ================= */
+function msgPage(){
+  return `<div class="page-head"><div><h1>留言板</h1></div></div>
+  <p class="mb-intro">数据纠错、找队友、问问题都可以留在这里；首页顶部会滚动显示最近 10 条，昵称留空则显示“匿名玩家”。</p>
+  <form class="mb-form" id="mbForm" autocomplete="off">
+    <input class="f-name" maxlength="12" placeholder="昵称（可留空）">
+    <textarea class="f-text" maxlength="200" placeholder="想说点什么…（200 字以内）"></textarea>
+    <button type="submit">发布留言</button>
+  </form>
+  <div class="mb-list" id="mbList"></div>`;
+}
+
 /* ================= 路由 ================= */
 function parseRoute(){
   const h = location.hash.replace(/^#\/?/, '');
@@ -1305,6 +1437,7 @@ function parseRoute(){
   if(p[0]==='explore') return {id:'explore:'+p[1], kind:'explore', args:[p[1]]};
   if(p[0]==='album') return {id:'album', kind:'album', args:[]};
   if(p[0]==='download') return {id:'download', kind:'download', args:[]};
+  if(p[0]==='msg') return {id:'msg', kind:'msg', args:[]};
   return {id:'home', kind:'home', args:[]};
 }
 
@@ -1320,6 +1453,7 @@ function render(){
   else if(r.kind==='explore') inner = explorePage(+r.args[0]||0);
   else if(r.kind==='album') inner = albumPage();
   else if(r.kind==='download') inner = downloadPage();
+  else if(r.kind==='msg') inner = msgPage();
 
   const app = document.getElementById('app');
   if(full){ app.innerHTML = inner; }
@@ -1332,6 +1466,8 @@ function render(){
 }
 
 function bind(){
+  if(document.getElementById('mbTrack')) gbMarquee();
+  if(document.getElementById('mbForm')) gbBindForm();
   const bt = document.getElementById('baguaTabs');
   if(bt){
     bt.addEventListener('click', e=>{
