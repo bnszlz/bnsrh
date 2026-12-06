@@ -754,7 +754,7 @@ const skillIcon = (ck, name) => {
 const tidy = s => String(s==null?'':s).replace(/[ \t]{2,}/g,' ').trim();
 
 /* ================= 留言板数据层（Supabase REST；未配置时降级本机存储） ================= */
-const GB_CFG = { url:'', key:'' };
+const GB_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9' };
 const GB_LKEY = 'bns_msgs_v1';
 const gbOn = () => !!(GB_CFG.url && GB_CFG.key);
 const gbBase = () => GB_CFG.url.replace(/\/+$/,'') + '/rest/v1/messages';
