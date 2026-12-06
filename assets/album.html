@@ -155,7 +155,7 @@
   --r:3px;
 }
 body{font-family:"ChillRound","PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:none; padding:0 0 34px}
+.wrap{max-width:none; padding:0}
 .panel{border-radius:3px; padding:16px 18px; margin-top:12px}
 .btn{border-radius:2px}
 input[type=number],input[type=text],textarea,select{border-radius:2px}
@@ -1074,26 +1074,6 @@ window.BNS = { gongPct: gongPct, evalState: evalState, solve: solve, state: S };
 })();
 </script>
 
-<script>
-(function(){
-  function send(){
-    try{
-      var panels = document.querySelectorAll('.wrap .panel');
-      var h = 0;
-      for(var i=0;i<panels.length;i++){
-        if(panels[i].style.display !== 'none'){
-          var b = panels[i].getBoundingClientRect().bottom + (window.scrollY||0);
-          if(b > h) h = b;
-        }
-      }
-      h = h ? Math.ceil(h + 6) : Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-      parent.postMessage({__album:1, h: h}, '*');
-    }catch(e){}
-  }
-  addEventListener('load', send);
-  if(window.ResizeObserver){ new ResizeObserver(send).observe(document.body); }
-  setInterval(send, 1200);
-})();
-</script>
+
 </body>
 </html>
