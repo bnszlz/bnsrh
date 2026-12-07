@@ -369,6 +369,14 @@ main#app{display:block}
 .cmp-b .v{font-family:var(--mono);font-size:11px;text-align:right;color:var(--ink)}
 
 .tbl tr.sum td{background:var(--paper2);font-weight:600}
+@media (min-width:821px){
+.route .tbl{table-layout:fixed}
+.route .tbl th:nth-child(1){width:25%}
+.route .tbl th:nth-child(2){width:14%}
+.route .tbl th:nth-child(3){width:14%}
+.route .tbl th:nth-child(4){width:18%}
+.route .tbl th:nth-child(5){width:29%}
+}
 
 /* 升星计算 */
 .star-calc{border:1px solid var(--line);background:var(--card);padding:16px 18px;display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-bottom:24px}
