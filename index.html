@@ -1823,7 +1823,7 @@ function downloadPage(){
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
   <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]||'', t[3]||'', t[4]||'')).join('')}</div>
 
-  <div class="block-title">捏脸专区 <small>FACE PRESETS</small><a class="bt-more" href="#" id="faceBuy">捏脸购买 ↗</a></div>
+  <div class="block-title">捏脸专区 <small>FACE PRESETS</small><a class="bt-more" href="https://bns.qq.com/cp/a20240603nlz/index.html" target="_blank" rel="noopener">捏脸购买 ↗</a></div>
   <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], f[2], f[0][0])).join('')}</div>
   <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`;
 }
@@ -2185,13 +2185,6 @@ const QQ_GROUP = '43979815';
     const q = e.target.closest('[data-qq]');
     if(!q) return;
     e.preventDefault(); open();
-  });
-  document.addEventListener('click', e=>{
-    const b = e.target.closest('#faceBuy');
-    if(!b) return;
-    e.preventDefault();
-    const q = document.getElementById('qrModal');
-    if(q){ q.classList.add('on'); document.body.style.overflow = 'hidden'; }
   });
   const c = document.getElementById('grpCopy');
   if(c) c.addEventListener('click', ()=>{
