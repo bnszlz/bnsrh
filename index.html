@@ -1819,7 +1819,7 @@ function downloadPage(){
     ${badge?`<span class="dlx-badge">${esc(badge)}</span>`:''}
     <span class="dlx-t"><b>${esc(name)}</b>${note?`<span class="dlx-note">${note}</span>`:''}</span>
     <span class="dlx-act"><a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载1</a>${alt?`<a class="dlx-i" href="${alt}" target="_blank" rel="noopener">下载2</a>`:''}</span></div>`;
-  return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载压缩包。', 'DOWNLOAD')
+  return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载。', 'DOWNLOAD')
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
   <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]||'', t[3]||'', t[4]||'')).join('')}</div>
 
