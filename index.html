@@ -901,7 +901,7 @@ function evDate(date){
 }
 function evLeft(date){
   const d = evDaysLeft(date);
-  if(d === null) return '<span class="ev-cd over">长期</span>';
+  if(d === null) return '<span class="ev-cd">长期</span>';
   if(d < 0) return '<span class="ev-cd over">已结束</span>';
   if(d === 0) return '<span class="ev-cd hot">今日截止</span>';
   const cls = d<=7 ? ' hot' : (d<=14 ? ' soon-cd' : '');
