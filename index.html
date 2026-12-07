@@ -496,10 +496,14 @@ main#app{display:block}
 .dlx b{display:block;font-family:var(--serif);font-size:16.5px;font-weight:600;line-height:1.35}
 .dlx-grid.faces .dlx b{font-size:17.5px}
 .dlx em{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink3);letter-spacing:.06em;margin-top:5px}
-.dlx i{font-style:normal;font-family:var(--sans);font-size:11.5px;color:var(--seal);border:1px solid rgba(164,52,42,.3);padding:3px 10px;border-radius:2px;white-space:nowrap;transition:.16s}
+.dlx-act{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
+.dlx-i{font-family:var(--sans);font-size:11.5px;color:var(--seal);border:1px solid rgba(164,52,42,.3);padding:3px 10px;border-radius:2px;white-space:nowrap;transition:.16s}
+.dlx-i:hover{background:var(--seal);color:var(--paper);border-color:var(--seal)}
+.dlx-alt{font-size:10px;color:var(--ink3);letter-spacing:.03em;text-decoration:none;transition:.16s}
+.dlx-alt:hover{color:var(--seal)}
 .dlx:hover{background:#fbf8f1}
 .dlx:hover .dlx-badge{background:var(--seal);color:var(--paper);border-color:var(--seal)}
-.dlx:hover i{background:var(--seal);color:var(--paper);border-color:var(--seal)}
+.dlx:hover .dlx-i{background:var(--seal);color:var(--paper);border-color:var(--seal)}
 
 .ach-grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
 .ach{background:var(--card);padding:14px 18px;display:grid;grid-template-columns:1.05fr 1fr 1.35fr .95fr;gap:18px;align-items:center;transition:.16s}
@@ -980,7 +984,9 @@ async function gbList(){
   return await r.json();
 }
 const GB_RATE_KEY='bns_rate_ms';
-const GB_RATE_MS=60000;
+const GB_RATE_MS=25000;
+const GB_DUP_KEY='bns_dup_ms';
+const GB_DUP_MS=180000;
 function gbRateLeft(){
   try{
     const last=+localStorage.getItem(GB_RATE_KEY)||0;
@@ -988,7 +994,20 @@ function gbRateLeft(){
     return left>0?left:0;
   }catch(e){ return 0; }
 }
-function gbRateMark(){ try{ localStorage.setItem(GB_RATE_KEY,String(Date.now())); }catch(e){} }
+function gbDupLeft(content){
+  try{
+    const d=JSON.parse(localStorage.getItem(GB_DUP_KEY)||'null');
+    if(!d || d.c!==content) return 0;
+    const left=Math.ceil((d.t+GB_DUP_MS-Date.now())/1000);
+    return left>0?left:0;
+  }catch(e){ return 0; }
+}
+function gbRateMark(content){
+  try{
+    localStorage.setItem(GB_RATE_KEY,String(Date.now()));
+    localStorage.setItem(GB_DUP_KEY,JSON.stringify({c:content,t:Date.now()}));
+  }catch(e){}
+}
 async function gbDel(id, isTop){
   if(!gbOn()){
     const a = gbLocal().filter(r=>String(r.id)!==String(id) && String(r.parent_id||'')!==String(id));
@@ -1003,6 +1022,8 @@ async function gbDel(id, isTop){
 async function gbAdd(name, content, parent, owner){
   const left = gbRateLeft();
   if(left) throw new Error('RATE:'+left);
+  const dup = gbDupLeft(content);
+  if(dup) throw new Error('DUP:'+dup);
   const row = {name:name||'匿名玩家', content:content};
   if(parent) row.parent_id = gbOn() ? +parent : String(parent);
   if(owner) row.is_owner = true;
@@ -1010,13 +1031,13 @@ async function gbAdd(name, content, parent, owner){
     const a = gbLocal();
     row.id = 'l'+Date.now()+Math.floor(Math.random()*99);
     row.created_at = new Date().toISOString();
-    a.push(row); gbLocalSave(a); gbRateMark(); return row;
+    a.push(row); gbLocalSave(a); gbRateMark(content); return row;
   }
   const r = await fetch(gbBase(), {method:'POST',
     headers:{apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key, 'Content-Type':'application/json', Prefer:'return=minimal'},
     body: JSON.stringify(row)});
   if(!r.ok) throw new Error('HTTP '+r.status);
-  gbRateMark();
+  gbRateMark(content);
   return row;
 }
 function gbTime(iso){
@@ -1125,6 +1146,7 @@ function gbBindList(){
       btn.textContent = old; btn.disabled = false;
       const m = String(err&&err.message||'');
       if(m.indexOf('RATE:')===0) toast('发得太快，请 '+m.slice(5)+' 秒后再发');
+      else if(m.indexOf('DUP:')===0) toast('相同内容刚发过，请 '+Math.ceil(+m.slice(4)/60)+' 分钟后再试');
       else alert('发送失败，请稍后重试');
     }
   });
@@ -1145,6 +1167,7 @@ function gbBindForm(){
       btn.textContent = old;
       const m = String(err&&err.message||'');
       if(m.indexOf('RATE:')===0) toast('发得太快，请 '+m.slice(5)+' 秒后再发');
+      else if(m.indexOf('DUP:')===0) toast('相同内容刚发过，请 '+Math.ceil(+m.slice(4)/60)+' 分钟后再试');
       else alert('提交失败，请稍后重试');
     }
     finally{ btn.disabled = false; }
@@ -1745,29 +1768,30 @@ function albumPage(){
 
 /* ================= 下载专区 ================= */
 const DL_TOOLS = [
-  ['小助手下载', 'https://qu.ax/x/XRVSB.rar', 'RAR'],
-  ['kk剑灵卡刀宏 v19.5', 'https://qu.ax/x/098f1.zip', 'ZIP'],
-  ['12月取色宏', 'https://qu.ax/x/sfERp.zip', 'ZIP']
+  ['小助手下载', 'https://qu.ax/x/XRVSB.rar', 'RAR', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/helper.rar'],
+  ['kk剑灵卡刀宏 v19.5', 'https://qu.ax/x/098f1.zip', 'ZIP', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/kk-macro-v19.5.zip'],
+  ['12月取色宏', 'https://qu.ax/x/sfERp.zip', 'ZIP', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/macro-2026-12.zip']
 ];
 const DL_FACES = [
-  ['灵族男', 'https://qu.ax/x/6GO6B.rar'],
-  ['灵族女', 'https://qu.ax/x/HSXy6.rar'],
-  ['人族男', 'https://qu.ax/x/MFY2j.rar'],
-  ['人族女', 'https://qu.ax/x/Tyo2k.rar'],
-  ['龙族男', 'https://qu.ax/x/Db1R4.rar'],
-  ['龙族女', 'https://qu.ax/x/QR4jl.rar'],
-  ['天族女', 'https://qu.ax/x/98jro.rar']
+  ['灵族男', 'https://qu.ax/x/6GO6B.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ling-male.rar'],
+  ['灵族女', 'https://qu.ax/x/HSXy6.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ling-female.rar'],
+  ['人族男', 'https://qu.ax/x/MFY2j.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ren-male.rar'],
+  ['人族女', 'https://qu.ax/x/Tyo2k.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ren-female.rar'],
+  ['龙族男', 'https://qu.ax/x/Db1R4.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-long-male.rar'],
+  ['龙族女', 'https://qu.ax/x/QR4jl.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-long-female.rar'],
+  ['天族女', 'https://qu.ax/x/98jro.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-tian-female.rar']
 ];
 function downloadPage(){
-  const item = (name, url, meta, badge) => `<a class="dlx" href="${url}" target="_blank" rel="noopener">
+  const item = (name, url, meta, badge, alt) => `<div class="dlx">
     ${badge?`<span class="dlx-badge">${esc(badge)}</span>`:''}
-    <span class="dlx-t"><b>${esc(name)}</b><em>${meta}</em></span><i>下载</i></a>`;
+    <span class="dlx-t"><b>${esc(name)}</b><em>${meta}</em></span>
+    <span class="dlx-act"><a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载</a>${alt?`<a class="dlx-alt" href="${alt}" target="_blank" rel="noopener">备用直链</a>`:''}</span></div>`;
   return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载压缩包。', 'DOWNLOAD')
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
-  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]+' · 压缩包')).join('')}</div>
+  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]+' · 压缩包', '', t[3])).join('')}</div>
 
   <div class="block-title">捏脸专区 <small>FACE PRESETS</small></div>
-  <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], 'RAR · 捏脸数据', f[0][0])).join('')}</div>
+  <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], 'RAR · 捏脸数据', f[0][0], f[2])).join('')}</div>
   <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`;
 }
 
