@@ -590,6 +590,15 @@ footer li a:hover{color:var(--seal)}
 .qr-tip{margin:10px 2px 1px;font-family:var(--serif);font-size:12.5px;color:var(--ink2);line-height:1.75;letter-spacing:.03em}
 .qr-x{position:absolute;top:-13px;right:-13px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 5px 14px -7px rgba(0,0,0,.55);padding:0}
 .qr-x:hover{color:var(--seal)}
+.grp-box{width:min(322px,86vw);padding:26px 26px 20px}
+.grp-ava{display:block;width:66px;height:66px;margin:0 auto 13px;border-radius:9px;border:1px solid var(--line);object-fit:cover;background:var(--paper2)}
+.grp-name{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink);margin:0;letter-spacing:.02em}
+.grp-no{font-family:var(--mono);font-size:10.5px;color:var(--ink3);letter-spacing:.06em;margin:7px 0 0}
+.grp-btn{display:block;margin:18px 0 0;background:var(--seal);color:#fff;padding:12px 0;font-family:var(--sans);font-size:13.5px;letter-spacing:.06em;text-decoration:none;transition:.16s}
+.grp-btn:hover{filter:brightness(1.09)}
+.grp-copy{background:none;border:0;padding:0;margin:12px 0 0;font-family:inherit;font-size:11px;color:var(--ink3);letter-spacing:.04em;cursor:pointer}
+.grp-copy:hover{color:var(--seal)}
+.grp-note{font-size:10.5px;color:var(--ink3);line-height:1.7;margin:9px 0 0}
 .fab-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-1px)}
 .fab-btn.up{font-size:17px;opacity:0;pointer-events:none;transform:translateY(6px) scale(.94)}
 .fab-btn.up.show{opacity:1;pointer-events:auto;transform:none}
@@ -889,6 +898,18 @@ footer li a:hover{color:var(--seal)}
     <button class="qr-x" type="button" id="qrClose" aria-label="关闭">×</button>
     <img class="qr-img" src="assets/wechat-qr.jpg" alt="微信二维码">
     <p class="qr-tip">游戏疑问 · 交流群 · 内容投稿<br>扫描上方二维码加好友</p>
+  </div>
+</div>
+
+<div class="qr-modal" id="grpModal" role="dialog" aria-modal="true" aria-label="加入QQ群">
+  <div class="qr-box grp-box">
+    <button class="qr-x" type="button" id="grpClose" aria-label="关闭">×</button>
+    <img class="grp-ava" src="https://p.qlogo.cn/gh/43979815/43979815/640/" alt="怀旧在剑灵 群头像" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+    <h3 class="grp-name">怀旧在剑灵</h3>
+    <p class="grp-no">群号 43979815</p>
+    <a class="grp-btn" href="https://qun.qq.com/universal-share/share?ac=1&amp;authKey=DakQCTUAzuDgFkRC%2FFsNsumr0YU1%2B4rO%2F8VnuNxgqbaekVu3CamjMv6LzZPtTlML&amp;busi_data=eyJncm91cENvZGUiOiI0Mzk3OTgxNSIsInRva2VuIjoiUjF3Qk82ZjA0bVBNWmZZY1FLRUgrU01ha3VxTEplODVpd0NaT0JvWnN5TkU1WGJzUTBBSW01L29qbmNUTnBuQSIsInVpbiI6IjQwNjc4NzUxMCJ9&amp;data=i8YdSwKGKTENVt7rGr9j3BcaTeyb4LcSGqFWPQLHsma_7Mp5_aRGFJniPMTMDAvuf8dOY8_tgY62lUury7AHkQ&amp;svctype=4&amp;tempid=h5_group_info" target="_blank" rel="noopener">点击加入群聊</a>
+    <button class="grp-copy" type="button" id="grpCopy">复制群号</button>
+    <p class="grp-note">手机点击会直接打开 QQ 加群页；电脑上需在 QQ 客户端内打开。若链接失效，用群号在 QQ 里搜索即可。</p>
   </div>
 </div>
 
@@ -2141,27 +2162,31 @@ function toast(msg){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on'))close();});
 })();
 
-/* Q群：手机唤起 QQ 群卡片，桌面复制群号 */
+/* Q群：加群卡片弹窗 */
 const QQ_GROUP = '43979815';
-document.addEventListener('click', e=>{
-  const q = e.target.closest('[data-qq]');
-  if(!q) return;
-  e.preventDefault();
-  const mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);
-  if(mobile){
-    toast('正在唤起 QQ · 群号 ' + QQ_GROUP);
-    location.href = 'mqqapi://card/show_pslcard?src_type=internal&version=1&uin=' + QQ_GROUP + '&card_type=group&source=qrcode';
-    return;
-  }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(QQ_GROUP).then(
-      ()=> toast('Q群 ' + QQ_GROUP + ' 已复制，在 QQ 中粘贴搜索即可'),
-      ()=> toast('Q群：' + QQ_GROUP)
-    );
-  } else {
-    toast('Q群：' + QQ_GROUP);
-  }
-});
+(function(){
+  const m = document.getElementById('grpModal');
+  if(!m) return;
+  const open = () => { m.classList.add('on'); document.body.style.overflow = 'hidden'; };
+  const close = () => { m.classList.remove('on'); document.body.style.overflow = ''; };
+  const x = document.getElementById('grpClose');
+  if(x) x.addEventListener('click', close);
+  m.addEventListener('click', e=>{ if(e.target===m) close(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && m.classList.contains('on')) close(); });
+  document.addEventListener('click', e=>{
+    const q = e.target.closest('[data-qq]');
+    if(!q) return;
+    e.preventDefault(); open();
+  });
+  const c = document.getElementById('grpCopy');
+  if(c) c.addEventListener('click', ()=>{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(QQ_GROUP).then(
+        ()=> toast('群号 ' + QQ_GROUP + ' 已复制，去 QQ 搜索加入'),
+        ()=> toast('群号：' + QQ_GROUP));
+    } else toast('群号：' + QQ_GROUP);
+  });
+})();
 
 /* 首页「今日BOSS」卡片 */
 document.addEventListener('click', e=>{
