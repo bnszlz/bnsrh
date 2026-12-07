@@ -1375,7 +1375,7 @@ function growPage(ekey){
       <thead><tr><th>强化</th>${g.versions.map((v,j)=>`<th class="num${VCLS(j)}">${esc(v)}</th>`).join('')}<th class="gap">金币/优惠</th><th>强化石</th></tr></thead>
       <tbody>${body.join('')}</tbody>
     </table></div>`
-  + `<p class="tbl-note">「—」表示该版本在该强化等级无数据（原表未列出）。强化石颜色（绿 / 蓝 / 紫 / 橙）对应不同档位材料；金币栏「10/9」形式为「普通 / 优惠」两种价格。</p>`
+  + `<p class="tbl-note">「—」表示该版本在该强化等级不可强化。强化石颜色（绿 / 蓝 / 紫 / 橙）对应不同档位材料；金币栏「10/9」形式为「普通 / 优惠」两种价格。</p>`
   + `<p class="tbl-note tbl-credit">数据支持：李浅浅</p>`;
 }
 
