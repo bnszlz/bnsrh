@@ -370,12 +370,7 @@ main#app{display:block}
 
 .tbl tr.sum td{background:var(--paper2);font-weight:600}
 @media (min-width:821px){
-.route .tbl{table-layout:fixed}
-.route .tbl th:nth-child(1){width:25%}
-.route .tbl th:nth-child(2){width:14%}
-.route .tbl th:nth-child(3){width:14%}
-.route .tbl th:nth-child(4){width:18%}
-.route .tbl th:nth-child(5){width:29%}
+.tbl.cols{table-layout:fixed}
 }
 
 /* 升星计算 */
@@ -1332,8 +1327,9 @@ function table(head, rows, opts){
     const btn = opts.cmp && i > 0 ? '<button class="cmp-col" type="button">对比</button>' : '';
     return `<th${c?` class="${c}"`:''}>${esc(h)}${btn}</th>`;
   };
-  return `<div class="tbl-wrap${opts.fit?' fit':''}"><table class="tbl${opts.cmp?' has-cmp':''}">
-    <thead><tr>${head.map((h,i)=>th(h,i)).join('')}</tr></thead>
+  const cg = opts.cols ? `<colgroup>${opts.cols.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>` : '';
+  return `<div class="tbl-wrap${opts.fit?' fit':''}"><table class="tbl${opts.cols?' cols':''}${opts.cmp?' has-cmp':''}">
+    ${cg}<thead><tr>${head.map((h,i)=>th(h,i)).join('')}</tr></thead>
     <tbody>${rows.map((r,ri)=>{
       const sum = opts.sumLast && ri === rows.length-1 ? ' class="sum"' : '';
       return `<tr${sum}>${r.map((c,i)=>`<td${cls(i)}>${esc(tidy(c))}</td>`).join('')}</tr>`;
@@ -1494,7 +1490,7 @@ function taskPage(key){
     return head
     + D.taskDaily.map(g=>`
         <div class="block-title">${esc(g.title)} <small>${g.rows.length} 项</small></div>
-        ${table(g.header, g.rows)}`).join('')
+        ${table(g.header, g.rows, {cols:[26,13,16,18,27]})}`).join('')
     + `<p class="tbl-note">疲劳与经验以账号当前状态为准；标注「不可挂机」的任务需手动完成。</p>`;
   }
   if(key === 'hidden'){
@@ -1509,7 +1505,7 @@ function taskPage(key){
         const t = r.total || [];
         return `<div class="route">
           <header><h3>${esc(r.title)}</h3><span class="k">ROUTE 0${i+1} · ${r.rows.length} 项</span></header>
-          <div class="body">${table(r.header, r.rows.concat([['收益合计', t[0]||'—', t[1]||'—', t[2]||'—', t[3]||'—']]), {sumLast:true})}</div>
+          <div class="body">${table(r.header, r.rows.concat([['收益合计', t[0]||'—', t[1]||'—', t[2]||'—', t[3]||'—']]), {sumLast:true, cols:[25,14,14,18,29]})}</div>
         </div>`;
       }).join('')}</div>`
     + `<p class="tbl-note">「最高消耗疲劳」为该任务的上限值，实际消耗按进图状态浮动；合计未计入任务道具、每日挑战与传送收益。</p>`;
@@ -1520,7 +1516,7 @@ function taskPage(key){
         const rows = s.rows.map(r=>[r[0], r[1], r[2], r[3], r[4]||'—']);
         if(s.total) rows.push(['合计', '—', s.total[0]||'—', s.total[1]||'—', '—']);
         return `<div class="block-title">${esc(s.title)} <small>${s.rows.length} 章</small></div>`
-          + `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>章节</th><th>章节名称</th><th class="num">经验</th><th class="num">金币</th><th>获得物品</th></tr></thead>
+          + `<div class="tbl-wrap"><table class="tbl cols"><colgroup><col style="width:8%"><col style="width:32%"><col style="width:18%"><col style="width:12%"><col style="width:30%"></colgroup><thead><tr><th>章节</th><th>章节名称</th><th class="num">经验</th><th class="num">金币</th><th>获得物品</th></tr></thead>
              <tbody>${rows.map((r,k)=>`<tr class="${r[0]==='合计'?'sum':''}"><td class="lv">${esc(r[0])}</td><td>${esc(tidy(r[1]))}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td>${esc(tidy(r[4]))}</td></tr>`).join('')}</tbody></table></div>`;
       }).join('')
     + `<p class="tbl-note">经验与金币为单次通关收益；「获得物品」仅列出原站标注的关键道具，未列出的章节为纯经验金币。</p>`;
