@@ -789,9 +789,9 @@ footer li a:hover{color:var(--seal)}
 .mb-form button:disabled{opacity:.55;cursor:default}
 .mb-list{border-top:1px solid var(--line)}
 .mb-item{display:grid;grid-template-columns:1fr auto;gap:5px 18px;padding:17px 2px;border-bottom:1px solid var(--line)}
-.mb-item h4{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink);margin:0}
-.mb-item time{font-size:11.5px;color:var(--ink3);letter-spacing:.05em}
-.mb-item p{grid-column:1/-1;font-size:13.5px;color:var(--ink2);line-height:1.8;margin:0;word-break:break-word;white-space:pre-wrap}
+.mb-item h4{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink);margin:0;letter-spacing:.01em}
+.mb-item time{font-size:12px;color:var(--ink3);letter-spacing:.04em}
+.mb-item p{grid-column:1/-1;font-size:15px;color:#2b2922;line-height:1.85;margin:0;word-break:break-word;white-space:pre-wrap}
 .mb-empty{padding:34px 0;text-align:center;font-size:13px;color:var(--ink3)}
 .mb-meta{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:18px;justify-self:end}
 .mb-re-btn{background:none;border:0;padding:0;font:inherit;font-size:11.5px;color:var(--ink3);cursor:pointer;letter-spacing:.04em}
@@ -800,9 +800,9 @@ footer li a:hover{color:var(--seal)}
 .mb-del-btn:hover{color:var(--seal)}
 .mb-reps{grid-column:1/-1;margin:4px 0 0;padding:2px 0 2px 14px;border-left:1px solid var(--line2)}
 .mb-reply{padding:6px 0}
-.mb-reply .rn{font-size:12.5px;color:var(--ink);font-weight:600}
+.mb-reply .rn{font-size:13.5px;color:var(--ink);font-weight:700}
 .mb-reply .rt{font-size:11px;color:var(--ink3);margin-left:8px}
-.mb-reply p{margin:2px 0 0;font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.mb-reply p{margin:3px 0 0;font-size:14px;color:#2b2922;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 .mb-badge{display:inline-block;margin-left:6px;padding:0 5px;font-style:normal;font-size:10px;line-height:15px;color:#fff;background:var(--seal);letter-spacing:.06em;vertical-align:1px}
 .mb-rf{grid-column:1/-1;display:grid;grid-template-columns:1fr auto auto;grid-template-rows:auto;gap:1px;margin-top:9px;background:var(--line);border:1px solid var(--line)}
 .mb-rf[hidden]{display:none}
@@ -1768,18 +1768,18 @@ function albumPage(){
 
 /* ================= 下载专区 ================= */
 const DL_TOOLS = [
-  ['小助手下载', 'https://qu.ax/x/XRVSB.rar', 'RAR', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/helper.rar'],
-  ['kk剑灵卡刀宏 v19.5', 'https://qu.ax/x/098f1.zip', 'ZIP', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/kk-macro-v19.5.zip'],
-  ['12月取色宏', 'https://qu.ax/x/sfERp.zip', 'ZIP', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/macro-2026-12.zip']
+  ['小助手下载', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/helper.rar', 'RAR', 'https://qu.ax/x/XRVSB.rar'],
+  ['kk剑灵卡刀宏 v19.5', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/kk-macro-v19.5.zip', 'ZIP', 'https://qu.ax/x/098f1.zip'],
+  ['12月取色宏', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/macro-2026-12.zip', 'ZIP', 'https://qu.ax/x/sfERp.zip']
 ];
 const DL_FACES = [
-  ['灵族男', 'https://qu.ax/x/6GO6B.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ling-male.rar'],
-  ['灵族女', 'https://qu.ax/x/HSXy6.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ling-female.rar'],
-  ['人族男', 'https://qu.ax/x/MFY2j.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ren-male.rar'],
-  ['人族女', 'https://qu.ax/x/Tyo2k.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ren-female.rar'],
-  ['龙族男', 'https://qu.ax/x/Db1R4.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-long-male.rar'],
-  ['龙族女', 'https://qu.ax/x/QR4jl.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-long-female.rar'],
-  ['天族女', 'https://qu.ax/x/98jro.rar', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-tian-female.rar']
+  ['灵族男', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ling-male.rar', 'https://qu.ax/x/6GO6B.rar'],
+  ['灵族女', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ling-female.rar', 'https://qu.ax/x/HSXy6.rar'],
+  ['人族男', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ren-male.rar', 'https://qu.ax/x/MFY2j.rar'],
+  ['人族女', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-ren-female.rar', 'https://qu.ax/x/Tyo2k.rar'],
+  ['龙族男', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-long-male.rar', 'https://qu.ax/x/Db1R4.rar'],
+  ['龙族女', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-long-female.rar', 'https://qu.ax/x/QR4jl.rar'],
+  ['天族女', 'https://github.com/bnszlz/bnsrh/releases/download/dl-v1/face-tian-female.rar', 'https://qu.ax/x/98jro.rar']
 ];
 function downloadPage(){
   const item = (name, url, meta, badge, alt) => `<div class="dlx">
