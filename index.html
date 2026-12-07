@@ -496,7 +496,10 @@ main#app{display:block}
 .dlx b{display:block;font-family:var(--serif);font-size:16.5px;font-weight:600;line-height:1.35}
 .dlx-grid.faces .dlx b{font-size:17.5px}
 .dlx em{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink3);letter-spacing:.06em;margin-top:5px}
-.dlx-act{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
+.dlx-note{display:block;font-family:var(--mono);font-size:10.5px;color:var(--ink3);letter-spacing:.05em;margin-top:5px}
+.dlx-note a{color:var(--seal);text-decoration:none;border-bottom:1px solid rgba(164,52,42,.3);transition:.16s}
+.dlx-note a:hover{color:var(--seal-l);border-bottom-color:var(--seal-l)}
+.dlx-act{display:flex;flex-direction:row;align-items:center;gap:8px;flex:0 0 auto}
 .dlx-i{font-family:var(--sans);font-size:11.5px;color:var(--seal);border:1px solid rgba(164,52,42,.3);padding:3px 10px;border-radius:2px;white-space:nowrap;transition:.16s}
 .dlx-i:hover{background:var(--seal);color:var(--paper);border-color:var(--seal)}
 .dlx-alt{font-size:10px;color:var(--ink3);letter-spacing:.03em;text-decoration:none;transition:.16s}
@@ -1792,31 +1795,32 @@ function albumPage(){
 }
 
 /* ================= 下载专区 ================= */
+const DL_SITE_NOTE = '小助手官网 <a href="http://www.bnszs.com" target="_blank" rel="noopener">www.bnszs.com</a>';
 const DL_TOOLS = [
-  ['剑灵小助手', 'http://www.bnszs.com?up=latest'],
-  ['kk剑灵卡刀宏 v19.5', 'https://bnszlz.xyz/dl/kk-macro-v19.5.zip'],
-  ['12月取色宏', 'https://bnszlz.xyz/dl/macro-2026-12.zip']
+  ['剑灵小助手', 'http://www.bnszs.com?up=latest', '', '', DL_SITE_NOTE],
+  ['kk剑灵卡刀宏 v19.5', 'https://bnszlz.xyz/dl/kk-macro-v19.5.zip', 'https://qu.ax/x/098f1.zip'],
+  ['12月取色宏', 'https://bnszlz.xyz/dl/macro-2026-12.zip', 'https://qu.ax/x/sfERp.zip']
 ];
 const DL_FACES = [
-  ['灵族男', 'https://bnszlz.xyz/dl/face-ling-male.rar'],
-  ['灵族女', 'https://bnszlz.xyz/dl/face-ling-female.rar'],
-  ['人族男', 'https://bnszlz.xyz/dl/face-ren-male.rar'],
-  ['人族女', 'https://bnszlz.xyz/dl/face-ren-female.rar'],
-  ['龙族男', 'https://bnszlz.xyz/dl/face-long-male.rar'],
-  ['龙族女', 'https://bnszlz.xyz/dl/face-long-female.rar'],
-  ['天族女', 'https://bnszlz.xyz/dl/face-tian-female.rar']
+  ['灵族男', 'https://bnszlz.xyz/dl/face-ling-male.rar', 'https://qu.ax/x/6GO6B.rar'],
+  ['灵族女', 'https://bnszlz.xyz/dl/face-ling-female.rar', 'https://qu.ax/x/HSXy6.rar'],
+  ['人族男', 'https://bnszlz.xyz/dl/face-ren-male.rar', 'https://qu.ax/x/MFY2j.rar'],
+  ['人族女', 'https://bnszlz.xyz/dl/face-ren-female.rar', 'https://qu.ax/x/Tyo2k.rar'],
+  ['龙族男', 'https://bnszlz.xyz/dl/face-long-male.rar', 'https://qu.ax/x/Db1R4.rar'],
+  ['龙族女', 'https://bnszlz.xyz/dl/face-long-female.rar', 'https://qu.ax/x/QR4jl.rar'],
+  ['天族女', 'https://bnszlz.xyz/dl/face-tian-female.rar', 'https://qu.ax/x/98jro.rar']
 ];
 function downloadPage(){
-  const item = (name, url, badge) => `<div class="dlx">
+  const item = (name, url, alt, badge, note) => `<div class="dlx">
     ${badge?`<span class="dlx-badge">${esc(badge)}</span>`:''}
-    <span class="dlx-t"><b>${esc(name)}</b></span>
-    <span class="dlx-act"><a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载</a></span></div>`;
+    <span class="dlx-t"><b>${esc(name)}</b>${note?`<span class="dlx-note">${note}</span>`:''}</span>
+    <span class="dlx-act"><a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载1</a>${alt?`<a class="dlx-i" href="${alt}" target="_blank" rel="noopener">下载2</a>`:''}</span></div>`;
   return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载压缩包。', 'DOWNLOAD')
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
-  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], '')).join('')}</div>
+  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]||'', t[3]||'', t[4]||'')).join('')}</div>
 
   <div class="block-title">捏脸专区 <small>FACE PRESETS</small></div>
-  <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], f[0][0])).join('')}</div>
+  <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], f[2], f[0][0])).join('')}</div>
   <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`;
 }
 
