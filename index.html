@@ -787,7 +787,7 @@ footer li a:hover{color:var(--seal)}
 .mb-item time{font-size:11.5px;color:var(--ink3);letter-spacing:.05em}
 .mb-item p{grid-column:1/-1;font-size:13.5px;color:var(--ink2);line-height:1.8;margin:0;word-break:break-word;white-space:pre-wrap}
 .mb-empty{padding:34px 0;text-align:center;font-size:13px;color:var(--ink3)}
-.mb-tools{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:1px}
+.mb-meta{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:18px;justify-self:end}
 .mb-re-btn{background:none;border:0;padding:0;font:inherit;font-size:11.5px;color:var(--ink3);cursor:pointer;letter-spacing:.04em}
 .mb-re-btn:hover{color:var(--seal)}
 .mb-reps{grid-column:1/-1;margin:4px 0 0;padding:2px 0 2px 14px;border-left:1px solid var(--line2)}
@@ -796,13 +796,13 @@ footer li a:hover{color:var(--seal)}
 .mb-reply .rt{font-size:11px;color:var(--ink3);margin-left:8px}
 .mb-reply p{margin:2px 0 0;font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .mb-badge{display:inline-block;margin-left:6px;padding:0 5px;font-style:normal;font-size:10px;line-height:15px;color:#fff;background:var(--seal);letter-spacing:.06em;vertical-align:1px}
-.mb-rf{grid-column:1/-1;display:grid;grid-template-columns:120px 1fr 96px;grid-template-rows:auto;gap:1px;margin-top:9px;background:var(--line);border:1px solid var(--line)}
+.mb-rf{grid-column:1/-1;display:grid;grid-template-columns:1fr auto auto;grid-template-rows:auto;gap:1px;margin-top:9px;background:var(--line);border:1px solid var(--line)}
 .mb-rf[hidden]{display:none}
 .mb-rf input.rf-name,.mb-rf input.rf-text{border:0;outline:0;font:inherit;font-size:13px;padding:9px 11px;background:var(--card);color:var(--ink)}
-.mb-rf .rf-own{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3);padding:0 8px;background:var(--card);grid-column:2;grid-row:2}
-.mb-rf button{border:0;background:var(--paper2);color:var(--seal);font:inherit;font-size:12.5px;cursor:pointer;grid-column:3;grid-row:1/span 2}
-.mb-rf input.rf-name{grid-column:1/span 2;grid-row:1}
-.mb-rf input.rf-text{grid-column:1/span 2;grid-row:2}
+.mb-rf .rf-own{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3);padding:0 12px;background:var(--card);grid-column:2;grid-row:2;white-space:nowrap}
+.mb-rf button{border:0;background:var(--paper2);color:var(--seal);font:inherit;font-size:12.5px;cursor:pointer;grid-column:3;grid-row:2;min-width:86px}
+.mb-rf input.rf-name{grid-column:1/-1;grid-row:1}
+.mb-rf input.rf-text{grid-column:1;grid-row:2}
 .q-box{margin:0 0 14px}
 .q-in{width:100%;box-sizing:border-box;padding:15px 17px;border:1px solid var(--line2);background:var(--card);
   font:inherit;font-size:15px;color:var(--ink);outline:0;letter-spacing:.01em}
@@ -834,6 +834,7 @@ footer li a:hover{color:var(--seal)}
   .mb-rf input.rf-text{grid-column:1/span 2;grid-row:2}
   .mb-rf .rf-own{grid-column:1;grid-row:3;padding:8px 11px}
   .mb-rf button{grid-column:2;grid-row:3;padding:9px}
+  .mb-meta{padding-right:46px}
 }
 </style>
 </head>
@@ -1030,9 +1031,9 @@ function gbItemHtml(top, reps){
     + '<span class="rt">'+esc(gbShort(r.created_at))+'</span><p>'+esc(r.content)+'</p></div>').join('')+'</div>' : '';
   return '<div class="mb-item" data-id="'+top.id+'">'
     + '<h4>'+esc(top.name||'匿名玩家')+badge+'</h4>'
-    + '<time>'+esc(gbTime(top.created_at))+'</time>'
+    + '<div class="mb-meta"><time>'+esc(gbTime(top.created_at))+'</time>'
+    + '<button type="button" class="mb-re-btn" data-id="'+top.id+'">回复'+(reps.length?' · '+reps.length:'')+'</button></div>'
     + '<p>'+esc(top.content)+'</p>'
-    + '<div class="mb-tools"><button type="button" class="mb-re-btn" data-id="'+top.id+'">回复'+(reps.length?' · '+reps.length:'')+'</button></div>'
     + repHtml
     + '<form class="mb-rf" data-parent="'+top.id+'" hidden>'
     +   '<input class="rf-name" maxlength="12" placeholder="昵称（可留空）" autocomplete="off">'
@@ -1724,7 +1725,7 @@ function downloadPage(){
 /* ================= 留言板 ================= */
 function msgPage(){
   return `<div class="page-head"><div><h1>留言板</h1></div></div>
-  <p class="mb-intro">数据纠错、找队友、问问题都可以留在这里；点每条留言右下角的「回复」可以在下面接话，站长回复会带上红色标记。首页顶部只滚动显示最近 10 条主留言。</p>
+  <p class="mb-intro">数据纠错、找队友、问问题都可以留在这里；点每条留言右侧的「回复」可以在下面接话，站长回复会带上红色标记。首页顶部只滚动显示最近 10 条主留言。</p>
   <form class="mb-form" id="mbForm" autocomplete="off">
     <input class="f-name" maxlength="12" placeholder="昵称（可留空）">
     <textarea class="f-text" maxlength="200" placeholder="想说点什么…（200 字以内）"></textarea>
