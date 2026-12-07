@@ -482,11 +482,11 @@ main#app{display:block}
 .slot span.d{display:block;font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:2px}
 
 .dlx-grid{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:34px}
-.dlx{flex:1 1 calc(25% - 1px);min-width:0;background:var(--card);padding:21px 24px;display:flex;align-items:center;gap:15px;transition:.16s}
+.dlx{flex:1 1 calc(25% - 1px);min-width:0;min-height:74px;background:var(--card);padding:21px 24px;display:flex;align-items:center;gap:15px;transition:.16s}
 .dlx-grid.tools .dlx{flex-basis:calc(33.333% - 1px)}
 .dlx-grid.faces .dlx{flex-basis:calc(50% - 1px);padding:23px 26px}
-.dlx-grid.faces .dlx:last-child{justify-content:center}
-.dlx-grid.faces .dlx:last-child .dlx-t{flex:0 0 auto;margin-right:16px}
+.dlx-grid.faces .dlx:last-child{flex:0 1 calc(50% - 1px)}
+.dlx-grid.faces::after{content:"";flex:0 1 calc(50% - 1px);background:var(--card)}
 .dlx-badge{
   flex:none;width:42px;height:42px;display:grid;place-items:center;
   border:1px solid rgba(164,52,42,.28);border-radius:2px;background:#fbf7ee;
@@ -690,10 +690,10 @@ footer li a:hover{color:var(--seal)}
   .slot b{font-size:16px}
   .dlx-grid.tools .dlx{flex-basis:100%}
   .dlx-grid.faces .dlx{flex-basis:100%;padding:16px 18px}
+  .dlx-grid.faces::after{display:none}
+  .dlx-grid.faces .dlx:last-child{flex:0 0 100%}
   .dlx{flex-basis:100%;padding:15px 16px;gap:12px}
   .dlx-badge{width:36px;height:36px;font-size:16px}
-  .dlx-grid.faces .dlx:last-child{justify-content:flex-start}
-  .dlx-grid.faces .dlx:last-child .dlx-t{flex:1 1 auto;margin-right:0}
   .dlx b{font-size:14.5px}
   .dlx em{font-size:9.5px}
   .crumb{padding-top:18px;font-size:11.5px}
@@ -1793,30 +1793,30 @@ function albumPage(){
 
 /* ================= 下载专区 ================= */
 const DL_TOOLS = [
-  ['小助手下载', 'https://bnszlz.xyz/dl/helper.rar', 'RAR', 'https://qu.ax/x/XRVSB.rar'],
-  ['kk剑灵卡刀宏 v19.5', 'https://bnszlz.xyz/dl/kk-macro-v19.5.zip', 'ZIP', 'https://qu.ax/x/098f1.zip'],
-  ['12月取色宏', 'https://bnszlz.xyz/dl/macro-2026-12.zip', 'ZIP', 'https://qu.ax/x/sfERp.zip']
+  ['剑灵小助手', 'http://www.bnszs.com?up=latest'],
+  ['kk剑灵卡刀宏 v19.5', 'https://bnszlz.xyz/dl/kk-macro-v19.5.zip'],
+  ['12月取色宏', 'https://bnszlz.xyz/dl/macro-2026-12.zip']
 ];
 const DL_FACES = [
-  ['灵族男', 'https://bnszlz.xyz/dl/face-ling-male.rar', 'https://qu.ax/x/6GO6B.rar'],
-  ['灵族女', 'https://bnszlz.xyz/dl/face-ling-female.rar', 'https://qu.ax/x/HSXy6.rar'],
-  ['人族男', 'https://bnszlz.xyz/dl/face-ren-male.rar', 'https://qu.ax/x/MFY2j.rar'],
-  ['人族女', 'https://bnszlz.xyz/dl/face-ren-female.rar', 'https://qu.ax/x/Tyo2k.rar'],
-  ['龙族男', 'https://bnszlz.xyz/dl/face-long-male.rar', 'https://qu.ax/x/Db1R4.rar'],
-  ['龙族女', 'https://bnszlz.xyz/dl/face-long-female.rar', 'https://qu.ax/x/QR4jl.rar'],
-  ['天族女', 'https://bnszlz.xyz/dl/face-tian-female.rar', 'https://qu.ax/x/98jro.rar']
+  ['灵族男', 'https://bnszlz.xyz/dl/face-ling-male.rar'],
+  ['灵族女', 'https://bnszlz.xyz/dl/face-ling-female.rar'],
+  ['人族男', 'https://bnszlz.xyz/dl/face-ren-male.rar'],
+  ['人族女', 'https://bnszlz.xyz/dl/face-ren-female.rar'],
+  ['龙族男', 'https://bnszlz.xyz/dl/face-long-male.rar'],
+  ['龙族女', 'https://bnszlz.xyz/dl/face-long-female.rar'],
+  ['天族女', 'https://bnszlz.xyz/dl/face-tian-female.rar']
 ];
 function downloadPage(){
-  const item = (name, url, meta, badge, alt) => `<div class="dlx">
+  const item = (name, url, badge) => `<div class="dlx">
     ${badge?`<span class="dlx-badge">${esc(badge)}</span>`:''}
-    <span class="dlx-t"><b>${esc(name)}</b><em>${meta}</em></span>
-    <span class="dlx-act"><a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载</a>${alt?`<a class="dlx-alt" href="${alt}" target="_blank" rel="noopener">备用直链</a>`:''}</span></div>`;
+    <span class="dlx-t"><b>${esc(name)}</b></span>
+    <span class="dlx-act"><a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载</a></span></div>`;
   return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载压缩包。', 'DOWNLOAD')
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
-  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]+' · 压缩包', '', t[3])).join('')}</div>
+  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], '')).join('')}</div>
 
   <div class="block-title">捏脸专区 <small>FACE PRESETS</small></div>
-  <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], 'RAR · 捏脸数据', f[0][0], f[2])).join('')}</div>
+  <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], f[0][0])).join('')}</div>
   <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`;
 }
 
