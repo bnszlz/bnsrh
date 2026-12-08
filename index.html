@@ -427,12 +427,13 @@ main#app{display:block}
 .zc-item b.x{color:#7b5aa6}
 
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{
+.tabs button,.tabs a{
+  display:inline-block;text-decoration:none;
   font-family:var(--sans);font-size:12.5px;padding:6px 14px;background:var(--card);
   border:1px solid var(--line);border-radius:2px;color:var(--ink2);cursor:pointer;transition:.16s;letter-spacing:.02em;
 }
-.tabs button:hover{border-color:var(--line2);color:var(--ink)}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tabs button:hover,.tabs a:hover{border-color:var(--line2);color:var(--ink)}
+.tabs button[aria-selected="true"],.tabs a[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:12.5px;padding:5px 12px;border:1px solid var(--line2);border-radius:2px;color:var(--ink2);background:var(--card);line-height:1.5}
@@ -1216,7 +1217,8 @@ D.classes.forEach(c => c.specs.forEach(s => PAGES_SEQ.push({
 D.growth.forEach(g => PAGES_SEQ.push({id:'grow:'+g.key, href:'#/grow/'+g.key, label:'装备成长 · '+g.name, group:'资料库'}));
 DATAPAGES.forEach(p => PAGES_SEQ.push({id:'data:'+p.key, href:'#/data/'+p.key, label:p.name, group:'资料库'}));
 TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, label:'任务 · '+p.name, group:'任务中心'}));
-PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配', group:'图画册'});
+PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', group:'图画册'});
+PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
 D.achievements.forEach((a,i) => PAGES_SEQ.push({id:'ach:'+i, href:'#/ach/'+i, label:'成就 · '+a.region, group:'成就图鉴'}));
 D.explore.forEach((e,i) => PAGES_SEQ.push({id:'explore:'+i, href:'#/explore/'+i, label:'探险 · '+e.region, group:'探险搜集'}));
 
@@ -1789,13 +1791,29 @@ function emptyPage(title, msg){
 }
 
 /* ================= 图画册搭配 ================= */
+const ALBUM_TABS = `<div class="tabs" style="margin-bottom:16px">
+  <a href="#/album" aria-selected="true">图画册搭配计算器</a>
+  <a href="#/album-rule">图画册合成基本规则</a>
+</div>`;
+const ALBUM_TABS_RULE = `<div class="tabs" style="margin-bottom:16px">
+  <a href="#/album">图画册搭配计算器</a>
+  <a href="#/album-rule" aria-selected="true">图画册合成基本规则</a>
+</div>`;
 function albumPage(){
   return pageHead('资料库 / 图画册搭配', '图画册搭配',
     '勾选已有卡牌，在点数上限内自动求出伤害最高的组合；也可手动录入卡牌、导入导出方案。',
     'CARD DECK')
+  + ALBUM_TABS
   + `<div class="album-wrap">
       <iframe id="albumFrame" class="album-frame" src="assets/album.html?v=7" title="图画册搭配计算器" loading="lazy" scrolling="no"></iframe>
     </div>`;
+}
+function albumRulePage(){
+  return pageHead('资料库 / 图画册搭配', '图画册合成基本规则',
+    '图画册合成的基础规则：材料来源、单个与整套的合成顺序、点数上限与重置规则。',
+    'CARD RULES')
+  + ALBUM_TABS_RULE
+  + `<div class="empty">本节内容整理中，稍后补充。</div>`;
 }
 
 /* ================= 下载专区 ================= */
@@ -1943,6 +1961,7 @@ function parseRoute(){
   if(p[0]==='ach') return {id:'ach:'+p[1], kind:'ach', args:[p[1]]};
   if(p[0]==='explore') return {id:'explore:'+p[1], kind:'explore', args:[p[1]]};
   if(p[0]==='album') return {id:'album', kind:'album', args:[]};
+  if(p[0]==='album-rule') return {id:'albumrule', kind:'albumrule', args:[]};
   if(p[0]==='download') return {id:'download', kind:'download', args:[]};
   if(p[0]==='msg') return {id:'msg', kind:'msg', args:[]};
   if(p[0]==='q') return {id:'q', kind:'q', args:p.slice(1)};
@@ -1960,6 +1979,7 @@ function render(){
   else if(r.kind==='ach') inner = achPage(+r.args[0]||0);
   else if(r.kind==='explore') inner = explorePage(+r.args[0]||0);
   else if(r.kind==='album') inner = albumPage();
+  else if(r.kind==='albumrule') inner = albumRulePage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='msg') inner = msgPage();
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
