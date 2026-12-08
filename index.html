@@ -110,13 +110,13 @@ ul{margin:0;padding:0;list-style:none}
 .side-nav a.on{color:var(--seal);font-weight:600;border-left-color:var(--seal)}
 
 .switch{
-  display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 16px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;
   margin:0 0 24px;padding:0 0 13px;border-bottom:1px solid var(--line);font-size:13px;
 }
 .switch .k{flex-shrink:0;font-size:10.5px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase;margin-right:4px}
-.switch a{color:var(--ink2);border-bottom:1px solid transparent;padding-bottom:1px;transition:.16s;white-space:nowrap;flex-shrink:0}
-.switch a:hover{color:var(--seal)}
-.switch a.on{color:var(--seal);font-weight:600;border-bottom-color:var(--seal)}
+.switch a{color:var(--seal);background:var(--card);border:1px solid var(--seal);border-radius:5px;padding:5px 12px;line-height:1.45;text-decoration:none;transition:.16s;white-space:nowrap;flex-shrink:0}
+.switch a:hover{color:#fff;background:var(--seal);border-color:var(--seal)}
+.switch a.on{color:#fff;background:var(--seal);border-color:var(--seal);font-weight:600}
 
 .sgroup{margin-bottom:16px}
 .sgroup>h4{
@@ -434,11 +434,11 @@ main#app{display:block}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button,.tabs a{
   display:inline-block;text-decoration:none;
-  font-family:var(--sans);font-size:12.5px;padding:6px 14px;background:var(--seal);
-  border:1px solid var(--seal);border-radius:5px;color:#fff;cursor:pointer;transition:.16s;letter-spacing:.02em;
+  font-family:var(--sans);font-size:12.5px;padding:6px 14px;background:var(--card);
+  border:1px solid var(--seal);border-radius:5px;color:var(--seal);cursor:pointer;transition:.16s;letter-spacing:.02em;
 }
-.tabs button:hover,.tabs a:hover{background:var(--seal-l);border-color:var(--seal-l)}
-.tabs button[aria-selected="true"],.tabs a[aria-selected="true"]{background:#8a2a22;border-color:#8a2a22;color:#fff}
+.tabs button:hover,.tabs a:hover{background:var(--seal);border-color:var(--seal);color:#fff}
+.tabs button[aria-selected="true"],.tabs a[aria-selected="true"]{background:var(--seal);border-color:var(--seal);color:#fff}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:12.5px;padding:5px 12px;border:1px solid var(--line2);border-radius:2px;color:var(--ink2);background:var(--card);line-height:1.5}
