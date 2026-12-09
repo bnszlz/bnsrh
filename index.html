@@ -436,6 +436,11 @@ main#app{display:block}
 .tbl tr.hl td.num{font-weight:700;color:#8a3a12}
 .tbl tr.hl:hover td{background:#fae4cd}
 .tbl tr.hl td:first-child{box-shadow:inset 3px 0 0 #c95a1e}
+.tbl.star-t tbody tr{cursor:pointer;transition:background .15s}
+.tbl.star-t tbody tr:hover td{background:#f8f0df}
+.tbl.star-t tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 rgba(201,90,30,.45)}
+.tbl.star-t tbody tr.on td{background:#fcefe0;color:#8a3a12;font-weight:700}
+.tbl.star-t tbody tr.on td:first-child{box-shadow:inset 3px 0 0 #c95a1e}
 
 /* 列头对比 */
 .tbl th.thcmp{text-align:center}
@@ -454,6 +459,10 @@ main#app{display:block}
 .cmp-b .bar{height:7px;background:var(--paper2);position:relative}
 .cmp-b .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--seal)}
 .cmp-b .v{font-family:var(--mono);font-size:11px;text-align:right;color:var(--ink)}
+.cmp-b.top .n{color:#a4342a;font-weight:700}
+.cmp-b.top .n .tag{display:inline-block;margin-left:4px;padding:0 4px;font-size:9px;font-weight:700;letter-spacing:.05em;line-height:14px;color:#fff;background:#b0332a;border-radius:2px;vertical-align:1px}
+.cmp-b.top .bar i{background:#b0332a}
+.cmp-b.top .v{color:#a4342a;font-weight:700}
 
 .tbl tr.sum td{background:var(--paper2);font-weight:600}
 @media (min-width:821px){
@@ -1473,11 +1482,13 @@ function bindCmp(){
       items.push({ n: (r.cells[0].innerText || '').trim(), v: parseFloat(m[0].replace(/,/g,'')), raw: m[0] });
     });
     if(!items.length){ hide(); return; }
-    const max = Math.max(...items.map(x => x.v)) || 1;
+    const maxV = Math.max(...items.map(x => x.v));
+    const max = maxV || 1;
     pop.classList.toggle('two', items.length > 8);
-    pop.innerHTML = `<h4>${esc(name)} · 各项对比</h4><div class="cmp-list">` + items.map(x =>
-      `<div class="cmp-b"><span class="n">${esc(x.n)}</span><span class="bar"><i style="width:${Math.max(3, x.v / max * 100).toFixed(1)}%"></i></span><span class="v">${x.raw}</span></div>`
-    ).join('') + '</div>';
+    pop.innerHTML = `<h4>${esc(name)} · 各项对比</h4><div class="cmp-list">` + items.map(x => {
+      const top = items.length > 1 && x.v === maxV;
+      return `<div class="cmp-b${top ? ' top' : ''}"><span class="n">${esc(x.n)}${top ? '<b class="tag">最高</b>' : ''}</span><span class="bar"><i style="width:${Math.max(3, x.v / max * 100).toFixed(1)}%"></i></span><span class="v">${x.raw}</span></div>`;
+    }).join('') + '</div>';
     pop.classList.add('on');
     const r = btn.getBoundingClientRect();
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -1519,7 +1530,7 @@ function table(head, rows, opts){
     return `<th${c?` class="${c}"`:''}>${esc(h)}${btn}</th>`;
   };
   const cg = opts.cols ? `<colgroup>${opts.cols.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>` : '';
-  return `<div class="tbl-wrap${opts.fit?' fit':''}"><table class="tbl${opts.cols?' cols':''}${opts.cmp?' has-cmp':''}">
+  return `<div class="tbl-wrap${opts.fit?' fit':''}"><table class="tbl${opts.cols?' cols':''}${opts.cmp?' has-cmp':''}${opts.cls?' '+opts.cls:''}">
     ${cg}<thead><tr>${head.map((h,i)=>th(h,i)).join('')}</tr></thead>
     <tbody>${rows.map((r,ri)=>{
       const isHl = opts.hl && String(r[0]).trim() === opts.hl;
@@ -1640,7 +1651,7 @@ function dataPage(key){
       '各星级区间所需经验（万）与攻击、生命、防御、格挡、闪避的提升量。', 'STAR')
     + `<div class="block-title">升星计算 <small>选当前星级与目标星级</small></div>`
     + starCalcHtml()
-    + table(s.header, s.rows)
+    + table(s.header, s.rows, {cls:'star-t'})
     + `<p class="tbl-note">${esc(tidy(s.note))}　26 星以上的经验、攻击、生命为补充数据；防御、格挡、闪避原站未收录，标注「暂无」。</p>`;
   }
   if(key === 'bagua'){
@@ -2401,6 +2412,20 @@ function bind(){
     });
   }
   bindCmp();
+  bindRowPick();
+}
+
+/* 星级表：点击行切换高亮（单选） */
+function bindRowPick(){
+  if(window.__rowPickBound) return;
+  window.__rowPickBound = 1;
+  document.addEventListener('click', function(e){
+    const tr = e.target.closest && e.target.closest('.star-t tbody tr');
+    if(!tr) return;
+    const on = tr.classList.contains('on');
+    tr.closest('tbody').querySelectorAll('tr.on').forEach(x=>x.classList.remove('on'));
+    if(!on) tr.classList.add('on');
+  });
 }
 
 /* 顶栏 / 回顶 */
