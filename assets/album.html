@@ -842,6 +842,16 @@ function load(){
     seen[c.id] = 1;
   });
   if (old && !S.cards.length) return false;
+  // 老存档里的内置卡属性可能缺字段（如后续新增的命中/闪避），按卡池补齐空值
+  const poolByName = Object.create(null);
+  DEFAULT_CARDS.forEach(function(c){ poolByName[c.name] = c; });
+  S.cards.forEach(function(c){
+    const p2 = poolByName[c.name];
+    if (!p2) return;
+    ['atk','crit','cd','gong','hit','pen','hp','heal','bdef','cdv','crtv','dge'].forEach(function(k){
+      if (!(+c[k] || 0) && +p2[k]) c[k] = +p2[k];
+    });
+  });
   return true;
 }
 
