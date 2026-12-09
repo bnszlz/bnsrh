@@ -436,11 +436,11 @@ main#app{display:block}
 .tbl tr.hl td.num{font-weight:700;color:#8a3a12}
 .tbl tr.hl:hover td{background:#fae4cd}
 .tbl tr.hl td:first-child{box-shadow:inset 3px 0 0 #c95a1e}
-.tbl.star-t tbody tr{cursor:pointer;transition:background .15s}
-.tbl.star-t tbody tr:hover td{background:#f8f0df}
-.tbl.star-t tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 rgba(201,90,30,.45)}
-.tbl.star-t tbody tr.on td{background:#fcefe0;color:#8a3a12;font-weight:700}
-.tbl.star-t tbody tr.on td:first-child{box-shadow:inset 3px 0 0 #c95a1e}
+.tbl tbody tr{cursor:pointer;transition:background .15s}
+.tbl tbody tr:hover td{background:#f8f0df}
+.tbl tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 rgba(201,90,30,.45)}
+.tbl tbody tr.on td{background:#fcefe0;color:#8a3a12;font-weight:700}
+.tbl tbody tr.on td:first-child{box-shadow:inset 3px 0 0 #c95a1e}
 
 /* 列头对比 */
 .tbl th.thcmp{text-align:center}
@@ -2415,15 +2415,17 @@ function bind(){
   bindRowPick();
 }
 
-/* 星级表：点击行切换高亮（单选） */
+/* 所有表格：点击行切换高亮（同一表内单选） */
 function bindRowPick(){
   if(window.__rowPickBound) return;
   window.__rowPickBound = 1;
   document.addEventListener('click', function(e){
-    const tr = e.target.closest && e.target.closest('.star-t tbody tr');
+    const tbl = e.target.closest && e.target.closest('table.tbl');
+    if(!tbl) return;
+    const tr = e.target.closest('tbody tr');
     if(!tr) return;
     const on = tr.classList.contains('on');
-    tr.closest('tbody').querySelectorAll('tr.on').forEach(x=>x.classList.remove('on'));
+    tbl.querySelectorAll('tbody tr.on').forEach(x=>x.classList.remove('on'));
     if(!on) tr.classList.add('on');
   });
 }
