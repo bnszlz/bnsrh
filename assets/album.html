@@ -245,7 +245,7 @@ header.top{display:none}
       <div class="right">
         <label class="allbox"><input type="checkbox" id="chkAll"><span>全选</span></label>
         <button class="btn" id="btnAdd">+ 从卡池添加</button>
-        <button class="btn" id="btnImport">添加卡组</button>
+        <button class="btn" id="btnImport">手动添加</button>
         <button class="btn" id="btnMyCards" title="载入内置的 42 张卡">我的卡池</button>
         <button class="btn danger" id="btnClear">清空</button>
       </div>
@@ -254,14 +254,13 @@ header.top{display:none}
     <div id="ioBox" style="display:none; margin-bottom:14px">
       <textarea id="ioText" rows="5" placeholder="每行一张卡：名称,点数,攻击,暴击率,爆伤,功力&#10;例：魔女的面具,3,101,0,20,217"></textarea>
       <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center">
-        <button class="btn" id="btnImportAppend">追加导入</button>
-        <button class="btn" id="btnImportReplace">替换导入</button>
+        <button class="btn primary" id="btnImportOk">确定添加</button>
       </div>
       <div class="hint">支持逗号 / 制表符 / 分号分隔；表头行会自动跳过。</div>
     </div>
 
     <div class="ccards" id="tbody"></div>
-    <div class="empty" id="emptyTip" style="display:none">还没有卡牌。点「添加卡组」批量粘贴，或从卡池添加。</div>
+    <div class="empty" id="emptyTip" style="display:none">还没有卡牌。点「手动添加」逐行粘贴，或从卡池添加。</div>
   </div>
 
   <div class="pick-mask" id="pickMask">
@@ -849,8 +848,7 @@ function importText(replace){
   $('ioText').value = '';
   runNow();
 }
-$('btnImportAppend').addEventListener('click', function(){ importText(false); });
-$('btnImportReplace').addEventListener('click', function(){ importText(true); });
+$('btnImportOk').addEventListener('click', function(){ importText(false); });
 
 /* 基础面板 */
 function writeBaseInputs(){
