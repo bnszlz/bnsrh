@@ -117,6 +117,36 @@ ul{margin:0;padding:0;list-style:none}
 .switch a{color:var(--seal);background:var(--card);border:1px solid var(--seal);border-radius:5px;padding:5px 12px;line-height:1.45;text-decoration:none;transition:.16s;white-space:nowrap;flex-shrink:0}
 .switch a:hover{color:#fff;background:var(--seal);border-color:var(--seal)}
 .switch a.on{color:#fff;background:var(--seal);border-color:var(--seal);font-weight:600}
+.ar-wrap{display:flex;flex-direction:column;gap:38px}
+.ar-formula{display:flex;align-items:flex-start;gap:0 22px;flex-wrap:wrap}
+.ar-mats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ar-plus{font-size:12px;color:var(--ink3);padding:0 2px}
+.ar-go{display:flex;align-items:center;height:132px;gap:9px;font-size:11px;letter-spacing:.14em;color:var(--seal);white-space:nowrap}
+.ar-go svg{width:24px;height:11px;stroke:var(--seal);stroke-width:1.2;fill:none}
+.ar-card{width:106px;text-align:center;flex-shrink:0}
+.ar-card .ph{width:106px;height:132px;border:1px dashed var(--line2);border-radius:4px;background:var(--paper2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink3);overflow:hidden}
+.ar-card .ph svg{width:26px;height:26px;opacity:.5}
+.ar-card .ph span{font-size:9.5px;letter-spacing:.08em}
+.ar-card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ar-card .nm{margin-top:8px;font-size:12px;line-height:1.45;color:var(--ink);min-height:35px}
+.ar-card.hero .ph{border-style:solid;border-color:var(--line2)}
+.ar-card.hero .nm{font-size:14.5px;font-weight:600;letter-spacing:.02em}
+.ar-h{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase;margin:0 0 10px}
+.ar-note{margin:0 0 18px;font-size:12.5px;line-height:1.8;color:var(--ink2);max-width:780px}
+.ar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:18px 12px;justify-items:center}
+@media(max-width:760px){
+  .ar-wrap{gap:26px}
+  .ar-formula{flex-direction:column;align-items:stretch;gap:14px}
+  .ar-go{height:auto}
+  .ar-mats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;width:100%}
+  .ar-mats .ar-plus{display:none}
+  .ar-go{font-size:10.5px;letter-spacing:.1em}
+  .ar-go svg{transform:rotate(90deg);width:12px;height:18px}
+  .ar-card,.ar-card.hero{width:100%}
+  .ar-card .ph{width:100%;height:112px}
+  .ar-grid{grid-template-columns:repeat(3,1fr);gap:14px 8px;justify-items:stretch}
+  .ar-note{font-size:12px}
+}
 
 .sgroup{margin-bottom:16px}
 .sgroup>h4{
@@ -1820,6 +1850,33 @@ function albumPage(){
       <iframe id="albumFrame" class="album-frame" src="assets/album.html?v=7" title="图画册搭配计算器" loading="lazy" scrolling="no"></iframe>
     </div>`;
 }
+const AR_IMGS = {};
+const AR_BASE18 = ['魔族铁愧王','竹林村 道天风','御龙林 千魂灵妖','红莲墓地 炎煌','小头领 苏凌珑','土门客栈 秋湘玉','寻宝人 陈苏儿','大漠 金刚罗汉','重装少女 火炮兰','厨师长 楼杏花','被侵蚀的迷宫 风雷神','被侵蚀的迷宫 风神','被侵蚀的迷宫 雷神','擎天盟盟主 王婉茹','水月平原 黑鳍将军','舰队队长 东天霸','军需官 赤龙鬼','古都流放地 太守魔鬼'];
+const AR_TARGETS1 = [
+  {name:'秦义绝', from:['胡雷','幽兰']},
+  {name:'洪玄公', from:['剑仙 飞月','幻鬼 易云山','武神 千甄拳']}
+];
+function arCard(name, hero){
+  const img = AR_IMGS[name];
+  const ph = img
+    ? `<img src="${img}" alt="${esc(name)}" loading="lazy">`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.2" cy="9.8" r="1.5"/><path d="M3.6 17.2l4.6-4.6 3.2 3.2 3-2.6 6 5.4"/></svg><span>图片缺失</span>`;
+  return `<div class="ar-card${hero?' hero':''}"><div class="ph">${ph}</div><div class="nm">${esc(name).replace(/ /g,'<br>')}</div></div>`;
+}
+function arRuleGroup1(){
+  return `<div class="ar-wrap">
+  ${AR_TARGETS1.map(t=>`<div class="ar-formula">
+    <div class="ar-mats">${t.from.map(n=>arCard(n)).join('<span class="ar-plus">+</span>')}</div>
+    <div class="ar-go">概率合成<svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h20M16 2l5 4-5 4"/></svg></div>
+    ${arCard(t.name, true)}
+  </div>`).join('')}
+  <div class="ar-base">
+    <h3 class="ar-h">基础来源</h3>
+    <p class="ar-note">胡雷、幽兰、剑仙 飞月、幻鬼 易云山、武神 千甄拳，均由以下 ${AR_BASE18.length} 种图画册概率合成。</p>
+    <div class="ar-grid">${AR_BASE18.map(n=>arCard(n)).join('')}</div>
+  </div>
+</div>`;
+}
 function albumRuleTabs(cur){
   return `<div class="tabs" style="margin-bottom:16px">` + ALBUM_RULE_GROUPS.map(g=>
     `<a href="#/album-rule/${g.key}"${String(g.key)===String(cur)?' aria-selected="true"':''}>${g.name}</a>`).join('') + `</div>`;
@@ -1831,7 +1888,7 @@ function albumRulePage(cur){
     'CARD RULES')
   + ALBUM_TABS_RULE
   + albumRuleTabs(g.key)
-  + `<div class="empty">本节内容整理中，稍后补充。</div>`;
+  + (g.key==='1' ? arRuleGroup1() : `<div class="empty">本节内容整理中，稍后补充。</div>`);
 }
 
 /* ================= 下载专区 ================= */
