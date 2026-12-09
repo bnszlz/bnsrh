@@ -625,7 +625,15 @@ function effTop(picks){
 }
 
 const ALB_IMGS = {
-  '特：交错的复仇':'album-cards/alb-jiaocuo-fuchou.jpg'
+  '特：交错的复仇':'album-cards/alb-jiaocuo-fuchou.jpg',
+  '天下四杰':'album-cards/alb-tianxia-sijie.jpg',
+  '重要的是坚定不移的信念':'album-cards/alb-jian-ding-xinnian.jpg',
+  '风又一次扰动':'album-cards/alb-feng-you-yici.jpg',
+  '致命的伪装':'album-cards/alb-zhi-ming-weizhuang.jpg',
+  '虚伤的仙境':'album-cards/alb-xu-shang-xianjing.jpg',
+  '特：致命的伪装':'album-cards/alb-te-zhi-ming.jpg',
+  '特：虚伤的仙境':'album-cards/alb-te-xu-shang.jpg',
+  '特：魔女的面具':'album-cards/alb-te-mo-nv-mianju.jpg'
 };
 function albImg(name){
   const v = ALB_IMGS[String(name).trim()];
@@ -1094,18 +1102,21 @@ function renderResult(){
       }).join('')
     : '<span class="chip" style="background:#F1EFE7;border-color:#E1DED3;color:#6D6C64">不带卡</span>') + '</div>';
 
-  html += '<div class="metrics">' +
-    '<div class="metric"><div class="k">攻击力（取卡最大值）</div><div class="v">' + nf(r.ATK,0) + '</div><div class="d">' + nf(S.base.atk,0) + ' + ' + nf(r.ATK - S.base.atk,0) + '</div></div>' +
-    '<div class="metric"><div class="k">命中</div><div class="v">' + nf(sumHitB,0) + '</div><div class="d">' + nf(S.base.hit||0,0) + ' + ' + nf(sumHitB,0) + '</div></div>' +
-    '<div class="metric"><div class="k">穿刺</div><div class="v">' + nf(sumPenB,0) + '</div><div class="d">' + nf(S.base.pen||0,0) + ' + ' + nf(sumPenB,0) + '</div></div>' +
-    '<div class="metric"><div class="k">生命</div><div class="v">' + nf(sumHpB,0) + '</div><div class="d">' + nf(S.base.hp||0,0) + ' + ' + nf(sumHpB,0) + '</div></div>' +
-    '<div class="metric"><div class="k">治疗</div><div class="v">' + nf(sumHealB,0) + '</div><div class="d">' + nf(S.base.heal||0,0) + ' + ' + nf(sumHealB,0) + '</div></div>' +
-    '<div class="metric"><div class="k">暴击防御</div><div class="v">' + nf(sumBdefB,0) + '</div><div class="d">' + nf(S.base.bdef||0,0) + ' + ' + nf(sumBdefB,0) + '</div></div>' +
-    '<div class="metric"><div class="k">暴击</div><div class="v">' + nf(r.P,2) + '<em>%</em></div><div class="d">' + nf(S.base.crit,2) + ' + ' + nf(r.P - S.base.crit,2) + '</div></div>' +
-    '<div class="metric"><div class="k">暴击伤害</div><div class="v">' + nf(r.CD,2) + '<em>%</em></div><div class="d">' + nf(S.base.cd,2) + ' + ' + nf(r.CD - S.base.cd,2) + '</div></div>' +
-    '<div class="metric"><div class="k">功力</div><div class="v">' + nf(r.G,0) + '<em>→ ' + r.gp.toFixed(2) + '%</em></div><div class="d">' + nf(S.base.gong,0) + ' + ' + nf(r.G - S.base.gong,0) + '</div></div>' +
-    '<div class="metric"><div class="k">赛季神兽</div><div class="v">' + r.beast.toFixed(2) + '<em>%</em></div><div class="d">独立乘区</div></div>' +
-  '</div>';
+  const mets = [
+    {k:'攻击力（取卡最大值）', v:nf(r.ATK,0), d:nf(S.base.atk,0) + ' + ' + nf(r.ATK - S.base.atk,0), z:r.ATK===0},
+    {k:'命中', v:nf(sumHitB,0), d:nf(S.base.hit||0,0) + ' + ' + nf(sumHitB,0), z:(S.base.hit||0)===0 && sumHitB===0},
+    {k:'穿刺', v:nf(sumPenB,0), d:nf(S.base.pen||0,0) + ' + ' + nf(sumPenB,0), z:(S.base.pen||0)===0 && sumPenB===0},
+    {k:'生命', v:nf(sumHpB,0), d:nf(S.base.hp||0,0) + ' + ' + nf(sumHpB,0), z:(S.base.hp||0)===0 && sumHpB===0},
+    {k:'治疗', v:nf(sumHealB,0), d:nf(S.base.heal||0,0) + ' + ' + nf(sumHealB,0), z:(S.base.heal||0)===0 && sumHealB===0},
+    {k:'暴击防御', v:nf(sumBdefB,0), d:nf(S.base.bdef||0,0) + ' + ' + nf(sumBdefB,0), z:(S.base.bdef||0)===0 && sumBdefB===0},
+    {k:'暴击', v:nf(r.P,2) + '<em>%</em>', d:nf(S.base.crit,2) + ' + ' + nf(r.P - S.base.crit,2), z:r.P===0},
+    {k:'暴击伤害', v:nf(r.CD,2) + '<em>%</em>', d:nf(S.base.cd,2) + ' + ' + nf(r.CD - S.base.cd,2), z:r.CD===0},
+    {k:'功力', v:nf(r.G,0) + '<em>→ ' + r.gp.toFixed(2) + '%</em>', d:nf(S.base.gong,0) + ' + ' + nf(r.G - S.base.gong,0), z:r.G===0},
+    {k:'赛季神兽', v:r.beast.toFixed(2) + '<em>%</em>', d:'独立乘区', z:r.beast===0}
+  ];
+  html += '<div class="metrics">' + mets.filter(function(m){ return !m.z; }).map(function(m){
+    return '<div class="metric"><div class="k">' + m.k + '</div><div class="v">' + m.v + '</div><div class="d">' + m.d + '</div></div>';
+  }).join('') + '</div>';
 
   html += '<div class="formula">' +
     '<b>' + nf(r.ATK,0) + '</b><span class="op">攻击 ×</span>' +
