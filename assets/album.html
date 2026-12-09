@@ -676,7 +676,7 @@ function renderTable(){
   $('tbody').innerHTML = S.cards.map(function(c){
     return '<tr data-id="' + c.id + '" class="' + (c.enabled === false ? 'off' : '') + '">' +
       '<td class="c-chk"><input type="checkbox" class="chk" data-act="toggle" ' + (c.enabled === false ? '' : 'checked') + ' title="参与计算"></td>' +
-      '<td class="c-name">' + albImgCell(c.name) + '<span class="nm-text">' + esc(c.name || '（未命名）') + '</span></td>' +
+      '<td class="c-name"><span class="nm-text">' + esc(c.name || '（未命名）') + '</span>' + albImgCell(c.name, true) + '</td>' +
       '<td class="num"><input type="number" data-f="cost" min="0" step="1" value="' + c.cost + '"></td>' +
       '<td class="num"><input type="number" data-f="atk" step="1" value="' + c.atk + '"></td>' +
       '<td class="num"><input type="number" data-f="crit" step="0.01" value="' + c.crit + '"></td>' +
