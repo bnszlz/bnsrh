@@ -131,7 +131,7 @@ ul{margin:0;padding:0;list-style:none}
 .ar-card .ph.has{border:3px solid #c95a1e;border-radius:6px}
 .ar-card .ph.has img{border-radius:3px}
 .ar-card .ph.has.purple{border-color:#8d4bbd}
-.ar-card .nm{margin-top:8px;font-size:12px;line-height:1.45;color:var(--ink);min-height:35px}
+.ar-card .nm{margin-top:8px;font-size:12px;line-height:1.45;color:var(--ink);min-height:35px;font-weight:700}
 .ar-card.hero .ph{border-style:solid;border-color:var(--line2)}
 .ar-card.hero .nm{font-size:14.5px;font-weight:600;letter-spacing:.02em}
 .ar-h{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase;margin:0 0 10px}
@@ -172,8 +172,8 @@ ul{margin:0;padding:0;list-style:none}
 .ar-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;width:100%}
 .ar-row .ar-card{width:80px}
 .ar-row .ar-card .ph{width:80px;height:100px}
-.ar-row .ar-card .nm{font-size:11px;min-height:0;color:#6b4b8a}
-.ar-row.row1 .ar-card .nm{color:#c4691c;font-weight:600}
+.ar-row .ar-card .nm{font-size:11px;min-height:0;color:#6b4b8a;font-weight:700}
+.ar-row.row1 .ar-card .nm{color:#c4691c;font-weight:700}
 .ar-row.row1 .ar-card .ph{border-style:solid;border-color:var(--line2)}
 .ar-conn{height:22px;display:flex;align-items:center;justify-content:center}
 .ar-conn svg{width:12px;height:22px;stroke:var(--line2);stroke-width:1.1;fill:none}
@@ -1922,7 +1922,13 @@ const AR_IMGS = {
   '寻宝人 陈苏儿':'assets/album-cards/chensuer.jpg'
 };
 const AR_BASE18 = ['魔族铁愧王','竹林村 道天风','御龙林 千魂灵妖','红莲墓地 炎煌','小头领 苏凌珑','土门客栈 秋湘玉','寻宝人 陈苏儿','大漠 金刚罗汉','重装少女 火炮兰','厨师长 楼杏花','被侵蚀的迷宫 风雷神','被侵蚀的迷宫 风神','被侵蚀的迷宫 雷神','擎天盟盟主 王婉茹','水月平原 黑鳍将军','舰队队长 东天霸','军需官 赤龙鬼','古都流放地 太守魔鬼'];
+const AR_EIGHT = ['阴阳道仙 坎','染血之心 离','万气归宗 巽','南道豪拳 兑','力拔山河 震','北斗剑圣 乾','神庙 李逍遥'];
 const AR_UP = {
+  '黑风巫祝 孙蟠': AR_EIGHT,
+  '特：黑风巫祝 孙蟠': AR_EIGHT,
+  '觉醒黑风巫祝 孙蟠': AR_EIGHT,
+  '风帝国皇帝 王婉茹': AR_EIGHT,
+  '特：风帝国皇帝 王婉茹': AR_EIGHT,
   '秦义绝': ['忽雷','幽兰'],
   '特：秦义绝': ['忽雷','幽兰'],
   '觉醒秦义绝': ['忽雷','幽兰'],
@@ -1933,11 +1939,11 @@ const AR_UP = {
 };
 const AR_SERIES = [
   {title:'天下四杰', en:'FOUR HEROES', cards:['力王 洪玄公','特：力王 洪玄公','秦义绝','特：秦义绝','觉醒秦义绝']},
-  {title:'八部奇才', en:'EIGHT TALENTS', cards:['风帝国皇帝 王婉茹','特：风帝国皇帝 王婉茹','黑风巫祝 孙蟠','觉醒黑风巫祝 孙蟠']},
+  {title:'八部奇才', en:'EIGHT TALENTS', cards:['风帝国皇帝 王婉茹','特：风帝国皇帝 王婉茹','黑风巫祝 孙蟠','特：黑风巫祝 孙蟠','觉醒黑风巫祝 孙蟠']},
   {title:'黑龙图画', en:'BLACK DRAGON', cards:['黑龙教主 震天魔王','特：黑龙教主 震天魔王','暗黑摩天楼 烛魔王','特：暗黑摩天楼 烛魔王','觉醒暗黑摩天楼 烛魔王']},
   {title:'神物的主人', en:'ARTIFACTS', cards:['暗影君主 拉胡','特：暗影君主 拉胡','时空乱流 茱莉叶','特：时空乱流 茱莉叶','魔幻代理人 茱莉叶','特：魔幻代理人 茱莉叶','女王避难处 黑风魔女','特：女王避难处 黑风魔女']}
 ];
-const AR_PURPLE = AR_BASE18.concat(['忽雷','幽兰','剑仙 飞月','幻鬼 易云山','武神 千甄拳']);
+const AR_PURPLE = AR_BASE18.concat(['忽雷','幽兰','剑仙 飞月','幻鬼 易云山','武神 千甄拳'], AR_EIGHT);
 const AR_CONN = '<svg viewBox="0 0 12 22" aria-hidden="true"><path d="M6 1v14M2 11.5l4 5 4-5"/></svg>';
 function arCard(name, extra, click){
   const img = AR_IMGS[name];
