@@ -249,7 +249,7 @@ header.top{display:none}
       <div><label class="f">生命</label><input type="number" id="b-hp" step="1" value="0"></div>
       <div><label class="f">治疗</label><input type="number" id="b-heal" step="1" value="0"></div>
       <div><label class="f">暴击防御</label><input type="number" id="b-bdef" step="1" value="0"></div>
-      <div><label class="f">暴击率 %</label><input type="number" id="b-crit" step="0.01" value="60.43"></div>
+      <div><label class="f">暴击 %</label><input type="number" id="b-crit" step="0.01" value="60.43"></div>
       <div><label class="f">暴击伤害 %</label><input type="number" id="b-cd" step="0.01" value="283.84"></div>
       <div><label class="f">功力（数值）</label><input type="number" id="b-gong" step="1" value="0"></div>
       <div><label class="f">赛季神兽加成 %</label><input type="number" id="b-beast" step="0.01" value="0"></div>
@@ -772,8 +772,8 @@ function attrTags(c){
   if (+c.hp) t.push('<span class="cc-tag">生命 <b>'+c.hp+'</b></span>');
   if (+c.heal) t.push('<span class="cc-tag">治疗 <b>'+c.heal+'</b></span>');
   if (+c.bdef) t.push('<span class="cc-tag">暴击防御 <b>'+c.bdef+'</b></span>');
-  if (+c.crit) t.push('<span class="cc-tag">暴击率 <b>'+c.crit+'%</b></span>');
-  if (+c.cd) t.push('<span class="cc-tag">爆伤 <b>'+c.cd+'%</b></span>');
+  if (+c.crit) t.push('<span class="cc-tag">暴击 <b>'+c.crit+'%</b></span>');
+  if (+c.cd) t.push('<span class="cc-tag">暴击伤害 <b>'+c.cd+'%</b></span>');
   if (+c.gong) t.push('<span class="cc-tag">功力 <b>'+c.gong+'</b></span>');
   return t.join('');
 }
@@ -1100,7 +1100,7 @@ function renderResult(){
     '<div class="metric"><div class="k">生命</div><div class="v">' + nf(sumHpB,0) + '</div><div class="d">' + nf(S.base.hp||0,0) + ' + ' + nf(sumHpB,0) + '</div></div>' +
     '<div class="metric"><div class="k">治疗</div><div class="v">' + nf(sumHealB,0) + '</div><div class="d">' + nf(S.base.heal||0,0) + ' + ' + nf(sumHealB,0) + '</div></div>' +
     '<div class="metric"><div class="k">暴击防御</div><div class="v">' + nf(sumBdefB,0) + '</div><div class="d">' + nf(S.base.bdef||0,0) + ' + ' + nf(sumBdefB,0) + '</div></div>' +
-    '<div class="metric"><div class="k">暴击率</div><div class="v">' + nf(r.P,2) + '<em>%</em></div><div class="d">' + nf(S.base.crit,2) + ' + ' + nf(r.P - S.base.crit,2) + '</div></div>' +
+    '<div class="metric"><div class="k">暴击</div><div class="v">' + nf(r.P,2) + '<em>%</em></div><div class="d">' + nf(S.base.crit,2) + ' + ' + nf(r.P - S.base.crit,2) + '</div></div>' +
     '<div class="metric"><div class="k">暴击伤害</div><div class="v">' + nf(r.CD,2) + '<em>%</em></div><div class="d">' + nf(S.base.cd,2) + ' + ' + nf(r.CD - S.base.cd,2) + '</div></div>' +
     '<div class="metric"><div class="k">功力</div><div class="v">' + nf(r.G,0) + '<em>→ ' + r.gp.toFixed(2) + '%</em></div><div class="d">' + nf(S.base.gong,0) + ' + ' + nf(r.G - S.base.gong,0) + '</div></div>' +
     '<div class="metric"><div class="k">赛季神兽</div><div class="v">' + r.beast.toFixed(2) + '<em>%</em></div><div class="d">独立乘区</div></div>' +
@@ -1112,7 +1112,7 @@ function renderResult(){
     '<b>' + (1 + r.gp / 100).toFixed(4) + '</b><span class="op">功力 ' + r.gp.toFixed(2) + '% ×</span>' +
     '<b>' + (1 + r.beast / 100).toFixed(4) + '</b><span class="op">神兽 ' + r.beast.toFixed(2) + '% =</span>' +
     '<span class="res">' + nf(r.E,1) + '</span>' +
-    '<span class="tip">暴击期望 = 1 + 暴击率 × (爆伤 − 1)</span>' +
+    '<span class="tip">暴击期望 = 1 + 暴击 × (暴击伤害 − 1)</span>' +
   '</div>';
 
   if (!res.full){
@@ -1202,7 +1202,7 @@ function renderPlanDetail(){
       '<span class="sp"><button class="btn" id="btnCopyNames">复制卡名</button></span>' +
     '</div>' +
     '<div style="overflow:auto"><table class="plan-t">' +
-      '<thead><tr><th style="width:20%">卡组</th><th style="width:5%">点</th><th style="width:8%">攻击</th><th style="width:7%">命中</th><th style="width:7%">穿刺</th><th style="width:7%">生命</th><th style="width:7%">治疗</th><th style="width:9%">暴防</th><th style="width:9%">暴击率</th><th style="width:9%">爆伤</th><th style="width:9%">功力</th></tr></thead>' +
+      '<thead><tr><th style="width:20%">卡组</th><th style="width:5%">点</th><th style="width:8%">攻击</th><th style="width:7%">命中</th><th style="width:7%">穿刺</th><th style="width:7%">生命</th><th style="width:7%">治疗</th><th style="width:9%">暴防</th><th style="width:8%">暴击</th><th style="width:10%">暴击伤害</th><th style="width:9%">功力</th></tr></thead>' +
       '<tbody>' + rows + '</tbody>' +
       '<tfoot>' +
         '<tr class="sum"><td>卡牌合计 · 攻击取大</td><td>' + p.cost + '</td><td>+' + nf(sumAtk,0) + '</td><td>+' + nf(sumHit,0) + '</td><td>+' + nf(sumPen,0) + '</td><td>+' + nf(sumHp,0) + '</td><td>+' + nf(sumHeal,0) + '</td><td>+' + nf(sumBdef,0) + '</td><td>+' + nf(sumCrit,2) + '</td><td>+' + nf(sumCd,2) + '</td><td>+' + nf(sumGong,0) + '</td></tr>' +
