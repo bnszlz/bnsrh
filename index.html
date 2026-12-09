@@ -148,6 +148,44 @@ ul{margin:0;padding:0;list-style:none}
   .ar-note{font-size:12px}
 }
 
+.ar-hint{margin:-4px 0 20px;font-size:12.5px;color:var(--ink3);letter-spacing:.02em}
+.ar-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:20px 12px;justify-items:center}
+.ar-wall .ar-card{cursor:pointer}
+.ar-wall .ar-card:hover .ph{border-style:solid;border-color:var(--seal)}
+.ar-wall .ar-card:hover .nm{color:var(--seal)}
+.ar-wall .ar-card:active{transform:translateY(1px)}
+
+.ar-modal{position:fixed;inset:0;z-index:1200;background:rgba(21,20,15,.45);display:flex;align-items:center;justify-content:center;padding:22px;animation:arFade .18s ease both}
+@keyframes arFade{from{opacity:0}to{opacity:1}}
+.ar-box{position:relative;background:var(--card);border:1px solid var(--line2);border-radius:6px;box-shadow:0 20px 60px rgba(21,20,15,.24);width:min(900px,100%);max-height:88vh;overflow:auto;padding:30px 26px 34px}
+.ar-x{position:absolute;right:10px;top:9px;width:32px;height:32px;border:0;background:transparent;color:var(--ink3);font-size:20px;line-height:1;cursor:pointer;border-radius:4px;font-family:var(--sans)}
+.ar-x:hover{color:var(--seal);background:rgba(164,52,42,.08)}
+.ar-tree{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ar-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;width:100%}
+.ar-row .ar-card{width:80px}
+.ar-row .ar-card .ph{width:80px;height:100px}
+.ar-row .ar-card .nm{font-size:11px;min-height:0;color:#6b4b8a}
+.ar-row.row1 .ar-card .nm{color:#c4691c;font-weight:600}
+.ar-row.row1 .ar-card .ph{border-style:solid;border-color:var(--line2)}
+.ar-conn{height:22px;display:flex;align-items:center;justify-content:center}
+.ar-conn svg{width:12px;height:22px;stroke:var(--line2);stroke-width:1.1;fill:none}
+.ar-tip{margin:16px 0 0;text-align:center;font-size:12px;color:var(--ink3)}
+@media(max-width:760px){
+  .ar-wall{grid-template-columns:repeat(3,1fr);gap:16px 8px;justify-items:stretch}
+  .ar-wall .ar-card{width:100%}
+  .ar-wall .ar-card .ph{width:100%;height:auto;aspect-ratio:4/5}
+  .ar-box{padding:24px 16px 28px;max-height:90vh}
+  .ar-row{gap:10px 8px}
+  .ar-row .ar-card{width:calc(25% - 8px)}
+  .ar-row .ar-card .ph{width:100%;height:84px}
+  .ar-row .ar-card .nm{font-size:10px}
+  .ar-row.row3{gap:10px 8px}
+  .ar-row.row3 .ar-card{width:calc(25% - 8px)}
+  .ar-row.row3 .ar-card .ph{width:100%;height:80px}
+  .ar-row.row3 .ar-card .nm{font-size:9.5px}
+}
+
+
 .sgroup{margin-bottom:16px}
 .sgroup>h4{
   font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.18em;
@@ -1253,14 +1291,7 @@ D.growth.forEach(g => PAGES_SEQ.push({id:'grow:'+g.key, href:'#/grow/'+g.key, la
 DATAPAGES.forEach(p => PAGES_SEQ.push({id:'data:'+p.key, href:'#/data/'+p.key, label:p.name, group:'资料库'}));
 TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, label:'任务 · '+p.name, group:'任务中心'}));
 PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', group:'图画册'});
-const ALBUM_RULE_GROUPS = [
-  {key:'1', name:'秦义绝 洪玄公'},
-  {key:'2', name:'王婉茹 孙蟠'},
-  {key:'3', name:'震天魔王 烛魔王'},
-  {key:'4', name:'拉胡 时空茱莉叶 魔皇茱莉叶 黑风魔女'}
-];
 PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
-ALBUM_RULE_GROUPS.forEach(g => PAGES_SEQ.push({id:'albumrule:'+g.key, href:'#/album-rule/'+g.key, label:'图画册合成 · '+g.name, group:'图画册'}));
 D.achievements.forEach((a,i) => PAGES_SEQ.push({id:'ach:'+i, href:'#/ach/'+i, label:'成就 · '+a.region, group:'成就图鉴'}));
 D.explore.forEach((e,i) => PAGES_SEQ.push({id:'explore:'+i, href:'#/explore/'+i, label:'探险 · '+e.region, group:'探险搜集'}));
 
@@ -1852,43 +1883,55 @@ function albumPage(){
 }
 const AR_IMGS = {};
 const AR_BASE18 = ['魔族铁愧王','竹林村 道天风','御龙林 千魂灵妖','红莲墓地 炎煌','小头领 苏凌珑','土门客栈 秋湘玉','寻宝人 陈苏儿','大漠 金刚罗汉','重装少女 火炮兰','厨师长 楼杏花','被侵蚀的迷宫 风雷神','被侵蚀的迷宫 风神','被侵蚀的迷宫 雷神','擎天盟盟主 王婉茹','水月平原 黑鳍将军','舰队队长 东天霸','军需官 赤龙鬼','古都流放地 太守魔鬼'];
-const AR_TARGETS1 = [
-  {name:'秦义绝', from:['胡雷','幽兰']},
-  {name:'洪玄公', from:['剑仙 飞月','幻鬼 易云山','武神 千甄拳']}
-];
-function arCard(name, hero){
+const AR_MID = ['胡雷','幽兰','剑仙 飞月','幻鬼 易云山','武神 千甄拳'];
+const AR_TOP = ['秦义绝','洪玄公'];
+const AR_PENDING = ['孙蟠','震天魔王','烛魔王','拉胡','时空茱莉叶','魔皇茱莉叶','黑风魔女'];
+const AR_ALL = AR_TOP.concat(AR_MID, AR_BASE18, AR_PENDING);
+const AR_UP = {
+  '秦义绝': ['胡雷','幽兰'],
+  '洪玄公': ['剑仙 飞月','幻鬼 易云山','武神 千甄拳'],
+  '胡雷': AR_BASE18, '幽兰': AR_BASE18,
+  '剑仙 飞月': AR_BASE18, '幻鬼 易云山': AR_BASE18, '武神 千甄拳': AR_BASE18
+};
+const AR_CONN = '<svg viewBox="0 0 12 22" aria-hidden="true"><path d="M6 1v14M2 11.5l4 5 4-5"/></svg>';
+function arCard(name, extra, click){
   const img = AR_IMGS[name];
   const ph = img
     ? `<img src="${img}" alt="${esc(name)}" loading="lazy">`
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.2" cy="9.8" r="1.5"/><path d="M3.6 17.2l4.6-4.6 3.2 3.2 3-2.6 6 5.4"/></svg><span>图片缺失</span>`;
-  return `<div class="ar-card${hero?' hero':''}"><div class="ph">${ph}</div><div class="nm">${esc(name).replace(/ /g,'<br>')}</div></div>`;
+  return `<div class="ar-card${extra?' '+extra:''}"${click?` onclick="${click}"`:''}><div class="ph">${ph}</div><div class="nm">${esc(name).replace(/ /g,'<br>')}</div></div>`;
 }
-function arRuleGroup1(){
-  return `<div class="ar-wrap">
-  ${AR_TARGETS1.map(t=>`<div class="ar-formula">
-    <div class="ar-mats">${t.from.map(n=>arCard(n)).join('<span class="ar-plus">+</span>')}</div>
-    <div class="ar-go">概率合成<svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h20M16 2l5 4-5 4"/></svg></div>
-    ${arCard(t.name, true)}
-  </div>`).join('')}
-  <div class="ar-base">
-    <h3 class="ar-h">基础来源</h3>
-    <p class="ar-note">胡雷、幽兰、剑仙 飞月、幻鬼 易云山、武神 千甄拳，均由以下 ${AR_BASE18.length} 种图画册概率合成。</p>
-    <div class="ar-grid">${AR_BASE18.map(n=>arCard(n)).join('')}</div>
-  </div>
-</div>`;
+function arTreeRows(name){
+  const rows=[[name]]; let cur=[name];
+  for(let d=1; d<3; d++){
+    const next=[];
+    cur.forEach(n=>(AR_UP[n]||[]).forEach(m=>{ if(next.indexOf(m)<0) next.push(m); }));
+    if(!next.length) break;
+    rows.push(next); cur=next;
+  }
+  return rows;
 }
-function albumRuleTabs(cur){
-  return `<div class="tabs" style="margin-bottom:16px">` + ALBUM_RULE_GROUPS.map(g=>
-    `<a href="#/album-rule/${g.key}"${String(g.key)===String(cur)?' aria-selected="true"':''}>${g.name}</a>`).join('') + `</div>`;
+function arOpen(name){
+  const old=document.getElementById('arModal'); if(old) old.remove();
+  const rows=arTreeRows(name);
+  const tree = rows.map((r,i)=>`<div class="ar-row row${i+1}">${r.map(n=>arCard(n)).join('')}</div>`).join(`<div class="ar-conn">${AR_CONN}</div>`);
+  let tip='';
+  if(rows.length===1 && AR_PENDING.indexOf(name)>=0) tip='<p class="ar-tip">合成数据整理中，稍后补充。</p>';
+  else if(rows.length===1) tip='<p class="ar-tip">基础图画册，无合成材料。</p>';
+  const el=document.createElement('div');
+  el.className='ar-modal'; el.id='arModal';
+  el.innerHTML=`<div class="ar-box"><button class="ar-x" aria-label="关闭" onclick="arClose()">×</button><div class="ar-tree">${tree}${tip}</div></div>`;
+  el.addEventListener('click', e=>{ if(e.target===el) arClose(); });
+  document.body.appendChild(el);
 }
-function albumRulePage(cur){
-  const g = ALBUM_RULE_GROUPS.find(x=>String(x.key)===String(cur)) || ALBUM_RULE_GROUPS[0];
-  return pageHead('资料库 / 图画册合成 / ' + g.name, '图画册合成基本规则',
+function arClose(){ const el=document.getElementById('arModal'); if(el) el.remove(); }
+function albumRulePage(){
+  return pageHead('资料库 / 图画册合成', '图画册合成基本规则',
     '图画册合成的基础规则',
     'CARD RULES')
   + ALBUM_TABS_RULE
-  + albumRuleTabs(g.key)
-  + (g.key==='1' ? arRuleGroup1() : `<div class="empty">本节内容整理中，稍后补充。</div>`);
+  + `<p class="ar-hint">点击任意图画册，查看它的合成树。</p>`
+  + `<div class="ar-wall">${AR_ALL.map(n=>arCard(n,'',`arOpen('${n}')`)).join('')}</div>`;
 }
 
 /* ================= 下载专区 ================= */
@@ -2054,7 +2097,7 @@ function render(){
   else if(r.kind==='ach') inner = achPage(+r.args[0]||0);
   else if(r.kind==='explore') inner = explorePage(+r.args[0]||0);
   else if(r.kind==='album') inner = albumPage();
-  else if(r.kind==='albumrule') inner = albumRulePage(r.args[0]||'1');
+  else if(r.kind==='albumrule') inner = albumRulePage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='msg') inner = msgPage();
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
