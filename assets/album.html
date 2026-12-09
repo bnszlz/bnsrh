@@ -738,7 +738,7 @@ const DEFAULT_CARDS = [
   ["魔女的面具",3,101,0,20,217],
   ["特：魔女的面具",3,118,0,20,612],
   ["神物觉醒的记忆",5,0,5,0,0,57,0,1790,0,0,0,170,0],
-  ["神物苏醒的未来",5,101,0,10,0,0,135,3366,0,270,0,0,0],
+  ["神物苏醒的未来",5,101,0,10,0,0,135,3366,0,0,0,0,0,270],
   ["破灭中的觉醒",3,0,0,10,464],
   ["命运的傀儡",5,0,0,12,640],
   ["命运的漩涡",4,0,0,18.5,427],
@@ -771,13 +771,13 @@ const DEFAULT_CARDS = [
 ].map(function(t){
   return { name: t[0], cost: t[1], atk: t[2], crit: t[3], cd: t[4], gong: t[5],
     hit: t[6] || 0, pen: t[7] || 0, hp: t[8] || 0, heal: t[9] || 0, bdef: t[10] || 0,
-    cdv: t[11] || 0, crtv: t[12] || 0, dge: t[13] || 0 };
+    cdv: t[11] || 0, crtv: t[12] || 0, dge: t[13] || 0, def: t[14] || 0 };
 });
 
 function makeCard(c, enabled){
   return { id: uid(), name: c.name, cost: c.cost, atk: c.atk, hit: c.hit||0, pen: c.pen||0,
     hp: c.hp||0, heal: c.heal||0, bdef: c.bdef||0, crit: c.crit, cd: c.cd, gong: c.gong,
-    cdv: c.cdv||0, crtv: c.crtv||0, dge: c.dge||0, enabled: enabled !== false };
+    cdv: c.cdv||0, crtv: c.crtv||0, dge: c.dge||0, def: c.def||0, enabled: enabled !== false };
 }
 
 let S = { base: Object.assign({}, DEFAULT_BASE), cap: DEFAULT_CAP, cards: [], seq: 1 };
@@ -829,7 +829,7 @@ function load(){
         name: String(c.name || ''),
         cost: Math.max(0, Math.floor(num(c.cost))),
         atk: num(c.atk), crit: num(c.crit), cd: num(c.cd), gong: num(c.gong),
-        cdv: num(c.cdv), crtv: num(c.crtv), dge: num(c.dge), hit: num(c.hit), pen: num(c.pen), hp: num(c.hp), heal: num(c.heal), bdef: num(c.bdef),
+        cdv: num(c.cdv), crtv: num(c.crtv), dge: num(c.dge), def: num(c.def), hit: num(c.hit), pen: num(c.pen), hp: num(c.hp), heal: num(c.heal), bdef: num(c.bdef),
         enabled: c.enabled !== false
       };
     });
@@ -847,7 +847,7 @@ function load(){
   S.cards.forEach(function(c){
     const p2 = poolByName[c.name];
     if (!p2) return;
-    ['atk','crit','cd','gong','hit','pen','hp','heal','bdef','cdv','crtv','dge'].forEach(function(k){
+    ['atk','crit','cd','gong','hit','pen','hp','heal','bdef','cdv','crtv','dge','def'].forEach(function(k){
       if (!(+c[k] || 0) && +p2[k]) c[k] = +p2[k];
     });
   });
@@ -876,6 +876,7 @@ function attrTags(c){
   if (+c.pen) t.push('<span class="cc-tag">穿刺 <b>'+c.pen+'</b></span>');
   if (+c.hp) t.push('<span class="cc-tag">生命 <b>'+c.hp+'</b></span>');
   if (+c.heal) t.push('<span class="cc-tag">治疗 <b>'+c.heal+'</b></span>');
+  if (+c.def) t.push('<span class="cc-tag">防御 <b>'+c.def+'</b></span>');
   if (+c.bdef) t.push('<span class="cc-tag">暴击防御 <b>'+c.bdef+'</b></span>');
   if (+c.cdv) t.push('<span class="cc-tag">暴击伤害 <b>'+c.cdv+'</b></span>');
   if (+c.crtv) t.push('<span class="cc-tag">暴击 <b>'+c.crtv+'</b></span>');
@@ -1196,6 +1197,7 @@ function renderResult(){
   const sumHpB = sortedPicks.reduce(function(a, c){ return a + (c.hp || 0); }, 0);
   const sumHealB = sortedPicks.reduce(function(a, c){ return a + (c.heal || 0); }, 0);
   const sumBdefB = sortedPicks.reduce(function(a, c){ return a + (c.bdef || 0); }, 0);
+  const sumDefB = sortedPicks.reduce(function(a, c){ return a + (c.def || 0); }, 0);
   const sumCdvB = sortedPicks.reduce(function(a, c){ return a + (c.cdv || 0); }, 0);
   const sumCrtvB = sortedPicks.reduce(function(a, c){ return a + (c.crtv || 0); }, 0);
 
@@ -1212,6 +1214,7 @@ function renderResult(){
     {k:'穿刺', v:nf(sumPenB,0), d:nf(S.base.pen||0,0) + ' + ' + nf(sumPenB,0), z:(S.base.pen||0)===0 && sumPenB===0},
     {k:'生命', v:nf(sumHpB,0), d:nf(S.base.hp||0,0) + ' + ' + nf(sumHpB,0), z:(S.base.hp||0)===0 && sumHpB===0},
     {k:'治疗', v:nf(sumHealB,0), d:nf(S.base.heal||0,0) + ' + ' + nf(sumHealB,0), z:(S.base.heal||0)===0 && sumHealB===0},
+    {k:'防御', v:nf(sumDefB,0), d:nf(sumDefB,0), z:sumDefB===0},
     {k:'暴击防御', v:nf(sumBdefB,0), d:nf(S.base.bdef||0,0) + ' + ' + nf(sumBdefB,0), z:(S.base.bdef||0)===0 && sumBdefB===0},
     {k:'暴击率', v:nf(r.P,2) + '<em>%</em>', d:nf(S.base.crit,2) + ' + ' + nf(r.P - S.base.crit,2), z:r.P===0},
     {k:'暴击伤害率', v:nf(r.CD,2) + '<em>%</em>', d:nf(S.base.cd,2) + ' + ' + nf(r.CD - S.base.cd,2), z:r.CD===0},
@@ -1290,6 +1293,8 @@ function renderPlanDetail(){
   const sumHp = picks.reduce(function(a, c){ return a + (c.hp || 0); }, 0);
   const sumHeal = picks.reduce(function(a, c){ return a + (c.heal || 0); }, 0);
   const sumBdef = picks.reduce(function(a, c){ return a + (c.bdef || 0); }, 0);
+  const sumDef = picks.reduce(function(a, c){ return a + (c.def || 0); }, 0);
+  const fDef = (S.base.def || 0) + sumDef;
   const sumCdv = picks.reduce(function(a, c){ return a + (c.cdv || 0); }, 0);
   const fCdv = (S.base.cdv || 0) + sumCdv;
   const fHit = (S.base.hit || 0) + sumHit;
@@ -1306,12 +1311,13 @@ function renderPlanDetail(){
       '<td>' + (c.pen ? '+' + nf(c.pen, 0) : '—') + '</td>' +
       '<td>' + (c.hp ? '+' + nf(c.hp, 0) : '—') + '</td>' +
       '<td>' + (c.heal ? '+' + nf(c.heal, 0) : '—') + '</td>' +
+      '<td>' + (c.def ? '+' + nf(c.def, 0) : '—') + '</td>' +
       '<td>' + (c.bdef ? '+' + nf(c.bdef, 0) : '—') + '</td>' +
       '<td>' + (c.crit ? '+' + nf(c.crit, 2) : '—') + '</td>' +
       '<td>' + (c.cd ? '+' + nf(c.cd, 2) : '—') + '</td>' +
       '<td>' + (c.cdv ? '+' + nf(c.cdv, 0) : '—') + '</td>' +
       '<td>' + (c.gong ? '+' + nf(c.gong, 0) : '—') + '</td></tr>';
-  } ).join('') || '<tr><td colspan="13" style="color:var(--faint)">不带卡</td></tr>';
+  } ).join('') || '<tr><td colspan="14" style="color:var(--faint)">不带卡</td></tr>';
 
   const sumAtk = picks.reduce(function(a, c){ return Math.max(a, c.atk); }, 0);
   const sumCrit = picks.reduce(function(a, c){ return a + c.crit; }, 0);
@@ -1326,7 +1332,7 @@ function renderPlanDetail(){
       '<span class="sp"><button class="btn" id="btnCopyNames">复制卡名</button></span>' +
     '</div>' +
     '<div style="overflow:auto"><table class="plan-t">' +
-      '<thead><tr><th style="width:15%">卡组</th><th style="width:4%">点</th><th style="width:7%">攻击</th><th style="width:5%">命中</th><th style="width:5%">闪避</th><th style="width:5%">穿刺</th><th style="width:6%">生命</th><th style="width:5%">治疗</th><th style="width:6%">暴防</th><th style="width:6%">暴击率</th><th style="width:7%">暴伤率</th><th style="width:6%">暴伤值</th><th style="width:8%">功力</th></tr></thead>' +
+      '<thead><tr><th style="width:14%">卡组</th><th style="width:4%">点</th><th style="width:7%">攻击</th><th style="width:5%">命中</th><th style="width:5%">闪避</th><th style="width:5%">穿刺</th><th style="width:6%">生命</th><th style="width:5%">治疗</th><th style="width:5%">防御</th><th style="width:6%">暴防</th><th style="width:6%">暴击率</th><th style="width:7%">暴伤率</th><th style="width:6%">暴伤值</th><th style="width:8%">功力</th></tr></thead>' +
       '<tbody>' + rows + '</tbody>' +
       '<tfoot>' +
         '<tr class="sum"><td>卡牌合计 · 攻击取大</td><td>' + p.cost + '</td>'
@@ -1336,14 +1342,15 @@ function renderPlanDetail(){
         + '<td>' + sgn(sumPen, 0) + '</td>'
         + '<td>' + sgn(sumHp, 0) + '</td>'
         + '<td>' + sgn(sumHeal, 0) + '</td>'
+        + '<td>' + sgn(sumDef, 0) + '</td>'
         + '<td>' + sgn(sumBdef, 0) + '</td>'
         + '<td>' + sgn(sumCrit, 2) + '</td>'
         + '<td>' + sgn(sumCd, 2) + '</td>'
         + '<td>' + sgn(sumCdv, 0) + '</td>'
         + '<td>' + sgn(sumGong, 0) + '</td>'
         + '</tr>' +
-        '<tr class="baseline"><td>基础面板</td><td>—</td><td>' + nf(S.base.atk,0) + '</td><td>' + nf(S.base.hit||0,0) + '</td><td>' + nf(S.base.dge||0,0) + '</td><td>' + nf(S.base.pen||0,0) + '</td><td>' + nf(S.base.hp||0,0) + '</td><td>' + nf(S.base.heal||0,0) + '</td><td>' + nf(S.base.bdef||0,0) + '</td><td>' + nf(S.base.crit,2) + '</td><td>' + nf(S.base.cd,2) + '</td><td>' + nf(S.base.cdv||0,0) + '</td><td>' + nf(S.base.gong,0) + '</td></tr>' +
-        '<tr class="final"><td>最终面板</td><td>—</td><td>' + nf(r.ATK,0) + '</td><td>' + nf(fHit,0) + '</td><td>' + nf(fDge,0) + '</td><td>' + nf(fPen,0) + '</td><td>' + nf(fHp,0) + '</td><td>' + nf(fHeal,0) + '</td><td>' + nf(fBdef,0) + '</td><td>' + nf(r.P,2) + '</td><td>' + nf(r.CD,2) + '</td><td>' + nf(fCdv,0) + '</td><td>' + nf(r.G,0) + '<span class="gp">' + r.gp.toFixed(2) + '%</span></td></tr>' +
+        '<tr class="baseline"><td>基础面板</td><td>—</td><td>' + nf(S.base.atk,0) + '</td><td>' + nf(S.base.hit||0,0) + '</td><td>' + nf(S.base.dge||0,0) + '</td><td>' + nf(S.base.pen||0,0) + '</td><td>' + nf(S.base.hp||0,0) + '</td><td>' + nf(S.base.heal||0,0) + '</td><td>' + nf(S.base.def||0,0) + '</td><td>' + nf(S.base.bdef||0,0) + '</td><td>' + nf(S.base.crit,2) + '</td><td>' + nf(S.base.cd,2) + '</td><td>' + nf(S.base.cdv||0,0) + '</td><td>' + nf(S.base.gong,0) + '</td></tr>' +
+        '<tr class="final"><td>最终面板</td><td>—</td><td>' + nf(r.ATK,0) + '</td><td>' + nf(fHit,0) + '</td><td>' + nf(fDge,0) + '</td><td>' + nf(fPen,0) + '</td><td>' + nf(fHp,0) + '</td><td>' + nf(fHeal,0) + '</td><td>' + nf(fDef,0) + '</td><td>' + nf(fBdef,0) + '</td><td>' + nf(r.P,2) + '</td><td>' + nf(r.CD,2) + '</td><td>' + nf(fCdv,0) + '</td><td>' + nf(r.G,0) + '<span class="gp">' + r.gp.toFixed(2) + '%</span></td></tr>' +
       '</tfoot>' +
     '</table></div>' +
     '<div class="pnote">攻击力只取所选卡的最大值 <b>' + nf(sumAtk,0) + '</b>，不叠加；其余属性相加。功力 ' + nf(r.G,0) + ' → ' + r.gp.toFixed(2) + '%，最终期望 <b>' + nf(r.E,1) + '</b>' + (planIdx === 0 ? '' : '（比最优低 ' + ((1 - p.E / bestE) * 100).toFixed(2) + '%）') + '。</div>' + effBox(picks);
