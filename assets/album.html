@@ -56,7 +56,7 @@
 
   .tbl-wrap{overflow:auto; border:1px solid var(--line); border-radius:10px}
   table{width:100%; border-collapse:collapse; font-size:13px}
-  table.cards{min-width:740px}
+  table.cards{min-width:800px}
   thead th{
     position:sticky; top:0; z-index:2; background:#FAF9F4; text-align:left; font-weight:500; font-size:11.5px;
     color:var(--muted); padding:8px; border-bottom:1px solid var(--line); white-space:nowrap;
@@ -73,6 +73,13 @@
   td input:focus{background:#fff}
   .chk{width:15px; height:15px; accent-color:var(--accent); cursor:pointer; margin:0; vertical-align:middle}
   .c-chk{width:38px; text-align:center}
+  .c-name{display:flex; align-items:center; gap:9px}
+  .c-name input{flex:1; min-width:0}
+  .cimg{flex:0 0 auto; width:34px; height:42px; border-radius:5px; overflow:hidden;
+        border:2px solid #c95a1e; background:#efece2; box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .cimg img{width:100%; height:100%; object-fit:cover; display:block}
+  .cimg.none{border:0; background:transparent; box-shadow:none; opacity:0; pointer-events:none}
+  .cimg.none i{display:block; width:100%; height:100%}
   .c-del{width:38px; text-align:center}
   .empty{padding:26px 10px; text-align:center; color:var(--faint); font-size:13px}
   #result > .empty{padding:10px 10px 14px}
@@ -224,7 +231,7 @@ header.top{display:none}
         <thead>
           <tr>
             <th class="c-chk"><input type="checkbox" class="chk" id="chkAll" title="全选 / 全不选"></th>
-            <th style="width:27%">卡名</th>
+            <th style="width:38%">卡名</th>
             <th class="num" style="width:76px">点数</th>
             <th class="num" style="width:88px">攻击</th>
             <th class="num" style="width:96px">暴击率 %</th>
@@ -502,6 +509,17 @@ const DEFAULT_BASE = { atk: 2491, crit: 60.43, cd: 283.84, gong: 0, beast: 0 };
 const DEFAULT_CAP = 22;
 
 /* 内置卡池：[卡名, 点数, 攻击, 暴击率, 爆伤, 功力] */
+const ALB_IMGS = {
+  '特：交错的复仇':'album-cards/alb-jiaocuo-fuchou.jpg'
+};
+function albImg(name){
+  const v = ALB_IMGS[String(name).trim()];
+  return v ? v : null;
+}
+function albImgCell(name){
+  const v = albImg(name);
+  return v ? '<div class="cimg"><img src="'+v+'" alt=""></div>' : '<div class="cimg none"><i></i></div>';
+}
 const DEFAULT_CARDS = [
   ["孽缘魔轮",4,0,5,0,0],
   ["特：孽缘魔轮",4,0,5.5,0,0],
@@ -632,7 +650,7 @@ function renderTable(){
   $('tbody').innerHTML = S.cards.map(function(c){
     return '<tr data-id="' + c.id + '" class="' + (c.enabled === false ? 'off' : '') + '">' +
       '<td class="c-chk"><input type="checkbox" class="chk" data-act="toggle" ' + (c.enabled === false ? '' : 'checked') + ' title="参与计算"></td>' +
-      '<td><input type="text" data-f="name" value="' + esc(c.name) + '" placeholder="卡名"></td>' +
+      '<td class="c-name">' + albImgCell(c.name) + '<input type="text" data-f="name" value="' + esc(c.name) + '" placeholder="卡名"></td>' +
       '<td class="num"><input type="number" data-f="cost" min="0" step="1" value="' + c.cost + '"></td>' +
       '<td class="num"><input type="number" data-f="atk" step="1" value="' + c.atk + '"></td>' +
       '<td class="num"><input type="number" data-f="crit" step="0.01" value="' + c.crit + '"></td>' +
@@ -659,7 +677,16 @@ $('tbody').addEventListener('input', function(e){
   if (!c) return;
   const f = t.getAttribute('data-f');
   if (!f) return;
-  if (f === 'name') c.name = t.value;
+  if (f === 'name'){
+    c.name = t.value;
+    const cell = tr.querySelector('.c-name');
+    const oldImg = cell ? cell.querySelector('.cimg') : null;
+    if (oldImg){
+      const box = document.createElement('div');
+      box.innerHTML = albImgCell(c.name);
+      cell.replaceChild(box.firstChild, oldImg);
+    }
+  }
   else c[f] = Math.max(0, num(t.value));
   save();
   scheduleRun();
