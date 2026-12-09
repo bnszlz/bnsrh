@@ -130,6 +130,7 @@ ul{margin:0;padding:0;list-style:none}
 .ar-card .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ar-card .ph.has{border:3px solid #c95a1e;border-radius:6px}
 .ar-card .ph.has img{border-radius:3px}
+.ar-card .ph.has.purple{border-color:#8d4bbd}
 .ar-card .nm{margin-top:8px;font-size:12px;line-height:1.45;color:var(--ink);min-height:35px}
 .ar-card.hero .ph{border-style:solid;border-color:var(--line2)}
 .ar-card.hero .nm{font-size:14.5px;font-weight:600;letter-spacing:.02em}
@@ -1936,13 +1937,14 @@ const AR_SERIES = [
   {title:'黑龙图画', en:'BLACK DRAGON', cards:['黑龙教主 震天魔王','特：黑龙教主 震天魔王','暗黑摩天楼 烛魔王','特：暗黑摩天楼 烛魔王','觉醒暗黑摩天楼 烛魔王']},
   {title:'神物的主人', en:'ARTIFACTS', cards:['暗影君主 拉胡','特：暗影君主 拉胡','时空乱流 茱莉叶','特：时空乱流 茱莉叶','魔幻代理人 茱莉叶','特：魔幻代理人 茱莉叶','女王避难处 黑风魔女','特：女王避难处 黑风魔女']}
 ];
+const AR_PURPLE = AR_BASE18.concat(['忽雷','幽兰','剑仙 飞月','幻鬼 易云山','武神 千甄拳']);
 const AR_CONN = '<svg viewBox="0 0 12 22" aria-hidden="true"><path d="M6 1v14M2 11.5l4 5 4-5"/></svg>';
 function arCard(name, extra, click){
   const img = AR_IMGS[name];
   const ph = img
     ? `<img src="${img}" alt="${esc(name)}" loading="lazy">`
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.2" cy="9.8" r="1.5"/><path d="M3.6 17.2l4.6-4.6 3.2 3.2 3-2.6 6 5.4"/></svg><span>图片缺失</span>`;
-  return `<div class="ar-card${extra?' '+extra:''}"${click?` onclick="${click}"`:''}><div class="ph${img?' has':''}">${ph}</div><div class="nm">${esc(name).replace(/ /g,'<br>')}</div></div>`;
+  return `<div class="ar-card${extra?' '+extra:''}"${click?` onclick="${click}"`:''}><div class="ph${img?' has':''}${AR_PURPLE.indexOf(name)>=0?' purple':''}">${ph}</div><div class="nm">${esc(name).replace(/ /g,'<br>')}</div></div>`;
 }
 function arTreeRows(name){
   const rows=[[name]]; let cur=[name];
