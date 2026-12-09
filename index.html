@@ -1223,7 +1223,14 @@ D.growth.forEach(g => PAGES_SEQ.push({id:'grow:'+g.key, href:'#/grow/'+g.key, la
 DATAPAGES.forEach(p => PAGES_SEQ.push({id:'data:'+p.key, href:'#/data/'+p.key, label:p.name, group:'资料库'}));
 TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, label:'任务 · '+p.name, group:'任务中心'}));
 PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', group:'图画册'});
+const ALBUM_RULE_GROUPS = [
+  {key:'1', name:'秦义绝 洪玄公'},
+  {key:'2', name:'王婉茹 孙蟠'},
+  {key:'3', name:'震天魔王 烛魔王'},
+  {key:'4', name:'拉胡 时空茱莉叶 魔皇茱莉叶 黑风魔女'}
+];
 PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
+ALBUM_RULE_GROUPS.forEach(g => PAGES_SEQ.push({id:'albumrule:'+g.key, href:'#/album-rule/'+g.key, label:'图画册合成 · '+g.name, group:'图画册'}));
 D.achievements.forEach((a,i) => PAGES_SEQ.push({id:'ach:'+i, href:'#/ach/'+i, label:'成就 · '+a.region, group:'成就图鉴'}));
 D.explore.forEach((e,i) => PAGES_SEQ.push({id:'explore:'+i, href:'#/explore/'+i, label:'探险 · '+e.region, group:'探险搜集'}));
 
@@ -1813,11 +1820,17 @@ function albumPage(){
       <iframe id="albumFrame" class="album-frame" src="assets/album.html?v=7" title="图画册搭配计算器" loading="lazy" scrolling="no"></iframe>
     </div>`;
 }
-function albumRulePage(){
-  return pageHead('资料库 / 图画册搭配', '图画册合成基本规则',
+function albumRuleTabs(cur){
+  return `<div class="tabs" style="margin-bottom:16px">` + ALBUM_RULE_GROUPS.map(g=>
+    `<a href="#/album-rule/${g.key}"${String(g.key)===String(cur)?' aria-selected="true"':''}>${g.name}</a>`).join('') + `</div>`;
+}
+function albumRulePage(cur){
+  const g = ALBUM_RULE_GROUPS.find(x=>String(x.key)===String(cur)) || ALBUM_RULE_GROUPS[0];
+  return pageHead('资料库 / 图画册合成 / ' + g.name, '图画册合成基本规则',
     '图画册合成的基础规则',
     'CARD RULES')
   + ALBUM_TABS_RULE
+  + albumRuleTabs(g.key)
   + `<div class="empty">本节内容整理中，稍后补充。</div>`;
 }
 
@@ -1966,7 +1979,7 @@ function parseRoute(){
   if(p[0]==='ach') return {id:'ach:'+p[1], kind:'ach', args:[p[1]]};
   if(p[0]==='explore') return {id:'explore:'+p[1], kind:'explore', args:[p[1]]};
   if(p[0]==='album') return {id:'album', kind:'album', args:[]};
-  if(p[0]==='album-rule') return {id:'albumrule', kind:'albumrule', args:[]};
+  if(p[0]==='album-rule') return {id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']};
   if(p[0]==='download') return {id:'download', kind:'download', args:[]};
   if(p[0]==='msg') return {id:'msg', kind:'msg', args:[]};
   if(p[0]==='q') return {id:'q', kind:'q', args:p.slice(1)};
@@ -1984,7 +1997,7 @@ function render(){
   else if(r.kind==='ach') inner = achPage(+r.args[0]||0);
   else if(r.kind==='explore') inner = explorePage(+r.args[0]||0);
   else if(r.kind==='album') inner = albumPage();
-  else if(r.kind==='albumrule') inner = albumRulePage();
+  else if(r.kind==='albumrule') inner = albumRulePage(r.args[0]||'1');
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='msg') inner = msgPage();
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
