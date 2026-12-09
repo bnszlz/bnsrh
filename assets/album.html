@@ -222,7 +222,7 @@ header.top{display:none}
       <span class="sub" id="countTip">0 张</span>
       <div class="right">
         <button class="btn" id="btnAdd">+ 从卡池添加</button>
-        <button class="btn" id="btnImport">导入 / 导出</button>
+        <button class="btn" id="btnImport">添加卡组</button>
         <button class="btn" id="btnMyCards" title="载入内置的 42 张卡">我的卡池</button>
         <button class="btn danger" id="btnClear">清空</button>
       </div>
@@ -233,14 +233,8 @@ header.top{display:none}
       <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center">
         <button class="btn" id="btnImportAppend">追加导入</button>
         <button class="btn" id="btnImportReplace">替换导入</button>
-        <label class="btn" style="display:inline-block">选择 JSON 文件
-          <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
-        </label>
-        <span style="flex:1"></span>
-        <button class="btn" id="btnExportJson">导出 JSON</button>
-        <button class="btn" id="btnExportCsv">导出 CSV</button>
       </div>
-      <div class="hint">支持逗号 / 制表符 / 分号分隔；表头行会自动跳过。导出内容不含基础面板。</div>
+      <div class="hint">支持逗号 / 制表符 / 分号分隔；表头行会自动跳过。</div>
     </div>
 
     <div class="tbl-wrap">
@@ -259,7 +253,7 @@ header.top{display:none}
         </thead>
         <tbody id="tbody"></tbody>
       </table>
-      <div class="empty" id="emptyTip" style="display:none">还没有卡牌。点「添加卡牌」逐行填写，或用「导入 / 导出」批量粘贴。</div>
+      <div class="empty" id="emptyTip" style="display:none">还没有卡牌。点「添加卡组」批量粘贴，或从卡池添加。</div>
     </div>
   </div>
 
@@ -837,55 +831,6 @@ function importText(replace){
 }
 $('btnImportAppend').addEventListener('click', function(){ importText(false); });
 $('btnImportReplace').addEventListener('click', function(){ importText(true); });
-
-$('fileInput').addEventListener('change', function(e){
-  const f = e.target.files && e.target.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = function(){
-    try{
-      const o = JSON.parse(r.result);
-      const arr = Array.isArray(o) ? o : (o && Array.isArray(o.cards) ? o.cards : null);
-      if (!arr) throw new Error('未找到 cards 数组');
-      S.cards = arr.map(function(c){
-        return {
-          id: uid(), name:String(c.name || ''), cost:Math.max(0, Math.floor(num(c.cost))),
-          atk:num(c.atk), crit:num(c.crit), cd:num(c.cd), gong:num(c.gong), enabled:c.enabled !== false
-        };
-      });
-      if (o && o.base){
-        S.base = { atk:num(o.base.atk), crit:num(o.base.crit), cd:num(o.base.cd), gong:num(o.base.gong), beast:num(o.base.beast) };
-        writeBaseInputs();
-      }
-      if (o && o.cap != null){ S.cap = Math.max(0, Math.floor(num(o.cap))); $('cap').value = S.cap; }
-      renderTable(); runNow();
-    }catch(err){
-      alert('文件解析失败：' + err.message);
-    }
-  };
-  r.readAsText(f);
-  e.target.value = '';
-});
-
-function download(name, text, mime){
-  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-}
-$('btnExportJson').addEventListener('click', function(){
-  download('卡组配置.json', JSON.stringify({ base:S.base, cap:S.cap, cards:S.cards }, null, 2), 'application/json');
-});
-$('btnExportCsv').addEventListener('click', function(){
-  const head = '名称,点数,攻击,暴击率,爆伤,功力\n';
-  const body = S.cards.map(function(c){
-    return [c.name, c.cost, c.atk, c.crit, c.cd, c.gong].join(',');
-  }).join('\n');
-  download('卡组配置.csv', '\uFEFF' + head + body, 'text/csv;charset=utf-8');
-});
 
 /* 基础面板 */
 function writeBaseInputs(){
