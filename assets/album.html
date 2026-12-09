@@ -249,10 +249,10 @@ header.top{display:none}
       <div><label class="f">生命</label><input type="number" id="b-hp" step="1" value="0"></div>
       <div><label class="f">治疗</label><input type="number" id="b-heal" step="1" value="0"></div>
       <div><label class="f">暴击防御</label><input type="number" id="b-bdef" step="1" value="0"></div>
-      <div><label class="f">暴击率 %</label><input type="number" id="b-crit" step="0.01" value="60.43"></div>
-      <div><label class="f">暴击伤害率 %</label><input type="number" id="b-cd" step="0.01" value="283.84">
       <div><label class="f">暴击（数值）</label><input type="number" id="b-crtv" step="1" value="0"></div>
-      <div><label class="f">暴击伤害（数值）</label><input type="number" id="b-cdv" step="1" value="0"></div></div>
+      <div><label class="f">暴击率 %</label><input type="number" id="b-crit" step="0.01" value="60.43"></div>
+      <div><label class="f">暴击伤害（数值）</label><input type="number" id="b-cdv" step="1" value="0"></div>
+      <div><label class="f">暴击伤害率 %</label><input type="number" id="b-cd" step="0.01" value="283.84"></div>
       <div><label class="f">功力（数值）</label><input type="number" id="b-gong" step="1" value="0"></div>
       <div><label class="f">赛季神兽加成 %</label><input type="number" id="b-beast" step="0.01" value="0"></div>
       <div><label class="f">点数上限</label><input type="number" id="cap" step="1" min="0" value="22"></div>
@@ -560,7 +560,7 @@ const DEFAULT_BASE = { atk: 2491, hit: 0, pen: 0, hp: 0, heal: 0, bdef: 0, crit:
 const DEFAULT_CAP = 22;
 
 /* 内置卡池：[卡名, 点数, 攻击, 暴击率, 暴击伤害率, 功力, 命中, 穿刺, 生命, 治疗, 暴击防御, 暴击伤害值, 暴击值] */
-const ALB_PURPLE = ['重要的是坚定不移的信念','特：重要的是坚定不移的信念'];
+const ALB_PURPLE = ['重要的是坚定不移的信念','特：重要的是坚定不移的信念','交错的复仇'];
 /* 触发效果：name -> ['窥破 Lv19：描述', ...] */
 const ALB_EFFECTS = {
   '特：致命的伪装': [
@@ -581,6 +581,18 @@ const ALB_EFFECTS = {
   '虚伤的仙境': [
     '弱点防御 Lv15：被攻击时一定概率8秒内生命恢复9120，暴击防御增加1320',
     '汲取 Lv21：暴击时吸血585'
+  ],
+  '交错的复仇': [
+    '窥破 Lv15：敌人格挡或闪避时，生命恢复5970，并在接下来的2次攻击必定暴击',
+    '猛击 Lv16：攻击力增加78'
+  ],
+  '特：天下四杰': [
+    '会心一击 Lv14：攻击时有一定概率接下来的3次攻击必定暴击，并造成2195点附加伤害',
+    '汲取 Lv21：暴击时吸血585'
+  ],
+  '特：重要的是坚定不移的信念': [
+    '弱点防御 Lv14：被攻击时一定概率8秒内生命恢复8320，暴击防御增加1205',
+    '汲取 Lv20：暴击时吸血540'
   ],
   '特：交错的复仇': [
     '窥破 Lv19：敌人格挡或闪避时，生命恢复2710，并在接下来的2次攻击必定暴击',
@@ -628,6 +640,11 @@ function effTop(picks){
 
 const ALB_IMGS = {
   '特：交错的复仇':'album-cards/alb-jiaocuo-fuchou.jpg',
+  '交错的复仇':'album-cards/alb-jiaocuo-fuchou-p.jpg',
+  '特：天下四杰':'album-cards/alb-te-tianxia-sijie.jpg',
+  '特：重要的是坚定不移的信念':'album-cards/alb-te-jian-ding-xinnian.jpg',
+  '特：那日的无日峰':'album-cards/alb-te-nari-wurifeng.jpg',
+  '那日的无日峰':'album-cards/alb-nari-wurifeng.jpg',
   '天下四杰':'album-cards/alb-tianxia-sijie.jpg',
   '重要的是坚定不移的信念':'album-cards/alb-jian-ding-xinnian.jpg',
   '风又一次扰动':'album-cards/alb-feng-you-yici.jpg',
@@ -671,14 +688,14 @@ const DEFAULT_CARDS = [
   ["特：记忆里的师徒",2,0,3.5,0,0],
   ["魔皇的容器",3,0,0,20,0],
   ["特：魔皇的容器",3,0,0,22,0],
-  ["那日的无日峰",2,0,0,5,0],
-  ["特：那日的无日峰",2,0,0,8,0],
-  ["交错的复仇",4,78,3,10,0],
+  ["那日的无日峰",2,0,0,5,0,0,0,0,0,0,0,52],
+  ["特：那日的无日峰",2,0,0,8,0,0,0,0,0,0,0,55],
+  ["交错的复仇",4,0,3,10,0,187,0,0,0,0,0,0],
   ["特：交错的复仇",4,128,3.5,11,0],
   ["天下四杰",4,0,5,0,0,29,105],
-  ["特：天下四杰",4,0,5.5,0,0],
+  ["特：天下四杰",4,0,5.5,0,0,82,230,0,0,0,0,0],
   ["重要的是坚定不移的信念",4,0,5,0,0,0,0,0,0,0,161],
-  ["特：重要的是坚定不移的信念",4,0,5.5,0,0],
+  ["特：重要的是坚定不移的信念",4,0,5.5,0,0,0,0,0,0,0,231,0],
   ["风又一次扰动",4,0,5,0,0,0,0,0,29,0,78],
   ["特：风又一次扰动",4,0,5.5,0,0],
   ["漆黑的因缘",5,78,0,25,0],
