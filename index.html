@@ -149,6 +149,11 @@ ul{margin:0;padding:0;list-style:none}
 }
 
 .ar-hint{margin:-4px 0 20px;font-size:12.5px;color:var(--ink3);letter-spacing:.02em}
+.ar-series{margin-bottom:38px}
+.ar-series:last-child{margin-bottom:6px}
+.ar-series-h{display:flex;align-items:baseline;gap:10px;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ar-series-h b{font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--ink);font-family:var(--sans)}
+.ar-series-h small{font-size:10px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase}
 .ar-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:20px 12px;justify-items:center}
 .ar-wall .ar-card{cursor:pointer}
 .ar-wall .ar-card:hover .ph{border-style:solid;border-color:var(--seal)}
@@ -1883,16 +1888,21 @@ function albumPage(){
 }
 const AR_IMGS = {};
 const AR_BASE18 = ['魔族铁愧王','竹林村 道天风','御龙林 千魂灵妖','红莲墓地 炎煌','小头领 苏凌珑','土门客栈 秋湘玉','寻宝人 陈苏儿','大漠 金刚罗汉','重装少女 火炮兰','厨师长 楼杏花','被侵蚀的迷宫 风雷神','被侵蚀的迷宫 风神','被侵蚀的迷宫 雷神','擎天盟盟主 王婉茹','水月平原 黑鳍将军','舰队队长 东天霸','军需官 赤龙鬼','古都流放地 太守魔鬼'];
-const AR_MID = ['胡雷','幽兰','剑仙 飞月','幻鬼 易云山','武神 千甄拳'];
-const AR_TOP = ['秦义绝','洪玄公'];
-const AR_PENDING = ['孙蟠','震天魔王','烛魔王','拉胡','时空茱莉叶','魔皇茱莉叶','黑风魔女'];
-const AR_ALL = AR_TOP.concat(AR_MID, AR_BASE18, AR_PENDING);
 const AR_UP = {
   '秦义绝': ['胡雷','幽兰'],
-  '洪玄公': ['剑仙 飞月','幻鬼 易云山','武神 千甄拳'],
+  '特：秦义绝': ['胡雷','幽兰'],
+  '觉醒秦义绝': ['胡雷','幽兰'],
+  '力王 洪玄公': ['剑仙 飞月','幻鬼 易云山','武神 千甄拳'],
+  '特：力王 洪玄公': ['剑仙 飞月','幻鬼 易云山','武神 千甄拳'],
   '胡雷': AR_BASE18, '幽兰': AR_BASE18,
   '剑仙 飞月': AR_BASE18, '幻鬼 易云山': AR_BASE18, '武神 千甄拳': AR_BASE18
 };
+const AR_SERIES = [
+  {title:'秦义绝 · 洪玄公', en:'ORIGIN', cards:['秦义绝','特：秦义绝','觉醒秦义绝','力王 洪玄公','特：力王 洪玄公']},
+  {title:'王婉茹 · 孙蟠', en:'QINGTIAN', cards:['风帝国皇帝 王婉茹','特：风帝国皇帝 王婉茹','黑风巫祝 孙蟠','觉醒黑风巫祝 孙蟠']},
+  {title:'震天魔王 · 烛魔王', en:'DARKNESS', cards:['黑龙教主 震天魔王','特：黑龙教主 震天魔王','暗黑摩天楼 烛魔王','特：暗黑摩天楼 烛魔王','觉醒暗黑摩天楼 烛魔王']},
+  {title:'拉胡 · 茱莉叶 · 黑风魔女', en:'JULIET', cards:['暗影君主 拉胡','特：暗影君主 拉胡','时空乱流 茱莉叶','特：时空乱流 茱莉叶','魔幻代理人 茱莉叶','特：魔幻代理人 茱莉叶','女王避难处 黑风魔女','特：女王避难处 黑风魔女']}
+];
 const AR_CONN = '<svg viewBox="0 0 12 22" aria-hidden="true"><path d="M6 1v14M2 11.5l4 5 4-5"/></svg>';
 function arCard(name, extra, click){
   const img = AR_IMGS[name];
@@ -1916,8 +1926,7 @@ function arOpen(name){
   const rows=arTreeRows(name);
   const tree = rows.map((r,i)=>`<div class="ar-row row${i+1}">${r.map(n=>arCard(n)).join('')}</div>`).join(`<div class="ar-conn">${AR_CONN}</div>`);
   let tip='';
-  if(rows.length===1 && AR_PENDING.indexOf(name)>=0) tip='<p class="ar-tip">合成数据整理中，稍后补充。</p>';
-  else if(rows.length===1) tip='<p class="ar-tip">基础图画册，无合成材料。</p>';
+  if(rows.length===1) tip='<p class="ar-tip">合成数据整理中，稍后补充。</p>';
   const el=document.createElement('div');
   el.className='ar-modal'; el.id='arModal';
   el.innerHTML=`<div class="ar-box"><button class="ar-x" aria-label="关闭" onclick="arClose()">×</button><div class="ar-tree">${tree}${tip}</div></div>`;
@@ -1925,13 +1934,19 @@ function arOpen(name){
   document.body.appendChild(el);
 }
 function arClose(){ const el=document.getElementById('arModal'); if(el) el.remove(); }
+function arSeriesBlock(s){
+  return `<div class="ar-series">
+  <div class="ar-series-h"><b>${esc(s.title)}</b><small>${s.en}</small></div>
+  <div class="ar-wall">${s.cards.map(n=>arCard(n,'',`arOpen('${n}')`)).join('')}</div>
+</div>`;
+}
 function albumRulePage(){
   return pageHead('资料库 / 图画册合成', '图画册合成基本规则',
     '图画册合成的基础规则',
     'CARD RULES')
   + ALBUM_TABS_RULE
-  + `<p class="ar-hint">点击任意图画册，查看它的合成树。</p>`
-  + `<div class="ar-wall">${AR_ALL.map(n=>arCard(n,'',`arOpen('${n}')`)).join('')}</div>`;
+  + `<p class="ar-hint">点击任意橙卡，查看它的合成树。</p>`
+  + AR_SERIES.map(arSeriesBlock).join('');
 }
 
 /* ================= 下载专区 ================= */
