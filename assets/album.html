@@ -79,6 +79,23 @@
         border:2px solid #c95a1e; background:#efece2; box-shadow:0 1px 2px rgba(0,0,0,.12)}
   .cimg img{width:100%; height:100%; object-fit:cover; display:block}
   .cimg.none{border:0; background:transparent; box-shadow:none; opacity:0; pointer-events:none}
+  .c-name .nm-text{font-weight:600; color:#2f2b26; line-height:1.35}
+  .pick-mask{position:fixed; inset:0; background:rgba(20,18,14,.42); display:none; align-items:center; justify-content:center; z-index:99; padding:18px}
+  .pick-box{width:min(760px,100%); max-height:82vh; background:#fff; border-radius:14px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.22)}
+  .pick-h{display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-bottom:1px solid var(--line)}
+  .pick-h h3{margin:0; font-size:15px; font-weight:600}
+  #pickQ{margin:12px 16px; padding:9px 12px; border:1px solid var(--line2); border-radius:8px; font-size:13px}
+  .pick-list{overflow:auto; padding:0 12px 14px; display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .pick-item{display:flex; align-items:center; gap:10px; text-align:left; padding:6px; background:#FAF9F4;
+             border:1px solid var(--line); border-radius:9px; cursor:pointer; font:inherit; min-width:0}
+  .pick-item:hover{border-color:var(--line2); background:#fff}
+  .pick-item.on{opacity:.45; cursor:default}
+  .pick-tx{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1}
+  .pick-tx b{font-size:12.5px; font-weight:600; color:#2f2b26; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pick-tx i{font-style:normal; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pick-tag{font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:1px 6px; flex:0 0 auto}
+  .pick-empty{padding:28px; text-align:center; color:var(--muted); font-size:13px}
+  @media(max-width:600px){ .pick-list{grid-template-columns:1fr} }
   .cimg.none i{display:block; width:100%; height:100%}
   .c-del{width:38px; text-align:center}
   .empty{padding:26px 10px; text-align:center; color:var(--faint); font-size:13px}
@@ -204,7 +221,7 @@ header.top{display:none}
       <h2>卡组配置</h2>
       <span class="sub" id="countTip">0 张</span>
       <div class="right">
-        <button class="btn" id="btnAdd">+ 添加卡牌</button>
+        <button class="btn" id="btnAdd">+ 从卡池添加</button>
         <button class="btn" id="btnImport">导入 / 导出</button>
         <button class="btn" id="btnMyCards" title="载入内置的 42 张卡">我的卡池</button>
         <button class="btn danger" id="btnClear">清空</button>
@@ -243,6 +260,14 @@ header.top{display:none}
         <tbody id="tbody"></tbody>
       </table>
       <div class="empty" id="emptyTip" style="display:none">还没有卡牌。点「添加卡牌」逐行填写，或用「导入 / 导出」批量粘贴。</div>
+    </div>
+  </div>
+
+  <div class="pick-mask" id="pickMask">
+    <div class="pick-box">
+      <div class="pick-h"><h3>从卡池添加</h3><button class="icon-btn" id="pickClose" title="关闭">×</button></div>
+      <input id="pickQ" placeholder="搜索卡名，例如：交错的复仇">
+      <div class="pick-list" id="pickList"></div>
     </div>
   </div>
 
@@ -516,9 +541,10 @@ function albImg(name){
   const v = ALB_IMGS[String(name).trim()];
   return v ? v : null;
 }
-function albImgCell(name){
+function albImgCell(name, hideEmpty){
   const v = albImg(name);
-  return v ? '<div class="cimg"><img src="'+v+'" alt=""></div>' : '<div class="cimg none"><i></i></div>';
+  if (v) return '<div class="cimg"><img src="'+v+'" alt=""></div>';
+  return hideEmpty ? '' : '<div class="cimg none"><i></i></div>';
 }
 const DEFAULT_CARDS = [
   ["孽缘魔轮",4,0,5,0,0],
@@ -650,7 +676,7 @@ function renderTable(){
   $('tbody').innerHTML = S.cards.map(function(c){
     return '<tr data-id="' + c.id + '" class="' + (c.enabled === false ? 'off' : '') + '">' +
       '<td class="c-chk"><input type="checkbox" class="chk" data-act="toggle" ' + (c.enabled === false ? '' : 'checked') + ' title="参与计算"></td>' +
-      '<td class="c-name">' + albImgCell(c.name) + '<input type="text" data-f="name" value="' + esc(c.name) + '" placeholder="卡名"></td>' +
+      '<td class="c-name">' + albImgCell(c.name) + '<span class="nm-text">' + esc(c.name || '（未命名）') + '</span></td>' +
       '<td class="num"><input type="number" data-f="cost" min="0" step="1" value="' + c.cost + '"></td>' +
       '<td class="num"><input type="number" data-f="atk" step="1" value="' + c.atk + '"></td>' +
       '<td class="num"><input type="number" data-f="crit" step="0.01" value="' + c.crit + '"></td>' +
@@ -677,17 +703,7 @@ $('tbody').addEventListener('input', function(e){
   if (!c) return;
   const f = t.getAttribute('data-f');
   if (!f) return;
-  if (f === 'name'){
-    c.name = t.value;
-    const cell = tr.querySelector('.c-name');
-    const oldImg = cell ? cell.querySelector('.cimg') : null;
-    if (oldImg){
-      const box = document.createElement('div');
-      box.innerHTML = albImgCell(c.name);
-      cell.replaceChild(box.firstChild, oldImg);
-    }
-  }
-  else c[f] = Math.max(0, num(t.value));
+  c[f] = Math.max(0, num(t.value));
   save();
   scheduleRun();
 });
@@ -729,15 +745,46 @@ $('chkAll').addEventListener('change', function(e){
   scheduleRun();
 });
 
-$('btnAdd').addEventListener('click', function(){
-  S.cards.push({ id: uid(), name:'', cost:1, atk:0, crit:0, cd:0, gong:0, enabled:true });
+function pickList(){
+  const q = String($('pickQ').value || '').trim().toLowerCase();
+  const have = {};
+  S.cards.forEach(function(c){ have[c.name] = true; });
+  const items = DEFAULT_CARDS.filter(function(c){
+    return !q || c.name.toLowerCase().indexOf(q) >= 0;
+  });
+  $('pickList').innerHTML = (items.map(function(c){
+    const on = !!have[c.name];
+    return '<button class="pick-item' + (on ? ' on' : '') + '" data-name="' + esc(c.name) + '"' + (on ? ' disabled' : '') + '>' +
+      albImgCell(c.name, true) +
+      '<span class="pick-tx"><b>' + esc(c.name) + '</b>' +
+      '<i>' + c.cost + ' 点 · 攻 ' + c.atk + ' · 暴击 ' + c.crit + '% · 爆伤 ' + c.cd + '% · 功力 ' + c.gong + '</i></span>' +
+      (on ? '<span class="pick-tag">已在卡组</span>' : '') +
+      '</button>';
+  }).join('')) || '<div class="pick-empty">没有匹配的卡名</div>';
+}
+function openPick(){
+  $('pickMask').style.display = 'flex';
+  $('pickQ').value = '';
+  pickList();
+  setTimeout(function(){ try { $('pickQ').focus(); } catch(err){} }, 60);
+}
+function closePick(){ $('pickMask').style.display = 'none'; }
+
+$('btnAdd').addEventListener('click', openPick);
+$('pickClose').addEventListener('click', closePick);
+$('pickMask').addEventListener('click', function(e){ if (e.target === $('pickMask')) closePick(); });
+$('pickQ').addEventListener('input', pickList);
+$('pickList').addEventListener('click', function(e){
+  const b = e.target.closest('.pick-item');
+  if (!b || b.disabled) return;
+  const name = b.getAttribute('data-name');
+  let src = null;
+  for (let i = 0; i < DEFAULT_CARDS.length; i++) if (DEFAULT_CARDS[i].name === name) src = DEFAULT_CARDS[i];
+  if (!src) return;
+  S.cards.push(makeCard(src, true));
   renderTable();
-  const inputs = $('tbody').querySelectorAll('input[data-f="name"]');
-  if (inputs.length){
-    const last = inputs[inputs.length - 1];
-    last.focus();
-    if (typeof last.scrollIntoView === 'function') last.scrollIntoView({ block:'center' });
-  }
+  runNow();
+  pickList();
 });
 
 $('btnClear').addEventListener('click', function(){
