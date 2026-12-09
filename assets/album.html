@@ -245,7 +245,6 @@ header.top{display:none}
     <div class="grid g8">
       <div><label class="f">攻击力</label><input type="number" id="b-atk" step="1" value="2491"></div>
       <div><label class="f">命中</label><input type="number" id="b-hit" step="1" value="0"></div>
-      <div><label class="f">闪避</label><input type="number" id="b-dge" step="1" value="0"></div>
       <div><label class="f">穿刺</label><input type="number" id="b-pen" step="1" value="0"></div>
       <div><label class="f">生命</label><input type="number" id="b-hp" step="1" value="0"></div>
       <div><label class="f">治疗</label><input type="number" id="b-heal" step="1" value="0"></div>
@@ -1085,7 +1084,6 @@ function writeBaseInputs(){
   $('b-cd').value = S.base.cd;
   $('b-cdv').value = S.base.cdv || 0;
   $('b-crtv').value = S.base.crtv || 0;
-  $('b-dge').value = S.base.dge || 0;
   $('b-gong').value = S.base.gong;
   $('b-beast').value = S.base.beast;
   $('cap').value = S.cap;
@@ -1094,12 +1092,12 @@ function readBaseInputs(){
   S.base = {
     atk: num($('b-atk').value), hit: num($('b-hit').value), pen: num($('b-pen').value),
     hp: num($('b-hp').value), heal: num($('b-heal').value), bdef: num($('b-bdef').value),
-    crit: num($('b-crit').value), cd: num($('b-cd').value), crtv: num($('b-crtv').value), cdv: num($('b-cdv').value), dge: num($('b-dge').value),
+    crit: num($('b-crit').value), cd: num($('b-cd').value), crtv: num($('b-crtv').value), cdv: num($('b-cdv').value), dge: S.base.dge || 0,
     gong: num($('b-gong').value), beast: num($('b-beast').value)
   };
   S.cap = Math.max(0, Math.floor(num($('cap').value)));
 }
-['b-atk','b-hit','b-pen','b-hp','b-heal','b-bdef','b-dge','b-crit','b-cd','b-crtv','b-cdv','b-gong','b-beast','cap'].forEach(function(id){
+['b-atk','b-hit','b-pen','b-hp','b-heal','b-bdef','b-crit','b-cd','b-crtv','b-cdv','b-gong','b-beast','cap'].forEach(function(id){
   $(id).addEventListener('input', function(){
     readBaseInputs();
     save();
