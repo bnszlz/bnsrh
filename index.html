@@ -1969,6 +1969,7 @@ const AR_TAO13 = ['风帝国前任皇帝 王博宗','绿林盗大头领 苏向�
 const AR_DARK4 = ['剧毒庭院 千毒龙','四眼将军 白泰星','交错回廊 矛将军','交错回廊 盾将军'];
 const AR_DARK7 = ['偷袭者 绿马贼','黑龙教地下监狱 扎汗','黑龙教殿堂 震天魔王','破天都城 无尘','俞家村 刘婷的魂灵','黑龙教殿堂 邪尾蛇','黑龙教殿堂 妖翼艾兰'];
 const AR_FIVE = ['仙幻岛 管理者','冥幻派 天动','再临殿堂 灼热剑','再临殿堂 酷寒剑','超神星 超墨灵'];
+const AR_TEN = ['幻兽演武场 飞凤','铁血修炼场 极拳','武神荒野支配者 雷极天','玄狼族队长 阿尔坎','野心家释里嘉 巴拉克卡','无生亡魂的坟冢 鬼灵墓','江湖之约 重装少女 火炮兰','江湖之约 雪域宫宫主 修罗王','独善的苦行者 冥鹿','轮回之塔 时空乱流 天音魔'];
 const AR_UP = {
   '暗影君主 拉胡': AR_FIVE,
   '特：暗影君主 拉胡': AR_FIVE,
@@ -1978,6 +1979,11 @@ const AR_UP = {
   '特：魔幻代理人 茱莉叶': AR_FIVE,
   '女王避难处 黑风魔女': AR_FIVE,
   '特：女王避难处 黑风魔女': AR_FIVE,
+  '仙幻岛 管理者': AR_TEN,
+  '冥幻派 天动': AR_TEN,
+  '再临殿堂 灼热剑': AR_TEN,
+  '再临殿堂 酷寒剑': AR_TEN,
+  '超神星 超墨灵': AR_TEN,
   '黑龙教主 震天魔王': AR_DARK4,
   '特：黑龙教主 震天魔王': AR_DARK4,
   '暗黑摩天楼 烛魔王': AR_DARK4,
@@ -2013,7 +2019,7 @@ const AR_SERIES = [
   {title:'黑龙图画', en:'BLACK DRAGON', cards:['黑龙教主 震天魔王','特：黑龙教主 震天魔王','暗黑摩天楼 烛魔王','特：暗黑摩天楼 烛魔王','觉醒暗黑摩天楼 烛魔王']},
   {title:'神物的主人', en:'ARTIFACTS', cards:['暗影君主 拉胡','特：暗影君主 拉胡','时空乱流 茱莉叶','特：时空乱流 茱莉叶','魔幻代理人 茱莉叶','特：魔幻代理人 茱莉叶','女王避难处 黑风魔女','特：女王避难处 黑风魔女']}
 ];
-const AR_PURPLE = AR_BASE18.concat(['忽雷','幽兰','剑仙 飞月','幻鬼 易云山','武神 千甄拳'], AR_EIGHT, AR_TAO13, AR_DARK4, AR_DARK7, AR_FIVE);
+const AR_PURPLE = AR_BASE18.concat(['忽雷','幽兰','剑仙 飞月','幻鬼 易云山','武神 千甄拳'], AR_EIGHT, AR_TAO13, AR_DARK4, AR_DARK7, AR_FIVE, AR_TEN);
 const AR_CONN = '<svg viewBox="0 0 12 22" aria-hidden="true"><path d="M6 1v14M2 11.5l4 5 4-5"/></svg>';
 function arCard(name, extra, click){
   const img = AR_IMGS[name];
