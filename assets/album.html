@@ -1287,11 +1287,7 @@ function renderResult(){
     '<span class="tip">暴击期望 = 1 + 暴击率 × (暴击伤害率 − 1)</span>' +
   '</div>';
 
-  if (!res.full){
-    html += '<div class="banner" style="margin-top:12px">' + (res.truncated
-      ? '卡牌较多，搜索已到时间/节点上限，当前结果是最优候选；想严格精确可以少勾选几张（≤20 张为完全枚举）。'
-      : '卡牌超过 20 张，用分支定界求解（' + res.nodes.toLocaleString('en-US') + ' 节点，未截断），结果即最优解。') + '</div>';
-  }
+
 
   box.innerHTML = html;
   renderPlans();
