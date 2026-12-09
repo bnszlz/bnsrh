@@ -81,12 +81,12 @@
   .cimg.none{border:0; background:transparent; box-shadow:none; opacity:0; pointer-events:none}
   .c-name .nm-text{font-weight:600; color:#2f2b26; line-height:1.35}
   .allbox{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#6a6353; margin-right:2px; cursor:pointer; user-select:none}
-  .ccards{display:grid; grid-template-columns:repeat(auto-fill,minmax(400px,1fr)); gap:12px;}
+  .ccards{display:grid; max-height:600px; overflow-y:auto; padding-right:6px; grid-template-columns:repeat(auto-fill,minmax(400px,1fr)); gap:12px;}
   .ccard{position:relative; display:flex; gap:12px; align-items:flex-start;
-    padding:12px 36px 12px 42px; background:#fffdf8; border:1px solid #e0d9c8; border-radius:12px; transition:.15s}
+    padding:12px 36px 12px 13px; background:#fffdf8; border:1px solid #e0d9c8; border-radius:12px; transition:.15s}
   .ccard:hover{border-color:#c9bfa6; box-shadow:0 2px 10px rgba(60,45,20,.06)}
-  .ccard.off{opacity:.88}
-  .cc-box{position:absolute; left:13px; top:15px; display:flex; align-items:center}
+  .ccard.on{border-color:#a4342a; box-shadow:0 0 0 2px rgba(164,52,42,.16)}
+  .ccard:not(.on){background:#fbf9f3}
   .cc-img{flex:0 0 auto; width:76px; height:92px; border-radius:6px; overflow:hidden;
     border:3px solid #c95a1e; background:#f3efe6; display:flex; align-items:center; justify-content:center}
   .cc-img.purple{border-color:#8d4bbd}
@@ -98,6 +98,14 @@
   .cc-tag{background:#f3efe6; border:1px solid #e6dfcd; border-radius:7px; padding:3px 9px;
     font-size:12.5px; color:#6a6353; white-space:nowrap}
   .cc-tag b{color:#2f2b26; font-weight:700}
+  .effs{margin-top:12px; padding:12px 14px; background:#f7f4ec; border:1px solid #eae3d2; border-radius:10px}
+  .effs .t{font-size:12px; color:#8a8172; letter-spacing:.04em; margin-bottom:8px}
+  .effs .row{display:flex; gap:10px; font-size:12.5px; line-height:1.65; color:#6a6353; margin:3px 0}
+  .effs .k{flex:0 0 auto; font-weight:700; color:#6b4b8a}
+  .cc-eff{margin-top:9px; padding-top:8px; border-top:1px dashed #e9e2d2; font-size:12px; line-height:1.6; color:#7d7565}
+  .cc-eff b{color:#6b4b8a; font-weight:700}
+  .cc-eff .ln{display:block}
+  .cc-eff.none{color:#b3aa97; border-top:0; padding-top:2px; margin-top:6px}
   .cc-del{position:absolute; right:7px; top:7px; width:24px; height:24px; border:0; background:transparent;
     color:#b7ae99; font-size:16px; line-height:1; cursor:pointer; border-radius:6px}
   .cc-del:hover{background:#f3efe6; color:#a4342a}
@@ -535,6 +543,48 @@ const DEFAULT_CAP = 22;
 
 /* 内置卡池：[卡名, 点数, 攻击, 暴击率, 爆伤, 功力] */
 const ALB_PURPLE = [];
+/* 触发效果：name -> ['窥破 Lv19：描述', ...] */
+const ALB_EFFECTS = {
+  '特：交错的复仇': [
+    '窥破 Lv19：敌人格挡或闪避时，生命恢复2710，并在接下来的2次攻击必定暴击',
+    '猛击 Lv22：攻击力增加0128'
+  ],
+  '特：与复仇结下的孽缘': ['弱点防御 Lv15：被攻击时一定概率8秒内生命恢复9120，…'],
+  '特：天下四杰': ['会心一击 Lv14：攻击时有一定概率接下来的3次攻击必定暴击，…'],
+  '特：那日的无日峰': ['无额外特殊效果'],
+  '特：魔皇的容器': ['窥破 Lv13：敌人格挡或闪避时，生命恢复1680，并在接下来的2次攻击必定暴击'],
+  '特：重要的是坚定不移的信念': ['弱点防御 Lv14：被攻击时一定概率8秒内生命恢复8320，…'],
+  '特：风又一次扰动': ['弱点防御 Lv15：被攻击时一定概率8秒内生命恢复9120，…'],
+  '特：与冥河交汇': ['窥破 Lv12：敌人格挡或闪避时，生命恢复1550，并在接下来的2次攻击必定暴击'],
+  '特：记忆里的师徒': ['无额外特殊效果']
+};
+function effOf(name){ return ALB_EFFECTS[String(name||'').trim()] || []; }
+function effParse(txt){
+  const m = /^\s*([^：:]+?)\s*(?:Lv\s*(\d+))?\s*[：:]\s*([\s\S]*)$/.exec(txt);
+  if (!m) return { k: txt, lv: 0, d: '' };
+  return { k: m[1].trim(), lv: m[2] ? parseInt(m[2], 10) : 0, d: m[3].trim() };
+}
+function effBox(picks){
+  const list = effTop(picks);
+  if (!list.length) return '';
+  return '<div class="effs"><div class="t">触发效果 · 同类取最高</div>' + list.map(function(e){
+    return '<div class="row"><span class="k">' + esc(e.k) + (e.lv ? ' Lv' + e.lv : '') + '</span><span class="d">' + esc(e.d) + '</span></div>';
+  }).join('') + '</div>';
+}
+
+function effTop(picks){
+  const map = {};
+  picks.forEach(function(c){
+    effOf(c.name).forEach(function(t){
+      const e = effParse(t);
+      if (/无额外/.test(e.k)) return;
+      const cur = map[e.k];
+      if (!cur || e.lv > cur.lv) map[e.k] = e;
+    });
+  });
+  return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return b.lv - a.lv; });
+}
+
 const ALB_IMGS = {
   '特：交错的复仇':'album-cards/alb-jiaocuo-fuchou.jpg'
 };
@@ -683,17 +733,26 @@ function attrTags(c){
   return t.join('');
 }
 
+function effRow(name){
+  const list = effOf(name);
+  if (!list.length) return '<div class="cc-eff none">暂无触发效果数据</div>';
+  return '<div class="cc-eff">' + list.map(function(t){
+    const e = effParse(t);
+    return '<span class="ln"><b>' + esc(e.k) + (e.lv ? ' Lv' + e.lv : '') + '</b>' + (e.d ? '：' + esc(e.d) : '') + '</span>';
+  }).join('') + '</div>';
+}
+
 function renderTable(){
   $('tbody').innerHTML = S.cards.map(function(c){
     const img = albImg(c.name);
-    return '<div class="ccard'+(c.enabled === false ? ' off' : '')+'" data-id="'+c.id+'">' +
-      '<label class="cc-box"><input type="checkbox" class="chk" data-act="toggle" '+(c.enabled === false ? '' : 'checked')+' title="参与计算"></label>' +
-      '<div class="cc-img'+(img?'':' none')+(ALB_PURPLE.indexOf(c.name)>=0?' purple':'')+'">' +
-        (img ? '<img src="'+img+'" alt="">' : '<span>待<br>补图</span>') +
+    return '<div class="ccard' + (c.enabled !== false ? ' on' : '') + '" data-id="' + c.id + '">' +
+      '<div class="cc-img' + (img ? '' : ' none') + (ALB_PURPLE.indexOf(c.name) >= 0 ? ' purple' : '') + '">' +
+        (img ? '<img src="' + img + '" alt="">' : '<span>待<br>补图</span>') +
       '</div>' +
       '<div class="cc-bd">' +
-        '<div class="cc-nm">'+esc(c.name || '（未命名）')+'</div>' +
-        '<div class="cc-tags">'+attrTags(c)+'</div>' +
+        '<div class="cc-nm">' + esc(c.name || '（未命名）') + '</div>' +
+        '<div class="cc-tags">' + attrTags(c) + '</div>' +
+        effRow(c.name) +
       '</div>' +
       '<button class="cc-del" data-act="del" title="删除">×</button>' +
     '</div>';
@@ -728,20 +787,30 @@ $('tbody').addEventListener('change', function(e){
   const c = cardById(tr.getAttribute('data-id'));
   if (!c) return;
   c.enabled = !!t.checked;
-  tr.classList.toggle('off', !c.enabled);
+  tr.classList.toggle('on', c.enabled);
   syncCount();
   save();
   scheduleRun();
 });
 
 $('tbody').addEventListener('click', function(e){
+  const card = e.target.closest('.ccard');
+  if (!card) return;
   const btn = e.target.closest('[data-act="del"]');
-  if (!btn) return;
-  const tr = btn.closest('.ccard');
-  const i = S.cards.findIndex(function(c){ return c.id === tr.getAttribute('data-id'); });
-  if (i < 0) return;
-  S.cards.splice(i, 1);
-  renderTable();
+  if (btn){
+    const i = S.cards.findIndex(function(c){ return c.id === card.getAttribute('data-id'); });
+    if (i < 0) return;
+    S.cards.splice(i, 1);
+    renderTable();
+    scheduleRun();
+    return;
+  }
+  const c = cardById(card.getAttribute('data-id'));
+  if (!c) return;
+  c.enabled = !(c.enabled !== false);
+  card.classList.toggle('on', c.enabled);
+  syncCount();
+  save();
   scheduleRun();
 });
 
@@ -749,7 +818,7 @@ $('chkAll').addEventListener('change', function(e){
   const v = !!e.target.checked;
   S.cards.forEach(function(c){ c.enabled = v; });
   Array.prototype.forEach.call($('tbody').querySelectorAll('.ccard'), function(tr){
-    tr.classList.toggle('off', !v);
+    tr.classList.toggle('on', v);
     const box = tr.querySelector('[data-act="toggle"]');
     if (box) box.checked = v;
   });
@@ -1064,7 +1133,7 @@ function renderPlanDetail(){
         '<tr class="final"><td>最终面板</td><td>—</td><td>' + nf(r.ATK,0) + '</td><td>' + nf(r.P,2) + '</td><td>' + nf(r.CD,2) + '</td><td>' + nf(r.G,0) + '<span class="gp">' + r.gp.toFixed(2) + '%</span></td></tr>' +
       '</tfoot>' +
     '</table></div>' +
-    '<div class="pnote">攻击力只取所选卡的最大值 <b>' + nf(sumAtk,0) + '</b>，不叠加；其余属性相加。功力 ' + nf(r.G,0) + ' → ' + r.gp.toFixed(2) + '%，最终期望 <b>' + nf(r.E,1) + '</b>' + (planIdx === 0 ? '' : '（比最优低 ' + ((1 - p.E / bestE) * 100).toFixed(2) + '%）') + '。</div>';
+    '<div class="pnote">攻击力只取所选卡的最大值 <b>' + nf(sumAtk,0) + '</b>，不叠加；其余属性相加。功力 ' + nf(r.G,0) + ' → ' + r.gp.toFixed(2) + '%，最终期望 <b>' + nf(r.E,1) + '</b>' + (planIdx === 0 ? '' : '（比最优低 ' + ((1 - p.E / bestE) * 100).toFixed(2) + '%）') + '。</div>' + effBox(picks);
 
   const btn = $('btnCopyNames');
   if (btn){
