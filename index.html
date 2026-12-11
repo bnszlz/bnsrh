@@ -2498,7 +2498,7 @@ function blacklistPage(){
      <div class="bl-qres" id="blQRes"></div>`
   + `<form class="bl-form" id="blForm" autocomplete="off">
       <select class="f-s" id="blServer">
-        <option value="">选择区服</option>
+        <option value="">选择区服（必选）</option>
         <option>一区 拾忆朝华 大漠孤烟</option>
         <option>一区 拾忆朝华 长河剑气灵光</option>
         <option>一区 拾忆朝华 武林浑天白雾</option>
@@ -2669,6 +2669,7 @@ function blBind(){
     const v = id => (document.getElementById(id).value||'').trim();
     const server = v('blServer'), name = v('blName'), reason = v('blReason');
     let date = v('blDate');
+    if(!server){ blMsg('请选择区服', 'bad'); document.getElementById('blServer').focus(); return; }
     if(!name){ blMsg('请填写角色名 / 昵称', 'bad'); document.getElementById('blName').focus(); return; }
     if(!reason){ blMsg('请填写事由', 'bad'); document.getElementById('blReason').focus(); return; }
     if(date && !/^\d{4}-\d{2}-\d{2}$/.test(date)){ blMsg('发生时间格式应为 2026-12-12，可留空', 'bad'); return; }
