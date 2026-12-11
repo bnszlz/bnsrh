@@ -1062,6 +1062,7 @@ footer li a:hover{color:var(--seal)}
 .bl-rep-b{padding:16px 18px 6px}
 .bl-rep-b .bl-form{margin:0 0 10px}
 .bl-rep-b .bl-msg{margin:0 0 10px}
+.bl-rep-b .bl-msg:empty{display:none}
 html.bl-lock{overflow:hidden}
 .bl-qres{font-size:13px;color:var(--ink3);margin:0 0 22px;min-height:20px;line-height:1.8}
 .bl-qres b{color:var(--seal)}
@@ -2624,7 +2625,6 @@ function blacklistPage(){
       <textarea class="f-r" id="blReason" maxlength="300" placeholder="事由（必填）：说明发生了什么、涉及金额或装备，300 字内"></textarea>
       <div class="bl-act"><button type="submit" id="blSubmit">提交审核</button></div>
     </form>
-    <p class="bl-tip">同一个人的多个角色可以一起填：空格、逗号或顿号隔开，最多 8 个，查名单时输入其中任意一个都能命中。</p>
     <p class="bl-msg" id="blMsg"></p>
         </div>
       </div>
