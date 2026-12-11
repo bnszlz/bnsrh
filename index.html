@@ -246,7 +246,7 @@ main{min-width:0;padding:0}
   background-color:#2b2c30;
   background-image:
     linear-gradient(90deg,rgba(246,243,236,.99) 0%,rgba(246,243,236,.975) 29%,rgba(246,243,236,.66) 39%,rgba(246,243,236,.10) 49%,rgba(246,243,236,.05) 73%,rgba(246,243,236,.86) 84%,rgba(246,243,236,.97) 100%),
-    url(assets/guild-band2.jpg);
+    url(assets/guild-band2.webp);
   background-size:auto,cover;
   background-position:0 0, 52% 6%;
   background-repeat:no-repeat,no-repeat;
@@ -268,7 +268,7 @@ main{min-width:0;padding:0}
   .guild-band{grid-template-columns:1fr;gap:13px;min-height:0;padding:118px 20px 18px 22px;
     background-image:
       linear-gradient(180deg,rgba(246,243,236,.02) 0%,rgba(246,243,236,.10) 62px,rgba(246,243,236,.72) 96px,rgba(246,243,236,.985) 116px,rgba(246,243,236,.985) 100%),
-      url(assets/guild-band2.jpg);
+      url(assets/guild-band2.webp);
     background-size:100% auto,100% auto;
     background-position:0 0, 52% 2%;
     background-repeat:no-repeat,no-repeat}
@@ -314,7 +314,7 @@ main#app{display:block}
 .boss-ad{min-width:0;display:flex}
 .boss-ad .guild-band{flex:1;display:grid;grid-template-columns:46% minmax(0,1fr);gap:0;margin-top:0;padding:0;min-height:0;
   background:var(--card);background-image:none;align-items:stretch}
-.boss-ad .gb-media{position:relative;background-image:url(assets/guild-band3.jpg);background-size:cover;background-position:50% 18%;background-repeat:no-repeat}
+.boss-ad .gb-media{position:relative;background-image:url(assets/guild-band3.webp);background-size:cover;background-position:50% 18%;background-repeat:no-repeat}
 .boss-ad .gb-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(246,243,236,0) 82%,rgba(246,243,236,.55) 92%,rgba(246,243,236,.96) 100%)}
 .boss-ad .gb-info{padding:12px 18px 12px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .boss-ad .gb-info .hd{margin-bottom:5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -1058,7 +1058,7 @@ footer li a:hover{color:var(--seal)}
 <div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-label="微信二维码">
   <div class="qr-box">
     <button class="qr-x" type="button" id="qrClose" aria-label="关闭">×</button>
-    <img class="qr-img" src="assets/wechat-qr.jpg" alt="微信二维码">
+    <img class="qr-img" src="assets/wechat-qr.webp" alt="微信二维码">
     <p class="qr-tip">游戏疑问 · 交流群 · 内容投稿<br>扫描上方二维码加好友</p>
   </div>
 </div>
@@ -1966,96 +1966,96 @@ function albumPage(){
     'CARD DECK')
   + ALBUM_TABS
   + `<div class="album-wrap">
-      <iframe id="albumFrame" class="album-frame" src="assets/album.html?v=46" title="图画册搭配计算器" loading="lazy" scrolling="no"></iframe>
+      <iframe id="albumFrame" class="album-frame" src="assets/album.html?v=47" title="图画册搭配计算器" loading="lazy" scrolling="no"></iframe>
     </div>`;
 }
 const AR_IMGS = {
-  '秦义绝':'assets/album-cards/qinyijue.jpg',
-  '特：秦义绝':'assets/album-cards/te-qinyijue.jpg',
-  '觉醒秦义绝':'assets/album-cards/juexing-qinyijue.jpg',
-  '力王 洪玄公':'assets/album-cards/hongxuagong.jpg',
-  '特：力王 洪玄公':'assets/album-cards/te-hongxuagong.jpg',
-  '风帝国皇帝 王婉茹':'assets/album-cards/wangwanru.jpg',
-  '特：风帝国皇帝 王婉茹':'assets/album-cards/te-wangwanru.jpg',
-  '黑风巫祝 孙蟠':'assets/album-cards/sunpan.jpg',
-  '特：黑风巫祝 孙蟠':'assets/album-cards/te-sunpan.jpg',
-  '觉醒黑风巫祝 孙蟠':'assets/album-cards/juexing-sunpan.jpg',
-  '黑龙教主 震天魔王':'assets/album-cards/zhentian.jpg',
-  '特：黑龙教主 震天魔王':'assets/album-cards/te-zhentian.jpg',
-  '暗黑摩天楼 烛魔王':'assets/album-cards/zhumowang.jpg',
-  '特：暗黑摩天楼 烛魔王':'assets/album-cards/te-zhumowang.jpg',
-  '暗影君主 拉胡':'assets/album-cards/lahu.jpg',
-  '时空乱流 茱莉叶':'assets/album-cards/zhuliye-shikong.jpg',
-  '特：时空乱流 茱莉叶':'assets/album-cards/te-zhuliye-shikong.jpg',
-  '女王避难处 黑风魔女':'assets/album-cards/heifengmonv.jpg',
-  '幽兰':'assets/album-cards/youlan.jpg',
-  '忽雷':'assets/album-cards/hulei.jpg',
-  '幻鬼 易云山':'assets/album-cards/yiyunshan.jpg',
-  '剑仙 飞月':'assets/album-cards/feiyue.jpg',
-  '武神 千甄拳':'assets/album-cards/qianzhenquan.jpg',
-  '魔族铁愧王':'assets/album-cards/tiekuaiwang.jpg',
-  '竹林村 道天风':'assets/album-cards/daotianfeng.jpg',
-  '御龙林 千魂灵妖':'assets/album-cards/qianhunlingyao.jpg',
-  '红莲墓地 炎煌':'assets/album-cards/yanhuang.jpg',
-  '小头领 苏凌珑':'assets/album-cards/sulinglong.jpg',
-  '土门客栈 秋湘玉':'assets/album-cards/qiuxiangyu.jpg',
-  '寻宝人 陈苏儿':'assets/album-cards/chensuer.jpg',
-  '大漠 金刚罗汉':'assets/album-cards/damo-jingangluohan.jpg',
-  '重装少女 火炮兰':'assets/album-cards/huopaolan.jpg',
-  '厨师长 楼杏花':'assets/album-cards/louxinghua.jpg',
-  '被侵蚀的迷宫 风雷神':'assets/album-cards/fengleishen.jpg',
-  '被侵蚀的迷宫 风神':'assets/album-cards/fengshen.jpg',
-  '被侵蚀的迷宫 雷神':'assets/album-cards/leishen.jpg',
-  '擎天盟盟主 王婉茹':'assets/album-cards/qingtianmeng-wangwanru.jpg',
-  '水月平原 黑鳍将军':'assets/album-cards/heiqijiangjun.jpg',
-  '舰队队长 东天霸':'assets/album-cards/dongtianba.jpg',
-  '军需官 赤龙鬼':'assets/album-cards/chilonggui.jpg',
-  '古都流放地 太守魔鬼':'assets/album-cards/taishoumogu.jpg',
-  '阴阳道仙 坎':'assets/album-cards/yinyangdaokan.jpg',
-  '染血之心 离':'assets/album-cards/ranxuezhixin-li.jpg',
-  '万气归宗 巽':'assets/album-cards/wanqiguizong-xun.jpg',
-  '南道拳豪 兑':'assets/album-cards/nandaoquanhao-dui.jpg',
-  '力拔山河 震':'assets/album-cards/libashanhe-zhen.jpg',
-  '北斗剑圣 乾':'assets/album-cards/beidou-jiansheng-qian.jpg',
-  '神庙 李逍遥':'assets/album-cards/shenmiao-lixiaoyao.jpg',
-  '风帝国前任皇帝 王博宗':'assets/album-cards/wangbozong.jpg',
-  '绿林盗大头领 苏向阳':'assets/album-cards/suxiangyang.jpg',
-  '彩虹湖 黄金巨蛙':'assets/album-cards/huangjinjuwa.jpg',
-  '雪域宫主 修罗王':'assets/album-cards/xiuluowang.jpg',
-  '黑蛇王后':'assets/album-cards/heishewanghou.jpg',
-  '女王祭坛 刃鳞蛇卫':'assets/album-cards/renlinshewei.jpg',
-  '帝国军工头 钢古铁':'assets/album-cards/ganggutie.jpg',
-  '分裂迷宫 歼灭者MK-Ⅱ':'assets/album-cards/jianmiezhe-mk2.jpg',
-  '分裂迷宫 痞子盗':'assets/album-cards/pizidao.jpg',
-  '墨灵魔女 秦义绝':'assets/album-cards/moling-qinyijue.jpg',
-  '风帝国大将军 柳天':'assets/album-cards/liutian.jpg',
-  '风帝国皇室警卫队长 郑忠胜':'assets/album-cards/zhengzhongsheng.jpg',
-  '狂气雪人洞 暴走雪人':'assets/album-cards/baozouxueren.jpg',
-  '剧毒庭院 千毒龙':'assets/album-cards/qiandulong.jpg',
-  '四眼将军 白泰星':'assets/album-cards/baitaixing.jpg',
-  '交错回廊 矛将军':'assets/album-cards/maojiangjun.jpg',
-  '交错回廊 盾将军':'assets/album-cards/dunjiangjun.jpg',
-  '黑龙教殿堂 妖翼艾兰':'assets/album-cards/yaoyiailan.jpg',
-  '黑龙教殿堂 邪尾蛇':'assets/album-cards/xieweishe.jpg',
-  '偷袭者 绿马贼':'assets/album-cards/lvmeizei.jpg',
-  '黑龙教地下监狱 扎汗':'assets/album-cards/zhahan.jpg',
-  '黑龙教殿堂 震天魔王':'assets/album-cards/zhentian-diantang.jpg',
-  '破天都城 无尘':'assets/album-cards/wuchen.jpg',
-  '俞家村 刘婷的魂灵':'assets/album-cards/liutinghunling.jpg',
-  '仙幻岛 管理者':'assets/album-cards/xianhuandao-guanlizhe.jpg',
-  '冥幻派 天动':'assets/album-cards/tiandong.jpg',
-  '再临殿堂 灼热剑/酷寒剑':'assets/album-cards/zhuorejian-kuhanjian.jpg',
-  '超神屋 超魔灵':'assets/album-cards/chaomoling.jpg',
-  '幻兽演武场 飞凤':'assets/album-cards/feifeng.jpg',
-  '铁血修炼场 极拳':'assets/album-cards/jiquan.jpg',
-  '武神荒野支配者 雷极天':'assets/album-cards/leijitian.jpg',
-  '玄狼族队长 阿尔坎':'assets/album-cards/aerkan.jpg',
-  '野心家释里嘉 巴拉克卡':'assets/album-cards/balakaka.jpg',
-  '无生亡魂的坟冢 鬼灵墓':'assets/album-cards/guilingmu.jpg',
-  '江湖之约 重装少女 火炮兰':'assets/album-cards/jianghu-huopaolan.jpg',
-  '江湖之约 雪域宫宫主 修罗王':'assets/album-cards/jianghu-xiuluowang.jpg',
-  '独善的苦行者 冥鹿':'assets/album-cards/minglu.jpg',
-  '轮回之塔 时空乱流 天音魔王':'assets/album-cards/tianyinmowang.jpg'
+  '秦义绝':'assets/album-cards/qinyijue.webp',
+  '特：秦义绝':'assets/album-cards/te-qinyijue.webp',
+  '觉醒秦义绝':'assets/album-cards/juexing-qinyijue.webp',
+  '力王 洪玄公':'assets/album-cards/hongxuagong.webp',
+  '特：力王 洪玄公':'assets/album-cards/te-hongxuagong.webp',
+  '风帝国皇帝 王婉茹':'assets/album-cards/wangwanru.webp',
+  '特：风帝国皇帝 王婉茹':'assets/album-cards/te-wangwanru.webp',
+  '黑风巫祝 孙蟠':'assets/album-cards/sunpan.webp',
+  '特：黑风巫祝 孙蟠':'assets/album-cards/te-sunpan.webp',
+  '觉醒黑风巫祝 孙蟠':'assets/album-cards/juexing-sunpan.webp',
+  '黑龙教主 震天魔王':'assets/album-cards/zhentian.webp',
+  '特：黑龙教主 震天魔王':'assets/album-cards/te-zhentian.webp',
+  '暗黑摩天楼 烛魔王':'assets/album-cards/zhumowang.webp',
+  '特：暗黑摩天楼 烛魔王':'assets/album-cards/te-zhumowang.webp',
+  '暗影君主 拉胡':'assets/album-cards/lahu.webp',
+  '时空乱流 茱莉叶':'assets/album-cards/zhuliye-shikong.webp',
+  '特：时空乱流 茱莉叶':'assets/album-cards/te-zhuliye-shikong.webp',
+  '女王避难处 黑风魔女':'assets/album-cards/heifengmonv.webp',
+  '幽兰':'assets/album-cards/youlan.webp',
+  '忽雷':'assets/album-cards/hulei.webp',
+  '幻鬼 易云山':'assets/album-cards/yiyunshan.webp',
+  '剑仙 飞月':'assets/album-cards/feiyue.webp',
+  '武神 千甄拳':'assets/album-cards/qianzhenquan.webp',
+  '魔族铁愧王':'assets/album-cards/tiekuaiwang.webp',
+  '竹林村 道天风':'assets/album-cards/daotianfeng.webp',
+  '御龙林 千魂灵妖':'assets/album-cards/qianhunlingyao.webp',
+  '红莲墓地 炎煌':'assets/album-cards/yanhuang.webp',
+  '小头领 苏凌珑':'assets/album-cards/sulinglong.webp',
+  '土门客栈 秋湘玉':'assets/album-cards/qiuxiangyu.webp',
+  '寻宝人 陈苏儿':'assets/album-cards/chensuer.webp',
+  '大漠 金刚罗汉':'assets/album-cards/damo-jingangluohan.webp',
+  '重装少女 火炮兰':'assets/album-cards/huopaolan.webp',
+  '厨师长 楼杏花':'assets/album-cards/louxinghua.webp',
+  '被侵蚀的迷宫 风雷神':'assets/album-cards/fengleishen.webp',
+  '被侵蚀的迷宫 风神':'assets/album-cards/fengshen.webp',
+  '被侵蚀的迷宫 雷神':'assets/album-cards/leishen.webp',
+  '擎天盟盟主 王婉茹':'assets/album-cards/qingtianmeng-wangwanru.webp',
+  '水月平原 黑鳍将军':'assets/album-cards/heiqijiangjun.webp',
+  '舰队队长 东天霸':'assets/album-cards/dongtianba.webp',
+  '军需官 赤龙鬼':'assets/album-cards/chilonggui.webp',
+  '古都流放地 太守魔鬼':'assets/album-cards/taishoumogu.webp',
+  '阴阳道仙 坎':'assets/album-cards/yinyangdaokan.webp',
+  '染血之心 离':'assets/album-cards/ranxuezhixin-li.webp',
+  '万气归宗 巽':'assets/album-cards/wanqiguizong-xun.webp',
+  '南道拳豪 兑':'assets/album-cards/nandaoquanhao-dui.webp',
+  '力拔山河 震':'assets/album-cards/libashanhe-zhen.webp',
+  '北斗剑圣 乾':'assets/album-cards/beidou-jiansheng-qian.webp',
+  '神庙 李逍遥':'assets/album-cards/shenmiao-lixiaoyao.webp',
+  '风帝国前任皇帝 王博宗':'assets/album-cards/wangbozong.webp',
+  '绿林盗大头领 苏向阳':'assets/album-cards/suxiangyang.webp',
+  '彩虹湖 黄金巨蛙':'assets/album-cards/huangjinjuwa.webp',
+  '雪域宫主 修罗王':'assets/album-cards/xiuluowang.webp',
+  '黑蛇王后':'assets/album-cards/heishewanghou.webp',
+  '女王祭坛 刃鳞蛇卫':'assets/album-cards/renlinshewei.webp',
+  '帝国军工头 钢古铁':'assets/album-cards/ganggutie.webp',
+  '分裂迷宫 歼灭者MK-Ⅱ':'assets/album-cards/jianmiezhe-mk2.webp',
+  '分裂迷宫 痞子盗':'assets/album-cards/pizidao.webp',
+  '墨灵魔女 秦义绝':'assets/album-cards/moling-qinyijue.webp',
+  '风帝国大将军 柳天':'assets/album-cards/liutian.webp',
+  '风帝国皇室警卫队长 郑忠胜':'assets/album-cards/zhengzhongsheng.webp',
+  '狂气雪人洞 暴走雪人':'assets/album-cards/baozouxueren.webp',
+  '剧毒庭院 千毒龙':'assets/album-cards/qiandulong.webp',
+  '四眼将军 白泰星':'assets/album-cards/baitaixing.webp',
+  '交错回廊 矛将军':'assets/album-cards/maojiangjun.webp',
+  '交错回廊 盾将军':'assets/album-cards/dunjiangjun.webp',
+  '黑龙教殿堂 妖翼艾兰':'assets/album-cards/yaoyiailan.webp',
+  '黑龙教殿堂 邪尾蛇':'assets/album-cards/xieweishe.webp',
+  '偷袭者 绿马贼':'assets/album-cards/lvmeizei.webp',
+  '黑龙教地下监狱 扎汗':'assets/album-cards/zhahan.webp',
+  '黑龙教殿堂 震天魔王':'assets/album-cards/zhentian-diantang.webp',
+  '破天都城 无尘':'assets/album-cards/wuchen.webp',
+  '俞家村 刘婷的魂灵':'assets/album-cards/liutinghunling.webp',
+  '仙幻岛 管理者':'assets/album-cards/xianhuandao-guanlizhe.webp',
+  '冥幻派 天动':'assets/album-cards/tiandong.webp',
+  '再临殿堂 灼热剑/酷寒剑':'assets/album-cards/zhuorejian-kuhanjian.webp',
+  '超神屋 超魔灵':'assets/album-cards/chaomoling.webp',
+  '幻兽演武场 飞凤':'assets/album-cards/feifeng.webp',
+  '铁血修炼场 极拳':'assets/album-cards/jiquan.webp',
+  '武神荒野支配者 雷极天':'assets/album-cards/leijitian.webp',
+  '玄狼族队长 阿尔坎':'assets/album-cards/aerkan.webp',
+  '野心家释里嘉 巴拉克卡':'assets/album-cards/balakaka.webp',
+  '无生亡魂的坟冢 鬼灵墓':'assets/album-cards/guilingmu.webp',
+  '江湖之约 重装少女 火炮兰':'assets/album-cards/jianghu-huopaolan.webp',
+  '江湖之约 雪域宫宫主 修罗王':'assets/album-cards/jianghu-xiuluowang.webp',
+  '独善的苦行者 冥鹿':'assets/album-cards/minglu.webp',
+  '轮回之塔 时空乱流 天音魔王':'assets/album-cards/tianyinmowang.webp'
 };
 const AR_BASE18 = ['魔族铁愧王','竹林村 道天风','御龙林 千魂灵妖','红莲墓地 炎煌','小头领 苏凌珑','土门客栈 秋湘玉','寻宝人 陈苏儿','大漠 金刚罗汉','重装少女 火炮兰','厨师长 楼杏花','被侵蚀的迷宫 风雷神','被侵蚀的迷宫 风神','被侵蚀的迷宫 雷神','擎天盟盟主 王婉茹','水月平原 黑鳍将军','舰队队长 东天霸','军需官 赤龙鬼','古都流放地 太守魔鬼'];
 const AR_EIGHT = ['阴阳道仙 坎','染血之心 离','万气归宗 巽','南道拳豪 兑','力拔山河 震','北斗剑圣 乾','神庙 李逍遥'];
