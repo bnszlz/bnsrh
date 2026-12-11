@@ -1125,6 +1125,7 @@ html.bl-lock{overflow:hidden}
 .bl-bar b{color:var(--seal);font-family:var(--mono);font-size:13px}
 .bl-tbl{min-width:760px}
 .bl-tbl td.bl-r{white-space:pre-wrap;word-break:break-word}
+.bl-tm{white-space:nowrap;font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .bl-tbl .bl-empty{color:var(--ink3);text-align:center;padding:28px 14px;font-size:13px}
 .bl-a{border:0;background:none;font-family:inherit;font-size:12.5px;color:var(--seal);cursor:pointer;padding:1px 3px;border-bottom:1px solid rgba(164,52,42,.3);white-space:nowrap}
 .bl-a:hover{color:#8b2c22}
@@ -2606,7 +2607,7 @@ function blacklistPage(){
         <option>四区 乘风而归 有你才灵</option>
       </select>
       <input class="f-n" id="blName" maxlength="60" placeholder="角色名 / 昵称（必填）" title="同一个人的多个角色可一起填，用空格或逗号隔开，最多 8 个">
-      <input class="f-d" id="blDate" maxlength="10" placeholder="发生时间（可留空）">
+      <input class="f-d" id="blDate" maxlength="10" placeholder="发生时间（可留空）" title="格式 2026-12-12；留空则按提交时的日期与时间显示">
       <div class="bl-ev"><button class="pick" type="button" id="blPick">上传截图</button><span class="bl-thumbs" id="blThumbs"></span><span class="st" id="blSt">未选择（最多 3 张）</span></div>
       <textarea class="f-r" id="blReason" maxlength="300" placeholder="事由（必填）：说明发生了什么、涉及金额或装备，300 字内"></textarea>
       <div class="bl-act"><button type="submit" id="blSubmit">提交审核</button></div>
@@ -2618,7 +2619,7 @@ function blacklistPage(){
     </div>`
   + `<div class="bl-bar"><span>已收录 <b id="blCount">0</b> 条</span><span>按时间倒序，只展示审核通过的记录</span></div>
      <div class="tbl-wrap" id="blWrap"><table class="tbl no-pick bl-tbl">
-       <thead><tr><th style="width:150px">区服</th><th style="width:200px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th></tr></thead>
+       <thead><tr><th style="width:150px">区服</th><th style="width:200px">角色 / 昵称</th><th>事由</th><th style="width:126px">时间</th><th style="width:70px">证据</th></tr></thead>
        <tbody id="blBody"><tr><td class="bl-empty" colspan="5">读取中…</td></tr></tbody></table></div>`
   + `<p class="tbl-note">提交后不会立刻出现，需站长核对证据后放行；含他人隐私或与游戏无关的内容会被删除。<a class="btn-back" href="#/">← 返回首页</a> · <a class="bl-adm-link" id="blAdmToggle">站长审核</a></p>`
   + `<div class="bl-adm" id="blAdm">
@@ -2684,6 +2685,15 @@ function blDlg(title, text, kind){
   setTimeout(()=>{ try{ ok.focus(); }catch(e){} }, 30);
 }
 
+/* 时间显示：发生时间留空的记录，用提交时间（精确到时分） */
+function blTimeTxt(r){
+  if(r && r.happened_on) return String(r.happened_on);
+  const iso = r && r.created_at; if(!iso) return '';
+  const d = new Date(iso); if(isNaN(d)) return String(iso).slice(0,10);
+  const p2 = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+}
+
 function blDrawRows(){
   const body = document.getElementById('blBody');
   if(!body) return;
@@ -2693,9 +2703,9 @@ function blDrawRows(){
   const c = document.getElementById('blCount'); if(c) c.textContent = BL_ROWS.length;
   if(!BL_ROWS.length){ body.innerHTML = `<tr><td class="bl-empty" colspan="5">暂无已收录记录。</td></tr>`; return; }
   body.innerHTML = BL_ROWS.map((r,i)=>{
-    const d = (r.happened_on || (r.created_at||'').slice(0,10) || '').toString();
+    const d = blTimeTxt(r);
     return `<tr><td>${esc(r.server||'—')}</td><td><b>${blNames(r.name).map(esc).join(' / ')||esc(r.name||'')}</b></td>
-      <td class="bl-r">${esc(r.reason||'')}</td><td class="num">${esc(d||'—')}</td>
+      <td class="bl-r">${esc(r.reason||'')}</td><td class="bl-tm">${esc(d||'—')}</td>
       <td>${blEviHtml(r.image_url)}</td></tr>`;
   }).join('');
 }
