@@ -1048,9 +1048,15 @@ footer li a:hover{color:var(--seal)}
 .bl-ev{grid-column:4;grid-row:1;display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--card)}
 .bl-ev .pick{border:1px dashed var(--line2);background:none;color:var(--ink3);font-family:inherit;font-size:12.5px;padding:7px 12px;border-radius:2px;cursor:pointer;transition:.18s;white-space:nowrap}
 .bl-ev .pick:hover{color:var(--seal);border-color:rgba(164,52,42,.5)}
-.bl-ev .thumb{height:32px;width:32px;object-fit:cover;border:1px solid var(--line2);display:none}
-.bl-ev .rm{display:none;border:0;background:none;color:var(--ink3);font-family:inherit;font-size:12px;cursor:pointer;padding:0 2px}
-.bl-ev .rm:hover{color:var(--seal)}
+.bl-ev .bl-thumbs{display:flex;gap:4px;align-items:center}
+.bl-ev .bl-thumbs img{height:32px;width:32px;object-fit:cover;border:1px solid var(--line2);display:block}
+.bl-prev{display:flex;gap:10px;flex-wrap:wrap;padding:0 16px 12px}
+.bl-prev:empty{display:none}
+.bl-prev .it{position:relative;width:104px;height:104px;border:1px solid var(--line2);background:#fbf8f1;overflow:hidden}
+.bl-prev .it img{width:100%;height:100%;object-fit:cover;display:block}
+.bl-prev .it .x{position:absolute;right:0;top:0;width:20px;height:20px;border:0;background:rgba(28,24,14,.62);color:#fff;font-size:13px;line-height:20px;cursor:pointer;padding:0}
+.bl-prev .it .x:hover{background:var(--seal)}
+.bl-prev .it.up{outline:1px solid rgba(164,52,42,.45);outline-offset:-1px}
 .bl-ev .st{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bl-act{grid-column:5;grid-row:1;display:flex;flex-direction:column;gap:1px;padding:0;background:var(--line)}
 .bl-act button{flex:1;border:0;cursor:pointer;font-family:inherit;font-size:13.5px;letter-spacing:.04em;background:var(--seal);color:#fff;padding:10px 6px;transition:.18s}
@@ -2448,7 +2454,9 @@ const BL_CFG = {
   table:'blacklist', bucket:'blacklist'
 };
 const BL_SKEY = 'bns_bl_secret';
-let BL_ROWS = null, BL_ERR = '', BL_FILE = null, BL_UP = '', BL_BUSY = false;
+let BL_ROWS = null, BL_ERR = '', BL_URLS = [], BL_BUSY = false;
+const BL_MAX = 3;
+const blUrls = v => String(v||'').split(/[\s,]+/).filter(Boolean).slice(0, BL_MAX);
 const blHdr = extra => Object.assign({apikey:BL_CFG.key, Authorization:'Bearer '+BL_CFG.key}, extra||{});
 const blRest = q => BL_CFG.url + '/rest/v1/' + q;
 
@@ -2510,7 +2518,7 @@ function blacklistPage(){
       </select>
       <input class="f-n" id="blName" maxlength="24" placeholder="角色名 / 昵称（必填）">
       <input class="f-d" id="blDate" maxlength="10" placeholder="发生时间（可留空）">
-      <div class="bl-ev"><button class="pick" type="button" id="blPick">上传截图</button><img class="thumb" id="blThumb" alt=""><button class="rm" type="button" id="blRm">移除</button><span class="st" id="blSt">未选择</span></div>
+      <div class="bl-ev"><button class="pick" type="button" id="blPick">上传截图</button><span class="bl-thumbs" id="blThumbs"></span><span class="st" id="blSt">未选择（最多 3 张）</span></div>
       <textarea class="f-r" id="blReason" maxlength="300" placeholder="事由（必填）：说明发生了什么、涉及金额或装备，300 字内"></textarea>
       <div class="bl-act"><button type="submit" id="blSubmit">提交审核</button></div>
     </form>
@@ -2528,11 +2536,12 @@ function blacklistPage(){
   + `<div class="bl-modal" id="blModal" hidden role="dialog" aria-modal="true" aria-label="上传证据截图">
       <div class="bl-dlg">
         <div class="bl-dlg-h"><span>上传证据截图</span><button type="button" id="blX" aria-label="关闭">×</button></div>
-        <div class="bl-drop" id="blDrop">点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG，单张不超过 4MB</small></div>
+        <div class="bl-drop" id="blDrop">点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG，单张不超过 4MB，最多 3 张</small></div>
+        <div class="bl-prev" id="blPrev"></div>
         <div class="bl-dlg-f"><span id="blFileInfo">未选择文件</span><button type="button" class="bl-ok" id="blDoUp" disabled>上传并使用</button></div>
       </div>
     </div>
-    <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>`;
+    <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>`;
 }
 
 function blDrawRows(){
@@ -2547,7 +2556,8 @@ function blDrawRows(){
     const d = (r.happened_on || (r.created_at||'').slice(0,10) || '').toString();
     return `<tr><td class="num">${i+1}</td><td>${esc(r.server||'—')}</td><td><b>${esc(r.name||'')}</b></td>
       <td class="bl-r">${esc(r.reason||'')}</td><td class="num">${esc(d||'—')}</td>
-      <td>${r.image_url?`<a class="bl-a" href="${esc(r.image_url)}" target="_blank" rel="noopener nofollow">查看</a>`:'—'}</td></tr>`;
+      <td>${(()=>{const us = blUrls(r.image_url); if(!us.length) return '—';
+        return us.map((u,i)=>`<a class="bl-a" href="${esc(u)}" target="_blank" rel="noopener nofollow">${us.length>1?'图'+(i+1):'查看'}</a>`).join(' ');})()}</td></tr>`;
   }).join('');
 }
 
@@ -2573,12 +2583,12 @@ function blMsg(text, kind){
 }
 
 function blResetEvidence(){
-  BL_FILE = null; BL_UP = '';
-  const t = document.getElementById('blThumb'), rm = document.getElementById('blRm'), st = document.getElementById('blSt'), fi = document.getElementById('blFileIn');
-  if(t){ t.style.display='none'; t.removeAttribute('src'); }
-  if(rm) rm.style.display='none';
-  if(st) st.textContent='未选择';
-  if(fi) fi.value='';
+  BL_URLS = [];
+  const box = document.getElementById('blThumbs'), st = document.getElementById('blSt'), fi = document.getElementById('blFileIn');
+  if(box) box.innerHTML = '';
+  if(st) st.textContent = '未选择（最多 3 张）';
+  if(fi) fi.value = '';
+  document.getElementById('blPick').textContent = '上传截图';
 }
 
 function blBind(){
@@ -2602,14 +2612,49 @@ function blBind(){
   blQ.addEventListener('input', ()=>{ clearTimeout(blQTimer); blQTimer = setTimeout(blRunQuery, 250); });
   blQ.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(blQTimer); blRunQuery(); } });
 
-  // 上传弹窗
+  // 上传弹窗（最多 3 张）
   const modal = document.getElementById('blModal');
   const drop = document.getElementById('blDrop');
   const fin = document.getElementById('blFileIn');
   const doUp = document.getElementById('blDoUp');
   const info = document.getElementById('blFileInfo');
-  let picked = null;
-  const openModal = ()=>{ modal.hidden = false; };
+  const prev = document.getElementById('blPrev');
+  let picked = [];              // 待上传的 File
+  const room = ()=> BL_MAX - BL_URLS.length - picked.length;
+
+  const dropTip = '点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG，单张不超过 4MB，最多 3 张</small>';
+  drop.innerHTML = dropTip;
+
+  const syncBar = ()=>{
+    const th = document.getElementById('blThumbs');
+    th.innerHTML = BL_URLS.map(u=>`<img src="${esc(u)}" alt="">`).join('');
+    const st = document.getElementById('blSt');
+    if(BL_URLS.length) st.textContent = `已上传 ${BL_URLS.length}/${BL_MAX} 张`;
+    else st.textContent = picked.length ? `已选 ${picked.length} 张，待上传` : '未选择（最多 3 张）';
+    document.getElementById('blPick').textContent = BL_URLS.length >= BL_MAX ? `已满 ${BL_MAX} 张` : '上传截图';
+  };
+
+  const renderPrev = ()=>{
+    const objs = picked.map(f=>URL.createObjectURL(f));
+    const upItems = BL_URLS.map((u,i)=>`<div class="it up" title="已上传"><img src="${esc(u)}" alt=""><button type="button" class="x" data-k="u${i}" aria-label="移除">×</button></div>`);
+    const pkItems = picked.map((f,i)=>`<div class="it" title="${esc(f.name||'待上传')}"><img src="${objs[i]}" alt=""><button type="button" class="x" data-k="p${i}" aria-label="移除">×</button></div>`);
+    prev.innerHTML = upItems.concat(pkItems).join('');
+    info.textContent = (BL_URLS.length || picked.length)
+      ? `已上传 ${BL_URLS.length} 张${picked.length?`，待上传 ${picked.length} 张`:''} · 最多 ${BL_MAX} 张`
+      : '未选择文件';
+    doUp.disabled = !picked.length;
+    syncBar();
+  };
+
+  prev.addEventListener('click', e=>{
+    const b = e.target.closest('button.x'); if(!b) return;
+    const k = b.getAttribute('data-k') || '';
+    if(k[0] === 'u') BL_URLS.splice(parseInt(k.slice(1),10),1);
+    else if(k[0] === 'p') picked.splice(parseInt(k.slice(1),10),1);
+    renderPrev();
+  });
+
+  const openModal = ()=>{ modal.hidden = false; prev.innerHTML=''; picked = []; renderPrev(); };
   const closeModal = ()=>{ modal.hidden = true; };
   document.getElementById('blPick').addEventListener('click', openModal);
   document.getElementById('blX').addEventListener('click', closeModal);
@@ -2619,61 +2664,60 @@ function blBind(){
   drop.addEventListener('dragleave', ()=>drop.classList.remove('over'));
   drop.addEventListener('drop', e=>{
     e.preventDefault(); drop.classList.remove('over');
-    const f = e.dataTransfer.files && e.dataTransfer.files[0];
-    if(f) takeFile(f);
+    takeFiles(e.dataTransfer.files);
   });
-  fin.addEventListener('change', ()=>{ const f = fin.files && fin.files[0]; if(f) takeFile(f); });
+  fin.addEventListener('change', ()=>{ takeFiles(fin.files); fin.value = ''; });
 
-  function takeFile(f){
-    const nm = String(f.name||'').toLowerCase();
-    const okType = /(^|\/)jpe?g$/.test(f.type||'') || f.type === 'image/png';
-    const okExt = /\.(jpe?g|png)$/.test(nm);
-    if(!okType && !okExt){ info.textContent = '只支持 JPG / PNG 格式'; doUp.disabled = true; return; }
-    if(f.size > 4*1024*1024){ info.textContent = '图片超过 4MB，请先压缩'; doUp.disabled = true; return; }
-    picked = f;
-    const url = URL.createObjectURL(f);
-    drop.innerHTML = '';
-    const img = document.createElement('img'); img.src = url; drop.appendChild(img);
-    info.textContent = (f.name||'图片') + ' · ' + (f.size/1024).toFixed(0) + 'KB';
-    doUp.disabled = false;
+  function takeFiles(list){
+    const arr = Array.from(list || []);
+    if(!arr.length) return;
+    let bad = '', full = false;
+    for(const f of arr){
+      if(room() <= 0){ full = true; break; }
+      const nm = String(f.name||'').toLowerCase();
+      const okType = /(^|\/)jpe?g$/.test(f.type||'') || f.type === 'image/png';
+      const okExt = /\.(jpe?g|png)$/.test(nm);
+      if(!okType && !okExt){ bad = '只支持 JPG / PNG 格式'; continue; }
+      if(f.size > 4*1024*1024){ bad = '单张不能超过 4MB，请先压缩'; continue; }
+      picked.push(f);
+    }
+    renderPrev();
+    if(full) info.textContent = `最多只能上传 ${BL_MAX} 张`;
+    else if(bad) info.textContent = bad;
   }
 
   doUp.addEventListener('click', async ()=>{
-    if(!picked || BL_BUSY) return;
-    BL_BUSY = true; doUp.disabled = true; doUp.textContent = '上传中…';
+    if(!picked.length || BL_BUSY) return;
+    BL_BUSY = true; doUp.disabled = true;
+    const btnText = doUp.textContent;
+    let done = 0, err = '';
     try{
-      BL_UP = await blUpload(picked);
-      const th = document.getElementById('blThumb');
-      th.src = BL_UP; th.style.display = 'block';
-      document.getElementById('blRm').style.display = 'inline';
-      document.getElementById('blSt').textContent = '已上传';
-      closeModal();
-      blMsg('截图已上传，提交后随记录一起送审。', 'ok');
-    }catch(e){
-      info.textContent = '上传失败：' + blErrText(e);
+      for(let i=0;i<picked.length;i++){
+        doUp.textContent = `上传中 ${i+1}/${picked.length}…`;
+        try{ BL_URLS.push(await blUpload(picked[i])); done++; }
+        catch(e){ err = blErrText(e); break; }
+      }
     }finally{
-      BL_BUSY = false; doUp.textContent = '上传并使用'; doUp.disabled = false;
-      drop.innerHTML = '点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG，单张不超过 4MB</small>';
-      fin.value = '';
+      BL_BUSY = false; doUp.textContent = btnText;
+      picked = []; fin.value = '';
+      renderPrev();
+      if(done){
+        closeModal();
+        blMsg(`已上传 ${done} 张截图（共 ${BL_URLS.length}/${BL_MAX} 张），提交后随记录一起送审。`, 'ok');
+      }else if(err){
+        info.textContent = '上传失败：' + err;
+      }
     }
   });
 
   document.addEventListener('paste', e=>{
     const items = (e.clipboardData && e.clipboardData.items) || [];
-    for(const it of items){
-      if(it.type && /^image\/(png|jpeg)$/i.test(it.type)){
-        const f = it.getAsFile();
-        if(f){ e.preventDefault(); if(modal.hidden) openModal(); takeFile(f); return; }
-      }
-    }
-  });
-
-  document.getElementById('blRm').addEventListener('click', ()=>{
-    BL_UP = ''; BL_FILE = null;
-    const th = document.getElementById('blThumb');
-    th.style.display = 'none'; th.removeAttribute('src');
-    document.getElementById('blRm').style.display = 'none';
-    document.getElementById('blSt').textContent = '未选择';
+    const files = [];
+    for(const it of items){ if(it.type && /^image\/(png|jpeg)$/i.test(it.type)){ const f = it.getAsFile(); if(f) files.push(f); } }
+    if(!files.length) return;
+    e.preventDefault();
+    if(modal.hidden) openModal();
+    takeFiles(files);
   });
 
   // 提交
@@ -2691,7 +2735,7 @@ function blBind(){
     const btn = document.getElementById('blSubmit');
     BL_BUSY = true; btn.disabled = true; btn.textContent = '提交中…';
     try{
-      await blSubmit({server:server||null, name, reason, happened_on: date || null, image_url: BL_UP || null, status:'pending'});
+      await blSubmit({server:server||null, name, reason, happened_on: date || null, image_url: BL_URLS.length ? BL_URLS.join(' ') : null, status:'pending'});
       form.reset(); blResetEvidence();
       blMsg('已提交，站长审核通过后才会出现在榜单里。', 'ok');
     }catch(err2){
@@ -2761,7 +2805,7 @@ async function blAdmLoad(){
       return `<div class="bl-item"><div class="t">
           <b>${esc(x.name||'')}</b>${x.server?' · '+esc(x.server):''}<span class="tag ${pend?'p':''}">${pend?'待审核':'已发布'}</span>
           <div>${esc(String(x.reason||'').slice(0,120))}</div>
-          <div style="color:var(--ink3);font-size:12px">${esc(d)}${x.image_url?` · <a class="bl-a" href="${esc(x.image_url)}" target="_blank" rel="noopener nofollow">看证据</a>`:''}</div>
+          <div style="color:var(--ink3);font-size:12px">${esc(d)}${blUrls(x.image_url).map((u,i)=>` · <a class="bl-a" href="${esc(u)}" target="_blank" rel="noopener nofollow">证据${blUrls(x.image_url).length>1?(i+1):''}</a>`).join('')}</div>
         </div><div class="ops">${pend?`<button class="bl-a" data-bl-act="approve" data-bl-id="${x.id}">通过</button>`:''}<button class="bl-a del" data-bl-act="delete" data-bl-id="${x.id}">删除</button></div></div>`;
     }).join('');
   }catch(e){
