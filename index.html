@@ -354,6 +354,8 @@ main#app{display:block}
 .news-item .meta{display:flex;align-items:center;gap:9px;margin-top:5px;font-size:11.5px;color:var(--ink3)}
 .tag{font-size:10.5px;padding:1px 7px;border:1px solid var(--line2);border-radius:2px;letter-spacing:.06em}
 .tag.seal{color:var(--seal);border-color:rgba(164,52,42,.4);background:rgba(164,52,42,.05)}
+.news-item .news-new{display:inline-block;margin-left:8px;padding:1px 6px;font-size:10px;font-weight:700;font-style:normal;letter-spacing:.08em;line-height:16px;color:#fff;background:var(--seal);border-radius:2px;vertical-align:2px;animation:newsPulse 2.4s ease-in-out infinite}
+@keyframes newsPulse{0%,100%{opacity:1}50%{opacity:.62}}
 .news-item .arrow{font-size:15px;color:var(--line2);transition:.2s}
 .news-item:hover .arrow{color:var(--seal);transform:translate(2px,-2px)}
 /* 职业平衡文章页 */
@@ -1054,7 +1056,7 @@ footer li a:hover{color:var(--seal)}
 const D = JSON.parse(document.getElementById('site-data').textContent);
 
 const NEWS = [
-  {tag:'职业', type:'seal', title:'27年1~2月职业平衡内容：气功师 / 召唤师 / 灵剑', src:'官方论坛 · 整理', url:'#/balance/2701'},
+  {tag:'职改', type:'seal', title:'27年1~2月职业平衡内容：气功师 / 召唤师 / 灵剑', src:'官方论坛 · 整理', url:'#/balance/2701', isNew:true},
   {tag:'维护', type:'seal', title:'「月色祷歌：烬燃的业火」版本更新公告', src:'剑灵官网', url:'https://bns.qq.com/webplat/info/news_version3/1298/61649/61650/m22744/202611/993538.shtml'},
   {tag:'大神', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/'},
   {tag:'大神', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/'},
@@ -1460,7 +1462,7 @@ function home(){
         ${NEWS.map((n,i)=>`
           <a class="news-item" href="${n.url}"${/^https?:/.test(n.url)?' target="_blank" rel="noopener"':''}>
             <span class="no">0${i+1}</span>
-            <div><h3>${esc(n.title)}</h3>
+            <div><h3>${esc(n.title)}${n.isNew?'<span class="news-new">最新</span>':''}</h3>
               <div class="meta"><span class="tag ${n.type}">${n.tag}</span><span>${n.src}</span></div></div>
             <span class="arrow">${/^https?:/.test(n.url)?'↗':'→'}</span>
           </a>`).join('')}
