@@ -2557,12 +2557,12 @@ function blacklistPage(){
   + `<div class="bl-modal" id="blModal" hidden role="dialog" aria-modal="true" aria-label="上传证据截图">
       <div class="bl-dlg">
         <div class="bl-dlg-h"><span>上传证据截图</span><button type="button" id="blX" aria-label="关闭">×</button></div>
-        <div class="bl-drop" id="blDrop">点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG，单张不超过 4MB，最多 3 张</small></div>
+        <div class="bl-drop" id="blDrop">点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG / WebP / GIF / BMP / AVIF，单张不超过 4MB，最多 3 张</small></div>
         <div class="bl-prev" id="blPrev"></div>
         <div class="bl-dlg-f"><span id="blFileInfo">未选择文件</span><button type="button" class="bl-ok" id="blDoUp" disabled>上传并使用</button></div>
       </div>
     </div>
-    <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>`;
+    <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple hidden>`;
 }
 
 function blDrawRows(){
@@ -2643,7 +2643,7 @@ function blBind(){
   let picked = [];              // 待上传的 File
   const room = ()=> BL_MAX - BL_URLS.length - picked.length;
 
-  const dropTip = '点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG，单张不超过 4MB，最多 3 张</small>';
+  const dropTip = '点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG / WebP / GIF / BMP / AVIF，单张不超过 4MB，最多 3 张</small>';
   drop.innerHTML = dropTip;
 
   const syncBar = ()=>{
@@ -2696,9 +2696,9 @@ function blBind(){
     for(const f of arr){
       if(room() <= 0){ full = true; break; }
       const nm = String(f.name||'').toLowerCase();
-      const okType = /(^|\/)jpe?g$/.test(f.type||'') || f.type === 'image/png';
-      const okExt = /\.(jpe?g|png)$/.test(nm);
-      if(!okType && !okExt){ bad = '只支持 JPG / PNG 格式'; continue; }
+      const okType = /^image\/(jpe?g|png|webp|gif|bmp|avif|x-ms-bmp)$/.test(f.type||'');
+      const okExt = /\.(jpe?g|png|webp|gif|bmp|avif)$/.test(nm);
+      if(!okType && !okExt){ bad = '不支持这个格式，请用 JPG / PNG / WebP / GIF / BMP / AVIF'; continue; }
       if(f.size > 4*1024*1024){ bad = '单张不能超过 4MB，请先压缩'; continue; }
       picked.push(f);
     }
