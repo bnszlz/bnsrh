@@ -2535,7 +2535,7 @@ function changelogPage(){
       <div class="cl-d"><b>${d.d.slice(5)}</b><span>${d.d.slice(0,4)} · ${d.w}</span></div>
       <ul class="cl-list">${d.items.map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
     </div>`).join('')
-  + `<p class="tbl-note">数值类改动（星级、卡牌属性）均以游戏内实测与官方公告为准。 <a class="btn-back" href="#/">← 返回首页</a></p>`;
+  + `<p class="tbl-note"><a class="btn-back" href="#/">← 返回首页</a></p>`;
 }
 
 /* ================= 黑榜（Supabase 后端 + 审核） ================= */
