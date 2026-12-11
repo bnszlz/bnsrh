@@ -2521,8 +2521,7 @@ async function blSubmit(payload){
 
 function blacklistPage(){
   return pageHead('关于 / 黑榜', '黑榜',
-    '记录本服有据可查的失信与纠纷行为：黑金币、黑装备、骗押金、恶意跳车等。提交后由站长审核，附证据才通过。', 'BLACKLIST', 'bl-page')
-  + `<p class="bl-intro">黑榜为玩家自发登记的失信记录，站长只做归档，不代表官方处理结论。同一角色重复提交会并列展示，无证据的纯情绪投稿不会通过。</p>`
+    '黑榜是玩家自发登记的失信记录：黑金币、黑装备、骗押金、恶意跳车等本服有据可查的纠纷都可提交，同一角色重复提交会并列展示。<br class="bl-dbr">提交后由站长核对证据再审，无证据的纯情绪投稿不会通过；站长只做归档，不代表官方处理结论。', 'BLACKLIST', 'bl-page')
   + `<div class="bl-search"><input id="blQ" type="text" maxlength="24" placeholder="输入任一角色名 / 昵称，查是否被收录" autocomplete="off"><button type="button" id="blQBtn">查询</button></div>
      <div class="bl-qres" id="blQRes"></div>`
   + `<form class="bl-form" id="blForm" autocomplete="off">
