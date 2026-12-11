@@ -2514,11 +2514,11 @@ function blacklistPage(){
   + `<div class="bl-modal" id="blModal" hidden role="dialog" aria-modal="true" aria-label="上传证据截图">
       <div class="bl-dlg">
         <div class="bl-dlg-h"><span>上传证据截图</span><button type="button" id="blX" aria-label="关闭">×</button></div>
-        <div class="bl-drop" id="blDrop">点击选择图片，或把图片拖到这里<br><small>支持 JPG / PNG / WebP，单张不超过 4MB</small></div>
+        <div class="bl-drop" id="blDrop">点击选择图片，或把图片拖到这里<br><small>支持 JPG / PNG，单张不超过 4MB</small></div>
         <div class="bl-dlg-f"><span id="blFileInfo">未选择文件</span><button type="button" class="bl-ok" id="blDoUp" disabled>上传并使用</button></div>
       </div>
     </div>
-    <input type="file" id="blFileIn" accept="image/*" hidden>`;
+    <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>`;
 }
 
 function blDrawRows(){
@@ -2608,7 +2608,10 @@ function blBind(){
   fin.addEventListener('change', ()=>{ const f = fin.files && fin.files[0]; if(f) takeFile(f); });
 
   function takeFile(f){
-    if(!/^image\//.test(f.type||'')){ info.textContent = '只能上传图片'; doUp.disabled = true; return; }
+    const nm = String(f.name||'').toLowerCase();
+    const okType = /(^|\/)jpe?g$/.test(f.type||'') || f.type === 'image/png';
+    const okExt = /\.(jpe?g|png)$/.test(nm);
+    if(!okType && !okExt){ info.textContent = '只支持 JPG / PNG 格式'; doUp.disabled = true; return; }
     if(f.size > 4*1024*1024){ info.textContent = '图片超过 4MB，请先压缩'; doUp.disabled = true; return; }
     picked = f;
     const url = URL.createObjectURL(f);
@@ -2633,7 +2636,7 @@ function blBind(){
       info.textContent = '上传失败：' + blErrText(e);
     }finally{
       BL_BUSY = false; doUp.textContent = '上传并使用'; doUp.disabled = false;
-      drop.innerHTML = '点击选择图片，或把图片拖到这里<br><small>支持 JPG / PNG / WebP，单张不超过 4MB</small>';
+      drop.innerHTML = '点击选择图片，或把图片拖到这里<br><small>支持 JPG / PNG，单张不超过 4MB</small>';
       fin.value = '';
     }
   });
