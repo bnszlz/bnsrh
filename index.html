@@ -2471,6 +2471,16 @@ function balancePage(){
 
 /* ================= 更新日志 ================= */
 const CHANGELOG = [
+  { d:'2026-12-12', w:'周六', items:[
+    ['add','黑榜查询框右侧新增「我要举报」入口，举报表单改为弹窗填报，不再长期占版面'],
+    ['up','黑榜提交校验与提交结果统一改为居中弹窗提示；证据图改为站内弹窗看图，可左右翻页不跳页'],
+    ['up','黑榜榜单去掉「#」序号列，区服与时间列加宽；发生时间留空时显示提交时刻，精确到时分'],
+    ['up','黑榜昵称支持同一人多个角色一起填（空格 / 逗号 / 顿号分隔，最多 8 个），查名单命中任一别名'],
+    ['up','黑榜页头两段说明合并为一段，顶栏「黑榜」按钮改为实心印章红，更醒目'],
+    ['up','手机端右下角「首页 / 护肝 / 下载 / Q 群」收成一个圆钮展开，不再压住长内容末尾'],
+    ['up','全站常驻滚动条并预留宽度，切换页面不再左右晃动；内容少的页面页脚贴底'],
+    ['up','首页热门新闻「最新」改为按发布日期 10 天内自动显示，到期自动消失']
+  ]},
   { d:'2026-12-11', w:'周五', items:[
     ['add','新增「27年1~2月职业平衡内容」资讯页：整理气功师、召唤师、灵剑的调整说明，首页热门新闻置顶'],
     ['up','新闻标签「职业」改为「职改」，置顶条目标题后加「最新」标识'],
@@ -2513,11 +2523,13 @@ const CHANGELOG = [
   ]}
 ];
 
+const CL_DAYS = 5;   // 日志只展示最近 5 个开发日
 function changelogPage(){
-  const total = CHANGELOG.reduce((n,d)=>n+d.items.length,0);
+  const rows = CHANGELOG.slice(0, CL_DAYS);
+  const total = rows.reduce((n,d)=>n+d.items.length,0);
   return pageHead('关于 / 更新日志', '更新日志', '站点内容与功能的改动记录，按日期倒序排列。', 'CHANGELOG')
-  + `<p class="cl-stat">累计 <b>${total}</b> 项改动，覆盖 <b>${CHANGELOG.length}</b> 个开发日；数据与界面细节以线上版本为准。</p>`
-  + CHANGELOG.map(d=>`
+  + `<p class="cl-stat">最近 <b>${rows.length}</b> 个开发日共 <b>${total}</b> 项改动；更早的记录不再逐条列出，界面细节以线上版本为准。</p>`
+  + rows.map(d=>`
     <div class="cl-day">
       <div class="cl-d"><b>${d.d.slice(5)}</b><span>${d.d.slice(0,4)} · ${d.w}</span></div>
       <ul class="cl-list">${d.items.map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
