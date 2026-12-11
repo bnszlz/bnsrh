@@ -40,9 +40,10 @@
   --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-y:scroll;scrollbar-gutter:stable}
 body{
-  margin:0;background:var(--paper);color:var(--ink);
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  background:var(--paper);color:var(--ink);
   font-family:var(--sans);font-size:15px;line-height:1.85;
   -webkit-font-smoothing:antialiased;
   background-image:radial-gradient(circle at 20% 10%,rgba(0,0,0,.012) 0,rgba(0,0,0,0) 55%),
@@ -284,7 +285,8 @@ main{min-width:0;padding:0}
   .gb-seal{writing-mode:horizontal-tb;justify-self:start;padding:6px 12px;font-size:11.5px}
   .gb-r{text-align:left;padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:12px}
 }
-.site-foot{border-top:1px solid var(--line);padding:13px 0 16px;background:var(--paper);margin-top:0}
+.site-foot{border-top:1px solid var(--line);padding:13px 0 16px;background:var(--paper);margin-top:auto;flex:0 0 auto}
+main#app{flex:1 0 auto}
 .site-foot .wrap{display:flex;justify-content:flex-end;align-items:center}
 .site-foot span{font-size:11px;letter-spacing:.06em;color:var(--ink3)}
 main#app{display:block}
