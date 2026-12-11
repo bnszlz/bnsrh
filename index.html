@@ -754,7 +754,7 @@ footer li a:hover{color:var(--seal)}
 }
 .fab-btn .lbl{font-size:11px;font-weight:600;letter-spacing:.02em;line-height:1.15}
 .qr-modal{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:26px;background:rgba(26,22,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.qr-modal.on{display:grid}
+.qr-modal.on{display:grid;z-index:340}
 .qr-box{position:relative;background:var(--paper);border:1px solid var(--line2);border-radius:4px;padding:15px 15px 13px;box-shadow:0 26px 60px -22px rgba(0,0,0,.6);text-align:center;max-width:94vw}
 .qr-img{display:block;width:min(300px,74vw);height:auto;border-radius:2px}
 .qr-tip{margin:10px 2px 1px;font-family:var(--serif);font-size:12.5px;color:var(--ink2);line-height:1.75;letter-spacing:.03em}
@@ -1109,6 +1109,17 @@ html.bl-lock{overflow:hidden}
 .bl-dlg2 .dok{min-width:108px;padding:10px 20px;border:0;background:var(--seal);color:#fff;font-family:inherit;font-size:13px;letter-spacing:.1em;cursor:pointer;transition:.16s}
 .bl-dlg2.ok .dok{background:#2f6b46}
 .bl-dlg2 .dok:hover{filter:brightness(1.08)}
+.bl-dlg2 .dok:focus{outline:none}
+.bl-dlg2 .dok:focus-visible{outline:none}
+.bl-dlg2 .box{width:min(430px,92vw)}
+.bl-dlg-note{margin:0 0 12px;padding:9px 12px 9px 13px;background:#fdf1d8;border-left:3px solid var(--seal);color:#7a4a12;font-size:13px;line-height:1.75;text-align:left}
+.bl-dlg-note b{color:var(--seal);font-weight:700}
+.bl-dlg-ops{display:flex;gap:8px;margin:0 0 16px}
+.bl-dlg-ops button{flex:1;border:1px solid transparent;font-family:inherit;font-size:13px;letter-spacing:.04em;padding:10px 6px;cursor:pointer;transition:.16s;white-space:nowrap}
+.bl-dlg-ops button.wx{background:#2f6b46;color:#fff}
+.bl-dlg-ops button.wx:hover{background:#265738}
+.bl-dlg-ops button.qq{background:var(--ink);color:var(--paper)}
+.bl-dlg-ops button.qq:hover{background:var(--seal)}
 /* 黑榜：证据看图 */
 .bl-view{position:fixed;inset:0;z-index:330;display:grid;place-items:center;background:rgba(18,15,12,.88);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .bl-view[hidden]{display:none}
@@ -2651,7 +2662,7 @@ function blacklistPage(){
     </div>
     <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple hidden>
     <div class="bl-dlg2" id="blDlg" hidden role="dialog" aria-modal="true" aria-labelledby="blDlgT">
-      <div class="box"><div class="dt" id="blDlgT"></div><p class="dm" id="blDlgM"></p><button type="button" class="dok" id="blDlgOk">知道了</button></div>
+      <div class="box"><div class="dt" id="blDlgT"></div><p class="dm" id="blDlgM"></p><div id="blDlgX"></div><button type="button" class="dok" id="blDlgOk">知道了</button></div>
     </div>
     <div class="bl-view" id="blView" hidden role="dialog" aria-modal="true" aria-label="证据截图">
       <button type="button" class="bx" id="blViewX" aria-label="关闭">×</button>
@@ -2689,11 +2700,13 @@ function blViewOpen(us, i){
 }
 function blViewClose(){ const m = document.getElementById('blView'); if(m) m.hidden = true; }
 
-function blDlg(title, text, kind){
+function blDlg(title, text, kind, extra){
   const m = document.getElementById('blDlg'); if(!m) return;
   m.className = 'bl-dlg2' + (kind === 'ok' ? ' ok' : '');
   document.getElementById('blDlgT').textContent = title || '';
   document.getElementById('blDlgM').textContent = text || '';
+  const x = document.getElementById('blDlgX');
+  if(x) x.innerHTML = extra || '';
   m.hidden = false;
   const ok = document.getElementById('blDlgOk');
   setTimeout(()=>{ try{ ok.focus(); }catch(e){} }, 30);
@@ -2782,6 +2795,12 @@ function blBind(){
     rep.addEventListener('click', e=>{ if(e.target === rep) closeRep(); });
     document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !rep.hidden) closeRep(); });
   })();
+  // 提交成功弹窗里的「加微信 / 进群」：复用全站两个联系弹窗
+  document.addEventListener('click', e=>{
+    const t = e.target.closest('[data-bl-open]'); if(!t) return;
+    const m = document.getElementById(t.getAttribute('data-bl-open') === 'qr' ? 'qrModal' : 'grpModal');
+    if(m) m.classList.add('on');
+  });
   let blQTimer = null;
   const blQ = document.getElementById('blQ');
   blQ.addEventListener('input', ()=>{ clearTimeout(blQTimer); blQTimer = setTimeout(blRunQuery, 250); });
@@ -2948,7 +2967,10 @@ function blBind(){
       await blSubmit({server:server||null, name, reason, happened_on: date || null, image_url: BL_URLS.length ? BL_URLS.join(' ') : null, status:'pending'});
       form.reset(); blResetEvidence(); blMsg('');
       if(window._blRepClose) window._blRepClose();
-      blDlg('已提交', '已收到，站长核对证据通过后才会出现在榜单里。\n提交的证据图在审核前不会公开展示。', 'ok');
+      blDlg('已提交', '已收到，站长核对证据通过后才会出现在榜单里。\n提交的证据图在审核前不会公开展示。', 'ok',
+        '<p class="bl-dlg-note">若长时间未审核通过，<br>可添加站长微信或群内 <b>@ 站长</b> 了解情况。</p>'
+        + '<div class="bl-dlg-ops"><button type="button" class="wx" data-bl-open="qr">加站长微信</button>'
+        + '<button type="button" class="qq" data-bl-open="grp">进 Q 群 @ 站长</button></div>');
     }catch(err2){
       blDlg('提交失败', blErrText(err2) + '\n可以稍后再试，或把问题发到留言板。', 'bad');
     }finally{
