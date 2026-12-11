@@ -398,7 +398,10 @@ main#app{display:block}
 .bal-blk .sub{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);letter-spacing:.02em;margin:8px 0 2px}
 .bal-end{margin-top:6px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.95;color:var(--ink2)}
 .bal-src{display:inline-flex;align-items:center;gap:4px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3)}
-.btn-back{font-size:12.5px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px}
+.btn-back{font-size:13px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px;letter-spacing:.02em}
+.page-back{margin:22px 0 6px}
+.page-back .btn-back{display:inline-block}
+.page-back .btn-back:hover{color:#8b2c22;border-color:rgba(139,44,34,.6)}
 /* 更新日志 */
 .cl-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 8px}
 .cl-stat{font-size:12px;color:var(--ink3);margin:0 0 34px}
@@ -2486,7 +2489,7 @@ function balancePage(){
         </div>`).join('')}
     </div>`).join('')
   + `<div class="bal-end">${b.outro.map(t=>`<p style="margin:0 0 6px">${esc(t)}</p>`).join('')}</div>`
-  + `<p class="tbl-note" style="margin-top:18px">内容整理自官方论坛公告，实际数值以游戏内版本更新为准。 <a class="btn-back" href="#/">← 返回首页</a></p>`;
+  + `<p class="tbl-note" style="margin-top:18px">内容整理自官方论坛公告，实际数值以游戏内版本更新为准。</p>`;
 }
 
 /* ================= 更新日志 ================= */
@@ -2554,7 +2557,7 @@ function changelogPage(){
       <div class="cl-d"><b>${d.d.slice(5)}</b><span>${d.d.slice(0,4)} · ${d.w}</span></div>
       <ul class="cl-list">${d.items.map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
     </div>`).join('')
-  + `<p class="tbl-note"><a class="btn-back" href="#/">← 返回首页</a></p>`;
+  + `<p class="tbl-note">以上为最近 5 个开发日的改动记录。</p>`;
 }
 
 /* ================= 黑榜（Supabase 后端 + 审核） ================= */
@@ -2652,7 +2655,7 @@ function blacklistPage(){
      <div class="tbl-wrap" id="blWrap"><table class="tbl no-pick bl-tbl">
        <thead><tr><th style="width:150px">区服</th><th style="width:200px">角色 / 昵称</th><th>事由</th><th style="width:126px">时间</th><th style="width:70px">证据</th></tr></thead>
        <tbody id="blBody"><tr><td class="bl-empty" colspan="5">读取中…</td></tr></tbody></table></div>`
-  + `<p class="tbl-note">提交后不会立刻出现，需站长核对证据后放行；含他人隐私或与游戏无关的内容会被删除。<a class="btn-back" href="#/">← 返回首页</a> · <a class="bl-adm-link" id="blAdmToggle">站长审核</a></p>`
+  + `<p class="tbl-note">提交后不会立刻出现，需站长核对证据后放行；含他人隐私或与游戏无关的内容会被删除。<span style="color:var(--line2)">·</span> <a class="bl-adm-link" id="blAdmToggle">站长审核</a></p>`
   + `<div class="bl-adm" id="blAdm">
       <div class="bl-adm-h">待审核 / 已发布</div>
       <div class="bl-adm-row"><input id="blSecret" type="password" placeholder="审核口令" autocomplete="off"><button type="button" id="blAdmGo">连接</button><button type="button" id="blAdmClear">退出</button></div>
@@ -3235,7 +3238,8 @@ function render(){
   const app = document.getElementById('app');
   if(full){ app.innerHTML = inner; }
   else {
-    app.innerHTML = `<div class="pg">${inner}</div>`;
+    const back = `<div class="page-back"><div class="wrap"><a class="btn-back" href="#/">← 返回首页</a></div></div>`;
+    app.innerHTML = `<div class="pg">${inner}</div>` + back;
   }
 
   bind();
