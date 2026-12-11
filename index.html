@@ -2586,8 +2586,8 @@ function blacklistPage(){
     <p class="bl-msg" id="blMsg"></p>`
   + `<div class="bl-bar"><span>已收录 <b id="blCount">0</b> 条</span><span>按时间倒序，只展示审核通过的记录</span></div>
      <div class="tbl-wrap" id="blWrap"><table class="tbl no-pick bl-tbl">
-       <thead><tr><th style="width:52px">#</th><th style="width:110px">区服</th><th style="width:200px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th></tr></thead>
-       <tbody id="blBody"><tr><td class="bl-empty" colspan="6">读取中…</td></tr></tbody></table></div>`
+       <thead><tr><th style="width:150px">区服</th><th style="width:200px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th></tr></thead>
+       <tbody id="blBody"><tr><td class="bl-empty" colspan="5">读取中…</td></tr></tbody></table></div>`
   + `<p class="tbl-note">提交后不会立刻出现，需站长核对证据后放行；含他人隐私或与游戏无关的内容会被删除。<a class="btn-back" href="#/">← 返回首页</a> · <a class="bl-adm-link" id="blAdmToggle">站长审核</a></p>`
   + `<div class="bl-adm" id="blAdm">
       <div class="bl-adm-h">待审核 / 已发布</div>
@@ -2655,14 +2655,14 @@ function blDlg(title, text, kind){
 function blDrawRows(){
   const body = document.getElementById('blBody');
   if(!body) return;
-  if(BL_ERR === 'off'){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">黑榜正在整理，暂未开放提交。</td></tr>`; return; }
-  if(BL_ERR){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">数据读取失败，请稍后刷新重试。</td></tr>`; return; }
-  if(BL_ROWS === null){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">读取中…</td></tr>`; return; }
+  if(BL_ERR === 'off'){ body.innerHTML = `<tr><td class="bl-empty" colspan="5">黑榜正在整理，暂未开放提交。</td></tr>`; return; }
+  if(BL_ERR){ body.innerHTML = `<tr><td class="bl-empty" colspan="5">数据读取失败，请稍后刷新重试。</td></tr>`; return; }
+  if(BL_ROWS === null){ body.innerHTML = `<tr><td class="bl-empty" colspan="5">读取中…</td></tr>`; return; }
   const c = document.getElementById('blCount'); if(c) c.textContent = BL_ROWS.length;
-  if(!BL_ROWS.length){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">暂无已收录记录。</td></tr>`; return; }
+  if(!BL_ROWS.length){ body.innerHTML = `<tr><td class="bl-empty" colspan="5">暂无已收录记录。</td></tr>`; return; }
   body.innerHTML = BL_ROWS.map((r,i)=>{
     const d = (r.happened_on || (r.created_at||'').slice(0,10) || '').toString();
-    return `<tr><td class="num">${i+1}</td><td>${esc(r.server||'—')}</td><td><b>${blNames(r.name).map(esc).join(' / ')||esc(r.name||'')}</b></td>
+    return `<tr><td>${esc(r.server||'—')}</td><td><b>${blNames(r.name).map(esc).join(' / ')||esc(r.name||'')}</b></td>
       <td class="bl-r">${esc(r.reason||'')}</td><td class="num">${esc(d||'—')}</td>
       <td>${blEviHtml(r.image_url)}</td></tr>`;
   }).join('');
