@@ -398,10 +398,10 @@ main#app{display:block}
 .bal-blk .sub{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);letter-spacing:.02em;margin:8px 0 2px}
 .bal-end{margin-top:6px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.95;color:var(--ink2)}
 .bal-src{display:inline-flex;align-items:center;gap:4px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3)}
-.btn-back{font-size:13px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px;letter-spacing:.02em}
-.page-back{margin:22px 0 6px}
-.page-back .btn-back{display:inline-block}
-.page-back .btn-back:hover{color:#8b2c22;border-color:rgba(139,44,34,.6)}
+.btn-back{font-size:13px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.btn-back:hover{color:#8b2c22;border-color:rgba(139,44,34,.6)}
+.site-foot #footBack{margin-right:auto;flex:0 0 auto;font-size:12.5px}
+.site-foot #footBack[hidden]{display:none}
 /* 更新日志 */
 .cl-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 8px}
 .cl-stat{font-size:12px;color:var(--ink3);margin:0 0 34px}
@@ -890,6 +890,9 @@ footer li a:hover{color:var(--seal)}
   .badge{margin-left:0;font-size:9px;padding:4px 8px}
   .site-foot{padding:11px 0 13px}
   .site-foot span{font-size:10.5px}
+  .site-foot .wrap{display:block;text-align:left}
+  .site-foot span{display:block;text-align:right}
+  .site-foot #footBack{display:inline-block;width:auto;margin:0 0 9px;font-size:12px}
   .boss-grid{grid-template-columns:1fr;gap:10px}
   .boss-layout{grid-template-columns:1fr;gap:12px}
   .boss-main>.boss-grid{display:block}
@@ -1240,7 +1243,7 @@ html.bl-lock{overflow:hidden}
 <main id="app"></main>
 
 <footer class="site-foot">
-  <div class="wrap"><span><a class="fr-link" href="#/changelog">更新日志</a>&nbsp;&nbsp;发布日期：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;数据支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
+  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><span><a class="fr-link" href="#/changelog">更新日志</a>&nbsp;&nbsp;发布日期：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;数据支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
 </footer>
 
 
@@ -3263,11 +3266,8 @@ function render(){
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
 
   const app = document.getElementById('app');
-  if(full){ app.innerHTML = inner; }
-  else {
-    const back = `<div class="page-back"><div class="wrap"><a class="btn-back" href="#/">← 返回首页</a></div></div>`;
-    app.innerHTML = `<div class="pg">${inner}</div>` + back;
-  }
+  app.innerHTML = full ? inner : `<div class="pg">${inner}</div>`;
+  const fb = document.getElementById('footBack'); if(fb) fb.hidden = !!full;
 
   bind();
   window.scrollTo({top:0, behavior:'instant'});
