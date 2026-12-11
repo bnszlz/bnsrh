@@ -1142,6 +1142,8 @@ html.bl-lock{overflow:hidden}
 .bl-dlg-h button:hover{color:var(--seal)}
 .bl-drop{margin:16px;border:1px dashed var(--line2);background:#fbf8f1;padding:30px 16px;text-align:center;font-size:13px;color:var(--ink3);cursor:pointer;transition:.18s;line-height:1.8}
 .bl-drop:hover,.bl-drop.over{border-color:rgba(164,52,42,.55);color:var(--seal);background:#fdf6ec}
+.bl-drop .bl-kbd{display:inline-block;font-family:var(--mono);font-size:12px;line-height:1.2;font-weight:600;color:var(--seal);background:#fdf1d8;border:1px solid rgba(164,52,42,.4);border-bottom-width:2px;border-radius:3px;padding:1px 5px;margin:0 1px;letter-spacing:.02em}
+.bl-drop b{color:var(--seal);font-weight:700;letter-spacing:.04em}
 .bl-drop img{max-width:100%;max-height:300px;display:block;margin:0 auto;border:1px solid var(--line)}
 .bl-dlg-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 16px;font-size:12px;color:var(--ink3)}
 .bl-ok{border:0;background:var(--seal);color:#fff;font-family:inherit;font-size:13px;padding:10px 18px;cursor:pointer;border-radius:2px;transition:.18s}
@@ -2642,7 +2644,7 @@ function blacklistPage(){
   + `<div class="bl-modal" id="blModal" hidden role="dialog" aria-modal="true" aria-label="上传证据截图">
       <div class="bl-dlg">
         <div class="bl-dlg-h"><span>上传证据截图</span><button type="button" id="blX" aria-label="关闭">×</button></div>
-        <div class="bl-drop" id="blDrop">点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG / WebP / GIF / BMP / AVIF，单张不超过 4MB，最多 3 张</small></div>
+        <div class="bl-drop" id="blDrop">点击选择图片、拖到这里，或直接 <span class="bl-kbd">Ctrl</span>+<span class="bl-kbd">V</span> <b>粘贴</b><br><small>支持 JPG / PNG / WebP / GIF / BMP / AVIF，单张不超过 4MB，最多 3 张</small></div>
         <div class="bl-prev" id="blPrev"></div>
         <div class="bl-dlg-f"><span id="blFileInfo">未选择文件</span><button type="button" class="bl-ok" id="blDoUp" disabled>上传并使用</button></div>
       </div>
@@ -2795,7 +2797,7 @@ function blBind(){
   let picked = [];              // 待上传的 File
   const room = ()=> BL_MAX - BL_URLS.length - picked.length;
 
-  const dropTip = '点击选择图片、拖到这里，或直接 Ctrl+V 粘贴<br><small>支持 JPG / PNG / WebP / GIF / BMP / AVIF，单张不超过 4MB，最多 3 张</small>';
+  const dropTip = '点击选择图片、拖到这里，或直接 <span class="bl-kbd">Ctrl</span>+<span class="bl-kbd">V</span> <b>粘贴</b><br><small>支持 JPG / PNG / WebP / GIF / BMP / AVIF，单张不超过 4MB，最多 3 张</small>';
   drop.innerHTML = dropTip;
 
   const syncBar = ()=>{
