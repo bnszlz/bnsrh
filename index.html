@@ -1050,6 +1050,19 @@ footer li a:hover{color:var(--seal)}
 .bl-search input::placeholder{color:var(--ink3)}
 .bl-search button{border:0;background:var(--ink);color:var(--paper);font-family:inherit;font-size:13.5px;letter-spacing:.06em;padding:0 24px;cursor:pointer;transition:.18s}
 .bl-search button:hover{background:var(--seal)}
+.bl-search button.rep{background:var(--seal);letter-spacing:.1em;padding:0 22px;font-weight:600}
+.bl-search button.rep:hover{background:#8b2c22}
+/* 黑榜：举报弹窗 */
+.bl-rep{position:fixed;inset:0;z-index:88;display:flex;align-items:flex-start;justify-content:center;padding:6vh 20px 20px;background:rgba(21,20,15,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);overflow-y:auto}
+.bl-rep[hidden]{display:none}
+.bl-rep-box{width:min(980px,100%);background:var(--card);border:1px solid var(--line2);box-shadow:0 24px 60px -26px rgba(0,0,0,.6)}
+.bl-rep-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.02em}
+.bl-rep-h button{border:0;background:none;font-size:22px;line-height:1;color:var(--ink3);cursor:pointer;padding:0 2px}
+.bl-rep-h button:hover{color:var(--seal)}
+.bl-rep-b{padding:16px 18px 6px}
+.bl-rep-b .bl-form{margin:0 0 10px}
+.bl-rep-b .bl-msg{margin:0 0 10px}
+html.bl-lock{overflow:hidden}
 .bl-qres{font-size:13px;color:var(--ink3);margin:0 0 22px;min-height:20px;line-height:1.8}
 .bl-qres b{color:var(--seal)}
 .bl-qres .bad{color:var(--seal);font-weight:600}
@@ -2575,9 +2588,13 @@ async function blSubmit(payload){
 function blacklistPage(){
   return pageHead('关于 / 黑榜', '黑榜',
     '黑榜是玩家自发登记的失信记录：黑金币、黑装备、骗押金、恶意跳车等本服有据可查的纠纷都可提交，同一角色重复提交会并列展示。<br class="bl-dbr">提交后由站长核对证据再审，无证据的纯情绪投稿不会通过；站长只做归档，不代表官方处理结论。', 'BLACKLIST', 'bl-page')
-  + `<div class="bl-search"><input id="blQ" type="text" maxlength="24" placeholder="输入任一角色名 / 昵称，查是否被收录" autocomplete="off"><button type="button" id="blQBtn">查询</button></div>
+  + `<div class="bl-search"><input id="blQ" type="text" maxlength="24" placeholder="输入任一角色名 / 昵称，查是否被收录" autocomplete="off"><button type="button" id="blQBtn">查询</button><button type="button" class="rep" id="blRepBtn">我要举报</button></div>
      <div class="bl-qres" id="blQRes"></div>`
-  + `<form class="bl-form" id="blForm" autocomplete="off">
+  + `<div class="bl-rep" id="blRep" hidden>
+      <div class="bl-rep-box">
+        <div class="bl-rep-h"><span>我要举报</span><button type="button" id="blRepX" aria-label="关闭">×</button></div>
+        <div class="bl-rep-b">
+    <form class="bl-form" id="blForm" autocomplete="off">
       <select class="f-s" id="blServer">
         <option value="">选择区服（必选）</option>
         <option>一区 拾忆朝华 大漠孤烟</option>
@@ -2595,7 +2612,10 @@ function blacklistPage(){
       <div class="bl-act"><button type="submit" id="blSubmit">提交审核</button></div>
     </form>
     <p class="bl-tip">同一个人的多个角色可以一起填：空格、逗号或顿号隔开，最多 8 个，查名单时输入其中任意一个都能命中。</p>
-    <p class="bl-msg" id="blMsg"></p>`
+    <p class="bl-msg" id="blMsg"></p>
+        </div>
+      </div>
+    </div>`
   + `<div class="bl-bar"><span>已收录 <b id="blCount">0</b> 条</span><span>按时间倒序，只展示审核通过的记录</span></div>
      <div class="tbl-wrap" id="blWrap"><table class="tbl no-pick bl-tbl">
        <thead><tr><th style="width:150px">区服</th><th style="width:200px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th></tr></thead>
@@ -2726,6 +2746,18 @@ function blBind(){
   blFetchRows().then(()=>{ blApplyState(); blDrawRows(); }).catch(e=>{ BL_ERR = blErrText(e); blApplyState(); blDrawRows(); });
 
   document.getElementById('blQBtn').addEventListener('click', blRunQuery);
+  // 举报弹窗
+  (function(){
+    const rep = document.getElementById('blRep');
+    if(!rep) return;
+    const openRep = ()=>{ rep.hidden = false; document.documentElement.classList.add('bl-lock'); rep.scrollTop = 0; };
+    const closeRep = ()=>{ rep.hidden = true; document.documentElement.classList.remove('bl-lock'); };
+    window._blRepClose = closeRep;
+    document.getElementById('blRepBtn').addEventListener('click', openRep);
+    document.getElementById('blRepX').addEventListener('click', closeRep);
+    rep.addEventListener('click', e=>{ if(e.target === rep) closeRep(); });
+    document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !rep.hidden) closeRep(); });
+  })();
   let blQTimer = null;
   const blQ = document.getElementById('blQ');
   blQ.addEventListener('input', ()=>{ clearTimeout(blQTimer); blQTimer = setTimeout(blRunQuery, 250); });
@@ -2891,6 +2923,7 @@ function blBind(){
     try{
       await blSubmit({server:server||null, name, reason, happened_on: date || null, image_url: BL_URLS.length ? BL_URLS.join(' ') : null, status:'pending'});
       form.reset(); blResetEvidence(); blMsg('');
+      if(window._blRepClose) window._blRepClose();
       blDlg('已提交', '已收到，站长核对证据通过后才会出现在榜单里。\n提交的证据图在审核前不会公开展示。', 'ok');
     }catch(err2){
       blDlg('提交失败', blErrText(err2) + '\n可以稍后再试，或把问题发到留言板。', 'bad');
