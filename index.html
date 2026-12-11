@@ -1022,41 +1022,87 @@ footer li a:hover{color:var(--seal)}
 
 /* ---------- 黑榜 ---------- */
 .bl-intro{font-size:13.5px;color:var(--ink2);line-height:1.9;margin:0 0 18px;max-width:820px}
+.bl-search{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 8px;max-width:620px}
+.bl-search input{flex:1;min-width:0;border:0;outline:0;background:var(--card);font-family:inherit;font-size:14px;color:var(--ink);padding:12px 15px}
+.bl-search input::placeholder{color:var(--ink3)}
+.bl-search button{border:0;background:var(--ink);color:var(--paper);font-family:inherit;font-size:13.5px;letter-spacing:.06em;padding:0 24px;cursor:pointer;transition:.18s}
+.bl-search button:hover{background:var(--seal)}
+.bl-qres{font-size:13px;color:var(--ink3);margin:0 0 22px;min-height:20px;line-height:1.8}
+.bl-qres b{color:var(--seal)}
+.bl-qres .bad{color:var(--seal);font-weight:600}
+.bl-hit{color:var(--ink2);font-size:12.5px;margin-top:4px;padding-left:10px;border-left:2px solid var(--line2)}
+
 .bl-form{display:grid;grid-template-columns:140px 180px 160px minmax(0,1fr) 118px;grid-template-rows:auto auto;gap:1px;
-  background:var(--line);border:1px solid var(--line);margin:0 0 18px}
+  background:var(--line);border:1px solid var(--line);margin:0 0 14px}
 .bl-form>*{background:var(--card);border:0;outline:0;font-family:inherit;font-size:13.5px;color:var(--ink);padding:12px 14px;min-width:0;border-radius:0}
 .bl-form input::placeholder,.bl-form textarea::placeholder{color:var(--ink3)}
 .bl-form .f-s{grid-column:1;grid-row:1}
 .bl-form .f-n{grid-column:2;grid-row:1}
 .bl-form .f-d{grid-column:3;grid-row:1}
-.bl-form .f-l{grid-column:4;grid-row:1}
-.bl-form .f-r{grid-column:1/span 5;grid-row:2;resize:vertical;min-height:54px;line-height:1.75}
+.bl-form .f-r{grid-column:1/span 4;grid-row:2;resize:vertical;min-height:54px;line-height:1.75}
+.bl-ev{grid-column:4;grid-row:1;display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--card)}
+.bl-ev .pick{border:1px dashed var(--line2);background:none;color:var(--ink3);font-family:inherit;font-size:12.5px;padding:7px 12px;border-radius:2px;cursor:pointer;transition:.18s;white-space:nowrap}
+.bl-ev .pick:hover{color:var(--seal);border-color:rgba(164,52,42,.5)}
+.bl-ev .thumb{height:32px;width:32px;object-fit:cover;border:1px solid var(--line2);display:none}
+.bl-ev .rm{display:none;border:0;background:none;color:var(--ink3);font-family:inherit;font-size:12px;cursor:pointer;padding:0 2px}
+.bl-ev .rm:hover{color:var(--seal)}
+.bl-ev .st{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bl-act{grid-column:5;grid-row:1;display:flex;flex-direction:column;gap:1px;padding:0;background:var(--line)}
 .bl-act button{flex:1;border:0;cursor:pointer;font-family:inherit;font-size:13.5px;letter-spacing:.04em;background:var(--seal);color:#fff;padding:10px 6px;transition:.18s}
 .bl-act button:hover{background:#8b2c22}
-.bl-act button#blCancel{background:var(--card);color:var(--ink3);font-size:12.5px}
-.bl-act button#blCancel:hover{background:#fbf5ec;color:var(--seal)}
+.bl-act button[disabled]{opacity:.55;cursor:not-allowed}
+.bl-msg{font-size:12.5px;color:var(--ink3);margin:0 0 20px;min-height:18px}
+.bl-msg.ok{color:#2f6b46}
+.bl-msg.bad{color:var(--seal)}
 .bl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:12.5px;color:var(--ink3)}
 .bl-bar b{color:var(--seal);font-family:var(--mono);font-size:13px}
-.bl-tools{display:flex;gap:8px}
-.bl-tools button{border:1px solid var(--line2);background:rgba(255,255,255,.7);color:var(--ink2);
-  font-family:inherit;font-size:12px;padding:6px 11px;border-radius:2px;cursor:pointer;transition:.18s}
-.bl-tools button:hover{color:var(--seal);border-color:rgba(164,52,42,.42)}
 .bl-tbl{min-width:760px}
 .bl-tbl td.bl-r{white-space:pre-wrap;word-break:break-word}
 .bl-tbl .bl-empty{color:var(--ink3);text-align:center;padding:28px 14px;font-size:13px}
-.bl-a{border:0;background:none;font-family:inherit;font-size:12.5px;color:var(--seal);cursor:pointer;padding:1px 3px;
-  border-bottom:1px solid rgba(164,52,42,.3);white-space:nowrap}
+.bl-a{border:0;background:none;font-family:inherit;font-size:12.5px;color:var(--seal);cursor:pointer;padding:1px 3px;border-bottom:1px solid rgba(164,52,42,.3);white-space:nowrap}
 .bl-a:hover{color:#8b2c22}
-.bl-a.del{color:var(--ink3);border-color:var(--line2);margin-left:5px}
+.bl-a.del{color:var(--ink3);border-color:var(--line2);margin-left:6px}
 .bl-a.del:hover{color:var(--seal)}
+
+/* 上传弹窗 */
+.bl-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(21,20,15,.52);padding:20px}
+.bl-modal[hidden]{display:none}
+.bl-dlg{width:min(540px,100%);background:var(--card);border:1px solid var(--line2);box-shadow:0 20px 44px rgba(28,24,14,.3)}
+.bl-dlg-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:15px;font-weight:600}
+.bl-dlg-h button{border:0;background:none;font-size:20px;line-height:1;color:var(--ink3);cursor:pointer}
+.bl-dlg-h button:hover{color:var(--seal)}
+.bl-drop{margin:16px;border:1px dashed var(--line2);background:#fbf8f1;padding:30px 16px;text-align:center;font-size:13px;color:var(--ink3);cursor:pointer;transition:.18s;line-height:1.8}
+.bl-drop:hover,.bl-drop.over{border-color:rgba(164,52,42,.55);color:var(--seal);background:#fdf6ec}
+.bl-drop img{max-width:100%;max-height:300px;display:block;margin:0 auto;border:1px solid var(--line)}
+.bl-dlg-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 16px;font-size:12px;color:var(--ink3)}
+.bl-ok{border:0;background:var(--seal);color:#fff;font-family:inherit;font-size:13px;padding:10px 18px;cursor:pointer;border-radius:2px;transition:.18s}
+.bl-ok:hover:not([disabled]){background:#8b2c22}
+.bl-ok[disabled]{opacity:.45;cursor:not-allowed}
+
+/* 站长审核 */
+.bl-adm-link{font-size:12px;color:var(--ink3);border-bottom:1px dotted var(--line2);cursor:pointer}
+.bl-adm-link:hover{color:var(--seal);border-color:rgba(164,52,42,.4)}
+.bl-adm{display:none;margin:24px 0 0;border:1px solid var(--line);background:var(--card);padding:16px 18px}
+.bl-adm.on{display:block}
+.bl-adm-h{font-family:var(--serif);font-size:15px;font-weight:600;margin:0 0 10px}
+.bl-adm-row{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.bl-adm-row input{flex:1;min-width:180px;border:1px solid var(--line2);background:#fffdf8;font-family:inherit;font-size:13px;padding:9px 12px;color:var(--ink);outline:0}
+.bl-adm-row input:focus{border-color:rgba(164,52,42,.5)}
+.bl-adm-row button{border:1px solid var(--line2);background:rgba(255,255,255,.7);color:var(--ink2);font-family:inherit;font-size:12.5px;padding:8px 14px;cursor:pointer;border-radius:2px;transition:.18s}
+.bl-adm-row button:hover{color:var(--seal);border-color:rgba(164,52,42,.42)}
+.bl-item{border-top:1px solid var(--line);padding:12px 0;font-size:13px;color:var(--ink2);display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.bl-item .t{flex:1;min-width:0;line-height:1.7}
+.bl-item .t b{color:var(--ink)}
+.bl-item .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:2px;margin-left:6px;background:#f3ece0;color:var(--ink3)}
+.bl-item .tag.p{background:#fdf1d8;color:#8a6520}
+.bl-item .ops{display:flex;gap:6px;flex-shrink:0}
 @media(max-width:760px){
   .bl-form{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto}
   .bl-form .f-s{grid-column:1;grid-row:1}
   .bl-form .f-n{grid-column:2;grid-row:1}
   .bl-form .f-d{grid-column:1/span 2;grid-row:2}
-  .bl-form .f-l{grid-column:1/span 2;grid-row:3}
-  .bl-form .f-r{grid-column:1/span 2;grid-row:4}
+  .bl-form .f-r{grid-column:1/span 2;grid-row:3}
+  .bl-ev{grid-column:1/span 2;grid-row:4}
   .bl-act{grid-column:1/span 2;grid-row:5;flex-direction:row}
   .bl-bar{flex-direction:column;align-items:flex-start;gap:9px}
   .bl-tbl{min-width:700px}
@@ -1066,7 +1112,6 @@ footer li a:hover{color:var(--seal)}
   .bl-tbl th:nth-child(4){width:236px!important}
   .bl-tbl th:nth-child(5){width:96px!important}
   .bl-tbl th:nth-child(6){width:56px!important}
-  .bl-tbl th:nth-child(7){width:52px!important}
 }
 </style>
 </head>
@@ -2391,130 +2436,309 @@ function changelogPage(){
   + `<p class="tbl-note">数值类改动（星级、卡牌属性）均以游戏内实测与官方公告为准。 <a class="btn-back" href="#/">← 返回首页</a></p>`;
 }
 
-/* ================= 黑榜 ================= */
-const BL_KEY = 'bns_blacklist_v1';
-let blEdit = '';
-function blAll(){
-  try{ const a = JSON.parse(localStorage.getItem(BL_KEY) || '[]'); return Array.isArray(a) ? a : []; }
-  catch(e){ return []; }
-}
-function blSave(a){ try{ localStorage.setItem(BL_KEY, JSON.stringify(a)); }catch(e){} }
-function blSafeUrl(u){ u = String(u||'').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
-function blToday(){
-  const t = new Date(), p = n => String(n).padStart(2,'0');
-  return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());
-}
-function blacklistPage(){
-  const list = blAll().slice().sort((a,b)=> String(b.date||'').localeCompare(String(a.date||'')) || (b.ts||0)-(a.ts||0));
-  const body = list.length ? list.map((r,i)=>{
-    const url = blSafeUrl(r.link);
-    return `<tr>
-      <td class="num">${i+1}</td>
-      <td>${esc(r.server||'—')}</td>
-      <td><b>${esc(r.name||'—')}</b></td>
-      <td class="bl-r">${esc(r.reason||'—')}</td>
-      <td class="num">${esc(r.date||'—')}</td>
-      <td>${url?`<a class="bl-a" href="${esc(url)}" target="_blank" rel="noopener nofollow">查看</a>`:'—'}</td>
-      <td><button class="bl-a" type="button" data-bl-edit="${esc(r.id)}">编辑</button><button class="bl-a del" type="button" data-bl-del="${esc(r.id)}">删除</button></td>
-    </tr>`;
-  }).join('') : `<tr><td class="bl-empty" colspan="7">暂无记录。遇到黑金币、黑装备、骗押金、恶意跳车等行为，可在上方表单登记。</td></tr>`;
+/* ================= 黑榜（Supabase 后端 + 审核） ================= */
+const BL_CFG = {
+  url:'https://aaonxcebvrhhguvozpvv.supabase.co',
+  key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9',
+  table:'blacklist', bucket:'blacklist'
+};
+const BL_SKEY = 'bns_bl_secret';
+let BL_ROWS = null, BL_ERR = '', BL_FILE = null, BL_UP = '', BL_BUSY = false;
+const blHdr = extra => Object.assign({apikey:BL_CFG.key, Authorization:'Bearer '+BL_CFG.key}, extra||{});
+const blRest = q => BL_CFG.url + '/rest/v1/' + q;
 
+function blErrText(e){
+  const m = String(e && e.message || e);
+  if(m.indexOf('404')>=0) return '黑榜正在整理，暂未开放提交。';
+  if(m.indexOf('401')>=0 || m.indexOf('403')>=0) return '权限校验失败，请联系站长。';
+  return '操作失败，请稍后重试。';
+}
+
+async function blFetchRows(){
+  const q = 'blacklist?select=id,server,name,reason,happened_on,image_url,created_at&status=eq.approved&order=created_at.desc&limit=500';
+  const r = await fetch(blRest(q), {headers:blHdr()});
+  if(r.status === 404){ BL_ERR = 'off'; BL_ROWS = []; return; }
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const rows = await r.json();
+  BL_ROWS = Array.isArray(rows) ? rows : [];
+  BL_ERR = '';
+}
+
+async function blUpload(file){
+  const m = String(file.name||'').match(/\.([a-z0-9]+)$/i);
+  const ext = (m ? m[1] : 'jpg').toLowerCase();
+  const path = 'p/' + Date.now().toString(36) + Math.random().toString(36).slice(2,8) + '.' + ext;
+  const r = await fetch(BL_CFG.url + '/storage/v1/object/' + BL_CFG.bucket + '/' + path, {
+    method:'POST',
+    headers: blHdr({'content-type':file.type || 'image/'+ext, 'x-upsert':'false'}),
+    body:file
+  });
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return BL_CFG.url + '/storage/v1/object/public/' + BL_CFG.bucket + '/' + path;
+}
+
+async function blSubmit(payload){
+  const r = await fetch(blRest('blacklist'), {
+    method:'POST',
+    headers: blHdr({'content-type':'application/json','Prefer':'return=minimal'}),
+    body: JSON.stringify(payload)
+  });
+  if(!r.ok) throw new Error('HTTP '+r.status);
+}
+
+function blacklistPage(){
   return pageHead('关于 / 黑榜', '黑榜',
-    '记录本服有据可查的失信与纠纷行为：黑金币、黑装备、骗押金、恶意跳车等。提交请附证据，只陈述事实，不做人身攻击。', 'BLACKLIST')
-  + `<p class="bl-intro">黑榜为玩家自发登记的失信记录，站长只做归档，不代表官方处理结论。同一角色重复提交会按时间倒序并列展示，无证据的纯情绪投稿会被删除。记录保存在本机浏览器，站长导出后可固化进页面。</p>`
+    '记录本服有据可查的失信与纠纷行为：黑金币、黑装备、骗押金、恶意跳车等。提交后由站长审核，附证据才通过。', 'BLACKLIST')
+  + `<p class="bl-intro">黑榜为玩家自发登记的失信记录，站长只做归档，不代表官方处理结论。同一角色重复提交会并列展示，无证据的纯情绪投稿不会通过；查人可直接用下面的搜索框。</p>`
+  + `<div class="bl-search"><input id="blQ" type="text" maxlength="24" placeholder="输入角色名 / 昵称，查是否被收录" autocomplete="off"><button type="button" id="blQBtn">查询</button></div>
+     <div class="bl-qres" id="blQRes"></div>`
   + `<form class="bl-form" id="blForm" autocomplete="off">
       <input class="f-s" id="blServer" maxlength="20" placeholder="区服，如：御龙林">
       <input class="f-n" id="blName" maxlength="24" placeholder="角色名 / 昵称（必填）">
       <input class="f-d" id="blDate" maxlength="10" placeholder="发生时间（可留空）">
-      <textarea class="f-r" id="blReason" maxlength="120" placeholder="事由（必填）：黑金币 3000 / 拍完装备跳车 …（120 字内）"></textarea>
-      <input class="f-l" id="blLink" maxlength="300" placeholder="证据链接（截图 / 聊天记录 / 视频，可留空）">
-      <div class="bl-act"><button type="submit" id="blSubmit">加入黑榜</button><button type="button" id="blCancel" hidden>取消编辑</button></div>
-    </form>`
-  + `<div class="bl-bar"><span>共 <b>${list.length}</b> 条记录</span><span class="bl-tools"><button type="button" id="blExport">导出 JSON</button><button type="button" id="blImport">导入</button><button type="button" id="blClear">清空</button></span></div>`
-  + `<div class="tbl-wrap" id="blWrap"><table class="tbl no-pick bl-tbl">
-      <thead><tr><th style="width:52px">#</th><th style="width:110px">区服</th><th style="width:150px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th><th style="width:104px">操作</th></tr></thead>
-      <tbody>${body}</tbody></table></div>`
-  + `<p class="tbl-note">时间留空时按当天登记；证据尽量用可长期访问的链接，恶意诬告同样会被记录。 <a class="btn-back" href="#/">← 返回首页</a></p>
-    <input type="file" id="blFile" accept=".json,application/json" hidden>`;
+      <div class="bl-ev"><button class="pick" type="button" id="blPick">上传截图</button><img class="thumb" id="blThumb" alt=""><button class="rm" type="button" id="blRm">移除</button><span class="st" id="blSt">未选择</span></div>
+      <textarea class="f-r" id="blReason" maxlength="300" placeholder="事由（必填）：说明发生了什么、涉及金额或装备，300 字内"></textarea>
+      <div class="bl-act"><button type="submit" id="blSubmit">提交审核</button></div>
+    </form>
+    <p class="bl-msg" id="blMsg"></p>`
+  + `<div class="bl-bar"><span>已收录 <b id="blCount">0</b> 条</span><span>按时间倒序，只展示审核通过的记录</span></div>
+     <div class="tbl-wrap" id="blWrap"><table class="tbl no-pick bl-tbl">
+       <thead><tr><th style="width:52px">#</th><th style="width:110px">区服</th><th style="width:150px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th></tr></thead>
+       <tbody id="blBody"><tr><td class="bl-empty" colspan="6">读取中…</td></tr></tbody></table></div>`
+  + `<p class="tbl-note">提交后不会立刻出现，需站长核对证据后放行；含他人隐私或与游戏无关的内容会被删除。<a class="btn-back" href="#/">← 返回首页</a> · <a class="bl-adm-link" id="blAdmToggle">站长审核</a></p>`
+  + `<div class="bl-adm" id="blAdm">
+      <div class="bl-adm-h">待审核 / 已发布</div>
+      <div class="bl-adm-row"><input id="blSecret" type="password" placeholder="审核口令" autocomplete="off"><button type="button" id="blAdmGo">连接</button><button type="button" id="blAdmClear">退出</button></div>
+      <div id="blAdmList" class="bl-adm-list"></div>
+    </div>`
+  + `<div class="bl-modal" id="blModal" hidden role="dialog" aria-modal="true" aria-label="上传证据截图">
+      <div class="bl-dlg">
+        <div class="bl-dlg-h"><span>上传证据截图</span><button type="button" id="blX" aria-label="关闭">×</button></div>
+        <div class="bl-drop" id="blDrop">点击选择图片，或把图片拖到这里<br><small>支持 JPG / PNG / WebP，单张不超过 4MB</small></div>
+        <div class="bl-dlg-f"><span id="blFileInfo">未选择文件</span><button type="button" class="bl-ok" id="blDoUp" disabled>上传并使用</button></div>
+      </div>
+    </div>
+    <input type="file" id="blFileIn" accept="image/*" hidden>`;
+}
+
+function blDrawRows(){
+  const body = document.getElementById('blBody');
+  if(!body) return;
+  if(BL_ERR === 'off'){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">黑榜正在整理，暂未开放提交。</td></tr>`; return; }
+  if(BL_ERR){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">数据读取失败，请稍后刷新重试。</td></tr>`; return; }
+  if(BL_ROWS === null){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">读取中…</td></tr>`; return; }
+  const c = document.getElementById('blCount'); if(c) c.textContent = BL_ROWS.length;
+  if(!BL_ROWS.length){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">暂无已收录记录。</td></tr>`; return; }
+  body.innerHTML = BL_ROWS.map((r,i)=>{
+    const d = (r.happened_on || (r.created_at||'').slice(0,10) || '').toString();
+    return `<tr><td class="num">${i+1}</td><td>${esc(r.server||'—')}</td><td><b>${esc(r.name||'')}</b></td>
+      <td class="bl-r">${esc(r.reason||'')}</td><td class="num">${esc(d||'—')}</td>
+      <td>${r.image_url?`<a class="bl-a" href="${esc(r.image_url)}" target="_blank" rel="noopener nofollow">查看</a>`:'—'}</td></tr>`;
+  }).join('');
+}
+
+function blRunQuery(){
+  const q = (document.getElementById('blQ').value||'').trim().toLowerCase();
+  const box = document.getElementById('blQRes');
+  if(!q){ box.innerHTML = ''; return; }
+  if(BL_ROWS === null){ box.innerHTML = '名单读取中，请稍候…'; return; }
+  if(BL_ERR === 'off'){ box.innerHTML = '黑榜暂未开放。'; return; }
+  const hit = BL_ROWS.filter(r => String(r.name||'').toLowerCase().indexOf(q) >= 0);
+  if(!hit.length){
+    box.innerHTML = `「<b>${esc(q)}</b>」<span class="bad">未被收录</span>。如确有纠纷，可在下方提交，附证据后由站长核实。`;
+    return;
+  }
+  box.innerHTML = `「<b>${esc(q)}</b>」已收录 <b>${hit.length}</b> 条：`
+    + hit.map(h=>`<div class="bl-hit">${esc(h.name)}${h.server?' · '+esc(h.server):''}${h.reason?' — '+esc(String(h.reason).slice(0,60)):''}</div>`).join('');
+}
+
+function blMsg(text, kind){
+  const el = document.getElementById('blMsg'); if(!el) return;
+  el.className = 'bl-msg' + (kind ? ' '+kind : '');
+  el.textContent = text || '';
+}
+
+function blResetEvidence(){
+  BL_FILE = null; BL_UP = '';
+  const t = document.getElementById('blThumb'), rm = document.getElementById('blRm'), st = document.getElementById('blSt'), fi = document.getElementById('blFileIn');
+  if(t){ t.style.display='none'; t.removeAttribute('src'); }
+  if(rm) rm.style.display='none';
+  if(st) st.textContent='未选择';
+  if(fi) fi.value='';
 }
 
 function blBind(){
   const form = document.getElementById('blForm');
-  const btn = document.getElementById('blSubmit');
-  const cancel = document.getElementById('blCancel');
-  if(blEdit){
-    const r = blAll().find(x=>x.id===blEdit);
-    if(r){
-      document.getElementById('blServer').value = r.server||'';
-      document.getElementById('blName').value = r.name||'';
-      document.getElementById('blDate').value = r.date||'';
-      document.getElementById('blReason').value = r.reason||'';
-      document.getElementById('blLink').value = r.link||'';
-      btn.textContent = '保存修改'; cancel.hidden = false;
-    }
-  }
-  form.addEventListener('submit', e=>{
-    e.preventDefault();
-    const v = id => (document.getElementById(id).value||'').trim();
-    const server = v('blServer'), name = v('blName'), reason = v('blReason'), link = v('blLink');
-    let date = v('blDate');
-    if(!name){ alert('请填写角色名 / 昵称'); return; }
-    if(!reason){ alert('请填写事由'); return; }
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = blToday();
-    const arr = blAll();
-    if(blEdit){
-      const i = arr.findIndex(x=>x.id===blEdit);
-      if(i>=0) arr[i] = Object.assign({}, arr[i], {server, name, reason, date, link});
+  if(!form) return;
+
+  const blApplyState = ()=>{
+    const f = document.getElementById('blForm');
+    if(BL_ERR === 'off'){
+      f.style.display = 'none';
+      blMsg('黑榜正在整理，暂未开放提交。', '');
     }else{
-      arr.push({id:'b'+Date.now().toString(36), ts:Date.now(), server, name, reason, date, link});
+      f.style.display = '';
     }
-    blSave(arr); blEdit=''; render();
-  });
-  cancel.addEventListener('click', ()=>{ blEdit=''; render(); });
+  };
+  blFetchRows().then(()=>{ blApplyState(); blDrawRows(); }).catch(e=>{ BL_ERR = blErrText(e); blApplyState(); blDrawRows(); });
 
-  document.getElementById('blWrap').addEventListener('click', e=>{
-    const ed = e.target.closest('[data-bl-edit]');
-    const dl = e.target.closest('[data-bl-del]');
-    if(ed){ blEdit = ed.getAttribute('data-bl-edit'); render(); return; }
-    if(dl){
-      const id = dl.getAttribute('data-bl-del');
-      const r = blAll().find(x=>x.id===id);
-      if(r && confirm('确认删除「'+(r.name||'')+'」这条记录？')){ blSave(blAll().filter(x=>x.id!==id)); render(); }
+  document.getElementById('blQBtn').addEventListener('click', blRunQuery);
+  document.getElementById('blQ').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); blRunQuery(); } });
+
+  // 上传弹窗
+  const modal = document.getElementById('blModal');
+  const drop = document.getElementById('blDrop');
+  const fin = document.getElementById('blFileIn');
+  const doUp = document.getElementById('blDoUp');
+  const info = document.getElementById('blFileInfo');
+  let picked = null;
+  const openModal = ()=>{ modal.hidden = false; };
+  const closeModal = ()=>{ modal.hidden = true; };
+  document.getElementById('blPick').addEventListener('click', openModal);
+  document.getElementById('blX').addEventListener('click', closeModal);
+  modal.addEventListener('click', e=>{ if(e.target === modal) closeModal(); });
+  drop.addEventListener('click', ()=>fin.click());
+  drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', ()=>drop.classList.remove('over'));
+  drop.addEventListener('drop', e=>{
+    e.preventDefault(); drop.classList.remove('over');
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) takeFile(f);
+  });
+  fin.addEventListener('change', ()=>{ const f = fin.files && fin.files[0]; if(f) takeFile(f); });
+
+  function takeFile(f){
+    if(!/^image\//.test(f.type||'')){ info.textContent = '只能上传图片'; doUp.disabled = true; return; }
+    if(f.size > 4*1024*1024){ info.textContent = '图片超过 4MB，请先压缩'; doUp.disabled = true; return; }
+    picked = f;
+    const url = URL.createObjectURL(f);
+    drop.innerHTML = '';
+    const img = document.createElement('img'); img.src = url; drop.appendChild(img);
+    info.textContent = (f.name||'图片') + ' · ' + (f.size/1024).toFixed(0) + 'KB';
+    doUp.disabled = false;
+  }
+
+  doUp.addEventListener('click', async ()=>{
+    if(!picked || BL_BUSY) return;
+    BL_BUSY = true; doUp.disabled = true; doUp.textContent = '上传中…';
+    try{
+      BL_UP = await blUpload(picked);
+      const th = document.getElementById('blThumb');
+      th.src = BL_UP; th.style.display = 'block';
+      document.getElementById('blRm').style.display = 'inline';
+      document.getElementById('blSt').textContent = '已上传';
+      closeModal();
+      blMsg('截图已上传，提交后随记录一起送审。', 'ok');
+    }catch(e){
+      info.textContent = '上传失败：' + blErrText(e);
+    }finally{
+      BL_BUSY = false; doUp.textContent = '上传并使用'; doUp.disabled = false;
+      drop.innerHTML = '点击选择图片，或把图片拖到这里<br><small>支持 JPG / PNG / WebP，单张不超过 4MB</small>';
+      fin.value = '';
     }
   });
 
-  document.getElementById('blExport').addEventListener('click', ()=>{
-    const a = blAll();
-    if(!a.length){ alert('还没有记录'); return; }
-    const url = URL.createObjectURL(new Blob([JSON.stringify(a, null, 2)], {type:'application/json'}));
-    const link = document.createElement('a');
-    link.href = url; link.download = '黑榜记录.json'; link.click();
-    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  document.getElementById('blRm').addEventListener('click', ()=>{
+    BL_UP = ''; BL_FILE = null;
+    const th = document.getElementById('blThumb');
+    th.style.display = 'none'; th.removeAttribute('src');
+    document.getElementById('blRm').style.display = 'none';
+    document.getElementById('blSt').textContent = '未选择';
   });
-  const file = document.getElementById('blFile');
-  document.getElementById('blImport').addEventListener('click', ()=>file.click());
-  file.addEventListener('change', ()=>{
-    const f = file.files && file.files[0];
-    if(!f) return;
-    const fr = new FileReader();
-    fr.onload = ()=>{
-      try{
-        const inc = JSON.parse(String(fr.result));
-        if(!Array.isArray(inc)) throw new Error('bad');
-        const cur = blAll(), seen = new Set(cur.map(x=>x.id));
-        inc.forEach(r=>{ if(r && r.name && !seen.has(r.id)) cur.push(Object.assign({id:'b'+Math.random().toString(36).slice(2,9), ts:Date.now()}, r)); });
-        blSave(cur); render();
-      }catch(err){ alert('文件格式不对，需要导出得到的 JSON'); }
-    };
-    fr.readAsText(f);
+
+  // 提交
+  form.addEventListener('submit', async e=>{
+    e.preventDefault();
+    if(BL_BUSY) return;
+    const v = id => (document.getElementById(id).value||'').trim();
+    const server = v('blServer'), name = v('blName'), reason = v('blReason');
+    let date = v('blDate');
+    if(!name){ blMsg('请填写角色名 / 昵称', 'bad'); document.getElementById('blName').focus(); return; }
+    if(!reason){ blMsg('请填写事由', 'bad'); document.getElementById('blReason').focus(); return; }
+    if(date && !/^\d{4}-\d{2}-\d{2}$/.test(date)){ blMsg('发生时间格式应为 2026-12-12，可留空', 'bad'); return; }
+    if(BL_ERR === 'off'){ blMsg('黑榜暂未开放提交。', 'bad'); return; }
+    const btn = document.getElementById('blSubmit');
+    BL_BUSY = true; btn.disabled = true; btn.textContent = '提交中…';
+    try{
+      await blSubmit({server:server||null, name, reason, happened_on: date || null, image_url: BL_UP || null, status:'pending'});
+      form.reset(); blResetEvidence();
+      blMsg('已提交，站长审核通过后才会出现在榜单里。', 'ok');
+    }catch(err2){
+      blMsg(blErrText(err2), 'bad');
+    }finally{
+      BL_BUSY = false; btn.disabled = false; btn.textContent = '提交审核';
+    }
   });
-  document.getElementById('blClear').addEventListener('click', ()=>{
-    if(!blAll().length) return;
-    if(confirm('清空全部黑榜记录？此操作不可撤销。')){ blSave([]); render(); }
+
+  // 站长审核
+  const adm = document.getElementById('blAdm');
+  document.getElementById('blAdmToggle').addEventListener('click', ()=>{
+    adm.classList.toggle('on');
+    const saved = localStorage.getItem(BL_SKEY) || '';
+    if(saved && adm.classList.contains('on')){ document.getElementById('blSecret').value = saved; blAdmLoad(); }
+  });
+  document.getElementById('blAdmGo').addEventListener('click', ()=>{
+    const sec = (document.getElementById('blSecret').value||'').trim();
+    if(!sec){ blAdmList('请先填审核口令'); return; }
+    localStorage.setItem(BL_SKEY, sec); blAdmLoad();
+  });
+  document.getElementById('blAdmClear').addEventListener('click', ()=>{
+    localStorage.removeItem(BL_SKEY);
+    document.getElementById('blSecret').value = '';
+    blAdmList('已退出站长模式');
+  });
+  document.getElementById('blAdmList').addEventListener('click', async e=>{
+    const b = e.target.closest('[data-bl-act]'); if(!b) return;
+    const act = b.getAttribute('data-bl-act'), id = b.getAttribute('data-bl-id');
+    if(act === 'del' && !confirm('删除这条记录？不可恢复。')) return;
+    b.disabled = true;
+    try{
+      const r = await fetch(BL_CFG.url + '/rest/v1/rpc/bl_admin', {
+        method:'POST',
+        headers: blHdr({'content-type':'application/json'}),
+        body: JSON.stringify({p_secret: localStorage.getItem(BL_SKEY)||'', p_action: act, p_id: Number(id)})
+      });
+      const j = await r.json();
+      if(!j || j.ok !== true){ blAdmList('口令不对或操作失败'); return; }
+      await blAdmLoad();
+      BL_ROWS = null; await blFetchRows(); blDrawRows();
+    }catch(err3){ blAdmList('操作失败，请稍后重试'); }
   });
 }
 
-/* ================= 下载专区 ================= */
+function blAdmList(msg){
+  const box = document.getElementById('blAdmList');
+  if(box && msg) box.innerHTML = `<p class="bl-msg">${esc(msg)}</p>`;
+}
+
+async function blAdmLoad(){
+  const box = document.getElementById('blAdmList');
+  box.innerHTML = '<p class="bl-msg">读取中…</p>';
+  try{
+    const r = await fetch(BL_CFG.url + '/rest/v1/rpc/bl_admin', {
+      method:'POST',
+      headers: blHdr({'content-type':'application/json'}),
+      body: JSON.stringify({p_secret: localStorage.getItem(BL_SKEY)||'', p_action:'list'})
+    });
+    const j = await r.json();
+    if(!j || j.ok !== true){ box.innerHTML = '<p class="bl-msg bad">口令不对，或审核函数还没建好。</p>'; return; }
+    const rows = j.rows || [];
+    if(!rows.length){ box.innerHTML = '<p class="bl-msg">暂无记录。</p>'; return; }
+    box.innerHTML = rows.map(x=>{
+      const d = (x.created_at||'').slice(0,16).replace('T',' ');
+      const pend = x.status !== 'approved';
+      return `<div class="bl-item"><div class="t">
+          <b>${esc(x.name||'')}</b>${x.server?' · '+esc(x.server):''}<span class="tag ${pend?'p':''}">${pend?'待审核':'已发布'}</span>
+          <div>${esc(String(x.reason||'').slice(0,120))}</div>
+          <div style="color:var(--ink3);font-size:12px">${esc(d)}${x.image_url?` · <a class="bl-a" href="${esc(x.image_url)}" target="_blank" rel="noopener nofollow">看证据</a>`:''}</div>
+        </div><div class="ops">${pend?`<button class="bl-a" data-bl-act="approve" data-bl-id="${x.id}">通过</button>`:''}<button class="bl-a del" data-bl-act="delete" data-bl-id="${x.id}">删除</button></div></div>`;
+    }).join('');
+  }catch(e){
+    box.innerHTML = '<p class="bl-msg bad">读取失败，请检查网络。</p>';
+  }
+}
+
+/* ================= 下载专区 ================= *//* ================= 下载专区 ================= */
 const DL_SITE_NOTE = '小助手官网 <a href="http://www.bnszs.com" target="_blank" rel="noopener">www.bnszs.com</a>';
 const DL_TOOLS = [
   ['剑灵小助手', 'http://www.bnszs.com?up=latest', '', '', DL_SITE_NOTE],
