@@ -1068,7 +1068,7 @@ html.bl-lock{overflow:hidden}
 .bl-qres .bad{color:var(--seal);font-weight:600}
 .bl-hit{color:var(--ink2);font-size:12.5px;margin-top:4px;padding-left:10px;border-left:2px solid var(--line2)}
 
-.bl-form{display:grid;grid-template-columns:236px 176px 140px minmax(0,1fr) 118px;grid-template-rows:auto auto;gap:1px;
+.bl-form{display:grid;grid-template-columns:214px 164px 206px minmax(0,1fr) 112px;grid-template-rows:auto auto;gap:1px;
   background:var(--line);border:1px solid var(--line);margin:0 0 14px}
 .bl-form>*{background:var(--card);border:0;outline:0;font-family:inherit;font-size:13.5px;color:var(--ink);padding:12px 14px;min-width:0;border-radius:0}
 .bl-form input::placeholder,.bl-form textarea::placeholder{color:var(--ink3)}
@@ -2619,7 +2619,7 @@ function blacklistPage(){
         <option>四区 乘风而归 有你才灵</option>
       </select>
       <input class="f-n" id="blName" maxlength="60" placeholder="角色名 / 昵称（必填）" title="同一个人的多个角色可一起填，用空格或逗号隔开，最多 8 个">
-      <input class="f-d" id="blDate" maxlength="10" placeholder="发生时间（可留空）" title="格式 2026-12-12；留空则按提交时的日期与时间显示">
+      <input class="f-d" id="blDate" maxlength="10" placeholder="时间（留空则显示上传时间）" title="格式 2026-12-12；留空则显示上传（提交）时间">
       <div class="bl-ev"><button class="pick" type="button" id="blPick">上传截图</button><span class="bl-thumbs" id="blThumbs"></span><span class="st" id="blSt">未选择（最多 3 张）</span></div>
       <textarea class="f-r" id="blReason" maxlength="300" placeholder="事由（必填）：说明发生了什么、涉及金额或装备，300 字内"></textarea>
       <div class="bl-act"><button type="submit" id="blSubmit">提交审核</button></div>
