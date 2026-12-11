@@ -1230,12 +1230,22 @@ footer li a:hover{color:var(--seal)}
 const D = JSON.parse(document.getElementById('site-data').textContent);
 
 const NEWS = [
-  {tag:'职改', type:'seal', title:'27年1~2月职业平衡内容：气功师 / 召唤师 / 灵剑', src:'官方论坛 · 整理', url:'#/balance/2701', isNew:true},
-  {tag:'维护', type:'seal', title:'「月色祷歌：烬燃的业火」版本更新公告', src:'剑灵官网', url:'https://bns.qq.com/webplat/info/news_version3/1298/61649/61650/m22744/202611/993538.shtml'},
-  {tag:'大神', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/'},
-  {tag:'大神', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/'},
-  {tag:'大神', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/'}
+  {tag:'职改', type:'seal', title:'27年1~2月职业平衡内容：气功师 / 召唤师 / 灵剑', src:'官方论坛 · 整理', url:'#/balance/2701', date:'2026-12-10'},
+  {tag:'维护', type:'seal', title:'「月色祷歌：烬燃的业火」版本更新公告', src:'剑灵官网', url:'https://bns.qq.com/webplat/info/news_version3/1298/61649/61650/m22744/202611/993538.shtml', date:'2026-11-28'},
+  {tag:'大神', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/', date:'2026-11-16'},
+  {tag:'大神', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/', date:'2026-10-30'},
+  {tag:'大神', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'}
 ];
+
+/* 「最新」标识：发布 10 天内显示，之后自动消失（改 date 即可，格式 2026-12-10） */
+const NEWS_NEW_DAYS = 10;
+function newsIsNew(n){
+  const t = n && n.date ? Date.parse(String(n.date).replace(/\//g,'-') + 'T00:00:00') : NaN;
+  if(isNaN(t)) return false;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = Math.round((today.getTime() - t) / 86400000);   // 按自然日算
+  return days >= 0 && days <= NEWS_NEW_DAYS;
+}
 
 /* 活动倒计时：date 形如 "2026/11/19 – 2026/12/31"，取结尾日期算剩余天数 */
 function evDaysLeft(date){
@@ -1646,7 +1656,7 @@ function home(){
         ${NEWS.map((n,i)=>`
           <a class="news-item" href="${n.url}"${/^https?:/.test(n.url)?' target="_blank" rel="noopener"':''}>
             <span class="no">0${i+1}</span>
-            <div><h3>${esc(n.title)}${n.isNew?'<span class="news-new">最新</span>':''}</h3>
+            <div><h3>${esc(n.title)}${newsIsNew(n)?'<span class="news-new">最新</span>':''}</h3>
               <div class="meta"><span class="tag ${n.type}">${n.tag}</span><span>${n.src}</span></div></div>
             <span class="arrow">${/^https?:/.test(n.url)?'↗':'→'}</span>
           </a>`).join('')}
