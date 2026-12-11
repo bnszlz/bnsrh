@@ -1032,11 +1032,15 @@ footer li a:hover{color:var(--seal)}
 .bl-qres .bad{color:var(--seal);font-weight:600}
 .bl-hit{color:var(--ink2);font-size:12.5px;margin-top:4px;padding-left:10px;border-left:2px solid var(--line2)}
 
-.bl-form{display:grid;grid-template-columns:140px 180px 160px minmax(0,1fr) 118px;grid-template-rows:auto auto;gap:1px;
+.bl-form{display:grid;grid-template-columns:236px 176px 140px minmax(0,1fr) 118px;grid-template-rows:auto auto;gap:1px;
   background:var(--line);border:1px solid var(--line);margin:0 0 14px}
 .bl-form>*{background:var(--card);border:0;outline:0;font-family:inherit;font-size:13.5px;color:var(--ink);padding:12px 14px;min-width:0;border-radius:0}
 .bl-form input::placeholder,.bl-form textarea::placeholder{color:var(--ink3)}
 .bl-form .f-s{grid-column:1;grid-row:1}
+.bl-form select.f-s{appearance:none;font-size:12.5px;letter-spacing:0;-webkit-appearance:none;cursor:pointer;padding-right:32px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink3) 50%),linear-gradient(135deg,var(--ink3) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  text-overflow:ellipsis;white-space:nowrap}
 .bl-form .f-n{grid-column:2;grid-row:1}
 .bl-form .f-d{grid-column:3;grid-row:1}
 .bl-form .f-r{grid-column:1/span 4;grid-row:2;resize:vertical;min-height:54px;line-height:1.75}
@@ -1097,13 +1101,13 @@ footer li a:hover{color:var(--seal)}
 .bl-item .tag.p{background:#fdf1d8;color:#8a6520}
 .bl-item .ops{display:flex;gap:6px;flex-shrink:0}
 @media(max-width:760px){
-  .bl-form{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto}
+  .bl-form{grid-template-columns:1fr;grid-template-rows:repeat(6,auto)}
   .bl-form .f-s{grid-column:1;grid-row:1}
-  .bl-form .f-n{grid-column:2;grid-row:1}
-  .bl-form .f-d{grid-column:1/span 2;grid-row:2}
-  .bl-form .f-r{grid-column:1/span 2;grid-row:3}
-  .bl-ev{grid-column:1/span 2;grid-row:4}
-  .bl-act{grid-column:1/span 2;grid-row:5;flex-direction:row}
+  .bl-form .f-n{grid-column:1;grid-row:2}
+  .bl-form .f-d{grid-column:1;grid-row:3}
+  .bl-form .f-r{grid-column:1;grid-row:4}
+  .bl-ev{grid-column:1;grid-row:5}
+  .bl-act{grid-column:1;grid-row:6;flex-direction:row}
   .bl-bar{flex-direction:column;align-items:flex-start;gap:9px}
   .bl-tbl{min-width:700px}
   .bl-tbl th:nth-child(1){width:40px!important}
@@ -2493,7 +2497,16 @@ function blacklistPage(){
   + `<div class="bl-search"><input id="blQ" type="text" maxlength="24" placeholder="输入角色名 / 昵称，查是否被收录" autocomplete="off"><button type="button" id="blQBtn">查询</button></div>
      <div class="bl-qres" id="blQRes"></div>`
   + `<form class="bl-form" id="blForm" autocomplete="off">
-      <input class="f-s" id="blServer" maxlength="20" placeholder="区服，如：御龙林">
+      <select class="f-s" id="blServer">
+        <option value="">选择区服</option>
+        <option>一区 拾忆朝华 大漠孤烟</option>
+        <option>一区 拾忆朝华 长河剑气灵光</option>
+        <option>一区 拾忆朝华 武林浑天白雾</option>
+        <option>二区 永恒序章</option>
+        <option>三区 重逢无限</option>
+        <option>四区 乘风而归 北方雪原</option>
+        <option>四区 乘风而归 有你才灵</option>
+      </select>
       <input class="f-n" id="blName" maxlength="24" placeholder="角色名 / 昵称（必填）">
       <input class="f-d" id="blDate" maxlength="10" placeholder="发生时间（可留空）">
       <div class="bl-ev"><button class="pick" type="button" id="blPick">上传截图</button><img class="thumb" id="blThumb" alt=""><button class="rm" type="button" id="blRm">移除</button><span class="st" id="blSt">未选择</span></div>
