@@ -369,14 +369,13 @@ main#app{display:block}
 .bal-sec-h h2{font-family:var(--serif);font-size:22px;font-weight:700}
 .bal-sec-h small{font-size:11px;color:var(--ink3);letter-spacing:.16em;text-transform:uppercase}
 .bal-qa{margin:0 0 18px;padding:14px 16px;background:var(--paper2);border-left:2px solid var(--line2)}
-.bal-qa .q{font-size:12.5px;line-height:1.9;color:var(--ink2)}
-.bal-qa .q::before{content:"玩家提问 ";font-size:10.5px;letter-spacing:.1em;color:var(--ink3);margin-right:6px}
-.bal-qa .a{margin-top:8px;font-size:12.5px;line-height:1.9;color:var(--ink3)}
-.bal-qa .a::before{content:"官方回应 ";font-size:10.5px;letter-spacing:.1em;color:var(--seal);margin-right:6px}
-.bal-qa .q.more::before{content:none}
-.bal-qa .q.more{padding-left:58px}
-.bal-qa .a.more::before{content:none}
-.bal-qa .a.more{padding-left:58px}
+.bal-qa .q,.bal-qa .a{position:relative;padding-left:60px;font-size:12.5px;line-height:1.9}
+.bal-qa .q{color:var(--ink2)}
+.bal-qa .q::before,.bal-qa .a::before{position:absolute;left:0;top:0;font-size:10.5px;letter-spacing:.1em}
+.bal-qa .q::before{content:"玩家提问";color:var(--ink3)}
+.bal-qa .a{margin-top:8px;color:var(--ink3)}
+.bal-qa .a::before{content:"官方回应";color:var(--seal)}
+.bal-qa .q.more::before,.bal-qa .a.more::before{content:none}
 .bal-blk{position:relative;padding:0 0 18px 18px;margin:0 0 18px 2px;border-left:1px solid var(--line2)}
 .bal-blk:last-child{border-left-color:transparent;padding-bottom:0}
 .bal-blk::before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;background:var(--seal)}
@@ -388,6 +387,7 @@ main#app{display:block}
 .bal-end{margin-top:6px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.95;color:var(--ink2)}
 .bal-src{display:inline-flex;align-items:center;gap:4px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3)}
 .btn-back{font-size:12.5px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px}
+@media(max-width:640px){.bal-qa{padding:12px 12px}.bal-qa .q,.bal-qa .a{padding-left:0}.bal-qa .q::before,.bal-qa .a::before{position:static;display:block;margin-bottom:2px}}
 
 .grid-prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:12px}
 .prof{background:var(--card);border:1px solid var(--line);padding:20px 16px 16px;text-align:center;transition:.22s;position:relative;overflow:hidden}
