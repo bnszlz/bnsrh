@@ -1137,6 +1137,9 @@ html.bl-lock{overflow:hidden}
 .bl-bar b{color:var(--seal);font-family:var(--mono);font-size:13px}
 .bl-tbl{min-width:760px}
 .bl-tbl td.bl-r{white-space:pre-wrap;word-break:break-word}
+.bl-nm{font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:.02em;line-height:1.5}
+.bl-nm i{font-style:normal;font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--ink3);margin:0 4px}
+.bl-hit .bl-nm{font-size:14px}
 .bl-tm{white-space:nowrap;font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .bl-tbl .bl-empty{color:var(--ink3);text-align:center;padding:28px 14px;font-size:13px}
 .bl-a{border:0;background:none;font-family:inherit;font-size:12.5px;color:var(--seal);cursor:pointer;padding:1px 3px;border-bottom:1px solid rgba(164,52,42,.3);white-space:nowrap}
@@ -2734,7 +2737,7 @@ function blDrawRows(){
   if(!BL_ROWS.length){ body.innerHTML = `<tr><td class="bl-empty" colspan="5">暂无已收录记录。</td></tr>`; return; }
   body.innerHTML = BL_ROWS.map((r,i)=>{
     const d = blTimeTxt(r);
-    return `<tr><td>${esc(r.server||'—')}</td><td><b>${blNames(r.name).map(esc).join(' / ')||esc(r.name||'')}</b></td>
+    return `<tr><td>${esc(r.server||'—')}</td><td><b class="bl-nm">${blNames(r.name).map(esc).join('<i>/</i>')||esc(r.name||'')}</b></td>
       <td class="bl-r">${esc(r.reason||'')}</td><td class="bl-tm">${esc(d||'—')}</td>
       <td>${blEviHtml(r.image_url)}</td></tr>`;
   }).join('');
@@ -2752,7 +2755,7 @@ function blRunQuery(){
     return;
   }
   box.innerHTML = `「<b>${esc(q)}</b>」已收录 <b>${hit.length}</b> 条：`
-    + hit.map(h=>`<div class="bl-hit">${blNames(h.name).map(esc).join(' / ')}${h.server?' · '+esc(h.server):''}${h.reason?' — '+esc(String(h.reason).slice(0,60)):''}</div>`).join('');
+    + hit.map(h=>`<div class="bl-hit"><b class="bl-nm">${blNames(h.name).map(esc).join('<i>/</i>')}</b>${h.server?' · '+esc(h.server):''}${h.reason?' — '+esc(String(h.reason).slice(0,60)):''}</div>`).join('');
 }
 
 function blMsg(text, kind){
@@ -3039,7 +3042,7 @@ async function blAdmLoad(){
       const d = (x.created_at||'').slice(0,16).replace('T',' ');
       const pend = x.status !== 'approved';
       return `<div class="bl-item"><div class="t">
-          <b>${blNames(x.name).map(esc).join(' / ')||esc(x.name||'')}</b>${x.server?' · '+esc(x.server):''}
+          <b class="bl-nm">${blNames(x.name).map(esc).join('<i>/</i>')||esc(x.name||'')}</b>${x.server?' · '+esc(x.server):''}
           <div>${esc(String(x.reason||'').slice(0,120))}</div>
           <div style="color:var(--ink3);font-size:12px">${esc(d)}${blUrls(x.image_url).length?' · '+blEviHtml(x.image_url,'证据'):''}</div>
         </div><div class="ops">${pend?`<button class="bl-a" data-bl-act="approve" data-bl-id="${x.id}">通过</button>`:''}<button class="bl-a del" data-bl-act="delete" data-bl-id="${x.id}">删除</button></div></div>`;
