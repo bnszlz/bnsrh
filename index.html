@@ -1021,6 +1021,7 @@ footer li a:hover{color:var(--seal)}
 }
 
 /* ---------- 黑榜 ---------- */
+.bl-tip{font-size:12px;color:var(--ink3);margin:-8px 0 12px;line-height:1.7}
 .bl-intro{font-size:13.5px;color:var(--ink2);line-height:1.9;margin:0 0 18px;max-width:none}
 .page-head.bl-page .desc{max-width:none}
 .bl-search{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 8px;max-width:620px}
@@ -2457,6 +2458,15 @@ const BL_SKEY = 'bns_bl_secret';
 let BL_ROWS = null, BL_ERR = '', BL_URLS = [], BL_BUSY = false;
 const BL_MAX = 3;
 const blUrls = v => String(v||'').split(/[\s,]+/).filter(Boolean).slice(0, BL_MAX);
+const BL_NMAX = 8;
+const blNames = v => {
+  const seen = new Set(), out = [];
+  String(v||'').split(/[\s,，、\/／|;；]+/).forEach(x=>{
+    const t = x.trim().slice(0, 24);
+    if(t && !seen.has(t.toLowerCase())){ seen.add(t.toLowerCase()); out.push(t); }
+  });
+  return out;
+};
 const blHdr = extra => Object.assign({apikey:BL_CFG.key, Authorization:'Bearer '+BL_CFG.key}, extra||{});
 const blRest = q => BL_CFG.url + '/rest/v1/' + q;
 
@@ -2503,7 +2513,7 @@ function blacklistPage(){
   return pageHead('关于 / 黑榜', '黑榜',
     '记录本服有据可查的失信与纠纷行为：黑金币、黑装备、骗押金、恶意跳车等。提交后由站长审核，附证据才通过。', 'BLACKLIST', 'bl-page')
   + `<p class="bl-intro">黑榜为玩家自发登记的失信记录，站长只做归档，不代表官方处理结论。同一角色重复提交会并列展示，无证据的纯情绪投稿不会通过。</p>`
-  + `<div class="bl-search"><input id="blQ" type="text" maxlength="24" placeholder="输入角色名 / 昵称，查是否被收录" autocomplete="off"><button type="button" id="blQBtn">查询</button></div>
+  + `<div class="bl-search"><input id="blQ" type="text" maxlength="24" placeholder="输入任一角色名 / 昵称，查是否被收录" autocomplete="off"><button type="button" id="blQBtn">查询</button></div>
      <div class="bl-qres" id="blQRes"></div>`
   + `<form class="bl-form" id="blForm" autocomplete="off">
       <select class="f-s" id="blServer">
@@ -2516,16 +2526,17 @@ function blacklistPage(){
         <option>四区 乘风而归 北方雪原</option>
         <option>四区 乘风而归 有你才灵</option>
       </select>
-      <input class="f-n" id="blName" maxlength="24" placeholder="角色名 / 昵称（必填）">
+      <input class="f-n" id="blName" maxlength="60" placeholder="角色名 / 昵称（必填）" title="同一个人的多个角色可一起填，用空格或逗号隔开，最多 8 个">
       <input class="f-d" id="blDate" maxlength="10" placeholder="发生时间（可留空）">
       <div class="bl-ev"><button class="pick" type="button" id="blPick">上传截图</button><span class="bl-thumbs" id="blThumbs"></span><span class="st" id="blSt">未选择（最多 3 张）</span></div>
       <textarea class="f-r" id="blReason" maxlength="300" placeholder="事由（必填）：说明发生了什么、涉及金额或装备，300 字内"></textarea>
       <div class="bl-act"><button type="submit" id="blSubmit">提交审核</button></div>
     </form>
+    <p class="bl-tip">同一个人的多个角色可以一起填：空格、逗号或顿号隔开，最多 8 个，查名单时输入其中任意一个都能命中。</p>
     <p class="bl-msg" id="blMsg"></p>`
   + `<div class="bl-bar"><span>已收录 <b id="blCount">0</b> 条</span><span>按时间倒序，只展示审核通过的记录</span></div>
      <div class="tbl-wrap" id="blWrap"><table class="tbl no-pick bl-tbl">
-       <thead><tr><th style="width:52px">#</th><th style="width:110px">区服</th><th style="width:150px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th></tr></thead>
+       <thead><tr><th style="width:52px">#</th><th style="width:110px">区服</th><th style="width:200px">角色 / 昵称</th><th>事由</th><th style="width:104px">时间</th><th style="width:70px">证据</th></tr></thead>
        <tbody id="blBody"><tr><td class="bl-empty" colspan="6">读取中…</td></tr></tbody></table></div>`
   + `<p class="tbl-note">提交后不会立刻出现，需站长核对证据后放行；含他人隐私或与游戏无关的内容会被删除。<a class="btn-back" href="#/">← 返回首页</a> · <a class="bl-adm-link" id="blAdmToggle">站长审核</a></p>`
   + `<div class="bl-adm" id="blAdm">
@@ -2554,7 +2565,7 @@ function blDrawRows(){
   if(!BL_ROWS.length){ body.innerHTML = `<tr><td class="bl-empty" colspan="6">暂无已收录记录。</td></tr>`; return; }
   body.innerHTML = BL_ROWS.map((r,i)=>{
     const d = (r.happened_on || (r.created_at||'').slice(0,10) || '').toString();
-    return `<tr><td class="num">${i+1}</td><td>${esc(r.server||'—')}</td><td><b>${esc(r.name||'')}</b></td>
+    return `<tr><td class="num">${i+1}</td><td>${esc(r.server||'—')}</td><td><b>${blNames(r.name).map(esc).join(' / ')||esc(r.name||'')}</b></td>
       <td class="bl-r">${esc(r.reason||'')}</td><td class="num">${esc(d||'—')}</td>
       <td>${(()=>{const us = blUrls(r.image_url); if(!us.length) return '—';
         return us.map((u,i)=>`<a class="bl-a" href="${esc(u)}" target="_blank" rel="noopener nofollow">${us.length>1?'图'+(i+1):'查看'}</a>`).join(' ');})()}</td></tr>`;
@@ -2573,7 +2584,7 @@ function blRunQuery(){
     return;
   }
   box.innerHTML = `「<b>${esc(q)}</b>」已收录 <b>${hit.length}</b> 条：`
-    + hit.map(h=>`<div class="bl-hit">${esc(h.name)}${h.server?' · '+esc(h.server):''}${h.reason?' — '+esc(String(h.reason).slice(0,60)):''}</div>`).join('');
+    + hit.map(h=>`<div class="bl-hit">${blNames(h.name).map(esc).join(' / ')}${h.server?' · '+esc(h.server):''}${h.reason?' — '+esc(String(h.reason).slice(0,60)):''}</div>`).join('');
 }
 
 function blMsg(text, kind){
@@ -2725,10 +2736,14 @@ function blBind(){
     e.preventDefault();
     if(BL_BUSY) return;
     const v = id => (document.getElementById(id).value||'').trim();
-    const server = v('blServer'), name = v('blName'), reason = v('blReason');
+    const server = v('blServer'), reason = v('blReason');
+    const names = blNames(v('blName'));
     let date = v('blDate');
     if(!server){ blMsg('请选择区服', 'bad'); document.getElementById('blServer').focus(); return; }
-    if(!name){ blMsg('请填写角色名 / 昵称', 'bad'); document.getElementById('blName').focus(); return; }
+    if(!names.length){ blMsg('请填写角色名 / 昵称', 'bad'); document.getElementById('blName').focus(); return; }
+    if(names.length > BL_NMAX){ blMsg(`最多登记 ${BL_NMAX} 个角色名`, 'bad'); document.getElementById('blName').focus(); return; }
+    if(names.join(' ').length > 200){ blMsg('角色名太长，请精简后再提交', 'bad'); return; }
+    const name = names.join(' ');
     if(!reason){ blMsg('请填写事由', 'bad'); document.getElementById('blReason').focus(); return; }
     if(date && !/^\d{4}-\d{2}-\d{2}$/.test(date)){ blMsg('发生时间格式应为 2026-12-12，可留空', 'bad'); return; }
     if(BL_ERR === 'off'){ blMsg('黑榜暂未开放提交。', 'bad'); return; }
@@ -2803,7 +2818,7 @@ async function blAdmLoad(){
       const d = (x.created_at||'').slice(0,16).replace('T',' ');
       const pend = x.status !== 'approved';
       return `<div class="bl-item"><div class="t">
-          <b>${esc(x.name||'')}</b>${x.server?' · '+esc(x.server):''}<span class="tag ${pend?'p':''}">${pend?'待审核':'已发布'}</span>
+          <b>${blNames(x.name).map(esc).join(' / ')||esc(x.name||'')}</b>${x.server?' · '+esc(x.server):''}<span class="tag ${pend?'p':''}">${pend?'待审核':'已发布'}</span>
           <div>${esc(String(x.reason||'').slice(0,120))}</div>
           <div style="color:var(--ink3);font-size:12px">${esc(d)}${blUrls(x.image_url).map((u,i)=>` · <a class="bl-a" href="${esc(u)}" target="_blank" rel="noopener nofollow">证据${blUrls(x.image_url).length>1?(i+1):''}</a>`).join('')}</div>
         </div><div class="ops">${pend?`<button class="bl-a" data-bl-act="approve" data-bl-id="${x.id}">通过</button>`:''}<button class="bl-a del" data-bl-act="delete" data-bl-id="${x.id}">删除</button></div></div>`;
