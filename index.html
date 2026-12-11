@@ -356,6 +356,38 @@ main#app{display:block}
 .tag.seal{color:var(--seal);border-color:rgba(164,52,42,.4);background:rgba(164,52,42,.05)}
 .news-item .arrow{font-size:15px;color:var(--line2);transition:.2s}
 .news-item:hover .arrow{color:var(--seal);transform:translate(2px,-2px)}
+/* 职业平衡文章页 */
+.bal-meta{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 30px;padding:12px 16px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink3)}
+.bal-meta b{color:var(--ink2);font-weight:600}
+.bal-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}
+.bal-nav a{font-size:12.5px;padding:6px 14px;border:1px solid var(--line2);color:var(--ink2);transition:.16s;background:var(--card)}
+.bal-nav a:hover{background:var(--seal);border-color:var(--seal);color:#fff}
+.bal-intro{font-size:13.5px;line-height:1.95;color:var(--ink2);margin:0 0 8px}
+.bal-sec{margin:0 0 46px;scroll-margin-top:80px}
+.bal-sec-h{display:flex;align-items:baseline;gap:12px;padding:0 0 12px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.bal-sec-h .idx{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--seal)}
+.bal-sec-h h2{font-family:var(--serif);font-size:22px;font-weight:700}
+.bal-sec-h small{font-size:11px;color:var(--ink3);letter-spacing:.16em;text-transform:uppercase}
+.bal-qa{margin:0 0 18px;padding:14px 16px;background:var(--paper2);border-left:2px solid var(--line2)}
+.bal-qa .q{font-size:12.5px;line-height:1.9;color:var(--ink2)}
+.bal-qa .q::before{content:"玩家提问 ";font-size:10.5px;letter-spacing:.1em;color:var(--ink3);margin-right:6px}
+.bal-qa .a{margin-top:8px;font-size:12.5px;line-height:1.9;color:var(--ink3)}
+.bal-qa .a::before{content:"官方回应 ";font-size:10.5px;letter-spacing:.1em;color:var(--seal);margin-right:6px}
+.bal-qa .q.more::before{content:none}
+.bal-qa .q.more{padding-left:58px}
+.bal-qa .a.more::before{content:none}
+.bal-qa .a.more{padding-left:58px}
+.bal-blk{position:relative;padding:0 0 18px 18px;margin:0 0 18px 2px;border-left:1px solid var(--line2)}
+.bal-blk:last-child{border-left-color:transparent;padding-bottom:0}
+.bal-blk::before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;background:var(--seal)}
+.bal-blk h3{font-family:var(--sans);font-size:14.5px;font-weight:700;letter-spacing:.02em;margin:0 0 8px;color:var(--ink)}
+.bal-blk ul{margin:0;padding:0;list-style:none}
+.bal-blk li{position:relative;padding-left:12px;font-size:13px;line-height:1.95;color:var(--ink2);margin:2px 0}
+.bal-blk li::before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;background:var(--line2)}
+.bal-blk .sub{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);letter-spacing:.02em;margin:8px 0 2px}
+.bal-end{margin-top:6px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.95;color:var(--ink2)}
+.bal-src{display:inline-flex;align-items:center;gap:4px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3)}
+.btn-back{font-size:12.5px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px}
 
 .grid-prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:12px}
 .prof{background:var(--card);border:1px solid var(--line);padding:20px 16px 16px;text-align:center;transition:.22s;position:relative;overflow:hidden}
@@ -1022,6 +1054,7 @@ footer li a:hover{color:var(--seal)}
 const D = JSON.parse(document.getElementById('site-data').textContent);
 
 const NEWS = [
+  {tag:'职业', type:'seal', title:'27年1~2月职业平衡内容：气功师 / 召唤师 / 灵剑', src:'官方论坛 · 整理', url:'#/balance/2701'},
   {tag:'维护', type:'seal', title:'「月色祷歌：烬燃的业火」版本更新公告', src:'剑灵官网', url:'https://bns.qq.com/webplat/info/news_version3/1298/61649/61650/m22744/202611/993538.shtml'},
   {tag:'大神', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/'},
   {tag:'大神', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/'},
@@ -1313,6 +1346,7 @@ D.classes.forEach(c => c.specs.forEach(s => PAGES_SEQ.push({
 D.growth.forEach(g => PAGES_SEQ.push({id:'grow:'+g.key, href:'#/grow/'+g.key, label:'装备成长 · '+g.name, group:'资料库'}));
 DATAPAGES.forEach(p => PAGES_SEQ.push({id:'data:'+p.key, href:'#/data/'+p.key, label:p.name, group:'资料库'}));
 TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, label:'任务 · '+p.name, group:'任务中心'}));
+PAGES_SEQ.push({id:'balance:2701', href:'#/balance/2701', label:'27年1~2月职业平衡内容', group:'资讯'});
 PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', group:'图画册'});
 PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
 D.achievements.forEach((a,i) => PAGES_SEQ.push({id:'ach:'+i, href:'#/ach/'+i, label:'成就 · '+a.region, group:'成就图鉴'}));
@@ -1424,11 +1458,11 @@ function home(){
         <a class="more" href="https://bns.qq.com/neo/main.html" target="_blank" rel="noopener">剑灵怀旧服官网 ↗</a></div>
       <div class="news">
         ${NEWS.map((n,i)=>`
-          <a class="news-item" href="${n.url}" target="_blank" rel="noopener">
+          <a class="news-item" href="${n.url}"${/^https?:/.test(n.url)?' target="_blank" rel="noopener"':''}>
             <span class="no">0${i+1}</span>
             <div><h3>${esc(n.title)}</h3>
               <div class="meta"><span class="tag ${n.type}">${n.tag}</span><span>${n.src}</span></div></div>
-            <span class="arrow">↗</span>
+            <span class="arrow">${/^https?:/.test(n.url)?'↗':'→'}</span>
           </a>`).join('')}
       </div>
     </div>
@@ -2100,6 +2134,129 @@ function albumRulePage(){
   + AR_SERIES.map(arSeriesBlock).join('');
 }
 
+/* ================= 资讯：27年1~2月职业平衡 ================= */
+const BALANCE_2701 = {
+  title: '27年1~2月职业平衡内容',
+  sub: '气功师 / 召唤师 / 灵剑 调整说明',
+  date: '2026 / 12 / 11',
+  src: '剑灵官方论坛',
+  srcUrl: 'https://bbs.bns.qq.com/forum.php?mod=viewthread&tid=153062&extra=page%3D1#nv_diy',
+  intro: [
+    '本次职业平衡先从气功师、召唤师、灵剑三个职业入手，重点放在降低高频武功带来的掉线风险、让输出节奏更平稳，以及补齐部分派系缺失的联动效果。',
+    '雷剑、黑龙咒术、刺心刺客以及炎帝的改善会在后续内容中介绍。'
+  ],
+  sections: [
+    {
+      id: 'qigongshi',
+      name: '气功师',
+      en: 'FORCEMASTER',
+      qa: {
+        q: ['气功师老掉线，这个问题不能处理吗？','炎龙啸和冰河都下水道了，不能救救吗？','双龙破只有延能和流星指联动，其他的双龙破怎么办？'],
+        a: ['针对气功师掉线的问题，我们也经过了大量的技术评估，确认到是因为气功师当前独占的高频输出能力，导致了较高的掉线可能性。为缓解该现象，我们也极力地将主要的武功引导到频率相对缓和、DPS 也更稳定的派系上，即推荐灵芝们更多尝试以双龙破：延、双龙破：极延为核心的武功序列组合。',
+            '同时为了确保后续的整体气功师降低掉线问题出现的可能性，也会逐步优化武功内容，让玄冰掌、火炎掌、寒风波等高频武功逐渐淡出必要循环内，让炎玉、冰玉以及内力恢复的效果尽可能多地以更便捷的方式在战斗中呈现。']
+      },
+      blocks: [
+        { t: '炎龙破、冰龙破', items: [
+          '提高炎龙破、冰龙破基础伤害，添加了降低双龙破、流星指冷却时间的特殊效果。',
+          '同时添加了冷却时间，避免和双龙破抢炎玉、冰玉现象发生，并下调了武功优先级，即双龙破激活期间将优先施展双龙破。',
+          '以此来适配双龙破：延、双龙破：极延本身频率偏低的问题，同时更适配目前主流的以构建流星指循环为核心的 DPS 环节。'
+        ]},
+        { t: '双龙破', items: [
+          '主流的 6 种双龙破（延 / 极延 / 广血 / 极广血 / 舍破 / 极舍破）全部增加了暴击时获得一定时间暴击伤害率提高的效果，以确保气功师的输出平稳性。'
+        ], subs: [
+          { k: '双龙破：延、双龙破：极延', v: '新增针对灼烧目标暴击时，可以降低自身冷却时间，以实现更稳定的双龙破循环。' },
+          { k: '双龙破：广血、双龙破：极广血、双龙破：舍破、双龙破：极舍破', v: '在暴击时可以降低流星指冷却时间。' },
+          { k: '极舍破额外优化', v: '暴击时会提供附加伤害并额外恢复内力。' }
+        ]},
+        { t: '爆裂炎炮', items: ['提高了爆裂炎炮：攻时、爆裂炎炮：极的基本伤害和灼烧附加伤害。'] },
+        { t: '炎龙啸：速、炎龙啸：极速', items: [
+          '暴击时降低双龙破、流星指冷却时间。',
+          '炎龙啸：极速——基础伤害、灼烧附加伤害提高。'
+        ]},
+        { t: '冰河神掌、冰河神掌：极', items: [
+          '暴击时降低双龙破、流星指冷却时间；降低内力消耗。',
+          '提高冰河神掌基础伤害和结冰附加伤害。',
+          '提高冰河神掌：极结冰附加伤害。',
+          '降低冰河神掌最大加速时的内力消耗。'
+        ]},
+        { t: '火莲掌（后续公布）', items: [
+          '为火莲掌：乘以及 3 种火莲掌：极武功进行了系列优化。',
+          '但由于目前战斗设计仍在评估循环和 PVP 影响，具体优化内容暂不公开。',
+          '整体会偏向爆发能力兼容辅助能力为核心构建武功优化。'
+        ]}
+      ]
+    },
+    {
+      id: 'zhaohuanshi',
+      name: '召唤师',
+      en: 'SUMMONER',
+      qa: {
+        q: ['马蜂派系改了这么多次还是垫底，能不能有更好的方案让我们爽玩？','大黄蜂单体一般，群体直接开除召唤籍，这还有得救吗？'],
+        a: []
+      },
+      blocks: [
+        { t: '投掷花粉：毒惰', items: [
+          '武功效果重做，设置为在敌方目标所在位置造成持续伤害的效果（内容开发过程中问题较多，后续存在变更的可能性）。',
+          '投掷花粉命中范围内的敌人将受到持续伤害，同时每次暴击时可以叠加光合性并减少投掷花粉冷却时间。',
+          '饱和状态下最终攻击暴击时造成高额伤害并降低投掷花粉冷却时间。'
+        ]},
+        { t: '马蜂、大黄蜂', items: [
+          '新增花粉、投掷花粉冷却时间联动效果。',
+          '马蜂所有分支、大黄蜂：迅、大黄蜂：极进行了效果添加。',
+          '在针对 5 层自然毒目标造成暴击（非极）或命中（极武功）时，减少花粉、投掷花粉的冷却时间。'
+        ]},
+        { t: '大黄蜂：迅、大黄蜂：极', items: ['新增出血效果，且针对 5 层出血目标造成附加伤害。'] }
+      ]
+    },
+    {
+      id: 'lingjian',
+      name: '灵剑',
+      en: 'BLADE DANCER',
+      qa: null,
+      blocks: [
+        { t: '台风斩极暴', items: ['风烟状态下，暴击后额外赋予 1 层台风斩使用累计次数（就是 12 次后可以施展风龙腾天的那个）。'] },
+        { t: '台风斩极迅', items: ['在最大加速下针对 5 层出血的目标暴击时，额外赋予 1 层台风斩的累计使用次数。'] },
+        { t: '台风斩极破', items: ['5 层出血目标造成高额附加伤害。'] },
+        { t: '风龙腾天', items: [
+          '风烟持续期间造成伤害提高的同时，暴击时将恢复 1 层台风斩施展次数。',
+          '施展时，6 秒内额外提高暴击伤害率。'
+        ]}
+      ]
+    }
+  ],
+  outro: ['接下来还有雷剑、黑龙咒术、刺心刺客以及炎帝的改善会在后续中介绍。','本次职改开始，将会进一步优化原有各职业的输出手法和方式，让职业的体验可以更多元化。']
+};
+
+function balGo(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  return false;
+}
+function balancePage(){
+  const b = BALANCE_2701;
+  const li = t => `<li>${esc(t)}</li>`;
+  return pageHead('资讯 / 职业平衡', b.title, b.sub, 'BALANCE')
+  + `<div class="bal-meta"><span><b>发布</b> ${b.date}</span><span><b>来源</b> ${b.src}</span><a class="bal-src" href="${b.srcUrl}" target="_blank" rel="noopener">原文链接 ↗</a></div>`
+  + `<div class="bal-nav">${b.sections.map((x,i)=>`<a href="javascript:void(0)" onclick="balGo('bal-${x.id}');return false">${String(i+1).padStart(2,'0')} ${esc(x.name)}</a>`).join('')}</div>`
+  + b.intro.map(t=>`<p class="bal-intro">${esc(t)}</p>`).join('')
+  + b.sections.map((sec,i)=>`
+    <div class="bal-sec" id="bal-${sec.id}">
+      <div class="bal-sec-h"><span class="idx">0${i+1}</span><h2>${esc(sec.name)}</h2><small>${sec.en}</small></div>
+      ${sec.qa ? `<div class="bal-qa">
+        ${sec.qa.q.map((t,k)=>`<div class="q${k?' more':''}">${esc(t)}</div>`).join('')}
+        ${sec.qa.a.map((t,k)=>`<div class="a${k?' more':''}">${esc(t)}</div>`).join('')}
+      </div>` : ''}
+      ${sec.blocks.map(bl=>`
+        <div class="bal-blk">
+          <h3>${esc(bl.t)}</h3>
+          <ul>${(bl.items||[]).map(li).join('')}</ul>
+          ${(bl.subs||[]).map(sb=>`<span class="sub">${esc(sb.k)}</span><ul>${li(sb.v)}</ul>`).join('')}
+        </div>`).join('')}
+    </div>`).join('')
+  + `<div class="bal-end">${b.outro.map(t=>`<p style="margin:0 0 6px">${esc(t)}</p>`).join('')}</div>`
+  + `<p class="tbl-note" style="margin-top:18px">内容整理自官方论坛公告，实际数值以游戏内版本更新为准。 <a class="btn-back" href="#/">← 返回首页</a></p>`;
+}
+
 /* ================= 下载专区 ================= */
 const DL_SITE_NOTE = '小助手官网 <a href="http://www.bnszs.com" target="_blank" rel="noopener">www.bnszs.com</a>';
 const DL_TOOLS = [
@@ -2245,6 +2402,7 @@ function parseRoute(){
   if(p[0]==='ach') return {id:'ach:'+p[1], kind:'ach', args:[p[1]]};
   if(p[0]==='explore') return {id:'explore:'+p[1], kind:'explore', args:[p[1]]};
   if(p[0]==='album') return {id:'album', kind:'album', args:[]};
+  if(p[0]==='balance') return {id:'balance:'+(p[1]||'2701'), kind:'balance', args:[p[1]||'2701']};
   if(p[0]==='album-rule') return {id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']};
   if(p[0]==='download') return {id:'download', kind:'download', args:[]};
   if(p[0]==='msg') return {id:'msg', kind:'msg', args:[]};
@@ -2264,6 +2422,7 @@ function render(){
   else if(r.kind==='explore') inner = explorePage(+r.args[0]||0);
   else if(r.kind==='album') inner = albumPage();
   else if(r.kind==='albumrule') inner = albumRulePage();
+  else if(r.kind==='balance') inner = balancePage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='msg') inner = msgPage();
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
