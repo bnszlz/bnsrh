@@ -768,6 +768,8 @@ footer li a:hover{color:var(--seal)}
 .grp-copy:hover{color:var(--seal)}
 .grp-note{font-size:10.5px;color:var(--ink3);line-height:1.7;margin:9px 0 0}
 .fab-btn:hover{background:var(--seal-l);border-color:var(--seal-l);color:#fff;transform:translateY(-1px)}
+.fab-list{display:flex;flex-direction:column;gap:8px;align-items:center}
+.fab-toggle{display:none;font-size:19px;font-weight:600;line-height:1}
 .fab-btn.up{font-size:17px;opacity:0;pointer-events:none;transform:translateY(6px) scale(.94)}
 .fab-btn.up.show{opacity:1;pointer-events:auto;transform:none}
 #toast{
@@ -938,6 +940,12 @@ footer li a:hover{color:var(--seal)}
   .fab{right:12px;bottom:74px;gap:8px}
   .fab-btn{width:43px;height:43px;min-width:43px}
   .fab-btn .lbl{font-size:10.5px}
+  /* 手机端：四个入口收成一个小圆钮，点开再向上展开 */
+  .fab-toggle{display:grid}
+  .fab-list{max-height:0;opacity:0;overflow:hidden;gap:0;pointer-events:none;
+    transition:max-height .26s ease,opacity .18s ease,gap .2s ease}
+  .fab.open .fab-list{max-height:220px;opacity:1;gap:8px;pointer-events:auto;overflow:visible}
+  .fab.open .fab-toggle{background:var(--seal-l);border-color:var(--seal-l)}
   #lb{padding:12px}
   #lb .x{top:12px;right:12px;font-size:11.5px;padding:5px 10px}
 }
@@ -1075,6 +1083,27 @@ footer li a:hover{color:var(--seal)}
 .bl-act button:hover{background:#8b2c22}
 .bl-act button[disabled]{opacity:.55;cursor:not-allowed}
 .bl-msg{font-size:12.5px;color:var(--ink3);margin:0 0 20px;min-height:18px}
+/* 黑榜：提示弹窗 */
+.bl-dlg2{position:fixed;inset:0;z-index:320;display:grid;place-items:center;padding:24px;background:rgba(26,22,20,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.bl-dlg2[hidden]{display:none}
+.bl-dlg2 .box{width:min(390px,92vw);background:var(--card);border:1px solid var(--line2);box-shadow:0 24px 60px -24px rgba(0,0,0,.55);padding:22px 22px 16px;text-align:center}
+.bl-dlg2 .dt{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--seal);letter-spacing:.02em}
+.bl-dlg2.ok .dt{color:#2f6b46}
+.bl-dlg2 .dm{font-size:13.5px;color:var(--ink2);line-height:1.85;margin:10px 0 18px;white-space:pre-wrap}
+.bl-dlg2 .dok{min-width:108px;padding:10px 20px;border:0;background:var(--seal);color:#fff;font-family:inherit;font-size:13px;letter-spacing:.1em;cursor:pointer;transition:.16s}
+.bl-dlg2.ok .dok{background:#2f6b46}
+.bl-dlg2 .dok:hover{filter:brightness(1.08)}
+/* 黑榜：证据看图 */
+.bl-view{position:fixed;inset:0;z-index:330;display:grid;place-items:center;background:rgba(18,15,12,.88);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.bl-view[hidden]{display:none}
+.bl-view img{max-width:92vw;max-height:86vh;border:1px solid rgba(255,255,255,.2);box-shadow:0 20px 60px -20px #000;background:#111;cursor:zoom-out}
+.bl-view .bx{position:absolute;top:14px;right:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.bl-view .bx:hover{background:rgba(255,255,255,.18)}
+.bl-view .nv{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:68px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.bl-view .nv:hover{background:rgba(255,255,255,.22)}
+.bl-view .nv.pv{left:10px}.bl-view .nv.nx{right:10px}
+.bl-view .cnt{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.82);font-size:12px;letter-spacing:.12em}
+.bl-evi{font-size:12.5px}
 .bl-msg.ok{color:#2f6b46}
 .bl-msg.bad{color:var(--seal)}
 .bl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:12.5px;color:var(--ink3)}
@@ -1166,11 +1195,14 @@ footer li a:hover{color:var(--seal)}
 
 
 <div class="fab" id="fab">
-  <a class="fab-btn" href="#/" title="回到首页"><span class="lbl">首页</span></a>
-  <button class="fab-btn" type="button" id="fabHeal" title="游戏疑问 · 交流群 · 内容投稿"><span class="lbl">护肝</span></button>
-  <a class="fab-btn" href="#/download" title="下载专区"><span class="lbl">下载</span></a>
-  <button class="fab-btn" type="button" data-qq title="加入Q群 43979815"><span class="lbl">Q群</span></button>
+  <div class="fab-list" id="fabList">
+    <a class="fab-btn" href="#/" title="回到首页"><span class="lbl">首页</span></a>
+    <button class="fab-btn" type="button" id="fabHeal" title="游戏疑问 · 交流群 · 内容投稿"><span class="lbl">护肝</span></button>
+    <a class="fab-btn" href="#/download" title="下载专区"><span class="lbl">下载</span></a>
+    <button class="fab-btn" type="button" data-qq title="加入Q群 43979815"><span class="lbl">Q群</span></button>
+  </div>
   <button class="fab-btn up" id="totop" type="button" aria-label="回到顶部">↑</button>
+  <button class="fab-btn fab-toggle" id="fabToggle" type="button" aria-label="展开快捷入口" aria-expanded="false" title="快捷入口">＋</button>
 </div>
 
 <div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-label="微信二维码">
@@ -2570,7 +2602,54 @@ function blacklistPage(){
         <div class="bl-dlg-f"><span id="blFileInfo">未选择文件</span><button type="button" class="bl-ok" id="blDoUp" disabled>上传并使用</button></div>
       </div>
     </div>
-    <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple hidden>`;
+    <input type="file" id="blFileIn" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple hidden>
+    <div class="bl-dlg2" id="blDlg" hidden role="dialog" aria-modal="true" aria-labelledby="blDlgT">
+      <div class="box"><div class="dt" id="blDlgT"></div><p class="dm" id="blDlgM"></p><button type="button" class="dok" id="blDlgOk">知道了</button></div>
+    </div>
+    <div class="bl-view" id="blView" hidden role="dialog" aria-modal="true" aria-label="证据截图">
+      <button type="button" class="bx" id="blViewX" aria-label="关闭">×</button>
+      <button type="button" class="nv pv" id="blViewPv" aria-label="上一张">‹</button>
+      <img id="blViewImg" alt="证据截图">
+      <button type="button" class="nv nx" id="blViewNx" aria-label="下一张">›</button>
+      <div class="cnt" id="blViewCnt"></div>
+    </div>`;
+}
+
+function blEviHtml(v, prefix){
+  const us = blUrls(v);
+  if(!us.length) return '—';
+  const pre = prefix || '';
+  return us.map((u,i)=>`<button type="button" class="bl-a bl-evi" data-all="${esc(us.join(' '))}" data-i="${i}">${pre}${us.length>1?pre?(i+1):'图'+(i+1):'查看'}</button>`).join(' ');
+}
+
+const BL_VIEW = {list:[], i:0};
+function blViewShow(){
+  const m = document.getElementById('blView'); if(!m) return;
+  const us = BL_VIEW.list;
+  if(!us.length) return;
+  BL_VIEW.i = (BL_VIEW.i + us.length) % us.length;
+  document.getElementById('blViewImg').src = us[BL_VIEW.i];
+  const multi = us.length > 1;
+  document.getElementById('blViewPv').style.display = multi ? '' : 'none';
+  document.getElementById('blViewNx').style.display = multi ? '' : 'none';
+  document.getElementById('blViewCnt').textContent = multi ? (BL_VIEW.i+1)+' / '+us.length : '';
+  m.hidden = false;
+}
+function blViewOpen(us, i){
+  BL_VIEW.list = us.slice(0, BL_MAX);
+  BL_VIEW.i = i || 0;
+  blViewShow();
+}
+function blViewClose(){ const m = document.getElementById('blView'); if(m) m.hidden = true; }
+
+function blDlg(title, text, kind){
+  const m = document.getElementById('blDlg'); if(!m) return;
+  m.className = 'bl-dlg2' + (kind === 'ok' ? ' ok' : '');
+  document.getElementById('blDlgT').textContent = title || '';
+  document.getElementById('blDlgM').textContent = text || '';
+  m.hidden = false;
+  const ok = document.getElementById('blDlgOk');
+  setTimeout(()=>{ try{ ok.focus(); }catch(e){} }, 30);
 }
 
 function blDrawRows(){
@@ -2585,8 +2664,7 @@ function blDrawRows(){
     const d = (r.happened_on || (r.created_at||'').slice(0,10) || '').toString();
     return `<tr><td class="num">${i+1}</td><td>${esc(r.server||'—')}</td><td><b>${blNames(r.name).map(esc).join(' / ')||esc(r.name||'')}</b></td>
       <td class="bl-r">${esc(r.reason||'')}</td><td class="num">${esc(d||'—')}</td>
-      <td>${(()=>{const us = blUrls(r.image_url); if(!us.length) return '—';
-        return us.map((u,i)=>`<a class="bl-a" href="${esc(u)}" target="_blank" rel="noopener nofollow">${us.length>1?'图'+(i+1):'查看'}</a>`).join(' ');})()}</td></tr>`;
+      <td>${blEviHtml(r.image_url)}</td></tr>`;
   }).join('');
 }
 
@@ -2739,15 +2817,46 @@ function blBind(){
     }
   });
 
-  document.addEventListener('paste', e=>{
+  window.__blPaste = e=>{
     const items = (e.clipboardData && e.clipboardData.items) || [];
     const files = [];
-    for(const it of items){ if(it.type && /^image\/(png|jpeg)$/i.test(it.type)){ const f = it.getAsFile(); if(f) files.push(f); } }
+    for(const it of items){ if(it.type && /^image\/(png|jpeg|webp|gif|bmp|avif)$/i.test(it.type)){ const f = it.getAsFile(); if(f) files.push(f); } }
     if(!files.length) return;
     e.preventDefault();
     if(modal.hidden) openModal();
     takeFiles(files);
-  });
+  };
+  if(!document.__blPasteBound){
+    document.__blPasteBound = 1;
+    document.addEventListener('paste', e=>{ if(window.__blPaste) window.__blPaste(e); });
+    document.addEventListener('click', e=>{
+      const b = e.target.closest('.bl-evi'); if(!b) return;
+      const us = String(b.getAttribute('data-all')||'').split(/[\s,]+/).filter(Boolean);
+      if(!us.length) return;
+      blViewOpen(us, parseInt(b.getAttribute('data-i'),10) || 0);
+    });
+    document.addEventListener('keydown', e=>{
+      const v = document.getElementById('blView'), d = document.getElementById('blDlg');
+      if(v && !v.hidden){
+        if(e.key === 'Escape') blViewClose();
+        else if(e.key === 'ArrowLeft'){ BL_VIEW.i--; blViewShow(); }
+        else if(e.key === 'ArrowRight'){ BL_VIEW.i++; blViewShow(); }
+      }else if(d && !d.hidden && e.key === 'Escape'){ d.hidden = true; }
+    });
+  }
+
+  // 看图弹窗
+  const vw = document.getElementById('blView');
+  document.getElementById('blViewX').addEventListener('click', blViewClose);
+  document.getElementById('blViewImg').addEventListener('click', blViewClose);
+  document.getElementById('blViewPv').addEventListener('click', ()=>{ BL_VIEW.i--; blViewShow(); });
+  document.getElementById('blViewNx').addEventListener('click', ()=>{ BL_VIEW.i++; blViewShow(); });
+  vw.addEventListener('click', e=>{ if(e.target === vw) blViewClose(); });
+
+  // 提示弹窗
+  const dlgBox = document.getElementById('blDlg');
+  document.getElementById('blDlgOk').addEventListener('click', ()=>{ dlgBox.hidden = true; });
+  dlgBox.addEventListener('click', e=>{ if(e.target === dlgBox) dlgBox.hidden = true; });
 
   // 提交
   form.addEventListener('submit', async e=>{
@@ -2757,22 +2866,22 @@ function blBind(){
     const server = v('blServer'), reason = v('blReason');
     const names = blNames(v('blName'));
     let date = v('blDate');
-    if(!server){ blMsg('请选择区服', 'bad'); document.getElementById('blServer').focus(); return; }
-    if(!names.length){ blMsg('请填写角色名 / 昵称', 'bad'); document.getElementById('blName').focus(); return; }
-    if(names.length > BL_NMAX){ blMsg(`最多登记 ${BL_NMAX} 个角色名`, 'bad'); document.getElementById('blName').focus(); return; }
-    if(names.join(' ').length > 200){ blMsg('角色名太长，请精简后再提交', 'bad'); return; }
+    if(!server){ blDlg('还没选区服', '请先选择你所在的区服，再提交。', 'bad'); document.getElementById('blServer').focus(); return; }
+    if(!names.length){ blDlg('缺少角色名', '角色名 / 昵称是必填的，同一个人的多个角色可以一起填。', 'bad'); document.getElementById('blName').focus(); return; }
+    if(names.length > BL_NMAX){ blDlg('角色名太多', `一次最多登记 ${BL_NMAX} 个角色名，请精简后再提交。`, 'bad'); document.getElementById('blName').focus(); return; }
+    if(names.join(' ').length > 200){ blDlg('角色名太长', '这一串昵称超过了 200 字，请精简后再提交。', 'bad'); return; }
     const name = names.join(' ');
-    if(!reason){ blMsg('请填写事由', 'bad'); document.getElementById('blReason').focus(); return; }
-    if(date && !/^\d{4}-\d{2}-\d{2}$/.test(date)){ blMsg('发生时间格式应为 2026-12-12，可留空', 'bad'); return; }
-    if(BL_ERR === 'off'){ blMsg('黑榜暂未开放提交。', 'bad'); return; }
+    if(!reason){ blDlg('缺少事由', '请说明发生了什么、涉及多少金币或什么装备。', 'bad'); document.getElementById('blReason').focus(); return; }
+    if(date && !/^\d{4}-\d{2}-\d{2}$/.test(date)){ blDlg('时间格式不对', '发生时间请按 2026-12-12 这样的格式填写，或者留空。', 'bad'); return; }
+    if(BL_ERR === 'off'){ blDlg('暂时无法提交', '黑榜正在整理，稍后再来。', 'bad'); return; }
     const btn = document.getElementById('blSubmit');
     BL_BUSY = true; btn.disabled = true; btn.textContent = '提交中…';
     try{
       await blSubmit({server:server||null, name, reason, happened_on: date || null, image_url: BL_URLS.length ? BL_URLS.join(' ') : null, status:'pending'});
-      form.reset(); blResetEvidence();
-      blMsg('已提交，站长审核通过后才会出现在榜单里。', 'ok');
+      form.reset(); blResetEvidence(); blMsg('');
+      blDlg('已提交', '已收到，站长核对证据通过后才会出现在榜单里。\n提交的证据图在审核前不会公开展示。', 'ok');
     }catch(err2){
-      blMsg(blErrText(err2), 'bad');
+      blDlg('提交失败', blErrText(err2) + '\n可以稍后再试，或把问题发到留言板。', 'bad');
     }finally{
       BL_BUSY = false; btn.disabled = false; btn.textContent = '提交审核';
     }
@@ -2838,7 +2947,7 @@ async function blAdmLoad(){
       return `<div class="bl-item"><div class="t">
           <b>${blNames(x.name).map(esc).join(' / ')||esc(x.name||'')}</b>${x.server?' · '+esc(x.server):''}<span class="tag ${pend?'p':''}">${pend?'待审核':'已发布'}</span>
           <div>${esc(String(x.reason||'').slice(0,120))}</div>
-          <div style="color:var(--ink3);font-size:12px">${esc(d)}${blUrls(x.image_url).map((u,i)=>` · <a class="bl-a" href="${esc(u)}" target="_blank" rel="noopener nofollow">证据${blUrls(x.image_url).length>1?(i+1):''}</a>`).join('')}</div>
+          <div style="color:var(--ink3);font-size:12px">${esc(d)}${blUrls(x.image_url).length?' · '+blEviHtml(x.image_url,'证据'):''}</div>
         </div><div class="ops">${pend?`<button class="bl-a" data-bl-act="approve" data-bl-id="${x.id}">通过</button>`:''}<button class="bl-a del" data-bl-act="delete" data-bl-id="${x.id}">删除</button></div></div>`;
     }).join('');
   }catch(e){
@@ -3220,6 +3329,25 @@ addEventListener('message', e=>{
 const totop = document.getElementById('totop');
 addEventListener('scroll', ()=> totop.classList.toggle('show', scrollY > 320), {passive:true});
 totop.addEventListener('click', ()=> scrollTo({top:0, behavior:'smooth'}));
+
+// 手机端：快捷入口收成小圆钮，点开上展
+(function(){
+  const fab = document.getElementById('fab'), t = document.getElementById('fabToggle');
+  if(!fab || !t) return;
+  const setOpen = on => {
+    fab.classList.toggle('open', on);
+    t.setAttribute('aria-expanded', on ? 'true' : 'false');
+    t.textContent = on ? '×' : '＋';
+    t.setAttribute('aria-label', on ? '收起快捷入口' : '展开快捷入口');
+  };
+  t.addEventListener('click', e=>{ e.stopPropagation(); setOpen(!fab.classList.contains('open')); });
+  fab.querySelectorAll('.fab-list a, .fab-list button').forEach(el=>{
+    el.addEventListener('click', ()=> setOpen(false));
+  });
+  document.addEventListener('click', e=>{
+    if(fab.classList.contains('open') && !fab.contains(e.target)) setOpen(false);
+  });
+})();
 
 /* 提示条 */
 function toast(msg){
