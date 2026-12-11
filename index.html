@@ -75,6 +75,14 @@ ul{margin:0;padding:0;list-style:none}
 .top-actions a:hover{color:var(--seal);border-color:rgba(164,52,42,.42)}
 .top-actions a.dl{background:var(--seal);border-color:var(--seal);color:#fdfaf5}
 .top-actions a.dl:hover{background:#8b2c22;border-color:#8b2c22;color:#fff}
+/* 黑榜：顶栏里唯一的实心红按钮，做视觉焦点 */
+.top-actions a.blk{
+  background:var(--seal);border-color:var(--seal);color:#fdfaf5;font-weight:600;
+  letter-spacing:.14em;padding:7px 16px;box-shadow:0 2px 7px rgba(164,52,42,.26);
+  transition:background .18s,box-shadow .18s,transform .18s,color .18s;
+}
+.top-actions a.blk:hover{background:#8b2c22;border-color:#8b2c22;color:#fff;box-shadow:0 3px 10px rgba(139,44,34,.32);transform:translateY(-1px)}
+.top-actions a.blk:active{transform:translateY(0);box-shadow:0 1px 4px rgba(139,44,34,.3)}
 .top-q{position:relative;display:flex;align-items:center;gap:6px;width:151px;height:37px;
   padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:rgba(255,255,255,.6);transition:.18s}
 .top-q:hover{border-color:rgba(164,52,42,.42)}
@@ -835,6 +843,7 @@ footer li a:hover{color:var(--seal)}
   .brand .domain{display:none}
   .top-actions{gap:6px}
   .top-actions a{font-size:11.5px;padding:5px 8px;letter-spacing:.02em}
+  .top-actions a.blk{padding:6px 11px;font-size:11.5px;letter-spacing:.08em;box-shadow:0 1px 4px rgba(164,52,42,.22)}
   .top-actions a.home{display:none}
   .top-q{display:none}
   .top-actions a.search{display:inline-block}
