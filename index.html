@@ -389,6 +389,30 @@ main#app{display:block}
 .bal-end{margin-top:6px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.95;color:var(--ink2)}
 .bal-src{display:inline-flex;align-items:center;gap:4px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3)}
 .btn-back{font-size:12.5px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px}
+/* 更新日志 */
+.cl-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 8px}
+.cl-stat{font-size:12px;color:var(--ink3);margin:0 0 34px}
+.cl-stat b{color:var(--seal);font-family:var(--mono);font-weight:700}
+.cl-day{display:grid;grid-template-columns:104px 1fr;gap:0 26px;padding:0 0 30px}
+.cl-d{padding-top:2px;border-top:2px solid var(--ink);margin-top:2px}
+.cl-d b{display:block;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.01em;margin-top:8px}
+.cl-d span{display:block;font-size:11px;letter-spacing:.14em;color:var(--ink3);margin-top:2px}
+.cl-list{list-style:none;margin:0;padding:0}
+.cl-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.85;color:var(--ink2)}
+.cl-list li:last-child{border-bottom:0}
+.cl-tag{flex:0 0 auto;margin-top:2px;font-size:10.5px;line-height:18px;padding:0 6px;letter-spacing:.06em;border:1px solid var(--line2);border-radius:2px;color:var(--ink3);background:var(--paper)}
+.cl-tag.add{color:#fff;background:var(--seal);border-color:var(--seal)}
+.cl-tag.up{color:var(--seal);border-color:rgba(164,52,42,.4);background:rgba(164,52,42,.05)}
+.cl-tag.fix{color:#8a5a12;border-color:rgba(160,110,20,.36);background:rgba(190,140,40,.08)}
+.cl-tag.data{color:#4c6b45;border-color:rgba(76,107,69,.34);background:rgba(76,107,69,.07)}
+@media(max-width:640px){
+  .cl-day{grid-template-columns:1fr;gap:10px;padding-bottom:24px}
+  .cl-d{display:flex;align-items:baseline;gap:10px}
+  .cl-d b{margin-top:6px;font-size:17px}
+  .cl-d span{margin-top:0}
+  .cl-list li{font-size:12.5px}
+}
+
 @media(max-width:640px){.bal-qa{padding:12px 12px}.bal-qa .q,.bal-qa .a{padding-left:0}.bal-qa .q::before,.bal-qa .a::before{position:static;display:block;margin-bottom:2px}}
 
 .grid-prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:12px}
@@ -1018,7 +1042,7 @@ footer li a:hover{color:var(--seal)}
 <main id="app"></main>
 
 <footer class="site-foot">
-  <div class="wrap"><span>合作：<a class="fr-link" href="https://bnswiki.xyz/" target="_blank" rel="noopener">剑灵WIKI</a>&nbsp;&nbsp;Elapsed time 2025-01-03&nbsp;&nbsp;Made by 抖音一味</span></div>
+  <div class="wrap"><span><a class="fr-link" href="#/changelog">更新日志</a>&nbsp;&nbsp;合作：<a class="fr-link" href="https://bnswiki.xyz/" target="_blank" rel="noopener">剑灵WIKI</a>&nbsp;&nbsp;Elapsed time 2025-01-03&nbsp;&nbsp;Made by 抖音一味</span></div>
 </footer>
 
 
@@ -1348,6 +1372,7 @@ D.classes.forEach(c => c.specs.forEach(s => PAGES_SEQ.push({
 D.growth.forEach(g => PAGES_SEQ.push({id:'grow:'+g.key, href:'#/grow/'+g.key, label:'装备成长 · '+g.name, group:'资料库'}));
 DATAPAGES.forEach(p => PAGES_SEQ.push({id:'data:'+p.key, href:'#/data/'+p.key, label:p.name, group:'资料库'}));
 TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, label:'任务 · '+p.name, group:'任务中心'}));
+PAGES_SEQ.push({id:'changelog', href:'#/changelog', label:'更新日志', group:'关于'});
 PAGES_SEQ.push({id:'balance:2701', href:'#/balance/2701', label:'27年1~2月职业平衡内容', group:'资讯'});
 PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', group:'图画册'});
 PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
@@ -2259,6 +2284,62 @@ function balancePage(){
   + `<p class="tbl-note" style="margin-top:18px">内容整理自官方论坛公告，实际数值以游戏内版本更新为准。 <a class="btn-back" href="#/">← 返回首页</a></p>`;
 }
 
+/* ================= 更新日志 ================= */
+const CHANGELOG = [
+  { d:'2026-12-11', w:'周五', items:[
+    ['add','新增「27年1~2月职业平衡内容」资讯页：整理气功师、召唤师、灵剑的调整说明，首页热门新闻置顶'],
+    ['up','新闻标签「职业」改为「职改」，置顶条目标题后加「最新」标识'],
+    ['fix','资讯页问答块改为悬挂对齐，官方回应折行缩进对齐正文']
+  ]},
+  { d:'2026-12-09', w:'周三', items:[
+    ['data','图画册搭配计算器录入 40+ 张卡：漆黑因缘、与冥河交汇、雪山奇缘、命运的漩涡、命运的傀儡、破灭中的觉醒、魔女的面具、揭秘仙幻的真实、黑暗的诱惑等，含属性、触发效果、卡图'],
+    ['add','属性体系新增「防御」，与「暴击防御」彻底分开；区分暴击 / 暴击率、暴击伤害 / 暴击伤害率'],
+    ['fix','基础面板还原为最初 6 项；明细表整列全为 0 时该列自动隐藏，单元格 0 统一显示「—」'],
+    ['up','结果区移除求解方式提示条；合计行改为「攻击取最大」，最终面板红字加粗，触发效果块加暖底'],
+    ['data','洪门星级 26~27 补齐生命、防御、格挡、闪避；脚注改为单句说明'],
+    ['add','全站表格支持行悬停与点选高亮，每表单选一行'],
+    ['add','八卦表妙然行高亮；对比弹层标出该属性最高项'],
+    ['up','常用功能卡片悬浮效果对齐职业技能卡：上浮 + 底部橙线展开'],
+    ['fix','图画册合成树弹窗根卡边框恢复橙色高亮'],
+    ['up','卡图统一改用立绘库或卡面精确裁切；致命的伪装等四张改用茱莉叶高清立绘']
+  ]},
+  { d:'2026-12-07', w:'周一', items:[
+    ['up','下载专区改版：资源改站内直链托管，下载 1 / 下载 2 同级并排，剑灵小助手直连官网，新增捏脸购买入口'],
+    ['add','Q 群改为加群卡片弹窗：群头像、群名、一键加群与复制群号'],
+    ['up','留言板：卡片化排版、回复按钮上移、25 秒发布频率限制与站长标记'],
+    ['fix','任务中心每日任务 / 每日打法 / 外传任务三张表列宽对齐'],
+    ['add','第三方工具使用提示与留言板规则说明']
+  ]},
+  { d:'2026-12-06', w:'周日', items:[
+    ['add','域名 bnszlz.xyz 接入：CNAME 切换、页头域名同步'],
+    ['add','SEO：canonical / og / keywords、robots.txt、sitemap.xml、百度站长验证'],
+    ['add','全站关键字搜索上线，顶栏加入圆角搜索框'],
+    ['add','留言板上线（Supabase），支持回复与站长标记，首页跑马灯滚动最新留言'],
+    ['add','图画册合成基本规则页与合成树弹窗'],
+    ['up','职业页：职业条横排、新增 PVE 推荐技能搭配标签'],
+    ['up','世界 BOSS 按刷新时间合并卡片；新增公会招募条与侧栏广告位'],
+    ['fix','图画册 iframe 高度与滚动条一系列收口修复']
+  ]},
+  { d:'2026-12-05', w:'周六', items:[
+    ['add','剑灵资料站 怀旧服 上线，绑定 bnszlz.xyz'],
+    ['add','职业、装备成长、任务中心、成就图鉴、探险搜集等资料页建成'],
+    ['data','洪门星级 26~35 段经验、攻击、生命数据补齐'],
+    ['fix','每日打法冰库 1+2 疲劳值更正，装备表补充数据来源']
+  ]}
+];
+
+function changelogPage(){
+  const total = CHANGELOG.reduce((n,d)=>n+d.items.length,0);
+  return pageHead('关于 / 更新日志', '更新日志', '站点内容与功能的改动记录，按日期倒序排列。', 'CHANGELOG')
+  + `<p class="cl-stat">累计 <b>${total}</b> 项改动，覆盖 <b>${CHANGELOG.length}</b> 个开发日；数据与界面细节以线上版本为准。</p>`
+  + CHANGELOG.map(d=>`
+    <div class="cl-day">
+      <div class="cl-d"><b>${d.d.slice(5)}</b><span>${d.d.slice(0,4)} · ${d.w}</span></div>
+      <ul class="cl-list">${d.items.map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
+    </div>`).join('')
+  + `<p class="tbl-note">数值类改动（星级、卡牌属性）均以游戏内实测与官方公告为准。 <a class="btn-back" href="#/">← 返回首页</a></p>`;
+}
+
 /* ================= 下载专区 ================= */
 const DL_SITE_NOTE = '小助手官网 <a href="http://www.bnszs.com" target="_blank" rel="noopener">www.bnszs.com</a>';
 const DL_TOOLS = [
@@ -2404,6 +2485,7 @@ function parseRoute(){
   if(p[0]==='ach') return {id:'ach:'+p[1], kind:'ach', args:[p[1]]};
   if(p[0]==='explore') return {id:'explore:'+p[1], kind:'explore', args:[p[1]]};
   if(p[0]==='album') return {id:'album', kind:'album', args:[]};
+  if(p[0]==='changelog') return {id:'changelog', kind:'changelog', args:[]};
   if(p[0]==='balance') return {id:'balance:'+(p[1]||'2701'), kind:'balance', args:[p[1]||'2701']};
   if(p[0]==='album-rule') return {id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']};
   if(p[0]==='download') return {id:'download', kind:'download', args:[]};
@@ -2425,6 +2507,7 @@ function render(){
   else if(r.kind==='album') inner = albumPage();
   else if(r.kind==='albumrule') inner = albumRulePage();
   else if(r.kind==='balance') inner = balancePage();
+  else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='msg') inner = msgPage();
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
