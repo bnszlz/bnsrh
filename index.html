@@ -2529,7 +2529,7 @@ function changelogPage(){
   const rows = CHANGELOG.slice(0, CL_DAYS);
   const total = rows.reduce((n,d)=>n+d.items.length,0);
   return pageHead('关于 / 更新日志', '更新日志', '站点内容与功能的改动记录，按日期倒序排列。', 'CHANGELOG')
-  + `<p class="cl-stat">最近 <b>${rows.length}</b> 个开发日共 <b>${total}</b> 项改动；更早的记录不再逐条列出，界面细节以线上版本为准。</p>`
+  + `<p class="cl-stat">最近 <b>${rows.length}</b> 个开发日共 <b>${total}</b> 项改动</p>`
   + rows.map(d=>`
     <div class="cl-day">
       <div class="cl-d"><b>${d.d.slice(5)}</b><span>${d.d.slice(0,4)} · ${d.w}</span></div>
