@@ -1256,7 +1256,7 @@ html.bl-lock{overflow:hidden}
 <main id="app"></main>
 
 <footer class="site-foot">
-  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><span><a class="fr-link" href="#/changelog">更新日志</a>&nbsp;&nbsp;发布日期：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;数据支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
+  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><span><a class="fr-link" href="#/changelog">更新日志</a>&nbsp;&nbsp;发布日期：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;<span id="footData">数据支持：李浅浅&nbsp;&nbsp;</span>制作：抖音一味</span></div>
 </footer>
 
 
@@ -3288,6 +3288,8 @@ function render(){
   const app = document.getElementById('app');
   app.innerHTML = full ? inner : `<div class="pg">${inner}</div>`;
   const fb = document.getElementById('footBack'); if(fb) fb.hidden = !!full;
+  const fd = document.getElementById('footData');
+  if(fd) fd.style.display = (r.kind==='grow' || (r.kind==='data' && r.args[0]==='star')) ? '' : 'none';
 
   bind();
   window.scrollTo({top:0, behavior:'instant'});
