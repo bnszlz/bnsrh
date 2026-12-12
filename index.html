@@ -1412,6 +1412,12 @@ const ICON_PATHS = {
 };
 function icon(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICON_PATHS[n]||ICON_PATHS.sword)+'</svg>'; }
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 存储兜底：无痕模式、关闭“网站数据”、部分 App 内置浏览器里 localStorage 读写会直接抛错，
+// 直接调用会让口令保存与站长登录静默失败。统一兜到内存，页面不刷新时行为一致。
+const MEM = {};
+function stGet(k){ try{ const v = localStorage.getItem(k); return v===null ? (k in MEM ? MEM[k] : null) : v; }catch(e){ return (k in MEM ? MEM[k] : null); } }
+function stSet(k,v){ MEM[k] = v; try{ localStorage.setItem(k,v); }catch(e){} }
+function stDel(k){ delete MEM[k]; try{ localStorage.removeItem(k); }catch(e){} }
 // 中文之间多余空格（跨行拼接产物）
 const skillIcon = (ck, name) => {
   const p = (D.icons||{})[ck+'|'+name];
@@ -1564,10 +1570,10 @@ async function gbRenderList(){
   box.innerHTML = g.tops.slice(0,50).map(t=>gbItemHtml(t, g.map[t.id]||[])).join('');
 }
 function gbAskOwner(){
-  if(localStorage.getItem(GB_OKEY)==='1') return true;
+  if(stGet(GB_OKEY)==='1') return true;
   const v = prompt('输入站长口令');
   if(v===null) return false;
-  if(String(v).trim()===GB_CFG.op){ try{localStorage.setItem(GB_OKEY,'1');}catch(e){} return true; }
+  if(String(v).trim()===GB_CFG.op){ stSet(GB_OKEY,'1'); return true; }
   alert('口令不对'); return false;
 }
 function gbBindList(){
@@ -2742,7 +2748,7 @@ function blacklistPage(){
   + `<p class="tbl-note">提交后不会立刻出现，需站长核对证据后放行；含他人隐私或与游戏无关的内容会被删除。<span style="color:var(--line2)">·</span> <a class="bl-adm-link" id="blAdmToggle">站长审核</a></p>`
   + `<div class="bl-adm" id="blAdm">
       <div class="bl-adm-h">待审核 / 已发布</div>
-      <div class="bl-adm-row"><input id="blSecret" type="password" placeholder="审核口令" autocomplete="off"><button type="button" id="blAdmGo">连接</button><button type="button" id="blAdmClear">退出</button></div>
+      <form class="bl-adm-row" id="blAdmForm" autocomplete="off"><input id="blSecret" type="password" placeholder="审核口令" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit" id="blAdmGo">连接</button><button type="button" id="blAdmClear">退出</button></form>
       <div id="blAdmList" class="bl-adm-list"></div>
     </div>`
   + `<div class="bl-modal" id="blModal" hidden role="dialog" aria-modal="true" aria-label="上传证据截图">
@@ -3075,16 +3081,24 @@ function blBind(){
   const adm = document.getElementById('blAdm');
   document.getElementById('blAdmToggle').addEventListener('click', ()=>{
     adm.classList.toggle('on');
-    const saved = localStorage.getItem(BL_SKEY) || '';
-    if(saved && adm.classList.contains('on')){ document.getElementById('blSecret').value = saved; blAdmLoad(); }
+    if(!adm.classList.contains('on')) return;
+    const saved = stGet(BL_SKEY) || '';
+    try{ adm.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
+    if(saved){ document.getElementById('blSecret').value = saved; blAdmLoad(); }
+    else setTimeout(()=>{ try{ document.getElementById('blSecret').focus({preventScroll:true}); }catch(e){} }, 60);
   });
-  document.getElementById('blAdmGo').addEventListener('click', ()=>{
+  const blLogin = ()=>{
     const sec = (document.getElementById('blSecret').value||'').trim();
     if(!sec){ blAdmList('请先填审核口令'); return; }
-    localStorage.setItem(BL_SKEY, sec); blAdmLoad();
-  });
+    stSet(BL_SKEY, sec);
+    try{ if(document.activeElement) document.activeElement.blur(); }catch(e){}
+    blAdmLoad();
+  };
+  const admForm = document.getElementById('blAdmForm');
+  if(admForm) admForm.addEventListener('submit', e=>{ e.preventDefault(); blLogin(); });
+  else document.getElementById('blAdmGo').addEventListener('click', blLogin);
   document.getElementById('blAdmClear').addEventListener('click', ()=>{
-    localStorage.removeItem(BL_SKEY);
+    stDel(BL_SKEY);
     document.getElementById('blSecret').value = '';
     blAdmList('已退出站长模式');
   });
@@ -3093,13 +3107,13 @@ function blBind(){
     if(tb){ BL_ADM_TAB = tb.getAttribute('data-bl-tab'); blAdmRender(); return; }
     const b = e.target.closest('[data-bl-act]'); if(!b) return;
     const act = b.getAttribute('data-bl-act'), id = b.getAttribute('data-bl-id');
-    if(act === 'del' && !confirm('删除这条记录？不可恢复。')) return;
+    if((act === 'del' || act === 'delete') && !confirm('删除这条记录？不可恢复。')) return;
     b.disabled = true;
     try{
       const r = await fetch(BL_CFG.url + '/rest/v1/rpc/bl_admin', {
         method:'POST',
         headers: blHdr({'content-type':'application/json'}),
-        body: JSON.stringify({p_secret: localStorage.getItem(BL_SKEY)||'', p_action: act, p_id: Number(id)})
+        body: JSON.stringify({p_secret: stGet(BL_SKEY)||'', p_action: act, p_id: Number(id)})
       });
       const j = await r.json();
       if(!j || j.ok !== true){ blAdmList('口令不对或操作失败'); return; }
@@ -3144,7 +3158,7 @@ async function blAdmLoad(){
     const r = await fetch(BL_CFG.url + '/rest/v1/rpc/bl_admin', {
       method:'POST',
       headers: blHdr({'content-type':'application/json'}),
-      body: JSON.stringify({p_secret: localStorage.getItem(BL_SKEY)||'', p_action:'list'})
+      body: JSON.stringify({p_secret: stGet(BL_SKEY)||'', p_action:'list'})
     });
     const j = await r.json();
     if(!j || j.ok !== true){ box.innerHTML = '<p class="bl-msg bad">口令不对，或审核函数还没建好。</p>'; return; }
