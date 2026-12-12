@@ -7,13 +7,13 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
-<meta name="description" content="剑灵怀旧服资料站：45 页资料，含 10 职业 19 套 PVE 技能搭配、7 部位装备成长、八卦属性、神/秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。">
+<meta name="description" content="剑灵怀旧服资料站：45 页资料，含 10 职业 19 套 PVE 技能搭配、7 部位装备成长、八卦牌属性、神/秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。">
 <link rel="canonical" href="https://bnszlz.xyz/">
 <meta name="keywords" content="剑灵怀旧服,剑灵资料站,剑灵职业技能搭配,剑灵八卦,剑灵功牌,剑灵世界BOSS">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="剑灵资料站怀旧服">
 <meta property="og:title" content="剑灵资料站怀旧服">
-<meta property="og:description" content="45 页剑灵怀旧服资料：10 职业 PVE 技能搭配、装备成长、八卦属性、功牌、任务收益、成就图鉴与世界 BOSS 刷新。">
+<meta property="og:description" content="45 页剑灵怀旧服资料：10 职业 PVE 技能搭配、装备成长、八卦牌属性、功牌、任务收益、成就图鉴与世界 BOSS 刷新。">
 <meta property="og:url" content="https://bnszlz.xyz/">
 <meta name="robots" content="index,follow">
 <meta name="baidu-site-verification" content="codeva-qeIShhpJEF" />
@@ -1387,7 +1387,7 @@ const EVENTS = [
 const DATAPAGES = [
   {key:'zhenyan', name:'真言珠', en:'GEM', desc:'无极仙与天界 / 泰一的效果差异与档位数值', icon:'gem'},
   {key:'star', name:'洪门星级', en:'STAR', desc:'星级所需经验与攻击、生命、防御、格挡、闪避提升', icon:'star'},
-  {key:'bagua', name:'八卦属性', en:'SOUL SHIELD', desc:'五套八卦牌总属性与 1–8 号位逐级数值', icon:'shield'},
+  {key:'bagua', name:'八卦牌属性', en:'SOUL SHIELD', desc:'五套八卦牌总属性与 1–8 号位逐级数值', icon:'shield'},
   {key:'gongpai', name:'神/秘功牌', en:'MYSTIC BADGE', desc:'仙河、雪原、仙幻、江湖功牌强化 0–10 属性', icon:'badge'}
 ];
 
@@ -1688,7 +1688,7 @@ function home(){
   const showGroups = _one.length ? _one : bossGroups;
   const guideCards = [
     {href:'#/grow/weapon', icon:'sword', name:'装备成长', desc:'7 个部位 × 5 个版本，+0 到 +15 的数值与材料'},
-    {href:'#/data/bagua', icon:'shield', name:'八卦属性', desc:'太平 / 飞凤 / 鬼灵墓 / 修罗王 / 妙然逐位对比'},
+    {href:'#/data/bagua', icon:'shield', name:'八卦牌属性', desc:'太平 / 飞凤 / 鬼灵墓 / 修罗王 / 妙然逐位对比'},
     {href:'#/data/gongpai', icon:'badge', name:'神/秘功牌', desc:'仙河、雪原、仙幻、江湖功牌强化全表'},
     {href:'#/task/daily', icon:'scroll', name:'任务中心', desc:'每日 / 每周收益、三套跑法与外传章节'},
     {href:'#/album', icon:'cards', name:'图画册搭配', desc:'勾选卡牌算伤害，22 点内求最优组合'},
@@ -2005,10 +2005,10 @@ function dataPage(key){
   }
   if(key === 'bagua'){
     const b = D.bagua;
-    return pageHead('资料库 / 八卦属性', '八卦属性',
+    return pageHead('资料库 / 八卦牌属性', '八卦牌属性',
       '太平、飞凤、鬼灵墓、修罗王、妙然五套八卦牌的总属性与 1–8 号位逐级数值。', 'SOUL SHIELD')
     + `<div class="block-title">五套总属性 <small>TOTAL</small></div>`
-    + table(['套系', ...b.attr_order], b.total.map(t=>[t.name, ...t.vals]), {cmp:true, hl:'妙然'})
+    + table(['八卦牌名称', ...b.attr_order], b.total.map(t=>[t.name, ...t.vals]), {cmp:true, hl:'妙然'})
     + `<div class="block-title">逐号位属性 <small>BY SLOT</small></div>`
     + `<div class="tabs" id="baguaTabs">${b.stages.map((s,i)=>`<button aria-selected="${i===0}" data-i="${i}">${s.stage} 号位</button>`).join('')}</div>`
     + `<div id="baguaTable">${baguaTable(0)}</div>`
@@ -2026,7 +2026,7 @@ function dataPage(key){
 }
 function baguaTable(i){
   const s = D.bagua.stages[i];
-  return table(['套系', ...D.bagua.attr_order], s.rows.map(r=>[r.name, ...r.vals]), {cmp:true, hl:'妙然'});
+  return table(['八卦牌名称', ...D.bagua.attr_order], s.rows.map(r=>[r.name, ...r.vals]), {cmp:true, hl:'妙然'});
 }
 function gongpaiTable(i){
   const s = D.gongpai.sets[i];
@@ -2581,7 +2581,8 @@ const CHANGELOG = [
     ['up','首页活动飘条对调：活动名「墨灵祭坛」在前，日期作为主体跟随其后'],
     ['up','页脚在「制作：抖音一味」前加入「支持：李浅浅」，所有页面统一显示'],
     ['up','首页活动飘条分出视觉主次：活动名放大加粗，日期与「即将开启」缩为辅助小字'],
-    ['fix','活动横幅脚本独立成块，主脚本报错时横幅不再跟着消失']
+    ['fix','活动横幅脚本独立成块，主脚本报错时横幅不再跟着消失'],
+    ['up','八卦页表头「套系」改为「八卦牌名称」，栏目名「八卦属性」统一改为「八卦牌属性」']
   ]},
   { d:'2026-12-12', w:'周六', items:[
     ['add','黑榜查询框右侧新增「我要举报」入口，举报表单改为弹窗填报，不再长期占版面'],
