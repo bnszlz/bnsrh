@@ -757,20 +757,20 @@ footer li a:hover{color:var(--seal)}
   opacity:0;transform:translate(-50%,-16px);pointer-events:none;
   transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 .evtoast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.evtoast-tag{flex:0 0 auto;font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.1em;
-  border:1px solid rgba(253,246,236,.42);padding:2px 8px;line-height:1.45;white-space:nowrap}
-.evtoast-tx{display:flex;align-items:baseline;gap:9px;white-space:nowrap;padding-right:2px}
-.evtoast-tx b{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.08em}
-.evtoast-tx i{font-style:normal;font-size:11.5px;letter-spacing:.08em;color:rgba(253,246,236,.78)}
+.evtoast-tag{flex:0 0 auto;font-family:var(--serif);font-size:19.5px;font-weight:700;letter-spacing:.15em;
+  padding:0;line-height:1.2;white-space:nowrap;text-shadow:0 2px 10px rgba(60,12,8,.45)}
+.evtoast-tx{display:flex;align-items:baseline;gap:8px;white-space:nowrap;padding-right:2px}
+.evtoast-tx b{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.06em;color:rgba(253,246,236,.9);vertical-align:2px}
+.evtoast-tx i{font-style:normal;font-size:11px;letter-spacing:.06em;color:rgba(253,246,236,.66)}
 .evtoast-x{flex:0 0 auto;width:22px;height:22px;margin-left:2px;border-radius:50%;
   border:1px solid rgba(253,246,236,.32);background:transparent;color:rgba(253,246,236,.85);
   font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.16s}
 .evtoast-x:hover{background:rgba(253,246,236,.14);color:#fff;border-color:rgba(253,246,236,.6)}
 @media(max-width:680px){
   .evtoast{top:66px;gap:10px;padding:9px 9px 9px 12px}
-  .evtoast-tx b{font-size:16px;letter-spacing:.12em}
-  .evtoast-tx i{font-size:11px}
-  .evtoast-tag{font-size:12.5px;padding:2px 7px}
+  .evtoast-tx b{font-size:10.5px;letter-spacing:.04em;vertical-align:2px}
+  .evtoast-tx i{font-size:10px}
+  .evtoast-tag{font-size:17px;letter-spacing:.12em;padding:0}
 }
 
 .fab-btn{
@@ -2577,9 +2577,11 @@ const CHANGELOG = [
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
     ['up','站长审核口令框改为表单提交，手机键盘可直接回车连接；开启面板自动滚到口令区并聚焦输入框'],
     ['fix','黑榜删除记录的二次确认之前没生效（动作名不匹配），现已补上'],
-    ['up','「更新日志」更名为「站务日志」，避免与游戏版本更新混淆']
-    ['up','首页活动飘条对调：活动名「墨灵祭坛」在前，日期作为主体跟随其后']
-    ['up','页脚在「制作：抖音一味」前加入「支持：李浅浅」，所有页面统一显示']
+    ['up','「更新日志」更名为「站务日志」，避免与游戏版本更新混淆'],
+    ['up','首页活动飘条对调：活动名「墨灵祭坛」在前，日期作为主体跟随其后'],
+    ['up','页脚在「制作：抖音一味」前加入「支持：李浅浅」，所有页面统一显示'],
+    ['up','首页活动飘条分出视觉主次：活动名放大加粗，日期与「即将开启」缩为辅助小字'],
+    ['fix','活动横幅脚本独立成块，主脚本报错时横幅不再跟着消失']
   ]},
   { d:'2026-12-12', w:'周六', items:[
     ['add','黑榜查询框右侧新增「我要举报」入口，举报表单改为弹窗填报，不再长期占版面'],
@@ -3630,6 +3632,8 @@ document.addEventListener('click', e=>{
 addEventListener('hashchange', render);
 render();
 
+</script>
+<script>
 /* 首页活动横幅：每次打开 / 刷新首页飘一次 */
 (function(){
   const box = document.getElementById('evToast');
