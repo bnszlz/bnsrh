@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
-<meta name="description" content="剑灵怀旧服资料站：45 页资料，含 10 职业 19 套 PVE 技能搭配、7 部位装备成长、八卦属性、神秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。">
+<meta name="description" content="剑灵怀旧服资料站：45 页资料，含 10 职业 19 套 PVE 技能搭配、7 部位装备成长、八卦属性、神/秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。">
 <link rel="canonical" href="https://bnszlz.xyz/">
 <meta name="keywords" content="剑灵怀旧服,剑灵资料站,剑灵职业技能搭配,剑灵八卦,剑灵功牌,剑灵世界BOSS">
 <meta property="og:type" content="website">
@@ -493,6 +493,10 @@ main#app{display:block}
 .tbl tr:last-child td{border-bottom:0}
 .tbl tbody tr:hover{background:#fbf8f1}
 .tbl td.num{font-family:var(--mono);font-size:12.5px;text-align:center}
+.tbl td.emph{background:#fdf2d6;color:#7a4a12;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;
+  box-shadow:inset 1px 0 0 rgba(164,52,42,.10),inset -1px 0 0 rgba(164,52,42,.10)}
+.tbl tbody tr:hover td.emph{background:#fbe9bf}
+.tbl tbody tr.on td.emph{background:#f7dcab;color:#6d3c0c}
 .tbl th.vd2,.tbl th.vd3,.tbl td.vd2,.tbl td.vd3{border-left:2px solid rgba(164,52,42,.16)}
 .tbl th.vd2{background:#f2ecdf}.tbl th.vd3{background:#e9e0ce}
 .tbl td.vd2{background:rgba(164,52,42,.03)}
@@ -1354,7 +1358,7 @@ const DATAPAGES = [
   {key:'zhenyan', name:'真言珠', en:'GEM', desc:'无极仙与天界 / 泰一的效果差异与档位数值', icon:'gem'},
   {key:'star', name:'洪门星级', en:'STAR', desc:'星级所需经验与攻击、生命、防御、格挡、闪避提升', icon:'star'},
   {key:'bagua', name:'八卦属性', en:'SOUL SHIELD', desc:'五套八卦牌总属性与 1–8 号位逐级数值', icon:'shield'},
-  {key:'gongpai', name:'神秘功牌', en:'MYSTIC BADGE', desc:'仙河、雪原、仙幻、江湖功牌强化 0–10 属性', icon:'badge'}
+  {key:'gongpai', name:'神/秘功牌', en:'MYSTIC BADGE', desc:'仙河、雪原、仙幻、江湖功牌强化 0–10 属性', icon:'badge'}
 ];
 
 const TASKPAGES = [
@@ -1649,7 +1653,7 @@ function home(){
   const guideCards = [
     {href:'#/grow/weapon', icon:'sword', name:'装备成长', desc:'7 个部位 × 5 个版本，+0 到 +15 的数值与材料'},
     {href:'#/data/bagua', icon:'shield', name:'八卦属性', desc:'太平 / 飞凤 / 鬼灵墓 / 修罗王 / 妙然逐位对比'},
-    {href:'#/data/gongpai', icon:'badge', name:'神秘功牌', desc:'仙河、雪原、仙幻、江湖功牌强化全表'},
+    {href:'#/data/gongpai', icon:'badge', name:'神/秘功牌', desc:'仙河、雪原、仙幻、江湖功牌强化全表'},
     {href:'#/task/daily', icon:'scroll', name:'任务中心', desc:'每日 / 每周收益、三套跑法与外传章节'},
     {href:'#/album', icon:'cards', name:'图画册搭配', desc:'勾选卡牌算伤害，22 点内求最优组合'},
     {href:'#/data/zhenyan', icon:'gem', name:'真言珠', desc:'无极仙与天界 / 泰一档位效果'},
@@ -1827,7 +1831,12 @@ function bindCmp(){
 /* ================= 通用 ================= */
 function table(head, rows, opts){
   opts = opts || {};
-  const cls = i => opts.numCols && opts.numCols.includes(i) ? ' class="num"' : '';
+  const tdCls = (i, h) => {
+    const a = [];
+    if(opts.numCols && opts.numCols.includes(i)) a.push('num');
+    if(opts.emphCols && opts.emphCols.includes(h)) a.push('emph');
+    return a.length ? ` class="${a.join(' ')}"` : '';
+  };
   const th = (h,i)=>{
     const c = [opts.numCols && opts.numCols.includes(i) ? 'num' : '', opts.cmp && i > 0 ? 'thcmp' : ''].filter(Boolean).join(' ');
     const btn = opts.cmp && i > 0 ? '<button class="cmp-col" type="button">对比</button>' : '';
@@ -1840,7 +1849,7 @@ function table(head, rows, opts){
       const isHl = opts.hl && String(r[0]).trim() === opts.hl;
       const cls2 = [opts.sumLast && ri === rows.length-1 ? 'sum' : '', isHl ? 'hl' : ''].filter(Boolean).join(' ');
       const sum = cls2 ? ` class="${cls2}"` : '';
-      return `<tr${sum}>${r.map((c,i)=>`<td${cls(i)}>${esc(tidy(c))}</td>`).join('')}</tr>`;
+      return `<tr${sum}>${r.map((c,i)=>`<td${tdCls(i, head[i])}>${esc(tidy(c))}</td>`).join('')}</tr>`;
     }).join('')}</tbody>
   </table></div>`;
 }
@@ -1971,7 +1980,7 @@ function dataPage(key){
   }
   if(key === 'gongpai'){
     const sets = D.gongpai.sets;
-    return pageHead('资料库 / 神秘功牌', '神秘功牌',
+    return pageHead('资料库 / 神/秘功牌', '神/秘功牌',
       '仙河、雪原、仙幻、江湖四套神 / 秘功牌，强化 0–10 的命中、生命、穿刺、暴击、爆伤数值。', 'MYSTIC BADGE')
     + `<div class="tabs" id="gpTabs">${sets.map((s,i)=>`<button aria-selected="${i===0}" data-i="${i}">${s.name}</button>`).join('')}</div>`
     + `<div id="gpTable">${gongpaiTable(0)}</div>`
@@ -1986,7 +1995,8 @@ function baguaTable(i){
 function gongpaiTable(i){
   const s = D.gongpai.sets[i];
   return table(['强化等级', ...s.attrs.map(a=>a.name)],
-    s.levels.map((lv,k)=>['强化 '+lv, ...s.attrs.map(a=>a.vals[k]||'/')]));
+    s.levels.map((lv,k)=>['强化 '+lv, ...s.attrs.map(a=>a.vals[k]||'/')]),
+    {emphCols:['命中','穿刺','暴击','爆伤'], cols:[20,16,16,16,16,16]});
 }
 
 /* ================= 任务中心 ================= */
