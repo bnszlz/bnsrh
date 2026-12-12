@@ -400,7 +400,7 @@ main#app{display:block}
 .btn-back:hover{color:#8b2c22;border-color:rgba(139,44,34,.6)}
 .site-foot #footBack{margin-right:auto;flex:0 0 auto;font-size:12.5px}
 .site-foot #footBack[hidden]{display:none}
-/* 更新日志 */
+/* 站务日志 */
 .cl-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 8px}
 .cl-stat{font-size:12px;color:var(--ink3);margin:0 0 34px}
 .cl-stat b{color:var(--seal);font-family:var(--mono);font-weight:700}
@@ -1284,7 +1284,7 @@ html.bl-lock{overflow:hidden}
 <main id="app"></main>
 
 <footer class="site-foot">
-  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><span><a class="fr-link" href="#/changelog">更新日志</a>&nbsp;&nbsp;发布日期：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;<span id="footData">数据支持：李浅浅&nbsp;&nbsp;</span>制作：抖音一味</span></div>
+  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><span><a class="fr-link" href="#/changelog">站务日志</a>&nbsp;&nbsp;发布日期：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;<span id="footData">数据支持：李浅浅&nbsp;&nbsp;</span>制作：抖音一味</span></div>
 </footer>
 
 
@@ -1652,7 +1652,7 @@ D.classes.forEach(c => c.specs.forEach(s => PAGES_SEQ.push({
 D.growth.forEach(g => PAGES_SEQ.push({id:'grow:'+g.key, href:'#/grow/'+g.key, label:'装备成长 · '+g.name, group:'资料库'}));
 DATAPAGES.forEach(p => PAGES_SEQ.push({id:'data:'+p.key, href:'#/data/'+p.key, label:p.name, group:'资料库'}));
 TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, label:'任务 · '+p.name, group:'任务中心'}));
-PAGES_SEQ.push({id:'changelog', href:'#/changelog', label:'更新日志', group:'关于'});
+PAGES_SEQ.push({id:'changelog', href:'#/changelog', label:'站务日志', group:'关于'});
 PAGES_SEQ.push({id:'blacklist', href:'#/blacklist', label:'黑榜', group:'关于'});
 PAGES_SEQ.push({id:'balance:2701', href:'#/balance/2701', label:'27年1~2月职业平衡内容', group:'资讯'});
 PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', group:'图画册'});
@@ -2571,12 +2571,13 @@ function balancePage(){
   + `<p class="tbl-note" style="margin-top:18px">内容整理自官方论坛公告，实际数值以游戏内版本更新为准。</p>`;
 }
 
-/* ================= 更新日志 ================= */
+/* ================= 站务日志 ================= */
 const CHANGELOG = [
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
     ['up','站长审核口令框改为表单提交，手机键盘可直接回车连接；开启面板自动滚到口令区并聚焦输入框'],
-    ['fix','黑榜删除记录的二次确认之前没生效（动作名不匹配），现已补上']
+    ['fix','黑榜删除记录的二次确认之前没生效（动作名不匹配），现已补上'],
+    ['up','「更新日志」更名为「站务日志」，避免与游戏版本更新混淆']
   ]},
   { d:'2026-12-12', w:'周六', items:[
     ['add','黑榜查询框右侧新增「我要举报」入口，举报表单改为弹窗填报，不再长期占版面'],
@@ -2645,7 +2646,7 @@ const CL_DAYS = 5;   // 日志只展示最近 5 个开发日
 function changelogPage(){
   const rows = CHANGELOG.slice(0, CL_DAYS);
   const total = rows.reduce((n,d)=>n+d.items.length,0);
-  return pageHead('关于 / 更新日志', '更新日志', '站点内容与功能的改动记录，按日期倒序排列。', 'CHANGELOG')
+  return pageHead('关于 / 站务日志', '站务日志', '站点内容与功能的改动记录，按日期倒序排列。', 'CHANGELOG')
   + `<p class="cl-stat">最近 <b>${rows.length}</b> 个开发日共 <b>${total}</b> 项改动</p>`
   + rows.map(d=>`
     <div class="cl-day">
