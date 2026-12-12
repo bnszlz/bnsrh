@@ -3617,19 +3617,25 @@ render();
   const X = document.getElementById('evToastX');
   const KEY = 'bns_ev_toast_1217';
   let done = false;
-  try{ if(localStorage.getItem(KEY)) return; }catch(e){}
+  /* 已读标记同时写 localStorage 与 cookie，任一生效就视为看过（有的内置浏览器会清 storage） */
+  const seen = ()=>{
+    try{ if(localStorage.getItem(KEY)) return true; }catch(e){}
+    try{ return document.cookie.indexOf(KEY+'=1') > -1; }catch(e){ return false; }
+  };
+  const mark = ()=>{
+    try{ localStorage.setItem(KEY, '1'); }catch(e){}
+    try{ document.cookie = KEY+'=1; max-age=31536000; path=/; SameSite=Lax'; }catch(e){}
+  };
+  if(seen()) return;
   const hash = (location.hash || '#/').replace(/^#/, '');
   if(hash !== '/' && hash !== '') return;            /* 只在首页出现 */
+  mark();                                            /* 决定要露就立刻记下，刷新不再飘 */
   const close = ()=>{
     if(done) return; done = true;
     box.classList.remove('on');
-    try{ localStorage.setItem(KEY, '1'); }catch(e){}
   };
-  setTimeout(()=>{
-    box.classList.add('on');
-    try{ localStorage.setItem(KEY, '1'); }catch(e){}   /* 露过一次就算看过，之后不再飘 */
-  }, 900);
-  setTimeout(()=>{ if(!done){ done = true; box.classList.remove('on'); } }, 11000);
+  setTimeout(()=>box.classList.add('on'), 700);
+  setTimeout(close, 11000);
   X && X.addEventListener('click', close);
 })();
 </script>
