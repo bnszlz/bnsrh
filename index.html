@@ -677,6 +677,7 @@ main#app{display:block}
 .dlx-act{display:flex;flex-direction:row;align-items:center;gap:8px;flex:0 0 auto}
 .dlx-i{font-family:var(--sans);font-size:11.5px;color:var(--seal);border:1px solid rgba(164,52,42,.3);padding:3px 10px;border-radius:2px;white-space:nowrap;transition:.16s}
 .dlx-i:hover{background:var(--seal);color:var(--paper);border-color:var(--seal)}
+.dlx-i.qq{background:none;cursor:pointer;font-family:inherit}
 .dlx-alt{font-size:10px;color:var(--ink3);letter-spacing:.03em;text-decoration:none;transition:.16s}
 .dlx-alt:hover{color:var(--seal)}
 .dlx:hover{background:#fbf8f1}
@@ -2672,7 +2673,8 @@ const CHANGELOG = [
     ['up','黑风修炼场（1%或55%）补注「55%与100%进度所获收益一致」'],
     ['fix','任务中心「雪浪沙湾指挥部」错字更正为「血浪沙湾指挥部」'],
     ['fix','留言板站长口令不再写在页面源码里：改为删除或站长回复时现场输入，口令只存本机并先校验再执行'],
-    ['fix','站长口令、删除确认、黑榜审核删除全部改用站内弹窗，微信等内置浏览器屏蔽原生弹窗时不再「点了没反应」']
+    ['fix','站长口令、删除确认、黑榜审核删除全部改用站内弹窗，微信等内置浏览器屏蔽原生弹窗时不再「点了没反应」'],
+    ['up','下载页两个宏的直链暂时收起，改为「卡刀请加 Q 群，群文件里下载」，右侧给「加入Q群」入口']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3286,10 +3288,11 @@ async function blAdmLoad(){
 
 /* ================= 下载专区 ================= *//* ================= 下载专区 ================= */
 const DL_SITE_NOTE = '小助手官网 <a href="http://www.bnszs.com" target="_blank" rel="noopener">www.bnszs.com</a>';
+const DL_MACRO_NOTE = '卡刀请加 Q 群，群文件里下载';
 const DL_TOOLS = [
   ['剑灵小助手', 'http://www.bnszs.com?up=latest', '', '', DL_SITE_NOTE],
-  ['kk剑灵卡刀宏 v19.6', 'https://bnszlz.xyz/dl/kk-macro-v19.6.exe', ''],
-  ['12月取色宏', 'https://bnszlz.xyz/dl/macro-2026-12.zip', 'https://qu.ax/x/sfERp.zip']
+  ['kk剑灵卡刀宏 v19.6', '', '', '', DL_MACRO_NOTE, 'qq'],
+  ['12月取色宏', '', '', '', DL_MACRO_NOTE, 'qq']
 ];
 const DL_FACES = [
   ['灵族男', 'https://bnszlz.xyz/dl/face-ling-male.rar', 'https://qu.ax/x/6GO6B.rar'],
@@ -3302,14 +3305,16 @@ const DL_FACES = [
 ];
 const RACE_ICON = { '龙':'long', '灵':'ling', '天':'tian', '人':'ren' };
 function downloadPage(){
-  const item = (name, url, alt, badge, note) => `<div class="dlx">
+  const item = (name, url, alt, badge, note, act) => `<div class="dlx">
     ${RACE_ICON[badge]?`<span class="dlx-badge pic"><img src="assets/race-${RACE_ICON[badge]}.webp" alt="${esc(badge)}族标志" loading="lazy"></span>`
       :(badge?`<span class="dlx-badge">${esc(badge)}</span>`:'')}
     <span class="dlx-t"><b>${esc(name)}</b>${note?`<span class="dlx-note">${note}</span>`:''}</span>
-    <span class="dlx-act"><a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载1</a>${alt?`<a class="dlx-i" href="${alt}" target="_blank" rel="noopener">下载2</a>`:''}</span></div>`;
+    <span class="dlx-act">${act==='qq'
+      ? `<button class="dlx-i qq" type="button" data-qq>加入Q群</button>`
+      : `<a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载1</a>${alt?`<a class="dlx-i" href="${alt}" target="_blank" rel="noopener">下载2</a>`:''}`}</span></div>`;
   return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载。', 'DOWNLOAD')
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
-  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]||'', t[3]||'', t[4]||'')).join('')}</div>
+  <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]||'', t[3]||'', t[4]||'', t[5]||'')).join('')}</div>
 
   <div class="block-title">捏脸专区 <small>FACE PRESETS</small><a class="bt-more" href="https://bns.qq.com/cp/a20240603nlz/index.html" target="_blank" rel="noopener">前往官网购买更多捏脸 ↗</a></div>
   <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], f[2], f[0][0])).join('')}</div>
