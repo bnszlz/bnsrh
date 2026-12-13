@@ -1760,6 +1760,12 @@ async function liveFetch(){
     const j = await r.json();
     (j||[]).forEach(x=>{ LIVE_ST[x.host] = x.is_live ? 1 : 0; });
   }catch(e){}
+  /* B站：走本站边缘函数 /api/live 实时查（浏览器直连 B站会被来源风控拦），失败则沿用库里的值 */
+  try{
+    const r2 = await fetch('/api/live?t=' + Date.now(), { cache:'no-store' });
+    const j2 = await r2.json();
+    if(j2 && typeof j2.live === 'boolean') LIVE_ST.bili = j2.live ? 1 : 0;
+  }catch(e){}
   livePaint();
 }
 async function liveToggle(host){
