@@ -337,7 +337,7 @@ main#app{display:block}
 /* 首页直播推荐 */
 .live-rec{min-width:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .lr-hd{display:flex;align-items:baseline;gap:6px;padding:11px 12px 9px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--paper2),var(--card))}
-.lr-k{font-family:var(--serif);font-size:13.5px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.lr-k{font-family:var(--serif);font-size:13.5px;font-weight:700;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
 .lr-en{font-size:8px;letter-spacing:.22em;color:var(--ink3);text-transform:uppercase}
 .lr-item{flex:1;display:flex;align-items:center;gap:9px;padding:11px 12px;text-decoration:none;border-bottom:1px solid var(--line);min-width:0;transition:.16s}
 .lr-ava{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 1px rgba(164,52,42,.16)}
@@ -356,7 +356,7 @@ main#app{display:block}
 }
 @media(max-width:1180px){
   .live-rec{flex-direction:row;align-items:stretch}
-  .lr-hd{padding:12px 10px;flex-direction:column;justify-content:center;border-bottom:0;border-right:1px solid var(--line);gap:3px}
+  .lr-hd{padding:12px 10px;flex-direction:row;align-items:baseline;justify-content:center;border-bottom:0;border-right:1px solid var(--line);gap:5px;flex-wrap:nowrap}
   .lr-item{border-bottom:0;border-right:1px solid var(--line);padding:11px 12px}
   .lr-item:last-child{border-right:0}
 }
@@ -2764,7 +2764,8 @@ const CHANGELOG = [
     ['add','右下角快捷入口在「首页」下新增「直播」，弹窗列出两位主播的头像与名字，点卡片直达直播间'],
     ['up','右下角快捷入口整组下移一个按钮的高度；首页不再显示「首页」按钮，其他页面保留'],
     ['fix','站内搜索补入近期新增内容：首页直播推荐与两位主播、卡刀宏 / 取色宏、捏脸专区、任务表「最高消耗疲劳」'],
-    ['fix','职业页右侧立绘拉伸到与左侧优缺点卡同高，底部不再悬空 18px；手机端图仍按原比例显示']
+    ['fix','职业页右侧立绘拉伸到与左侧优缺点卡同高，底部不再悬空 18px；手机端图仍按原比例显示'],
+    ['fix','直播推荐的 LIVE 标记改为紧跟标题同一行（窄屏此前掉到标题上方）']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
