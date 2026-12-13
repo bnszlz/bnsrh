@@ -1364,7 +1364,7 @@ html.bl-lock{overflow:hidden}
 
 <div class="fab" id="fab">
   <div class="fab-list" id="fabList">
-    <a class="fab-btn" href="#/" title="回到首页"><span class="lbl">首页</span></a>
+    <a class="fab-btn" id="fabHome" href="#/" title="回到首页"><span class="lbl">首页</span></a>
     <button class="fab-btn" type="button" data-live title="直播推荐"><span class="lbl">直播</span></button>
     <button class="fab-btn" type="button" id="fabHeal" title="游戏疑问 · 交流群 · 内容投稿"><span class="lbl">护肝</span></button>
     <a class="fab-btn" href="#/download" title="下载专区"><span class="lbl">下载</span></a>
@@ -2760,7 +2760,8 @@ const CHANGELOG = [
     ['fix','站长口令、删除确认、黑榜审核删除全部改用站内弹窗，微信等内置浏览器屏蔽原生弹窗时不再「点了没反应」'],
     ['up','下载页两个宏的直链暂时收起，改为「卡刀请加 Q 群，群文件里下载」，右侧给「加入Q群」入口'],
     ['add','首页世界BOSS右侧新增「直播推荐」：抖音「天才小熊猫r」与 B站「梦珏丶」，公会招募广告收窄让出位置'],
-    ['add','右下角快捷入口在「首页」下新增「直播」，弹窗列出两位主播的头像与名字，点卡片直达直播间']
+    ['add','右下角快捷入口在「首页」下新增「直播」，弹窗列出两位主播的头像与名字，点卡片直达直播间'],
+    ['up','右下角快捷入口整组下移一个按钮的高度；首页不再显示「首页」按钮，其他页面保留']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3554,6 +3555,7 @@ function render(){
   const app = document.getElementById('app');
   app.innerHTML = full ? inner : `<div class="pg">${inner}</div>`;
   const fb = document.getElementById('footBack'); if(fb) fb.hidden = !!full;
+  const fh = document.getElementById('fabHome'); if(fh) fh.style.display = r.kind==='home' ? 'none' : '';
 
   bind();
   window.scrollTo({top:0, behavior:'instant'});
