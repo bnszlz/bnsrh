@@ -1410,6 +1410,8 @@ html[data-theme="dark"] .gb-ask-in,
 html[data-theme="dark"] .gb-ask-bt button{background:rgba(255,255,255,.05);color:var(--ink);border-color:var(--line2)}
 html[data-theme="dark"] .gb-ask-bt button.ok{background:var(--seal);border-color:var(--seal);color:#fff6f0}
 html[data-theme="dark"] .dlx-badge{background:rgba(255,255,255,.06);color:var(--ink2)}
+html[data-theme="dark"] .dlx-badge.pic,
+html[data-theme="dark"] .dlx:hover .dlx-badge.pic{background:none}
 /* 反白按钮：深色下改为浅描边弱化，避免大片白块 */
 html[data-theme="dark"] .btn,
 html[data-theme="dark"] .chip.dark,
@@ -3005,7 +3007,8 @@ const CHANGELOG = [
     ['fix','站长微信弹窗去掉二维码上方的头像昵称，底部提示精简为「扫码或长按识别添加」'],
     ['add','站长微信弹窗标题后加微信号 douyinyiwei，点一下即复制'],
     ['add','新增外观切换：顶栏搜索框右侧的月亮 / 太阳按钮可在浅色与深色之间切换，默认浅色即现在的纸色版面，选择记在本机'],
-    ['fix','外观切换按钮与顶栏其它按钮统一尺寸；修复深色下表格行悬停整行发白看不清的问题，悬停改为深棕底加左侧橙线']
+    ['fix','外观切换按钮与顶栏其它按钮统一尺寸；修复深色下表格行悬停整行发白看不清的问题，悬停改为深棕底加左侧橙线'],
+    ['fix','深色下下载页捏脸专区的种族徽标不再带一圈浅色方底']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
