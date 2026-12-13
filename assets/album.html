@@ -227,6 +227,57 @@ header.top{display:none}
 .tbl-wrap::-webkit-scrollbar-thumb:hover{background:#c3bcaa}
 @media (max-width:600px){ .tbl-wrap{max-height:330px} }
 
+/* ---------- 深色（由父页 data-theme 同步） ---------- */
+html[data-theme="dark"]{
+  --bg:#141312; --panel:#201d19; --ink:#ece6d9; --muted:#b9b3a5; --faint:#8d877a;
+  --line:#332e26; --line2:#474136;
+  --accent:#c4543f; --accent2:#d9745f; --soft:rgba(196,84,63,.14);
+  --good:#6cbb9c; --good-soft:#152a23; --warn:#dfae64; --warn-soft:#2a2215;
+  --bad:#df867c; --bad-soft:#2b1b18;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body{background:var(--bg); color:var(--ink)}
+html[data-theme="dark"] .btn{background:#26221c; border-color:var(--line2); color:var(--ink)}
+html[data-theme="dark"] .btn:hover{background:#2e2922; border-color:#5a5245}
+html[data-theme="dark"] .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff6f0}
+html[data-theme="dark"] input[type=number],
+html[data-theme="dark"] input[type=text],
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select{background:#26221c; color:var(--ink); border-color:var(--line2)}
+html[data-theme="dark"] td input:hover,
+html[data-theme="dark"] td input:focus{background:#2c2721}
+html[data-theme="dark"] thead th{background:#26221c}
+html[data-theme="dark"] tbody tr:hover td{background:rgba(255,255,255,.045)}
+html[data-theme="dark"] .ccard{background:#26221c; border-color:var(--line2)}
+html[data-theme="dark"] .ccard.on{background:#2b231e; border-color:#c4543f; box-shadow:0 0 0 2px rgba(196,84,63,.2)}
+html[data-theme="dark"] .kpi{background:#26221c}
+html[data-theme="dark"] .metric,
+html[data-theme="dark"] .pcard,
+html[data-theme="dark"] .pnote{background:#231f1a; border-color:var(--line)}
+html[data-theme="dark"] .pcard:hover{background:#2b2620; border-color:#4a4238}
+html[data-theme="dark"] .pcard.on{background:#2b2620; border-color:var(--accent2); box-shadow:0 0 0 3px rgba(196,84,63,.14)}
+html[data-theme="dark"] .formula,
+html[data-theme="dark"] table.plan-t tfoot tr.sum td{background:#26221c; border-color:var(--line)}
+html[data-theme="dark"] .pick-box{background:#201d19}
+html[data-theme="dark"] .pick-item{background:#26221c}
+html[data-theme="dark"] .pick-item:hover{background:#2d2822}
+html[data-theme="dark"] .plan-detail .pdt{background:#26221c}
+html[data-theme="dark"] .cc-tag{background:#2c2620; border-color:#3d362b; color:var(--muted)}
+html[data-theme="dark"] .cc-tag b{color:var(--ink)}
+html[data-theme="dark"] .c-name .nm-text,
+html[data-theme="dark"] .pick-tx b{color:var(--ink)}
+html[data-theme="dark"] .allbox,
+html[data-theme="dark"] .effs .row{color:var(--muted)}
+html[data-theme="dark"] .cc-nm .nm{color:#dda05c}
+html[data-theme="dark"] .cc-nm.purple .nm,
+html[data-theme="dark"] .effs .k,
+html[data-theme="dark"] .cc-eff b{color:#b79cd8}
+html[data-theme="dark"] .chip i{background:#26221c; color:#e2a795}
+html[data-theme="dark"] .cc-del:hover{background:#2c2620; color:#e0877d}
+html[data-theme="dark"] .tbl-wrap::-webkit-scrollbar-track{background:#1a1815}
+html[data-theme="dark"] .tbl-wrap::-webkit-scrollbar-thumb{background:#3c362c; border-color:#1a1815}
+html[data-theme="dark"] .tbl-wrap::-webkit-scrollbar-thumb:hover{background:#4a4438}
+
 </style>
 </head>
 <body>
