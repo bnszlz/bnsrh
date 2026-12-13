@@ -1102,15 +1102,17 @@ footer li a:hover{color:var(--seal)}
 @media (max-width:400px){
   .topbar .wrap{gap:6px}
   .brand .mark{font-size:14px;letter-spacing:0}
-  .top-actions{gap:4px}
-  .top-actions a{padding:5px 6px;font-size:11px;letter-spacing:0}
-  .top-actions a.blk{padding:6px 9px;letter-spacing:.06em}
+  .top-actions{gap:3px}
+  .top-actions a{padding:5px 4px;font-size:11px;letter-spacing:0}
+  .top-actions a.blk{padding:6px 8px;letter-spacing:.06em}
+  .theme-btn{width:24px;height:27px}
 }
 @media (max-width:340px){
-  .top-actions{gap:3px}
-  .top-actions a{padding:5px 5px;font-size:10.5px}
-  .top-actions a.blk{padding:6px 8px}
-  .brand .mark{font-size:13px}
+  .top-actions{gap:2px}
+  .top-actions a{padding:5px 4px;font-size:10.5px}
+  .top-actions a.blk{padding:6px 7px}
+  .brand .mark{font-size:12.5px}
+  .theme-btn{width:22px;height:26px}
 }
 
 /* ===== 留言板 / 跑马灯 ===== */
@@ -1365,7 +1367,135 @@ html.bl-lock{overflow:hidden}
   .bl-tbl th:nth-child(5){width:96px!important}
   .bl-tbl th:nth-child(6){width:56px!important}
 }
+
+/* ---------- 外观切换：浅色 / 深色 ---------- */
+.theme-btn{width:32px;height:31px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.6);border:1px solid var(--line2);border-radius:2px;color:var(--ink2);cursor:pointer;transition:.18s;flex-shrink:0}
+.theme-btn:hover{color:var(--seal);border-color:rgba(164,52,42,.42);background:#fffdf8}
+.theme-btn svg{width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn .th-s{display:none}
+
+html[data-theme="dark"]{
+  --ink:#ece6d9;--ink2:#c5bfb0;--ink3:#8f897b;
+  --paper:#141312;--paper2:#1a1815;--card:#201d19;
+  --line:#332e26;--line2:#4a4338;
+  --seal:#c4543f;--seal-l:#d9745f;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] .theme-btn{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .theme-btn:hover{background:rgba(255,255,255,.1);color:var(--seal-l);border-color:rgba(196,84,63,.5)}
+html[data-theme="dark"] .theme-btn .th-m{display:none}
+html[data-theme="dark"] .theme-btn .th-s{display:block}
+
+/* 顶栏 */
+html[data-theme="dark"] .topbar{background:rgba(20,19,18,.92)}
+html[data-theme="dark"] .top-actions a{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .top-actions a:hover{background:rgba(255,255,255,.1);color:var(--seal-l);border-color:rgba(196,84,63,.5)}
+html[data-theme="dark"] .top-actions a.blk{background:var(--seal);border-color:var(--seal);color:#fff6f0}
+html[data-theme="dark"] .top-actions a.blk:hover{background:var(--seal-l);border-color:var(--seal-l);color:#fff}
+html[data-theme="dark"] .top-q{background:rgba(255,255,255,.05);border-color:var(--line2)}
+html[data-theme="dark"] .top-q:focus-within{background:rgba(255,255,255,.09);border-color:rgba(196,84,63,.55)}
+html[data-theme="dark"] .top-q input{color:var(--ink)}
+html[data-theme="dark"] .top-q svg{stroke:var(--ink3)}
+
+/* 卡片 / 浮层 */
+html[data-theme="dark"] .fn:hover,
+html[data-theme="dark"] .event:hover,
+html[data-theme="dark"] .pager a:hover{background:var(--card)}
+html[data-theme="dark"] .news-item:hover,
+html[data-theme="dark"] .dlx:hover,
+html[data-theme="dark"] .ach:hover{background:rgba(255,255,255,.045)}
+html[data-theme="dark"] .cmp-pop{background:var(--card);border-color:var(--line2)}
+html[data-theme="dark"] .cmp-b.top .n,
+html[data-theme="dark"] .cmp-b.top .v{color:var(--seal-l)}
+html[data-theme="dark"] .gb-ask-in,
+html[data-theme="dark"] .gb-ask-bt button{background:rgba(255,255,255,.05);color:var(--ink);border-color:var(--line2)}
+html[data-theme="dark"] .gb-ask-bt button.ok{background:var(--seal);border-color:var(--seal);color:#fff6f0}
+html[data-theme="dark"] .dlx-badge{background:rgba(255,255,255,.06);color:var(--ink2)}
+/* 反白按钮：深色下改为浅描边弱化，避免大片白块 */
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .chip.dark,
+html[data-theme="dark"] .bl-search button,
+html[data-theme="dark"] .bl-dlg-ops button.qq{background:rgba(255,255,255,.1);color:var(--ink);border-color:var(--line2)}
+html[data-theme="dark"] .btn:hover,
+html[data-theme="dark"] .bl-search button:hover{background:var(--seal);color:#fff;border-color:var(--seal)}
+html[data-theme="dark"] .dlx-i:hover,
+html[data-theme="dark"] .dlx:hover .dlx-badge,
+html[data-theme="dark"] .dlx:hover .dlx-i,
+html[data-theme="dark"] .mapbtn:hover{color:#fff}
+
+/* 数据表 */
+html[data-theme="dark"] .tbl td{border-bottom-color:var(--line)}
+html[data-theme="dark"] .tbl th.vd2{background:#25211b}
+html[data-theme="dark"] .tbl th.vd3{background:#2b241a}
+html[data-theme="dark"] .tbl td.vd2{background:rgba(255,255,255,.015)}
+html[data-theme="dark"] .tbl td.vd3{background:rgba(255,255,255,.035)}
+html[data-theme="dark"] .tbl th.vf{background:rgba(196,84,63,.2)}
+html[data-theme="dark"] .tbl td.vf{background:rgba(196,84,63,.09)}
+html[data-theme="dark"] .tbl td.emph{background:rgba(196,84,63,.18);color:#e9b483}
+html[data-theme="dark"] .tbl tr.hl td{background:rgba(196,84,63,.12);color:#e6b48b}
+html[data-theme="dark"] .tbl tr.hl td.num{color:#e6b48b}
+html[data-theme="dark"] .tbl tbody tr:hover td{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .tbl tbody tr:hover td.emph{background:rgba(196,84,63,.26);color:#f0c69a}
+html[data-theme="dark"] .tbl tbody tr.on td{background:rgba(196,84,63,.15);color:#e9c1a0}
+html[data-theme="dark"] .tbl tbody tr.on td.emph{background:rgba(196,84,63,.3);color:#f3cfa6}
+html[data-theme="dark"] .tbl .stat-row td{background:rgba(255,255,255,.03)}
+
+/* 标签文字提亮 */
+html[data-theme="dark"] .cl-tag.fix{color:#e3b061;border-color:rgba(190,140,40,.45);background:rgba(190,140,40,.14)}
+html[data-theme="dark"] .cl-tag.data{color:#8fc088;border-color:rgba(76,107,69,.5);background:rgba(76,107,69,.16)}
+html[data-theme="dark"] .ar-row .ar-card .nm{color:#b79cd8}
+html[data-theme="dark"] .ar-row.row1 .ar-card .nm{color:#e3a05c}
+html[data-theme="dark"] .gc-cell b small.tier.g{color:#8fc088}
+html[data-theme="dark"] .gc-cell b small.tier.b{color:#8ab6e6}
+html[data-theme="dark"] .gc-cell b small.tier.p{color:#b79cd8}
+html[data-theme="dark"] .gc-cell b small.tier.o{color:#dfa963}
+html[data-theme="dark"] .zc-item b{color:#dda75f}
+html[data-theme="dark"] .zc-item b.x{color:#b79cd8}
+
+/* 黑榜 */
+html[data-theme="dark"] .bl-prev .it,
+html[data-theme="dark"] .bl-drop{background:rgba(255,255,255,.04);border-color:var(--line2)}
+html[data-theme="dark"] .bl-drop:hover,
+html[data-theme="dark"] .bl-drop.over{background:rgba(196,84,63,.1)}
+html[data-theme="dark"] .bl-drop .bl-kbd,
+html[data-theme="dark"] .bl-item .tag.p{background:rgba(196,84,63,.16);color:#e6b688;border-color:rgba(196,84,63,.3)}
+html[data-theme="dark"] .bl-item .tag{background:rgba(255,255,255,.06);color:var(--ink2)}
+html[data-theme="dark"] .bl-adm-row input{background:rgba(255,255,255,.05);color:var(--ink);border-color:var(--line2)}
+html[data-theme="dark"] .bl-adm-row button{background:rgba(255,255,255,.08);color:var(--ink)}
+html[data-theme="dark"] .bl-dlg-note{background:rgba(196,84,63,.12);color:#e7c69e}
+html[data-theme="dark"] .bl-msg.ok,
+html[data-theme="dark"] .bl-dlg2.ok .dt{color:#86c07c}
+
+/* 公会横幅 / 立绘 / 灯箱 */
+html[data-theme="dark"] .guild-band{
+  background-color:#17181b;
+  background-image:linear-gradient(90deg,rgba(14,13,12,.97) 0%,rgba(15,14,13,.95) 29%,rgba(15,14,13,.62) 39%,rgba(15,14,13,.1) 49%,rgba(15,14,13,.05) 73%,rgba(15,14,13,.82) 84%,rgba(15,14,13,.95) 100%),url(assets/guild-band2.webp);
+}
+html[data-theme="dark"] .gb-l h3,
+html[data-theme="dark"] .gb-r .pp{text-shadow:0 1px 0 rgba(0,0,0,.55)}
+html[data-theme="dark"] .boss-ad .gb-media:after{background:linear-gradient(90deg,rgba(20,19,18,0) 82%,rgba(20,19,18,.55) 92%,rgba(20,19,18,.96) 100%)}
+html[data-theme="dark"] .cls-art{background:#e9e4d9;border-color:var(--line2)}
+html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
+@media (max-width:820px){
+  html[data-theme="dark"] .guild-band{
+    background-image:linear-gradient(180deg,rgba(14,13,12,.02) 0%,rgba(14,13,12,.1) 62px,rgba(14,13,12,.72) 96px,rgba(14,13,12,.985) 116px,rgba(14,13,12,.985) 100%),url(assets/guild-band2.webp);
+  }
+  html[data-theme="dark"] .boss-ad .gb-media:after{background:linear-gradient(180deg,rgba(20,19,18,0) 52%,rgba(20,19,18,.55) 82%,var(--card) 98%)}
+  .theme-btn{width:28px;height:29px}
+  .theme-btn svg{width:13px;height:13px}
+}
+@media (max-width:400px){
+  .theme-btn{width:24px;height:27px}
+  .theme-btn svg{width:12px;height:12px}
+}
+@media (max-width:340px){
+  .theme-btn{width:22px;height:26px}
+  .theme-btn svg{width:11px;height:11px}
+  .topbar .wrap{padding:0 10px}
+}
 </style>
+<script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
 
@@ -1383,6 +1513,10 @@ html.bl-lock{overflow:hidden}
       <a class="search" href="#/q">搜索</a>
       <a href="#qq" data-qq>Q群</a>
       <a class="msg" href="#/msg">留言</a>
+      <button class="theme-btn" id="themeBtn" type="button" title="切换外观：浅色 / 深色" aria-label="切换外观" aria-pressed="false">
+        <svg class="th-m" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 10.1A5.7 5.7 0 0 1 5.9 2.6 6.2 6.2 0 1 0 13.4 10.1Z"/></svg>
+        <svg class="th-s" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.1v1.9M8 13v1.9M1.1 8H3M13 8h1.9M3.1 3.1l1.3 1.3M11.6 11.6l1.3 1.3M12.9 3.1l-1.3 1.3M4.4 11.6l-1.3 1.3"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -2522,7 +2656,7 @@ function albumPage(){
     'CARD DECK')
   + ALBUM_TABS
   + `<div class="album-wrap">
-      <iframe id="albumFrame" class="album-frame" src="assets/album.html?v=47" title="图画册搭配计算器" loading="lazy" scrolling="no"></iframe>
+      <iframe id="albumFrame" class="album-frame" src="assets/album.html?v=48" title="图画册搭配计算器" loading="lazy" scrolling="no" onload="try{this.contentDocument.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light')}catch(e){}"></iframe>
     </div>`;
 }
 const AR_IMGS = {
@@ -2866,7 +3000,8 @@ const CHANGELOG = [
     ['fix','B站主播卡片改成按开播状态跳转：开播时直接进直播间，未开播仍进主页'],
     ['add','开播提示加文字：「直播中」红标 + 呼吸白点，和头像红环一起用'],
     ['fix','站长微信弹窗去掉二维码上方的头像昵称，底部提示精简为「扫码或长按识别添加」'],
-    ['add','站长微信弹窗标题后加微信号 douyinyiwei，点一下即复制']
+    ['add','站长微信弹窗标题后加微信号 douyinyiwei，点一下即复制'],
+    ['add','新增外观切换：顶栏搜索框右侧的月亮 / 太阳按钮可在浅色与深色之间切换，默认浅色即现在的纸色版面，选择记在本机']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3973,6 +4108,31 @@ document.addEventListener('click', e=>{
 addEventListener('hashchange', render);
 render();
 liveFetch();
+
+/* 外观：浅色 / 深色 */
+(function(){
+  const btn = document.getElementById('themeBtn');
+  if(!btn) return;
+  const root = document.documentElement;
+  const paint = ()=>{
+    const d = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-pressed', d ? 'true' : 'false');
+    btn.setAttribute('title', d ? '切换外观：当前深色，点击回浅色' : '切换外观：当前浅色，点击去深色');
+    try{
+      const af = document.getElementById('albumFrame');
+      const cd = af && af.contentDocument;
+      if(cd && cd.documentElement) cd.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+    }catch(e){}
+  };
+  paint();
+  btn.addEventListener('click', ()=>{
+    const d = root.getAttribute('data-theme') === 'dark';
+    if(d) root.removeAttribute('data-theme'); else root.setAttribute('data-theme','dark');
+    stSet('bns_theme', d ? 'light' : 'dark');
+    paint();
+    toast(d ? '已切换到浅色外观' : '已切换到深色外观');
+  });
+})();
 
 </script>
 <script>
