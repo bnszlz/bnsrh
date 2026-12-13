@@ -825,6 +825,22 @@ footer li a:hover{color:var(--seal)}
 #qrModal .qr-img{width:100%;max-width:100%;border-radius:0}
 #qrModal .qr-foot{margin:12px 0 0;font-size:11.5px;color:var(--ink3);line-height:1.7;letter-spacing:.02em}
 @media(max-width:420px){ #qrModal .qr-box{padding:18px 16px 14px} #qrModal .qr-title{font-size:17.5px} }
+/* 直播推荐弹窗 */
+#liveModal .qr-box{width:min(352px,92vw);padding:20px 20px 16px;background:var(--card);border-radius:10px;text-align:left;border:1px solid var(--line)}
+#liveModal .qr-head{text-align:left;padding:0 2px 12px;border-bottom:1px solid var(--line);margin:0 0 14px}
+#liveModal .qr-en{display:inline-block;font-family:var(--sans);font-size:9.5px;letter-spacing:.32em;color:var(--seal);border:1px solid rgba(164,52,42,.32);padding:2px 6px 2px 7px;margin:0 0 9px}
+#liveModal .qr-title{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.06em;margin:0 0 5px;color:var(--ink)}
+#liveModal .qr-sub{font-size:11.5px;color:var(--ink3);letter-spacing:.04em;margin:0}
+#liveModal .qr-x{top:-13px;right:-13px}
+.lv-list{display:flex;flex-direction:column;gap:9px}
+.lv-card{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-decoration:none;transition:.16s}
+.lv-card:hover{border-color:var(--seal);background:var(--paper)}
+.lv-ava{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 1px rgba(164,52,42,.2)}
+.lv-tx{min-width:0;flex:1}
+.lv-tx b{display:block;font-size:14px;color:var(--ink);letter-spacing:.02em;line-height:1.35}
+.lv-tx span{display:block;font-size:10.5px;color:var(--ink3);margin-top:3px;letter-spacing:.04em}
+.lv-go{color:var(--seal);font-size:14px;flex:0 0 auto;opacity:.65}
+.lv-card:hover .lv-go{opacity:1}
 /* 站内口令 / 确认弹窗（原生 prompt、confirm 会被微信等内置浏览器屏蔽） */
 .gb-ask{position:fixed;inset:0;z-index:360;display:none;place-items:center;padding:24px;background:rgba(26,22,20,.58)}
 .gb-ask.on{display:grid}
@@ -1342,6 +1358,7 @@ html.bl-lock{overflow:hidden}
 <div class="fab" id="fab">
   <div class="fab-list" id="fabList">
     <a class="fab-btn" href="#/" title="回到首页"><span class="lbl">首页</span></a>
+    <button class="fab-btn" type="button" data-live title="直播推荐"><span class="lbl">直播</span></button>
     <button class="fab-btn" type="button" id="fabHeal" title="游戏疑问 · 交流群 · 内容投稿"><span class="lbl">护肝</span></button>
     <a class="fab-btn" href="#/download" title="下载专区"><span class="lbl">下载</span></a>
     <button class="fab-btn" type="button" data-qq title="加入Q群 43979815"><span class="lbl">Q群</span></button>
@@ -1382,6 +1399,29 @@ html.bl-lock{overflow:hidden}
     <a class="grp-btn" href="https://qun.qq.com/universal-share/share?ac=1&amp;authKey=DakQCTUAzuDgFkRC%2FFsNsumr0YU1%2B4rO%2F8VnuNxgqbaekVu3CamjMv6LzZPtTlML&amp;busi_data=eyJncm91cENvZGUiOiI0Mzk3OTgxNSIsInRva2VuIjoiUjF3Qk82ZjA0bVBNWmZZY1FLRUgrU01ha3VxTEplODVpd0NaT0JvWnN5TkU1WGJzUTBBSW01L29qbmNUTnBuQSIsInVpbiI6IjQwNjc4NzUxMCJ9&amp;data=i8YdSwKGKTENVt7rGr9j3BcaTeyb4LcSGqFWPQLHsma_7Mp5_aRGFJniPMTMDAvuf8dOY8_tgY62lUury7AHkQ&amp;svctype=4&amp;tempid=h5_group_info" target="_blank" rel="noopener">点击加入群聊</a>
     <button class="grp-copy" type="button" id="grpCopy">复制群号</button>
     <p class="grp-note">手机点击会直接打开 QQ 加群页；电脑上需在 QQ 客户端内打开。若链接失效，用群号在 QQ 里搜索即可。</p>
+  </div>
+</div>
+
+<div class="qr-modal" id="liveModal" role="dialog" aria-modal="true" aria-label="直播推荐">
+  <div class="qr-box">
+    <button class="qr-x" type="button" id="liveClose" aria-label="关闭">×</button>
+    <div class="qr-head">
+      <span class="qr-en">LIVE</span>
+      <h3 class="qr-title">直播推荐</h3>
+      <p class="qr-sub">点卡片直接进直播间 / 主播主页</p>
+    </div>
+    <div class="lv-list">
+      <a class="lv-card" href="https://www.douyin.com/user/MS4wLjABAAAAsAf-wsWDIF9a_htSWTJ5ftr9_BjSJnmsFNFkymWA9Y8" target="_blank" rel="noopener">
+        <img class="lv-ava" src="assets/live-douyin.webp" alt="天才小熊猫r 头像" width="46" height="46" loading="lazy">
+        <span class="lv-tx"><b>天才小熊猫r</b><span>抖音 · 直播间</span></span>
+        <span class="lv-go">›</span>
+      </a>
+      <a class="lv-card" href="https://space.bilibili.com/67478861" target="_blank" rel="noopener">
+        <img class="lv-ava" src="assets/live-bili.webp" alt="梦珏丶 头像" width="46" height="46" loading="lazy">
+        <span class="lv-tx"><b>梦珏丶</b><span>哔哩哔哩 · 直播</span></span>
+        <span class="lv-go">›</span>
+      </a>
+    </div>
   </div>
 </div>
 
@@ -2712,7 +2752,8 @@ const CHANGELOG = [
     ['fix','留言板站长口令不再写在页面源码里：改为删除或站长回复时现场输入，口令只存本机并先校验再执行'],
     ['fix','站长口令、删除确认、黑榜审核删除全部改用站内弹窗，微信等内置浏览器屏蔽原生弹窗时不再「点了没反应」'],
     ['up','下载页两个宏的直链暂时收起，改为「卡刀请加 Q 群，群文件里下载」，右侧给「加入Q群」入口'],
-    ['add','首页世界BOSS右侧新增「直播推荐」：抖音「天才小熊猫r」与 B站「梦珏丶」，公会招募广告收窄让出位置']
+    ['add','首页世界BOSS右侧新增「直播推荐」：抖音「天才小熊猫r」与 B站「梦珏丶」，公会招募广告收窄让出位置'],
+    ['add','右下角快捷入口在「首页」下新增「直播」，弹窗列出两位主播的头像与名字，点卡片直达直播间']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3759,6 +3800,21 @@ const QQ_GROUP = '43979815';
     if(!q) return;
     e.preventDefault(); open();
   });
+
+/* 直播推荐弹窗 */
+(function(){
+  const m=document.getElementById('liveModal'); if(!m) return;
+  const open=()=>{ m.classList.add('on'); document.body.style.overflow='hidden'; };
+  const close=()=>{ m.classList.remove('on'); document.body.style.overflow=''; };
+  document.addEventListener('click', e=>{
+    const t=e.target.closest('[data-live]');
+    if(!t) return;
+    e.preventDefault(); open();
+  });
+  const x=document.getElementById('liveClose'); if(x) x.addEventListener('click', close);
+  m.addEventListener('click', e=>{ if(e.target===m) close(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && m.classList.contains('on')) close(); });
+})();
   const c = document.getElementById('grpCopy');
   if(c) c.addEventListener('click', ()=>{
     if(navigator.clipboard && navigator.clipboard.writeText){
