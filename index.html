@@ -2761,7 +2761,8 @@ const CHANGELOG = [
     ['up','下载页两个宏的直链暂时收起，改为「卡刀请加 Q 群，群文件里下载」，右侧给「加入Q群」入口'],
     ['add','首页世界BOSS右侧新增「直播推荐」：抖音「天才小熊猫r」与 B站「梦珏丶」，公会招募广告收窄让出位置'],
     ['add','右下角快捷入口在「首页」下新增「直播」，弹窗列出两位主播的头像与名字，点卡片直达直播间'],
-    ['up','右下角快捷入口整组下移一个按钮的高度；首页不再显示「首页」按钮，其他页面保留']
+    ['up','右下角快捷入口整组下移一个按钮的高度；首页不再显示「首页」按钮，其他页面保留'],
+    ['fix','站内搜索补入近期新增内容：首页直播推荐与两位主播、卡刀宏 / 取色宏、捏脸专区、任务表「最高消耗疲劳」']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3458,6 +3459,13 @@ function buildSearchIndex(){
     push('地图', e.region, '探险搜集', '#/explore/'+i);
   });
   ((D.boss||{}).rows||[]).forEach(r=>push('地图', r[3], r[0]+' '+r[1]+' · '+r[2]+' 世界BOSS', '#/'));
+  /* 近期新增内容：首页直播推荐、下载页工具与捏脸、任务中心表头 */
+  push('页面', '直播推荐 · 天才小熊猫r', '抖音 · 首页右侧直播推荐', '#/');
+  push('页面', '直播推荐 · 梦珏丶（B站）', '哔哩哔哩 · 首页右侧直播推荐', '#/');
+  push('工具', '卡刀宏 / 取色宏', '卡刀请加 Q 群，群文件下载', '#/download');
+  push('工具', '剑灵小助手', '官网 www.bnszs.com', '#/download');
+  push('页面', '捏脸专区 · 灵族 / 人族 / 龙族 / 天族', '捏脸数据包下载', '#/download');
+  push('任务', '任务中心 · 最高消耗疲劳', '每日任务 / 每日副本 / 每周任务', '#/task/daily');
   return out;
 }
 function searchPage(kw){
@@ -3477,7 +3485,7 @@ function qBind(){
   const inp = document.getElementById('qIn'), out = document.getElementById('qOut'), tip = document.getElementById('qTip');
   if(!inp || !out) return;
   if(!SEARCH_INDEX) SEARCH_INDEX = buildSearchIndex();
-  const ORDER = ['页面','职业','技能','装备','数据','任务','成就','地图'];
+  const ORDER = ['页面','工具','职业','技能','装备','数据','任务','成就','地图'];
   let timer = null;
   const run = ()=>{
     const kw = (inp.value||'').trim();
