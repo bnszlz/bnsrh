@@ -2589,9 +2589,13 @@ const PROF_ART = {
   jianshi:['jianshi-0','jianshi-1','jianshi-2'],
   qigong:['qigong-0','qigong-1','qigong-2'], lixhi:['lixhi']
 };
-function profArt(c, si){
+function profArtName(c, si){
   const a = PROF_ART[c.key] || [c.key];
-  return 'assets/hero/' + a[Math.min(Math.max(si,0), a.length - 1)] + '.webp';
+  return a[Math.min(Math.max(si,0), a.length - 1)];
+}
+function profArt(c, si, dark){
+  const d = (dark === undefined) ? (document.documentElement.getAttribute('data-theme') === 'dark') : !!dark;
+  return 'assets/hero/' + (d ? 'dark/' : '') + profArtName(c, si) + '.webp';
 }
 function classPage(ckey, skey){
   const c = D.classes.find(x=>x.key===ckey) || D.classes[0];
@@ -2617,7 +2621,7 @@ function classPage(ckey, skey){
         <div class="bad"><h3>缺点</h3><ul>${c.cons.map(x=>`<li>${esc(tidy(x))}</li>`).join('')||'<li>—</li>'}</ul></div>
       </div>
     </div>
-    <figure class="cls-art"><img src="${profArt(c, si)}" alt="${esc(c.name)} ${esc(sp.name)} 立绘" loading="lazy"></figure>
+    <figure class="cls-art"><img src="${profArt(c, si)}" data-art="${profArtName(c, si)}" alt="${esc(c.name)} ${esc(sp.name)} 立绘" loading="lazy"></figure>
   </div>
 
   ${specSw}
@@ -3019,7 +3023,7 @@ const CHANGELOG = [
     ['fix','顶栏外观按钮的月亮图标重新对准中心，不再偏左下'],
     ['up','首页直播推荐卡片只留头像 + 名字：平台名并入名字上方的小字行，名字下方不再重复出现一次平台'],
     ['add','直播推荐卡片与直播弹窗补「暂未开播」灰标：未开播时挂在平台名后面，开播后自动换成红底「直播中」'],
-    ['fix','职业页立绘改为透明底，深色模式下不再是一整块白底，浅色下观感不变']
+    ['up','职业页立绘改为两套：深色下用重新绘制的暗底立绘，边缘不再有白边与抠图锯齿；浅色仍用原白底稿'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -4136,6 +4140,10 @@ liveFetch();
     const d = root.getAttribute('data-theme') === 'dark';
     btn.setAttribute('aria-pressed', d ? 'true' : 'false');
     btn.setAttribute('title', d ? '切换外观：当前深色，点击回浅色' : '切换外观：当前浅色，点击去深色');
+    document.querySelectorAll('.cls-art img[data-art]').forEach(im=>{
+      const want = 'assets/hero/' + (d ? 'dark/' : '') + im.getAttribute('data-art') + '.webp';
+      if(im.getAttribute('src') !== want) im.setAttribute('src', want);
+    });
     try{
       const af = document.getElementById('albumFrame');
       const cd = af && af.contentDocument;
