@@ -799,6 +799,20 @@ footer li a:hover{color:var(--seal)}
 #qrModal .qr-img{width:100%;max-width:100%;border-radius:0}
 #qrModal .qr-foot{margin:12px 0 0;font-size:11.5px;color:var(--ink3);line-height:1.7;letter-spacing:.02em}
 @media(max-width:420px){ #qrModal .qr-box{padding:18px 16px 14px} #qrModal .qr-title{font-size:17.5px} }
+/* 站内口令 / 确认弹窗（原生 prompt、confirm 会被微信等内置浏览器屏蔽） */
+.gb-ask{position:fixed;inset:0;z-index:360;display:none;place-items:center;padding:24px;background:rgba(26,22,20,.58)}
+.gb-ask.on{display:grid}
+.gb-ask-box{width:min(322px,92vw);background:var(--card);border-radius:10px;padding:20px 20px 16px;box-shadow:0 26px 60px -24px rgba(0,0,0,.5);animation:gbAskIn .16s ease}
+@keyframes gbAskIn{from{transform:translateY(7px);opacity:.55}to{transform:none;opacity:1}}
+.gb-ask-tt{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:.05em;margin:0 0 7px}
+.gb-ask-ds{font-size:12.5px;color:var(--ink3);line-height:1.65;margin:0 0 13px;letter-spacing:.02em}
+.gb-ask-in{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;border-radius:6px;padding:10px 12px;font-size:14px;letter-spacing:.1em;color:var(--ink);outline:none;font-family:inherit}
+.gb-ask-in:focus{border-color:var(--seal);box-shadow:0 0 0 3px rgba(164,52,42,.08)}
+.gb-ask-err{min-height:15px;font-size:11.5px;color:var(--seal);margin:6px 0 0;letter-spacing:.03em}
+.gb-ask-bt{display:flex;gap:9px;margin-top:10px}
+.gb-ask-bt button{flex:1;padding:10px 0;font-size:13px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;font-family:inherit;letter-spacing:.06em}
+.gb-ask-bt button.ok{background:var(--seal);border-color:var(--seal);color:#fff}
+.gb-ask-bt button.ok:disabled{opacity:.65;cursor:default}
 .qr-x{position:absolute;top:-13px;right:-13px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 5px 14px -7px rgba(0,0,0,.55);padding:0}
 .qr-x:hover{color:var(--seal)}
 .grp-box{width:min(322px,86vw);padding:26px 26px 20px}
@@ -1310,6 +1324,16 @@ html.bl-lock{overflow:hidden}
   <button class="fab-btn fab-toggle" id="fabToggle" type="button" aria-label="展开快捷入口" aria-expanded="false" title="快捷入口">＋</button>
 </div>
 
+<div class="gb-ask" id="gbAsk" role="dialog" aria-modal="true" aria-label="站长确认">
+  <div class="gb-ask-box">
+    <h4 class="gb-ask-tt" id="gbAskT">站长确认</h4>
+    <p class="gb-ask-ds" id="gbAskD"></p>
+    <input class="gb-ask-in" id="gbAskIn" type="password" placeholder="站长口令" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" hidden>
+    <p class="gb-ask-err" id="gbAskErr"></p>
+    <div class="gb-ask-bt"><button type="button" class="no" id="gbAskNo">取消</button><button type="button" class="ok" id="gbAskYes">确定</button></div>
+  </div>
+</div>
+
 <div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-label="加站长微信">
   <div class="qr-box">
     <button class="qr-x" type="button" id="qrClose" aria-label="关闭">×</button>
@@ -1584,14 +1608,57 @@ async function gbCheckPw(pw){
     return !!(j && j.ok === true);
   }catch(e){ return false; }
 }
+/* 站内确认 / 口令弹窗：微信、QQ、抖音等内置浏览器会屏蔽 prompt 与 confirm，点了没反应 */
+function gbAsk(o){
+  o = o || {};
+  return new Promise(resolve=>{
+    const m=document.getElementById('gbAsk'); if(!m){ resolve({ok:false}); return; }
+    const tt=document.getElementById('gbAskT'), ds=document.getElementById('gbAskD'),
+          inp=document.getElementById('gbAskIn'), err=document.getElementById('gbAskErr'),
+          yes=document.getElementById('gbAskYes'), no=document.getElementById('gbAskNo');
+    const needPw = !!o.askPw;
+    tt.textContent = o.title || '站长确认';
+    ds.textContent = o.desc || '';
+    inp.hidden = !needPw; inp.value=''; err.textContent='';
+    yes.textContent = o.yes || '确定'; no.textContent = o.cancel || '取消';
+    yes.disabled = false;
+    m.classList.add('on'); document.body.style.overflow='hidden';
+    if(needPw) setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 80);
+    let closed = false;
+    const done = v=>{
+      if(closed) return; closed = true;
+      m.classList.remove('on'); document.body.style.overflow='';
+      m.removeEventListener('keydown', key);
+      resolve(v);
+    };
+    const submit = async ()=>{
+      if(needPw){
+        const pw = inp.value.trim();
+        if(!pw){ err.textContent = '请输入站长口令'; inp.focus(); return; }
+        yes.disabled = true; err.textContent = '';
+        const ok = await gbCheckPw(pw);
+        yes.disabled = false;
+        if(!ok){ err.textContent = '口令不对，请重新输入'; inp.value=''; inp.focus(); return; }
+        stSet(GB_PW, pw);
+        done({ok:true, pw});
+        return;
+      }
+      done({ok:true});
+    };
+    const key = e=>{
+      if(e.key === 'Escape'){ done({ok:false}); return; }
+      if(e.key === 'Enter' && needPw){ e.preventDefault(); submit(); }
+    };
+    yes.onclick = submit;
+    no.onclick = ()=> done({ok:false});
+    m.onclick = e=>{ if(e.target === m) done({ok:false}); };
+    m.addEventListener('keydown', key);
+  });
+}
 async function gbAskOwner(){
   if(stGet(GB_PW)) return true;
-  const v = prompt('输入站长口令');
-  if(v===null) return false;
-  const pw = String(v).trim();
-  if(!pw) return false;
-  if(await gbCheckPw(pw)){ stSet(GB_PW,pw); return true; }
-  alert('口令不对'); return false;
+  const r = await gbAsk({ title:'站长口令', desc:'输入站长口令后继续，口令只保存在本机浏览器。', askPw:true, yes:'验证' });
+  return !!(r && r.ok);
 }
 function gbBindList(){
   const box = document.getElementById('mbList'); if(!box || box.dataset.bound) return;
@@ -1601,12 +1668,15 @@ function gbBindList(){
     if(d){
       const isRep = d.classList.contains('rdel');
       if(!(await gbAskOwner())) return;
-      if(!confirm(isRep ? '确定删除这条回复？' : '确定删除这条留言？其下的回复也会一并删除。')) return;
+      const c = await gbAsk({ title: isRep ? '删除这条回复' : '删除这条留言',
+        desc: isRep ? '删除后无法恢复。' : '其下的回复会一并删除，删除后无法恢复。',
+        yes:'删除' });
+      if(!c.ok) return;
       d.disabled = true; d.textContent = '删除中…';
       try{ await gbDel(d.dataset.id); await gbRenderList(); gbMarquee(); }
       catch(err){ d.disabled = false; d.textContent = '删除';
-        if(String(err.message)==='bad_secret'){ stDel(GB_PW); alert('口令不对，删除未执行'); }
-        else alert('删除失败，请稍后重试'); }
+        if(String(err.message)==='bad_secret'){ stDel(GB_PW); toast('口令不对，删除未执行'); }
+        else toast('删除失败，请稍后重试'); }
       return;
     }
     const b = e.target.closest('.mb-re-btn'); if(!b) return;
@@ -1634,7 +1704,7 @@ function gbBindList(){
       const m = String(err&&err.message||'');
       if(m.indexOf('RATE:')===0) toast('发得太快，请 '+m.slice(5)+' 秒后再发');
       else if(m.indexOf('DUP:')===0) toast('相同内容刚发过，请 '+Math.ceil(+m.slice(4)/60)+' 分钟后再试');
-      else alert('发送失败，请稍后重试');
+      else toast('发送失败，请稍后重试');
     }
   });
 }
@@ -1655,7 +1725,7 @@ function gbBindForm(){
       const m = String(err&&err.message||'');
       if(m.indexOf('RATE:')===0) toast('发得太快，请 '+m.slice(5)+' 秒后再发');
       else if(m.indexOf('DUP:')===0) toast('相同内容刚发过，请 '+Math.ceil(+m.slice(4)/60)+' 分钟后再试');
-      else alert('提交失败，请稍后重试');
+      else toast('提交失败，请稍后重试');
     }
     finally{ btn.disabled = false; }
   });
@@ -2601,7 +2671,8 @@ const CHANGELOG = [
     ['up','各表收益合计备注统一为「任务获得道具、每日挑战金库、传送费用未计算在内」'],
     ['up','黑风修炼场（1%或55%）补注「55%与100%进度所获收益一致」'],
     ['fix','任务中心「雪浪沙湾指挥部」错字更正为「血浪沙湾指挥部」'],
-    ['fix','留言板站长口令不再写在页面源码里：改为删除或站长回复时现场输入，口令只存本机并先校验再执行']
+    ['fix','留言板站长口令不再写在页面源码里：改为删除或站长回复时现场输入，口令只存本机并先校验再执行'],
+    ['fix','站长口令、删除确认、黑榜审核删除全部改用站内弹窗，微信等内置浏览器屏蔽原生弹窗时不再「点了没反应」']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3148,7 +3219,10 @@ function blBind(){
     if(tb){ BL_ADM_TAB = tb.getAttribute('data-bl-tab'); blAdmRender(); return; }
     const b = e.target.closest('[data-bl-act]'); if(!b) return;
     const act = b.getAttribute('data-bl-act'), id = b.getAttribute('data-bl-id');
-    if((act === 'del' || act === 'delete') && !confirm('删除这条记录？不可恢复。')) return;
+    if(act === 'del' || act === 'delete'){
+      const c = await gbAsk({ title:'删除这条记录', desc:'删除后无法恢复。', yes:'删除' });
+      if(!c.ok) return;
+    }
     b.disabled = true;
     try{
       const r = await fetch(BL_CFG.url + '/rest/v1/rpc/bl_admin', {
