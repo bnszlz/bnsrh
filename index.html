@@ -857,6 +857,12 @@ footer li a:hover{color:var(--seal)}
 #qrModal .qr-frame{border:1px solid var(--line);background:#fff;padding:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.02)}
 #qrModal .qr-img{width:100%;max-width:100%;border-radius:0}
 #qrModal .qr-foot{margin:12px 0 0;font-size:11.5px;color:var(--ink3);line-height:1.7;letter-spacing:.02em}
+#qrModal .qr-wx{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:2px 7px 2px 8px;border:1px dashed rgba(164,52,42,.42);border-radius:3px;vertical-align:3px;cursor:pointer;transition:.16s;user-select:none}
+#qrModal .qr-wx b{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink)}
+#qrModal .qr-wx i{font-style:normal;font-size:9.5px;letter-spacing:.08em;color:var(--seal)}
+#qrModal .qr-wx:hover{background:rgba(164,52,42,.05);border-color:rgba(164,52,42,.72)}
+#qrModal .qr-wx:active{transform:translateY(1px)}
+@media(max-width:420px){ #qrModal .qr-wx{margin-left:8px;padding:1px 6px 1px 7px;gap:4px} #qrModal .qr-wx b{font-size:11.5px} #qrModal .qr-wx i{font-size:9px} }
 @media(max-width:420px){ #qrModal .qr-box{padding:18px 16px 14px} #qrModal .qr-title{font-size:17.5px} }
 /* 直播推荐弹窗 */
 #liveModal .qr-box{width:min(352px,92vw);padding:20px 20px 16px;background:var(--card);border-radius:10px;text-align:left;border:1px solid var(--line)}
@@ -1422,7 +1428,7 @@ html.bl-lock{overflow:hidden}
     <button class="qr-x" type="button" id="qrClose" aria-label="关闭">×</button>
     <div class="qr-head">
       <span class="qr-en">WECHAT</span>
-      <h3 class="qr-title">加站长微信</h3>
+      <h3 class="qr-title">加站长微信<span class="qr-wx" id="wxCopy" role="button" tabindex="0" title="点击复制微信号"><b>douyinyiwei</b><i>复制</i></span></h3>
       <p class="qr-sub">审核进度 · 游戏疑问 · 交流群 · 内容投稿</p>
     </div>
     <div class="qr-frame"><img class="qr-img" src="assets/wechat-qr.webp" alt="站长微信二维码"></div>
@@ -2859,7 +2865,8 @@ const CHANGELOG = [
     ['add','外传任务·仙幻外传第13章「获得物品」补红字提示：存在bug，接完任务后切线打怪'],
     ['fix','B站主播卡片改成按开播状态跳转：开播时直接进直播间，未开播仍进主页'],
     ['add','开播提示加文字：「直播中」红标 + 呼吸白点，和头像红环一起用'],
-    ['fix','站长微信弹窗去掉二维码上方的头像昵称，底部提示精简为「扫码或长按识别添加」']
+    ['fix','站长微信弹窗去掉二维码上方的头像昵称，底部提示精简为「扫码或长按识别添加」'],
+    ['add','站长微信弹窗标题后加微信号 douyinyiwei，点一下即复制']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3926,6 +3933,17 @@ const QQ_GROUP = '43979815';
     if(!t) return;
     e.preventDefault(); open();
   });
+  const wx=document.getElementById('wxCopy');
+  if(wx){
+    const cp=()=>{
+      const t='douyinyiwei';
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(()=>toast('微信号 douyinyiwei 已复制'),()=>toast('微信号：'+t));
+      } else toast('微信号：'+t);
+    };
+    wx.addEventListener('click', e=>{ e.stopPropagation(); cp(); });
+    wx.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cp(); } });
+  }
   const x=document.getElementById('liveClose'); if(x) x.addEventListener('click', close);
   const adm=document.getElementById('lvAdmBtn');
   if(adm) adm.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); liveToggle('douyin'); });
