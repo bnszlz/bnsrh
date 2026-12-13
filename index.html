@@ -1105,14 +1105,12 @@ footer li a:hover{color:var(--seal)}
   .top-actions{gap:3px}
   .top-actions a{padding:5px 4px;font-size:11px;letter-spacing:0}
   .top-actions a.blk{padding:6px 8px;letter-spacing:.06em}
-  .theme-btn{width:24px;height:27px}
 }
 @media (max-width:340px){
   .top-actions{gap:2px}
   .top-actions a{padding:5px 4px;font-size:10.5px}
   .top-actions a.blk{padding:6px 7px}
   .brand .mark{font-size:12.5px}
-  .theme-btn{width:22px;height:26px}
 }
 
 /* ===== 留言板 / 跑马灯 ===== */
@@ -1369,9 +1367,9 @@ html.bl-lock{overflow:hidden}
 }
 
 /* ---------- 外观切换：浅色 / 深色 ---------- */
-.theme-btn{width:32px;height:31px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.6);border:1px solid var(--line2);border-radius:2px;color:var(--ink2);cursor:pointer;transition:.18s;flex-shrink:0}
+.theme-btn{width:42px;height:37px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.6);border:1px solid var(--line2);border-radius:2px;color:var(--ink2);cursor:pointer;transition:.18s;flex-shrink:0;box-sizing:border-box}
 .theme-btn:hover{color:var(--seal);border-color:rgba(164,52,42,.42);background:#fffdf8}
-.theme-btn svg{width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 .theme-btn .th-s{display:none}
 
 html[data-theme="dark"]{
@@ -1435,8 +1433,10 @@ html[data-theme="dark"] .tbl td.vf{background:rgba(196,84,63,.09)}
 html[data-theme="dark"] .tbl td.emph{background:rgba(196,84,63,.18);color:#e9b483}
 html[data-theme="dark"] .tbl tr.hl td{background:rgba(196,84,63,.12);color:#e6b48b}
 html[data-theme="dark"] .tbl tr.hl td.num{color:#e6b48b}
-html[data-theme="dark"] .tbl tbody tr:hover td{background:rgba(255,255,255,.05)}
-html[data-theme="dark"] .tbl tbody tr:hover td.emph{background:rgba(196,84,63,.26);color:#f0c69a}
+html[data-theme="dark"] .tbl tbody tr:hover{background:transparent}
+html[data-theme="dark"] .tbl tbody tr:hover td{background:#2b251f}
+html[data-theme="dark"] .tbl tr.hl:hover td{background:#3f2c22}
+html[data-theme="dark"] .tbl tbody tr:hover td.emph{background:#54332a;color:#f2cfa6}
 html[data-theme="dark"] .tbl tbody tr.on td{background:rgba(196,84,63,.15);color:#e9c1a0}
 html[data-theme="dark"] .tbl tbody tr.on td.emph{background:rgba(196,84,63,.3);color:#f3cfa6}
 html[data-theme="dark"] .tbl .stat-row td{background:rgba(255,255,255,.03)}
@@ -1482,17 +1482,20 @@ html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
     background-image:linear-gradient(180deg,rgba(14,13,12,.02) 0%,rgba(14,13,12,.1) 62px,rgba(14,13,12,.72) 96px,rgba(14,13,12,.985) 116px,rgba(14,13,12,.985) 100%),url(assets/guild-band2.webp);
   }
   html[data-theme="dark"] .boss-ad .gb-media:after{background:linear-gradient(180deg,rgba(20,19,18,0) 52%,rgba(20,19,18,.55) 82%,var(--card) 98%)}
-  .theme-btn{width:28px;height:29px}
-  .theme-btn svg{width:13px;height:13px}
+}
+@media (max-width:680px){
+  .theme-btn{width:35px;height:33px}
+  .theme-btn svg{width:15px;height:15px}
 }
 @media (max-width:400px){
-  .theme-btn{width:24px;height:27px}
-  .theme-btn svg{width:12px;height:12px}
+  .theme-btn{width:28px;height:32px}
+  .theme-btn svg{width:14px;height:14px}
 }
 @media (max-width:340px){
-  .theme-btn{width:22px;height:26px}
-  .theme-btn svg{width:11px;height:11px}
+  .theme-btn{width:26px;height:31px}
+  .theme-btn svg{width:13px;height:13px}
   .topbar .wrap{padding:0 10px}
+  .top-actions a{padding:5px 3px}
 }
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
@@ -3001,7 +3004,8 @@ const CHANGELOG = [
     ['add','开播提示加文字：「直播中」红标 + 呼吸白点，和头像红环一起用'],
     ['fix','站长微信弹窗去掉二维码上方的头像昵称，底部提示精简为「扫码或长按识别添加」'],
     ['add','站长微信弹窗标题后加微信号 douyinyiwei，点一下即复制'],
-    ['add','新增外观切换：顶栏搜索框右侧的月亮 / 太阳按钮可在浅色与深色之间切换，默认浅色即现在的纸色版面，选择记在本机']
+    ['add','新增外观切换：顶栏搜索框右侧的月亮 / 太阳按钮可在浅色与深色之间切换，默认浅色即现在的纸色版面，选择记在本机'],
+    ['fix','外观切换按钮与顶栏其它按钮统一尺寸；修复深色下表格行悬停整行发白看不清的问题，悬停改为深棕底加左侧橙线']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
