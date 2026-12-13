@@ -1430,9 +1430,9 @@ const skillIcon = (ck, name) => {
 const tidy = s => String(s==null?'':s).replace(/[ \t]{2,}/g,' ').trim();
 
 /* ================= 留言板数据层（Supabase REST；未配置时降级本机存储） ================= */
-const GB_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9', op:'bns2026' };
+const GB_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9' };
 const GB_LKEY = 'bns_msgs_v1';
-const GB_OKEY = 'bns_owner_ok';
+const GB_PW = 'bns_owner_pw';   // 站长口令只存本机，不写进页面源码
 const gbOn = () => !!(GB_CFG.url && GB_CFG.key);
 const gbBase = () => GB_CFG.url.replace(/\/+$/,'') + '/rest/v1/messages';
 function gbLocal(){ try{ return JSON.parse(localStorage.getItem(GB_LKEY)||'[]'); }catch(e){ return []; } }
@@ -1481,7 +1481,7 @@ async function gbDel(id){
   const h = {apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key, 'Content-Type':'application/json'};
   const r = await fetch(GB_CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/msg_del', {
     method:'POST', headers:h,
-    body: JSON.stringify({p_secret:GB_CFG.op, p_id: Number(id)})
+    body: JSON.stringify({p_secret:stGet(GB_PW)||'', p_id: Number(id)})
   });
   if(!r.ok) throw new Error('HTTP '+r.status);
   const j = await r.json().catch(()=>null);
@@ -1573,11 +1573,24 @@ async function gbRenderList(){
   if(!g.tops.length){ box.innerHTML = '<div class="mb-empty">还没有留言，来写第一条吧</div>'; return; }
   box.innerHTML = g.tops.slice(0,50).map(t=>gbItemHtml(t, g.map[t.id]||[])).join('');
 }
-function gbAskOwner(){
-  if(stGet(GB_OKEY)==='1') return true;
+async function gbCheckPw(pw){
+  try{
+    const r = await fetch(GB_CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/msg_del', {
+      method:'POST',
+      headers:{apikey:GB_CFG.key, Authorization:'Bearer '+GB_CFG.key, 'Content-Type':'application/json'},
+      body: JSON.stringify({p_secret:pw, p_id:0})
+    });
+    const j = await r.json().catch(()=>null);
+    return !!(j && j.ok === true);
+  }catch(e){ return false; }
+}
+async function gbAskOwner(){
+  if(stGet(GB_PW)) return true;
   const v = prompt('输入站长口令');
   if(v===null) return false;
-  if(String(v).trim()===GB_CFG.op){ stSet(GB_OKEY,'1'); return true; }
+  const pw = String(v).trim();
+  if(!pw) return false;
+  if(await gbCheckPw(pw)){ stSet(GB_PW,pw); return true; }
   alert('口令不对'); return false;
 }
 function gbBindList(){
@@ -1587,11 +1600,13 @@ function gbBindList(){
     const d = e.target.closest('.mb-del-btn');
     if(d){
       const isRep = d.classList.contains('rdel');
-      if(!gbAskOwner()) return;
+      if(!(await gbAskOwner())) return;
       if(!confirm(isRep ? '确定删除这条回复？' : '确定删除这条留言？其下的回复也会一并删除。')) return;
       d.disabled = true; d.textContent = '删除中…';
       try{ await gbDel(d.dataset.id); await gbRenderList(); gbMarquee(); }
-      catch(err){ d.disabled = false; d.textContent = '删除'; alert(String(err.message)==='bad_secret' ? '口令不对，删除未执行' : '删除失败，请稍后重试'); }
+      catch(err){ d.disabled = false; d.textContent = '删除';
+        if(String(err.message)==='bad_secret'){ stDel(GB_PW); alert('口令不对，删除未执行'); }
+        else alert('删除失败，请稍后重试'); }
       return;
     }
     const b = e.target.closest('.mb-re-btn'); if(!b) return;
@@ -1606,7 +1621,7 @@ function gbBindList(){
     const txt = (te.value||'').trim(); if(!txt){ te.focus(); return; }
     let owner = false;
     if(f.querySelector('.rf-chk').checked){
-      if(!gbAskOwner()) return;
+      if(!(await gbAskOwner())) return;
       owner = true;
     }
     btn.disabled = true; const old = btn.textContent; btn.textContent = '发送中…';
