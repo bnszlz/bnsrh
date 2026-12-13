@@ -3008,7 +3008,8 @@ const CHANGELOG = [
     ['add','站长微信弹窗标题后加微信号 douyinyiwei，点一下即复制'],
     ['add','新增外观切换：顶栏搜索框右侧的月亮 / 太阳按钮可在浅色与深色之间切换，默认浅色即现在的纸色版面，选择记在本机'],
     ['fix','外观切换按钮与顶栏其它按钮统一尺寸；修复深色下表格行悬停整行发白看不清的问题，悬停改为深棕底加左侧橙线'],
-    ['fix','深色下下载页捏脸专区的种族徽标不再带一圈浅色方底']
+    ['fix','深色下下载页捏脸专区的种族徽标不再带一圈浅色方底'],
+    ['fix','站务日志改为按时间倒序：同一天里最新的改动排在最上面']
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3088,12 +3089,12 @@ const CL_DAYS = 5;   // 日志只展示最近 5 个开发日
 function changelogPage(){
   const rows = CHANGELOG.slice(0, CL_DAYS);
   const total = rows.reduce((n,d)=>n+d.items.length,0);
-  return pageHead('关于 / 站务日志', '站务日志', '站点内容与功能的改动记录，按日期倒序排列。', 'CHANGELOG')
+  return pageHead('关于 / 站务日志', '站务日志', '站点内容与功能的改动记录，按时间倒序排列，最新改动在上。', 'CHANGELOG')
   + `<p class="cl-stat">最近 <b>${rows.length}</b> 个开发日共 <b>${total}</b> 项改动</p>`
   + rows.map(d=>`
     <div class="cl-day">
       <div class="cl-d"><b>${d.d.slice(5)}</b><span>${d.d.slice(0,4)} · ${d.w}</span></div>
-      <ul class="cl-list">${d.items.map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
+      <ul class="cl-list">${[...d.items].reverse().map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
     </div>`).join('')
   + `<p class="tbl-note">以上为最近 5 个开发日的改动记录。</p>`;
 }
