@@ -297,8 +297,10 @@ main#app{display:block}
 .boss .boss-item h3{margin:0 0 2px;padding:0;border:0;font-size:15.5px;line-height:1.35}
 .boss-item dl{margin-top:0}
 .boss{background:var(--card);border:1px solid var(--line);padding:15px 14px 14px 17px;display:flex;flex-direction:column}
-.boss-t{display:flex;align-items:center;gap:9px}
-.boss-t .boss-time{font-family:var(--sans);font-size:17px;font-weight:600;color:var(--seal);letter-spacing:.01em;font-variant-numeric:tabular-nums;line-height:1;opacity:.95}
+.boss-t{display:flex;align-items:center;gap:13px}
+.boss-t .boss-time{font-family:var(--sans);font-size:26px;font-weight:700;color:var(--seal);letter-spacing:0;line-height:1;font-variant-numeric:tabular-nums}
+.boss-side{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding-left:13px}
+.boss-side::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:30px;background:var(--line)}
 .boss-t small{font-size:12px;letter-spacing:.16em;color:var(--ink3)}
 .boss h3{font-size:15.5px;font-weight:600;margin:16px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .boss dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:12px;line-height:1.75}
@@ -319,9 +321,9 @@ main#app{display:block}
 .boss-t{flex-wrap:wrap;row-gap:2px}
 .boss-t .note-b{font-family:var(--mono);font-size:18.5px;font-weight:700;color:var(--ink2);letter-spacing:0;line-height:1.25;min-width:0}
 .boss-h{display:flex;align-items:baseline;gap:10px;min-width:0}
-.boss-h h2{font-size:19.5px;font-weight:700;letter-spacing:.005em;line-height:1.2}
-.boss-h .en{font-size:12px;letter-spacing:.24em;color:var(--ink3);text-transform:uppercase}
-.boss-date{margin-left:auto;font-size:12px;color:var(--ink3);letter-spacing:.06em;white-space:nowrap;padding:0;border:0}
+.boss-h h2{font-size:16px;font-weight:700;letter-spacing:.005em;line-height:1.25}
+.boss-h .en{font-size:12px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase}
+.boss-date{font-size:12px;color:var(--ink3);letter-spacing:.06em;white-space:nowrap;padding:0;border:0;margin-top:3px}
 .boss-ad{min-width:0;display:flex}
 .boss-ad .guild-band{flex:1;display:grid;grid-template-columns:36.5% minmax(0,1fr);gap:0;margin-top:0;padding:0;min-height:0;
   background:var(--card);background-image:none;align-items:stretch}
@@ -1055,11 +1057,15 @@ footer li a:hover{color:var(--seal)}
   .boss-ad .gb-info h3{font-size:15.5px;line-height:1.55}
   .boss-layout .boss-items{display:block}
   .boss-t .note-b{font-size:14px;line-height:1.5}
-  .boss-h h2{font-size:17.5px}
+  .boss-h h2{font-size:15px}
+  .boss-h .en{font-size:12px;letter-spacing:.12em}
   .boss-date{display:none}
   .boss-items{grid-template-columns:1fr;gap:0}
   .boss{padding:12px 13px}
-  .boss-t .boss-time{font-size:15.5px}
+  .boss-t{gap:10px}
+  .boss-t .boss-time{font-size:22px}
+  .boss-side{padding-left:10px}
+  .boss-side::before{height:26px}
   .boss h3{font-size:14.5px;margin:6px 0 7px;padding-bottom:6px}
   .boss dl{font-size:12px;gap:2px 8px}
   .boss dt{font-size:12px}
@@ -1136,6 +1142,8 @@ footer li a:hover{color:var(--seal)}
   .top-actions a.blk{padding:6px 8px;letter-spacing:.06em}
 }
 @media (max-width:340px){
+  .boss-h .en{display:none}
+  .boss-t .boss-time{font-size:21px}
   .topbar .wrap{padding:0 10px;gap:4px}
   .brand{gap:4px}
   .top-actions{gap:1px}
@@ -2143,8 +2151,11 @@ function home(){
       ${bossGroups.length ? `<div class="boss-grid">${showGroups.map(g=>`
         <div class="boss">
           <div class="boss-t">
-            <span class="boss-h"><h2>世界BOSS</h2></span><b class="boss-time">${esc(g.t).replace('：',':')}</b>
-            <span class="boss-date">${now.getMonth()+1}/${now.getDate()} ${wdName}</span>
+            <b class="boss-time">${esc(g.t).replace('：',':')}</b>
+            <div class="boss-side">
+              <span class="boss-h"><h2>世界BOSS</h2><span class="en">World Boss</span></span>
+              <span class="boss-date">${now.getMonth()+1}/${now.getDate()} ${wdName}</span>
+            </div>
           </div>
           <div class="boss-items">${g.items.map(r=>`
             <div class="boss-item">
@@ -3062,6 +3073,7 @@ const CHANGELOG = [
     ['up','首页世界BOSS的内容块整体下移一点：标题到第一组、最后一组到卡片底各留 16 / 15px，上下更匀'],
     ['up','首页世界BOSS标题行重排：标题收到 19.5px，刷新时间缩到 17px 并改半角冒号，日期改成「12/14 星期一」灰字、去掉红色下划线'],
     ['up','刷新时间「21:00」改用正文圆体并垂直居中：等宽字体的冒号两侧空隙没了，和标题读成一行'],
+    ['up','首页世界BOSS改成时间主导版：21:00 放大到 26px 当主视觉，标题连同 WORLD BOSS 英文副标和日期排在竖线右侧'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
