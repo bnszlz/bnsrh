@@ -758,7 +758,7 @@ main#app{display:block}
 .dlpop-box{position:relative;width:min(380px,100%);background:var(--card);border:1px solid var(--line2);border-top:3px solid var(--seal);box-shadow:0 20px 60px rgba(0,0,0,.22);padding:22px 24px 22px;transform:translateY(6px);transition:transform .22s ease}
 .dlpop.on .dlpop-box{transform:none}
 .dlpop-k{display:block;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--seal)}
-.dlpop-p{margin:12px 0 0;font-size:13.5px;line-height:1.95;color:var(--ink2)}
+.dlpop-p{margin:12px 0 0;font-size:13.5px;line-height:1.95;color:var(--ink2);text-align:center}
 .dlpop-p .hl{font-weight:700;color:var(--seal)}
 html[data-theme="dark"] .dlpop-p .hl{color:var(--seal-l)}
 .dlpop-p .nw{white-space:nowrap}
@@ -839,34 +839,33 @@ footer li a:hover{color:var(--seal)}
 /* 右下角悬浮组 */
 .fab{position:fixed;right:12px;bottom:46px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center}
 .evtoast{position:fixed;left:50%;top:50%;z-index:210;display:flex;flex-direction:column;align-items:center;gap:9px;
-  padding:17px 44px 16px;gap:7px;width:max-content;max-width:min(600px,calc(100vw - 32px));
-  background:linear-gradient(100deg,#a4342a 0%,#8b2c22 100%);color:#fdf6ec;
-  border:1px solid rgba(255,255,255,.18);border-radius:12px;
-  box-shadow:0 24px 60px -18px rgba(74,18,12,.8);
-  opacity:0;transform:translate(-50%,calc(-50% + 16px));pointer-events:none;
-  transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1);text-align:center}
+  padding:20px 48px;width:max-content;max-width:min(560px,calc(100vw - 32px));
+  background:var(--card);color:var(--ink);
+  border:1px solid var(--line2);border-top:3px solid var(--seal);
+  box-shadow:0 20px 60px rgba(0,0,0,.22);
+  opacity:0;transform:translate(-50%,calc(-50% + 14px));pointer-events:none;
+  transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.2,1);text-align:center}
 .evtoast.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
-.evtoast-hd{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap}
-.evtoast-tag{font-family:var(--serif);font-size:19.5px;font-weight:700;letter-spacing:.15em;line-height:1.2;white-space:nowrap;text-shadow:0 2px 10px rgba(60,12,8,.45)}
+.evtoast-tag{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.16em;line-height:1.25;white-space:nowrap;color:var(--seal)}
 .evtoast-tx{display:flex;align-items:baseline;justify-content:center;gap:9px;white-space:nowrap}
-.evtoast-tx b{font-family:var(--mono);font-size:12.5px;font-weight:500;letter-spacing:.06em;color:rgba(253,246,236,.9)}
-.evtoast-tx i{font-style:normal;font-size:12.5px;letter-spacing:.08em;color:rgba(253,246,236,.9)}
-.evtoast-tip{margin:0;font-size:12.5px;line-height:1.7;letter-spacing:.02em;color:rgba(253,246,236,.8)}
+.evtoast-tx b{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--ink2)}
+.evtoast-tx i{font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--ink2)}
+.evtoast-tip{margin:1px 0 0;font-size:12.5px;line-height:1.75;letter-spacing:.02em;color:var(--ink2)}
 .evtoast-tip .nw{white-space:nowrap}
-.evtoast-tip b{font-weight:700;color:#fdf6ec}
-.evtoast-cd{position:absolute;right:37px;top:9px;height:22px;display:flex;align-items:center;
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:rgba(253,246,236,.75);pointer-events:none}
-.evtoast-x{position:absolute;right:9px;top:9px;width:22px;height:22px;border-radius:50%;
-  border:1px solid rgba(253,246,236,.32);background:transparent;color:rgba(253,246,236,.85);
+.evtoast-tip b{font-weight:700;color:var(--ink)}
+.evtoast-cd{position:absolute;right:38px;top:10px;height:20px;display:flex;align-items:center;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink3);pointer-events:none}
+.evtoast-x{position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;
+  border:1px solid var(--line2);background:transparent;color:var(--ink3);
   font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.16s}
-.evtoast-x:hover{background:rgba(253,246,236,.14);color:#fff;border-color:rgba(253,246,236,.6)}
+.evtoast-x:hover{color:var(--seal);border-color:var(--seal)}
+html[data-theme="dark"] .evtoast{background:#2b2721;border-color:#5a5245;box-shadow:0 24px 64px rgba(0,0,0,.72)}
 @media(max-width:680px){
-  .evtoast{max-width:calc(100vw - 36px);padding:15px 34px 13px;gap:8px}
-  .evtoast-hd{gap:10px}
-  .evtoast-tag{font-size:17px;letter-spacing:.12em}
+  .evtoast{max-width:calc(100vw - 36px);padding:17px 34px 16px;gap:8px}
+  .evtoast-tag{font-size:15.5px;letter-spacing:.13em}
   .evtoast-tx b{font-size:12.5px;letter-spacing:.04em}
   .evtoast-tx i{font-size:12.5px}
-  .evtoast-tip{font-size:12px;line-height:1.65}
+  .evtoast-tip{font-size:12px;line-height:1.7}
 }
 .fab-btn{
   width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:1px solid var(--seal);
@@ -3130,6 +3129,7 @@ const CHANGELOG = [
     ['up','下载提示弹窗重排：标题加粗居中，正文拆成两行，「暂时」「直链入口」「Q群-群文件」用强调色加粗标出'],
     ['up','活动飘条与下载提示弹窗改为 11 秒自动收起，并在 × 左侧实时显示剩余秒数倒计时'],
     ['up','活动飘条重排为三行：活动名 / 日期与限时开启（同字号同色）/ 提前备好提示，其中『圣君堂』『万金堂』加粗'],
+    ['up','活动飘条换成与下载提示同一套卡片样式：纸白底、顶部一道红线、不用红底，标题与正文一律居中；下载提示正文同步居中并去掉句末句号'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3777,7 +3777,7 @@ function downloadPage(){
         <span class="dlpop-cd" id="dlPopCd">11s</span>
         <button class="dlpop-x" type="button" aria-label="关闭">×</button>
         <span class="dlpop-k">下载提示</span>
-        <p class="dlpop-p">卡刀相关下载<span class="hl">暂时</span>关闭<span class="hl">直链入口</span><br>如有需求请前往<span class="nw hl">Q群-群文件</span>下载。</p>
+        <p class="dlpop-p">卡刀相关下载<span class="hl">暂时</span>关闭<span class="hl">直链入口</span><br>如有需求请前往<span class="nw hl">Q群-群文件</span>下载</p>
       </div>
     </div>`;
 }
