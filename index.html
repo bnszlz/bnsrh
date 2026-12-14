@@ -617,6 +617,9 @@ main#app{display:block}
 .sc-pick label{font-size:12px;color:var(--ink3);letter-spacing:.1em}
 .sc-pick select{font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;min-width:94px;cursor:pointer;outline:none}
 .sc-pick select:focus{border-color:var(--seal)}
+.sc-pick input{font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;width:118px;cursor:text;outline:none;-moz-appearance:textfield}
+.sc-pick input::-webkit-outer-spin-button,.sc-pick input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sc-pick input:focus{border-color:var(--seal)}
 .sc-arrow{color:var(--line2);padding-bottom:9px}
 .sc-res{display:flex;flex:1;min-width:0}
 .sc-cell{flex:1;border-left:1px solid var(--line);padding:0 18px}
@@ -624,7 +627,7 @@ main#app{display:block}
 .sc-cell span{display:block;font-size:12px;color:var(--ink3);letter-spacing:.08em}
 .sc-cell b{display:block;font-family:var(--mono);font-size:21px;color:var(--seal);font-weight:700;margin-top:5px;line-height:1.2;white-space:nowrap}
 .sc-cell b small{font-size:12px;font-family:var(--sans);margin-left:2px;color:var(--ink3);font-weight:400}
-.sc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:4px}
+.sc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:4px;white-space:nowrap}
 .grow-calc{border:1px solid var(--line);background:var(--card);display:flex;margin-bottom:24px}
 .gc-picks{padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:9px;flex:0 0 316px}
 .gc-row{display:flex;align-items:center;gap:10px}
@@ -1086,10 +1089,14 @@ footer li a:hover{color:var(--seal)}
   .switch a{font-size:12.5px}
   .tbl-wrap{-webkit-overflow-scrolling:touch}
   .star-calc{padding:14px;gap:14px;flex-direction:column;align-items:stretch}
-  .sc-picks{justify-content:space-between}
-  .sc-pick select{min-width:0;width:100%}
-  .sc-pick{flex:1}
-  .sc-cell{padding:0 10px}
+  .sc-picks{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px 8px}
+  .sc-pick{flex:none;min-width:0}
+  .sc-pick select,.sc-pick input{min-width:0;width:100%}
+  .sc-pick-exp{grid-column:1/-1}
+  .sc-arrow{display:none}
+  .sc-res{display:grid;grid-template-columns:1fr 1fr;flex:none;gap:12px 0}
+  .sc-cell{padding:0 0 0 12px}
+  .sc-cell:first-child{grid-column:1/-1;border-left:0;padding-left:0;border-bottom:1px solid var(--line);padding-bottom:12px}
   .sc-cell b{font-size:17px}
   .sc-cell i{font-size:12px}
   .tbl{font-size:12px;min-width:430px}
@@ -2450,7 +2457,7 @@ function dataPage(key){
     const s = D.star;
     return pageHead('资料库 / 洪门星级', '洪门星级',
       '各星级区间所需经验（万）与攻击、生命、防御、格挡、闪避的提升量。', 'STAR')
-    + `<div class="block-title">升星计算 <small>选当前星级与目标星级</small></div>`
+    + `<div class="block-title">升星计算 <small>选当前星级与目标星级，可填已有经验</small></div>`
     + starCalcHtml()
     + table(s.header, s.rows, {cls:'star-t'})
     + `<p class="tbl-note">${esc(tidy(s.note))}</p>`;
@@ -2547,9 +2554,17 @@ function starSumRes(f, t){
   for(let i = f - 1; i < t - 1; i++){ e += st[i].e; a += st[i].a; h += st[i].h; }
   return { e, a, h };
 }
-function scResHtml(f, t){
+function scResHtml(f, t, exp){
   const r = starSumRes(f, t);
-  return `<div class="sc-cell"><span>需要经验</span><b>${(r.e/10000).toLocaleString(undefined,{maximumFractionDigits:1})}<small>万</small></b><i>${r.e.toLocaleString()}</i></div>`
+  const wan = +exp || 0;
+  const have = Math.max(0, Math.round(wan * 10000));
+  const need = Math.max(0, r.e - have);
+  const fmt = v => v.toLocaleString(undefined,{maximumFractionDigits:2});
+  const label = have > 0 ? '还需经验' : '需要经验';
+  const note = have > 0
+    ? `总 ${fmt(r.e/10000)} 万 · 已有 ${fmt(wan)} 万${r.e - have <= 0 ? ' · 已够' : ''}`
+    : r.e.toLocaleString();
+  return `<div class="sc-cell"><span>${label}</span><b>${fmt(need/10000)}<small>万</small></b><i>${note}</i></div>`
     + `<div class="sc-cell"><span>攻击提升</span><b>+${r.a.toLocaleString()}</b></div>`
     + `<div class="sc-cell"><span>生命提升</span><b>+${r.h.toLocaleString()}</b></div>`;
 }
@@ -2562,8 +2577,9 @@ function starCalcHtml(){
       <div class="sc-pick"><label>当前星级</label><select id="scFrom">${from}</select></div>
       <span class="sc-arrow">→</span>
       <div class="sc-pick"><label>目标星级</label><select id="scTo">${to}</select></div>
+      <div class="sc-pick sc-pick-exp"><label>当前经验（万）</label><input id="scExp" type="number" min="0" step="0.1" inputmode="decimal" value="0" placeholder="0"></div>
     </div>
-    <div class="sc-res" id="scRes">${scResHtml(1,10)}</div>
+    <div class="sc-res" id="scRes">${scResHtml(1,10,0)}</div>
   </div>`;
 }
 
@@ -3075,6 +3091,8 @@ const CHANGELOG = [
     ['up','刷新时间「21:00」改用正文圆体并垂直居中：等宽字体的冒号两侧空隙没了，和标题读成一行'],
     ['up','首页世界BOSS改成时间主导版：21:00 放大到 26px 当主视觉，标题连同 WORLD BOSS 英文副标和日期排在竖线右侧'],
     ['up','首页三个并排模块的标题统一：主标题一律 15px 粗体，英文副标一律 12px、字距 .18em'],
+    ['add','洪门星级升星计算新增「当前经验（万）」：手动填已有经验，结果改为「还需经验」，并显示总需与已有经验'],
+    ['up','升星计算手机端重排：当前/目标星级并排一行、经验输入独占一行，结果区「还需经验」占整行、攻击与生命两列'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3954,14 +3972,21 @@ function bind(){
       for(let i = lo; i <= hi; i++) h += `<option value="${i}">${i} 星</option>`;
       sel.innerHTML = h; sel.dataset.lo = lo; sel.dataset.hi = hi; sel.value = String(v);
     };
+    const scE = document.getElementById('scExp');
+    const expVal = () => scE ? Math.max(0, +scE.value || 0) : 0;
+    const paint = () => { document.getElementById('scRes').innerHTML = scResHtml(+scF.value, +scT.value, expVal()); };
     const upd = src => {
       let f = +scF.value, t = +scT.value;
       if(src === 'f'){ f = Math.min(Math.max(f, 1), N); scF.value = String(f); fillSel(scT, f + 1, N + 1); t = +scT.value; }
       else { t = Math.min(Math.max(t, 2), N + 1); scT.value = String(t); fillSel(scF, 1, t - 1); f = +scF.value; }
-      document.getElementById('scRes').innerHTML = scResHtml(f, t);
+      paint();
     };
     scF.addEventListener('change', () => upd('f'));
     scT.addEventListener('change', () => upd('t'));
+    if(scE){
+      scE.addEventListener('input', () => { if(scE.value !== '' && +scE.value < 0) scE.value = '0'; paint(); });
+      scE.addEventListener('blur', () => { if(scE.value === '' || +scE.value < 0) { scE.value = '0'; paint(); } });
+    }
     upd('f');
   }
   const gcBox = document.querySelector('.grow-calc');
