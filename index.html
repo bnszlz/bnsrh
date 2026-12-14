@@ -534,6 +534,12 @@ main#app{display:block}
 .page-head{display:flex;align-items:flex-start;gap:22px;padding:40px 0 26px;border-bottom:1px solid var(--line);margin-bottom:30px}
 .page-head h1{font-size:clamp(25px,3vw,34px);font-weight:700;line-height:1.3}
 .page-head .desc{font-size:13.5px;color:var(--ink3);margin:9px 0 0;max-width:62ch;line-height:1.8}
+.h1-q{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:9px;vertical-align:8px;
+  border:1px solid rgba(164,52,42,.45);border-radius:50%;background:rgba(164,52,42,.05);
+  font-family:var(--sans);font-size:12px;font-weight:700;line-height:1;color:var(--seal);
+  cursor:pointer;padding:0;transition:.16s}
+.h1-q:hover{background:var(--seal);color:#fff;border-color:var(--seal)}
+@media(max-width:680px){.h1-q{width:17px;height:17px;font-size:11px;vertical-align:7px;margin-left:7px}}
 .badge{
   margin-left:auto;flex-shrink:0;font-family:var(--mono);font-size:12px;letter-spacing:.2em;
   color:var(--seal);border:1px solid rgba(164,52,42,.35);padding:5px 10px;border-radius:2px;white-space:nowrap;
@@ -2379,9 +2385,9 @@ function table(head, rows, opts){
   </table></div>`;
 }
 
-function pageHead(crumb, title, desc, badge, cls){
+function pageHead(crumb, title, desc, badge, cls, afterTitle){
   return `<div class="page-head${cls?' '+cls:''}">
-    <div><h1>${esc(title)}</h1>${desc?`<p class="desc">${desc}</p>`:''}</div>
+    <div><h1>${esc(title)}${afterTitle||''}</h1>${desc?`<p class="desc">${desc}</p>`:''}</div>
     ${badge?`<span class="badge">${badge}</span>`:''}
   </div>`;
 }
@@ -3138,6 +3144,7 @@ const CHANGELOG = [
     ['up','活动飘条重排为三行：活动名 / 日期与限时开启（同字号同色）/ 提前备好提示，其中『圣君堂』『万金堂』加粗'],
     ['up','活动飘条换成与下载提示同一套卡片样式：纸白底、顶部一道红线、不用红底，标题与正文一律居中；下载提示正文同步居中并去掉句末句号'],
     ['add','下载专区「捏脸专区」英文副标题后加「捏脸导入路径」，点开弹窗给出路径：此电脑 > 图片 > BnS > CharacterCustomize'],
+    ['add','下载专区标题后加一枚小问号，点它可随时手动唤出下载提示弹窗（11 秒倒计时照旧）'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3773,7 +3780,7 @@ function downloadPage(){
     <span class="dlx-act">${act==='qq'
       ? `<button class="dlx-i qq" type="button" data-qq>加入Q群</button>`
       : `<a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载1</a>${alt?`<a class="dlx-i" href="${alt}" target="_blank" rel="noopener">下载2</a>`:''}`}</span></div>`;
-  return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载。', 'DOWNLOAD')
+  return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载。', 'DOWNLOAD', '', '<button class="h1-q" id="dlHelp" type="button" aria-label="下载提示">?</button>')
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
   <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]||'', t[3]||'', t[4]||'', t[5]||'')).join('')}</div>
 
@@ -3798,10 +3805,29 @@ function downloadPage(){
 }
 
 let DL_POP_TIMER = null, DL_POP_TICK = null;
-function dlPopBind(){
+function dlPopShow(){
   const pop = document.getElementById('dlPop');
   if(!pop) return;
   const cd = document.getElementById('dlPopCd');
+  if(DL_POP_TIMER){ clearTimeout(DL_POP_TIMER); DL_POP_TIMER = null; }
+  if(DL_POP_TICK){ clearInterval(DL_POP_TICK); DL_POP_TICK = null; }
+  pop.classList.add('on');
+  let left = 11;
+  if(cd) cd.textContent = left + 's';
+  DL_POP_TICK = setInterval(()=>{
+    left--;
+    if(cd) cd.textContent = Math.max(left, 0) + 's';
+    if(left <= 0){ clearInterval(DL_POP_TICK); DL_POP_TICK = null; }
+  }, 1000);
+  DL_POP_TIMER = setTimeout(()=>{
+    pop.classList.remove('on');
+    if(DL_POP_TICK){ clearInterval(DL_POP_TICK); DL_POP_TICK = null; }
+    DL_POP_TIMER = null;
+  }, 11000);
+}
+function dlPopBind(){
+  const pop = document.getElementById('dlPop');
+  if(!pop) return;
   const close = ()=>{
     pop.classList.remove('on');
     if(DL_POP_TIMER){ clearTimeout(DL_POP_TIMER); DL_POP_TIMER = null; }
@@ -3810,18 +3836,9 @@ function dlPopBind(){
   pop.addEventListener('click', e=>{
     if(e.target === pop || e.target.closest('.dlpop-x')) close();
   });
-  setTimeout(()=>{
-    if(!document.body.contains(pop)) return;
-    pop.classList.add('on');
-    let left = 11;
-    if(cd) cd.textContent = left + 's';
-    DL_POP_TICK = setInterval(()=>{
-      left--;
-      if(cd) cd.textContent = Math.max(left, 0) + 's';
-      if(left <= 0){ if(DL_POP_TICK){ clearInterval(DL_POP_TICK); DL_POP_TICK = null; } }
-    }, 1000);
-    DL_POP_TIMER = setTimeout(close, 11000);
-  }, 120);
+  const help = document.getElementById('dlHelp');
+  if(help) help.addEventListener('click', e=>{ e.preventDefault(); dlPopShow(); });
+  setTimeout(()=>{ if(document.body.contains(pop)) dlPopShow(); }, 120);
 }
 
 function pathPopBind(){
