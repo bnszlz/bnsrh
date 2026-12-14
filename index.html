@@ -3093,6 +3093,8 @@ const CHANGELOG = [
     ['up','首页三个并排模块的标题统一：主标题一律 15px 粗体，英文副标一律 12px、字距 .18em'],
     ['add','洪门星级升星计算新增「当前经验（万）」：手动填已有经验，结果改为「还需经验」，并显示总需与已有经验'],
     ['up','升星计算手机端重排：当前/目标星级并排一行、经验输入独占一行，结果区「还需经验」占整行、攻击与生命两列'],
+    ['fix','站内搜索补入洪门星级逐行区间：搜「8」或「9」现在能搜到对应的「8~9」「9~10」，区间名命中排在描述命中之前'],
+    ['up','搜索忽略空格与波浪号：输入「8-9」「9星」这类写法也能对上区间名'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3777,6 +3779,10 @@ function buildSearchIndex(){
   (D.gongpai.sets||[]).forEach(x=>push('数据', x.name+'功牌', '强化 0~10 属性', '#/data/gongpai'));
   (D.zhenyan.items||[]).forEach(x=>push('数据', x.name, x.good||'', '#/data/zhenyan'));
   push('数据', '洪门星级', '星级经验与四维提升', '#/data/star');
+  ((D.star||{}).rows||[]).forEach(r=>push('数据',
+    '星级 '+r[0],
+    '洪门星级 · 需 '+r[1]+' 万经验 · 攻击 '+(r[2]==='/'?'—':'+'+r[2])+' / 生命 +'+r[3],
+    '#/data/star'));
   (D.taskDaily||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/daily')));
   (D.taskRoutes||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/route')));
   (D.taskSagas||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[1], t.title+' · 第'+r[0]+'章', '#/task/side')));
@@ -3824,16 +3830,23 @@ function qBind(){
     for(let i=0;i<SEARCH_INDEX.length;i++){
       const it = SEARCH_INDEX[i];
       const hay = (it.n+' '+(it.s||'')).toLowerCase();
+      const flat = hay.replace(/\s+/g,'').replace(/~/g,'-');
       let ok = true;
-      for(let w=0;w<words.length;w++){ if(hay.indexOf(words[w]) < 0){ ok = false; break; } }
+      for(let w=0;w<words.length;w++){
+        const wf = words[w].replace(/\s+/g,'').replace(/~/g,'-');
+        if(hay.indexOf(words[w]) < 0 && flat.indexOf(wf) < 0){ ok = false; break; }
+      }
       if(ok){ hits.push(it); if(hits.length >= 60) break; }
     }
     if(!hits.length){ out.innerHTML = '<div class="mb-empty">没有找到「'+esc(kw)+'」</div>'; return; }
-    hits.sort((a,b)=>{
-      const an = a.n.toLowerCase().indexOf(words[0])===0 ? 0 : 1;
-      const bn = b.n.toLowerCase().indexOf(words[0])===0 ? 0 : 1;
-      return an - bn;
-    });
+    const rank = it=>{
+      const n = it.n.toLowerCase();
+      if(n === words[0]) return 0;
+      if(n.indexOf(words[0]) === 0) return 1;
+      if(n.indexOf(words[0]) >= 0) return 2;
+      return 3;
+    };
+    hits.sort((a,b)=> rank(a) - rank(b));
     const groups = {};
     hits.forEach(h=>{ (groups[h.k]=groups[h.k]||[]).push(h); });
     out.innerHTML = ORDER.filter(k=>groups[k]).map(k=>
