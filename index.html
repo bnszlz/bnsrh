@@ -2341,7 +2341,7 @@ function table(head, rows, opts){
   return `<div class="tbl-wrap${opts.fit?' fit':''}"><table class="tbl${opts.cols?' cols':''}${opts.cmp?' has-cmp':''}${opts.cls?' '+opts.cls:''}">
     ${cg}<thead><tr>${head.map((h,i)=>th(h,i)).join('')}</tr></thead>
     <tbody>${rows.map((r,ri)=>{
-      const isHl = opts.hl && String(r[0]).trim() === opts.hl;
+      const isHl = (opts.hl && String(r[0]).trim() === opts.hl) || (ROUTE_HL && String(r[0]).trim() === ROUTE_HL);
       const cls2 = [opts.sumLast && ri === rows.length-1 ? 'sum' : '', isHl ? 'hl' : ''].filter(Boolean).join(' ');
       const sum = cls2 ? ` class="${cls2}"` : '';
       return `<tr${sum}>${r.map((c,i)=>`<td${tdCls(i, head[i])}>${esc(tidy(c))}</td>`).join('')}</tr>`;
@@ -2366,7 +2366,8 @@ function growPage(ekey){
   const VCLS = j => j===2 ? ' vf' : j===NV-2 ? ' vd2' : j===NV-1 ? ' vd3' : '';
   const body = [];
   g.levels.forEach((l, i)=>{
-    body.push(`<tr><td class="lv">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num${VCLS(j)}">${esc(v)}</td>`).join('')}<td class="gap">${esc(l.gold||'—')}</td><td>${esc(l.stone||'—')}</td></tr>`);
+    const hlG = ROUTE_HL && String(l.lv).trim() === ROUTE_HL ? ' class="hl"' : '';
+    body.push(`<tr${hlG}><td class="lv">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num${VCLS(j)}">${esc(v)}</td>`).join('')}<td class="gap">${esc(l.gold||'—')}</td><td>${esc(l.stone||'—')}</td></tr>`);
     const si = STAT_AFTER.indexOf(l.lv);
     if(si >= 0 && g.stats[si]){
       const st = g.stats[si];
@@ -2530,7 +2531,7 @@ function taskPage(key){
         if(s.total) rows.push(['合计', '—', s.total[0]||'—', s.total[1]||'—', '—']);
         return `<div class="block-title">${esc(s.title)} <small>${s.rows.length} 章</small></div>`
           + `<div class="tbl-wrap"><table class="tbl cols"><colgroup><col style="width:8%"><col style="width:32%"><col style="width:18%"><col style="width:12%"><col style="width:30%"></colgroup><thead><tr><th>章节</th><th>章节名称</th><th class="num">经验</th><th class="num">金币</th><th>获得物品</th></tr></thead>
-             <tbody>${rows.map((r,k)=>`<tr class="${r[0]==='合计'?'sum':''}"><td class="lv">${esc(r[0])}</td><td>${esc(tidy(r[1]))}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td>${itemCell(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
+             <tbody>${rows.map((r,k)=>`<tr class="${[r[0]==='合计'?'sum':'', ROUTE_HL && (!ROUTE_T || s.title===ROUTE_T) && String(r[0]).trim()===ROUTE_HL?'hl':''].filter(Boolean).join(' ')}"><td class="lv">${esc(r[0])}</td><td>${esc(tidy(r[1]))}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td>${itemCell(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
       }).join('')
     + `<p class="tbl-note">经验与金币为单次通关收益；「获得物品」仅列出原站标注的关键道具，未列出的章节为纯经验金币。</p>`;
   }
@@ -3098,6 +3099,7 @@ const CHANGELOG = [
     ['up','搜索新增装备与功牌的强化档位：「武器 +8」「仙河功牌 +8」可直接搜到，点进去就是对应强化表'],
     ['fix','搜索不再按数值详情匹配：搜「8」不会再有「星级 2~3」这种名称里没有 8、只因经验 28 万带 8 的结果'],
     ['up','咒术师两个流派名补上契约兽：黑炎龙 - 黑龙、应龙苍闪 - 冰龙，与剑士、拳师等职业的写法统一'],
+    ['add','搜索结果支持定位：点「外传第 9 章」「星级 8~9」「武器 +8」「仙河功牌 +8」这类条目，进页面后自动滚到该行并高亮标出'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3779,24 +3781,24 @@ function buildSearchIndex(){
     g.versions.forEach(v=>push('装备', g.name+' · '+v, '成长数值与材料', '#/grow/'+g.key));
     (g.levels||[]).forEach(L=>{
       const lv = /^\d+$/.test(L.lv) ? '+'+L.lv : L.lv;
-      push('装备', g.name+' '+lv, '装备强化表', '#/grow/'+g.key);
+      push('装备', g.name+' '+lv, '装备强化表', '#/grow/'+g.key+'?hl='+encodeURIComponent(lv));
     });
   });
   ((D.bagua.stages[0]||{}).rows||[]).forEach(r=>push('数据', '八卦 · '+r.name, '五套八卦总属性与逐位数值', '#/data/bagua'));
   (D.gongpai.sets||[]).forEach(x=>{
     push('数据', x.name+'功牌', '强化表', '#/data/gongpai', '0~10 属性');
-    (x.levels||[]).forEach(l=>push('数据', x.name+'功牌 +'+l, '功牌强化表', '#/data/gongpai'));
+    (x.levels||[]).forEach(l=>push('数据', x.name+'功牌 +'+l, '功牌强化表', '#/data/gongpai?hl='+encodeURIComponent('强化 '+l)));
   });
   (D.zhenyan.items||[]).forEach(x=>push('数据', x.name, x.good||'', '#/data/zhenyan'));
   push('数据', '洪门星级', '星级经验与四维提升', '#/data/star');
   ((D.star||{}).rows||[]).forEach(r=>push('数据',
     '星级 '+r[0],
     '洪门星级',
-    '#/data/star',
+    '#/data/star?hl='+encodeURIComponent(r[0]),
     '需 '+r[1]+' 万经验 · 攻击 '+(r[2]==='/'?'—':'+'+r[2])+' / 生命 +'+r[3]));
-  (D.taskDaily||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/daily')));
-  (D.taskRoutes||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/route')));
-  (D.taskSagas||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[1], t.title+' · 第'+r[0]+'章', '#/task/side')));
+  (D.taskDaily||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/daily?hl='+encodeURIComponent(r[0]))));
+  (D.taskRoutes||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/route?hl='+encodeURIComponent(r[0]))));
+  (D.taskSagas||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[1], t.title+' · 第'+r[0]+'章', '#/task/side?hl='+encodeURIComponent(r[0])+'&t='+encodeURIComponent(t.title))));
   D.achievements.forEach((a,i)=>(a.items||[]).forEach(it=>
     push('成就', it.name+' · '+it.title, a.region+' · 任务 '+it.task, '#/ach/'+i)));
   D.explore.forEach((e,i)=>{
@@ -3872,29 +3874,43 @@ function qBind(){
 }
 
 /* ================= 路由 ================= */
+let ROUTE_HL = '', ROUTE_T = '';
 function parseRoute(){
-  const h = location.hash.replace(/^#\/?/, '');
+  const raw = location.hash.replace(/^#\/?/, '');
+  const qi = raw.indexOf('?');
+  const h = qi < 0 ? raw : raw.slice(0, qi);
+  const q = {};
+  if(qi >= 0) raw.slice(qi+1).split('&').forEach(kv=>{
+    if(!kv) return;
+    const ei = kv.indexOf('=');
+    const k = decodeURIComponent(ei < 0 ? kv : kv.slice(0, ei));
+    const v = ei < 0 ? '' : decodeURIComponent(kv.slice(ei+1));
+    if(k) q[k] = v;
+  });
+  const R = o => { o.q = q; return o; };
   const p = h.split('/').filter(Boolean);
-  if(p.length === 0) return {id:'home', kind:'home', args:[]};
-  if(p[0]==='class') return {id:'class:'+p[1]+':'+(p[2]||'s0'), kind:'class', args:[p[1], p[2]||'s0']};
-  if(p[0]==='grow') return {id:'grow:'+p[1], kind:'grow', args:[p[1]]};
-  if(p[0]==='data') return {id:'data:'+p[1], kind:'data', args:[p[1]]};
-  if(p[0]==='task') return {id:'task:'+p[1], kind:'task', args:[p[1]]};
-  if(p[0]==='ach') return {id:'ach:'+p[1], kind:'ach', args:[p[1]]};
-  if(p[0]==='explore') return {id:'explore:'+p[1], kind:'explore', args:[p[1]]};
-  if(p[0]==='album') return {id:'album', kind:'album', args:[]};
-  if(p[0]==='changelog') return {id:'changelog', kind:'changelog', args:[]};
-  if(p[0]==='blacklist') return {id:'blacklist', kind:'blacklist', args:[]};
-  if(p[0]==='balance') return {id:'balance:'+(p[1]||'2701'), kind:'balance', args:[p[1]||'2701']};
-  if(p[0]==='album-rule') return {id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']};
-  if(p[0]==='download') return {id:'download', kind:'download', args:[]};
-  if(p[0]==='msg') return {id:'msg', kind:'msg', args:[]};
-  if(p[0]==='q') return {id:'q', kind:'q', args:p.slice(1)};
-  return {id:'home', kind:'home', args:[]};
+  if(p.length === 0) return R({id:'home', kind:'home', args:[]});
+  if(p[0]==='class') return R({id:'class:'+p[1]+':'+(p[2]||'s0'), kind:'class', args:[p[1], p[2]||'s0']});
+  if(p[0]==='grow') return R({id:'grow:'+p[1], kind:'grow', args:[p[1]]});
+  if(p[0]==='data') return R({id:'data:'+p[1], kind:'data', args:[p[1]]});
+  if(p[0]==='task') return R({id:'task:'+p[1], kind:'task', args:[p[1]]});
+  if(p[0]==='ach') return R({id:'ach:'+p[1], kind:'ach', args:[p[1]]});
+  if(p[0]==='explore') return R({id:'explore:'+p[1], kind:'explore', args:[p[1]]});
+  if(p[0]==='album') return R({id:'album', kind:'album', args:[]});
+  if(p[0]==='changelog') return R({id:'changelog', kind:'changelog', args:[]});
+  if(p[0]==='blacklist') return R({id:'blacklist', kind:'blacklist', args:[]});
+  if(p[0]==='balance') return R({id:'balance:'+(p[1]||'2701'), kind:'balance', args:[p[1]||'2701']});
+  if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
+  if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
+  if(p[0]==='msg') return R({id:'msg', kind:'msg', args:[]});
+  if(p[0]==='q') return R({id:'q', kind:'q', args:p.slice(1)});
+  return R({id:'home', kind:'home', args:[]});
 }
 
 function render(){
   const r = parseRoute();
+  ROUTE_HL = (r.q && r.q.hl) ? String(r.q.hl).trim() : '';
+  ROUTE_T = (r.q && r.q.t) ? String(r.q.t).trim() : '';
   let inner = '', full = false;
   if(r.kind==='home'){ inner = home(); full = true; }
   else if(r.kind==='class') inner = classPage(r.args[0], r.args[1]);
@@ -3919,6 +3935,10 @@ function render(){
 
   bind();
   window.scrollTo({top:0, behavior:'instant'});
+  if(ROUTE_HL) setTimeout(()=>{
+    const tr = document.querySelector('.tbl tr.hl');
+    if(tr) tr.scrollIntoView({block:'center'});
+  }, 90);
 }
 
 function bind(){
