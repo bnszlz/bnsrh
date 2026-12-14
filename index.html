@@ -762,6 +762,8 @@ main#app{display:block}
 .dlpop-p .hl{font-weight:700;color:var(--seal)}
 html[data-theme="dark"] .dlpop-p .hl{color:var(--seal-l)}
 .dlpop-p .nw{white-space:nowrap}
+.dlpop-cd{position:absolute;top:4px;right:40px;height:32px;display:flex;align-items:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink3);pointer-events:none}
 .dlpop-x{position:absolute;top:4px;right:4px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:var(--ink3);background:none;border:0;cursor:pointer;padding:0}
 .dlpop-x:hover{color:var(--seal)}
 html[data-theme="dark"] .dlpop{background:rgba(0,0,0,.58)}
@@ -851,13 +853,15 @@ footer li a:hover{color:var(--seal)}
 .evtoast-tx i{font-style:normal;font-size:12px;letter-spacing:.06em;color:rgba(253,246,236,.66)}
 .evtoast-tip{margin:0;font-size:12.5px;line-height:1.7;letter-spacing:.02em;color:rgba(253,246,236,.8)}
 .evtoast-tip .nw{white-space:nowrap}
+.evtoast-cd{position:absolute;right:37px;top:9px;height:22px;display:flex;align-items:center;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:rgba(253,246,236,.75);pointer-events:none}
 .evtoast-x{position:absolute;right:9px;top:9px;width:22px;height:22px;border-radius:50%;
   border:1px solid rgba(253,246,236,.32);background:transparent;color:rgba(253,246,236,.85);
   font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.16s}
 .evtoast-x:hover{background:rgba(253,246,236,.14);color:#fff;border-color:rgba(253,246,236,.6)}
 @media(max-width:680px){
   .evtoast{max-width:calc(100vw - 36px);padding:15px 34px 13px;gap:8px}
-  .evtoast-hd{gap:10px}
+  .evtoast-hd{gap:10px;padding-right:34px}
   .evtoast-tag{font-size:17px;letter-spacing:.12em}
   .evtoast-tx b{font-size:12px;letter-spacing:.04em}
   .evtoast-tx i{font-size:12px}
@@ -1605,6 +1609,7 @@ html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
     <span class="evtoast-tx"><b>12月17日</b><i>限时开启</i></span>
   </div>
   <p class="evtoast-tip">建议提前备好<span class="nw">『圣君堂（墨灵吉祥）』</span>和<span class="nw">『万金堂（秘功牌精气）』</span></p>
+  <span class="evtoast-cd" id="evToastCd">11s</span>
   <button class="evtoast-x" id="evToastX" type="button" aria-label="关闭">×</button>
 </div>
 
@@ -3124,6 +3129,7 @@ const CHANGELOG = [
     ['add','打开下载页弹一次提示：卡刀相关下载暂时关闭直链入口，请到 Q群-群文件 下载；8 秒后自动收起，点 × 或点遮罩也能关'],
     ['up','首页活动飘条移到屏幕正中并改成两行：上行「墨灵祭坛 12月17日 限时开启」，下行提示提前备好『圣君堂（墨灵吉祥）』与『万金堂（秘功牌精气）』；自动收起缩短为 8 秒'],
     ['up','下载提示弹窗重排：标题加粗居中，正文拆成两行，「暂时」「直链入口」「Q群-群文件」用强调色加粗标出'],
+    ['up','活动飘条与下载提示弹窗改为 11 秒自动收起，并在 × 左侧实时显示剩余秒数倒计时'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3768,6 +3774,7 @@ function downloadPage(){
   <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`
   + `<div class="dlpop" id="dlPop" role="dialog" aria-modal="true" aria-label="下载提示">
       <div class="dlpop-box">
+        <span class="dlpop-cd" id="dlPopCd">11s</span>
         <button class="dlpop-x" type="button" aria-label="关闭">×</button>
         <span class="dlpop-k">下载提示</span>
         <p class="dlpop-p">卡刀相关下载<span class="hl">暂时</span>关闭<span class="hl">直链入口</span><br>如有需求请前往<span class="nw hl">Q群-群文件</span>下载。</p>
@@ -3775,18 +3782,30 @@ function downloadPage(){
     </div>`;
 }
 
-let DL_POP_TIMER = null;
+let DL_POP_TIMER = null, DL_POP_TICK = null;
 function dlPopBind(){
   const pop = document.getElementById('dlPop');
   if(!pop) return;
-  const close = ()=>{ pop.classList.remove('on'); if(DL_POP_TIMER){ clearTimeout(DL_POP_TIMER); DL_POP_TIMER = null; } };
+  const cd = document.getElementById('dlPopCd');
+  const close = ()=>{
+    pop.classList.remove('on');
+    if(DL_POP_TIMER){ clearTimeout(DL_POP_TIMER); DL_POP_TIMER = null; }
+    if(DL_POP_TICK){ clearInterval(DL_POP_TICK); DL_POP_TICK = null; }
+  };
   pop.addEventListener('click', e=>{
     if(e.target === pop || e.target.closest('.dlpop-x')) close();
   });
   setTimeout(()=>{
     if(!document.body.contains(pop)) return;
     pop.classList.add('on');
-    DL_POP_TIMER = setTimeout(close, 8000);
+    let left = 11;
+    if(cd) cd.textContent = left + 's';
+    DL_POP_TICK = setInterval(()=>{
+      left--;
+      if(cd) cd.textContent = Math.max(left, 0) + 's';
+      if(left <= 0){ if(DL_POP_TICK){ clearInterval(DL_POP_TICK); DL_POP_TICK = null; } }
+    }, 1000);
+    DL_POP_TIMER = setTimeout(close, 11000);
   }, 120);
 }
 
@@ -4334,13 +4353,24 @@ liveFetch();
   const X = document.getElementById('evToastX');
   const hash = (location.hash || '#/').replace(/^#/, '');
   if(hash !== '/' && hash !== '') return;            /* 只在首页出现 */
-  let done = false;
+  const cd = document.getElementById('evToastCd');
+  let done = false, tick = null;
   const close = ()=>{
     if(done) return; done = true;
     box.classList.remove('on');
+    if(tick){ clearInterval(tick); tick = null; }
   };
-  setTimeout(()=>box.classList.add('on'), 600);
-  setTimeout(close, 8000);
+  setTimeout(()=>{
+    box.classList.add('on');
+    let left = 11;
+    if(cd) cd.textContent = left + 's';
+    tick = setInterval(()=>{
+      left--;
+      if(cd) cd.textContent = Math.max(left, 0) + 's';
+      if(left <= 0){ clearInterval(tick); tick = null; }
+    }, 1000);
+  }, 600);
+  setTimeout(close, 11600);
   X && X.addEventListener('click', close);
   addEventListener('hashchange', ()=>{                 /* 离开首页立刻收掉 */
     const h = (location.hash || '#/').replace(/^#/, '');
