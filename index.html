@@ -1101,7 +1101,7 @@ footer li a:hover{color:var(--seal)}
   .fab-toggle{display:grid}
   .fab-list{max-height:0;opacity:0;overflow:hidden;gap:0;pointer-events:none;
     transition:max-height .26s ease,opacity .18s ease,gap .2s ease}
-  .fab.open .fab-list{max-height:220px;opacity:1;gap:8px;pointer-events:auto;overflow:visible}
+  .fab.open .fab-list{max-height:60vh;opacity:1;gap:8px;pointer-events:auto;overflow:visible}
   .fab.open .fab-toggle{background:var(--seal-l);border-color:var(--seal-l)}
   #lb{padding:12px}
   #lb .x{top:12px;right:12px;font-size:12px;padding:5px 10px}
@@ -3038,6 +3038,7 @@ const CHANGELOG = [
     ['up','职业页立绘改为两套：深色下用重新绘制的暗底立绘，边缘不再有白边与抠图锯齿；浅色仍用原白底稿'],
     ['up','全站最小字号提到 12px（含图画册计算器）：表头、注释、标签、页脚等原 8~11.5px 的小字统一放大，窄屏顶栏与直播卡同步收紧间距不换行'],
     ['fix','图画册计算器的卡片改成自适应宽度：手机窄屏不再横向撑破，卡图不再被压成一条'],
+    ['fix','手机端右下角快捷入口展开后「Q群」被箭头按钮压住：展开高度上限改为按屏幕算，五个按钮不再互相重叠'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
