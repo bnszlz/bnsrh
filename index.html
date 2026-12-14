@@ -297,8 +297,8 @@ main#app{display:block}
 .boss .boss-item h3{margin:0 0 2px;padding:0;border:0;font-size:15.5px;line-height:1.35}
 .boss-item dl{margin-top:0}
 .boss{background:var(--card);border:1px solid var(--line);padding:15px 14px 14px 17px;display:flex;flex-direction:column}
-.boss-t{display:flex;align-items:baseline;gap:9px}
-.boss-t .boss-time{font-family:var(--mono);font-size:17px;font-weight:500;color:var(--seal);letter-spacing:.01em;line-height:1.2;opacity:.92}
+.boss-t{display:flex;align-items:center;gap:9px}
+.boss-t .boss-time{font-family:var(--sans);font-size:17px;font-weight:600;color:var(--seal);letter-spacing:.01em;font-variant-numeric:tabular-nums;line-height:1;opacity:.95}
 .boss-t small{font-size:12px;letter-spacing:.16em;color:var(--ink3)}
 .boss h3{font-size:15.5px;font-weight:600;margin:16px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .boss dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:12px;line-height:1.75}
@@ -3061,6 +3061,7 @@ const CHANGELOG = [
     ['up','首页世界BOSS标题压成一行「世界BOSS 21：00」：去掉「今日」、英文副标和「刷新」，卡片收窄，让出宽度给公会招募'],
     ['up','首页世界BOSS的内容块整体下移一点：标题到第一组、最后一组到卡片底各留 16 / 15px，上下更匀'],
     ['up','首页世界BOSS标题行重排：标题收到 19.5px，刷新时间缩到 17px 并改半角冒号，日期改成「12/14 星期一」灰字、去掉红色下划线'],
+    ['up','刷新时间「21:00」改用正文圆体并垂直居中：等宽字体的冒号两侧空隙没了，和标题读成一行'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
