@@ -3095,6 +3095,8 @@ const CHANGELOG = [
     ['up','升星计算手机端重排：当前/目标星级并排一行、经验输入独占一行，结果区「还需经验」占整行、攻击与生命两列'],
     ['fix','站内搜索补入洪门星级逐行区间：搜「8」或「9」现在能搜到对应的「8~9」「9~10」，区间名命中排在描述命中之前'],
     ['up','搜索忽略空格与波浪号：输入「8-9」也能命中「8~9」这类区间名'],
+    ['up','搜索新增装备与功牌的强化档位：「武器 +8」「仙河功牌 +8」可直接搜到，点进去就是对应强化表'],
+    ['fix','搜索不再按数值详情匹配：搜「8」不会再有「星级 2~3」这种名称里没有 8、只因经验 28 万带 8 的结果'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3755,11 +3757,11 @@ function msgPage(){
 let SEARCH_INDEX = null;
 function buildSearchIndex(){
   const out = [], seen = new Set();
-  const push = (k,n,s2,u)=>{
+  const push = (k,n,s2,u,x)=>{
     if(!n) return;
     const key = k+'|'+n+'|'+u;
     if(seen.has(key)) return;
-    seen.add(key); out.push({k:k, n:String(n), s:s2||'', u:u});
+    seen.add(key); out.push({k:k, n:String(n), s:s2||'', x:x||'', u:u});
   };
   PAGES_SEQ.forEach(p=>push('页面', p.label, p.group, p.href));
   D.classes.forEach(c=>c.specs.forEach(sp=>{
@@ -3772,17 +3774,25 @@ function buildSearchIndex(){
     names.forEach(nm=>push('技能', nm, cn, '#/class/'+c.key+'/'+sp.key));
   }));
   D.growth.forEach(g=>{
-    push('装备', '装备成长 · '+g.name, g.versions.join(' / '), '#/grow/'+g.key);
+    push('装备', '装备成长 · '+g.name, '成长数值与材料', '#/grow/'+g.key, g.versions.join(' / '));
     g.versions.forEach(v=>push('装备', g.name+' · '+v, '成长数值与材料', '#/grow/'+g.key));
+    (g.levels||[]).forEach(L=>{
+      const lv = /^\d+$/.test(L.lv) ? '+'+L.lv : L.lv;
+      push('装备', g.name+' '+lv, '装备强化表', '#/grow/'+g.key);
+    });
   });
   ((D.bagua.stages[0]||{}).rows||[]).forEach(r=>push('数据', '八卦 · '+r.name, '五套八卦总属性与逐位数值', '#/data/bagua'));
-  (D.gongpai.sets||[]).forEach(x=>push('数据', x.name+'功牌', '强化 0~10 属性', '#/data/gongpai'));
+  (D.gongpai.sets||[]).forEach(x=>{
+    push('数据', x.name+'功牌', '强化表', '#/data/gongpai', '0~10 属性');
+    (x.levels||[]).forEach(l=>push('数据', x.name+'功牌 +'+l, '功牌强化表', '#/data/gongpai'));
+  });
   (D.zhenyan.items||[]).forEach(x=>push('数据', x.name, x.good||'', '#/data/zhenyan'));
   push('数据', '洪门星级', '星级经验与四维提升', '#/data/star');
   ((D.star||{}).rows||[]).forEach(r=>push('数据',
     '星级 '+r[0],
-    '洪门星级 · 需 '+r[1]+' 万经验 · 攻击 '+(r[2]==='/'?'—':'+'+r[2])+' / 生命 +'+r[3],
-    '#/data/star'));
+    '洪门星级',
+    '#/data/star',
+    '需 '+r[1]+' 万经验 · 攻击 '+(r[2]==='/'?'—':'+'+r[2])+' / 生命 +'+r[3]));
   (D.taskDaily||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/daily')));
   (D.taskRoutes||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[0], t.title, '#/task/route')));
   (D.taskSagas||[]).forEach(t=>(t.rows||[]).forEach(r=>push('任务', r[1], t.title+' · 第'+r[0]+'章', '#/task/side')));
@@ -3852,7 +3862,7 @@ function qBind(){
     out.innerHTML = ORDER.filter(k=>groups[k]).map(k=>
       '<div class="q-grp"><h3>'+k+' · '+groups[k].length+'</h3>'
       + groups[k].map(h=>'<a class="q-row" href="'+h.u+'"><span class="q-n">'+qMark(h.n, words)+'</span>'
-      + (h.s?'<span class="q-s">'+qMark(h.s, words)+'</span>':'')+'</a>').join('')
+      + (h.s||h.x?'<span class="q-s">'+qMark(h.x?h.s+' · '+h.x:h.s, words)+'</span>':'')+'</a>').join('')
       + '</div>').join('');
   };
   inp.addEventListener('input', ()=>{ clearTimeout(timer); timer = setTimeout(run, 150); });
