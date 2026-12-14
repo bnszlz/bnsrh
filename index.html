@@ -543,6 +543,9 @@ main#app{display:block}
 .block-title small{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--ink3);font-weight:400}
 .block-title .bt-more{margin-left:auto;font-family:var(--sans);font-size:12.5px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px;text-decoration:none;white-space:nowrap;transition:.16s}
 .block-title .bt-more:hover{color:var(--seal-l);border-bottom-color:var(--seal-l)}
+.bt-path{margin-left:2px;font-family:var(--sans);font-size:12.5px;color:var(--seal);background:none;border:0;border-bottom:1px dashed rgba(164,52,42,.42);padding:0 0 2px;cursor:pointer;white-space:nowrap;transition:.16s}
+.bt-path:hover{color:var(--seal-l);border-bottom-color:var(--seal-l)}
+.bt-path:before{content:"·";margin-right:8px;color:var(--ink3)}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--card);margin-bottom:6px}
 .routes>.route{min-width:0}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
@@ -768,6 +771,10 @@ html[data-theme="dark"] .dlpop-p .hl{color:var(--seal-l)}
 .dlpop-x:hover{color:var(--seal)}
 html[data-theme="dark"] .dlpop{background:rgba(0,0,0,.58)}
 html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-shadow:0 24px 64px rgba(0,0,0,.72)}
+#pathPop .dlpop-box{width:min(430px,100%)}
+#pathPop .dlpop-p{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;line-height:2.1}
+@media(max-width:680px){#pathPop .dlpop-box{padding-left:14px;padding-right:14px}
+  #pathPop .dlpop-p{font-size:11px;line-height:2;letter-spacing:0}}
 
 .ach-grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
 .ach{background:var(--card);padding:14px 18px;display:grid;grid-template-columns:1.05fr 1fr 1.35fr .95fr;gap:18px;align-items:center;transition:.16s}
@@ -3130,6 +3137,7 @@ const CHANGELOG = [
     ['up','活动飘条与下载提示弹窗改为 11 秒自动收起，并在 × 左侧实时显示剩余秒数倒计时'],
     ['up','活动飘条重排为三行：活动名 / 日期与限时开启（同字号同色）/ 提前备好提示，其中『圣君堂』『万金堂』加粗'],
     ['up','活动飘条换成与下载提示同一套卡片样式：纸白底、顶部一道红线、不用红底，标题与正文一律居中；下载提示正文同步居中并去掉句末句号'],
+    ['add','下载专区「捏脸专区」英文副标题后加「捏脸导入路径」，点开弹窗给出路径：此电脑 > 图片 > BnS > CharacterCustomize'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3769,7 +3777,7 @@ function downloadPage(){
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
   <div class="dlx-grid tools">${DL_TOOLS.map(t=>item(t[0], t[1], t[2]||'', t[3]||'', t[4]||'', t[5]||'')).join('')}</div>
 
-  <div class="block-title">捏脸专区 <small>FACE PRESETS</small><a class="bt-more" href="https://bns.qq.com/cp/a20240603nlz/index.html" target="_blank" rel="noopener">前往官网购买更多捏脸 ↗</a></div>
+  <div class="block-title">捏脸专区 <small>FACE PRESETS</small><button class="bt-path" id="facePath" type="button">捏脸导入路径</button><a class="bt-more" href="https://bns.qq.com/cp/a20240603nlz/index.html" target="_blank" rel="noopener">前往官网购买更多捏脸 ↗</a></div>
   <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], f[2], f[0][0])).join('')}</div>
   <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`
   + `<div class="dlpop" id="dlPop" role="dialog" aria-modal="true" aria-label="下载提示">
@@ -3778,6 +3786,13 @@ function downloadPage(){
         <button class="dlpop-x" type="button" aria-label="关闭">×</button>
         <span class="dlpop-k">下载提示</span>
         <p class="dlpop-p">卡刀相关下载<span class="hl">暂时</span>关闭<span class="hl">直链入口</span><br>如有需求请前往<span class="nw hl">Q群-群文件</span>下载</p>
+      </div>
+    </div>`
+  + `<div class="dlpop" id="pathPop" role="dialog" aria-modal="true" aria-label="捏脸导入路径">
+      <div class="dlpop-box">
+        <button class="dlpop-x" type="button" aria-label="关闭">×</button>
+        <span class="dlpop-k">捏脸导入路径</span>
+        <p class="dlpop-p"><span class="nw">此电脑</span> &gt; <span class="nw">图片</span> &gt; <span class="nw">BnS</span> &gt; <span class="nw">CharacterCustomize</span></p>
       </div>
     </div>`;
 }
@@ -3807,6 +3822,22 @@ function dlPopBind(){
     }, 1000);
     DL_POP_TIMER = setTimeout(close, 11000);
   }, 120);
+}
+
+function pathPopBind(){
+  const pop = document.getElementById('pathPop');
+  const btn = document.getElementById('facePath');
+  if(!pop) return;
+  const open = ()=>pop.classList.add('on');
+  const close = ()=>pop.classList.remove('on');
+  if(btn && !btn.dataset.b){ btn.dataset.b = '1'; btn.addEventListener('click', open); }
+  if(!pop.dataset.b){
+    pop.dataset.b = '1';
+    pop.addEventListener('click', e=>{
+      if(e.target === pop || e.target.closest('.dlpop-x')) close();
+    });
+    document.addEventListener('keydown', e=>{ if(e.key === 'Escape') close(); });
+  }
 }
 
 /* ================= 留言板 ================= */
@@ -4009,6 +4040,7 @@ function render(){
 function bind(){
   livePaint();
   if(document.getElementById('dlPop')) dlPopBind();
+  if(document.getElementById('pathPop')) pathPopBind();
   if(document.getElementById('mbTrack')) gbMarquee();
   if(document.getElementById('mbForm')) gbBindForm();
   if(document.getElementById('mbList')) gbBindList();
