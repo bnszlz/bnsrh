@@ -649,7 +649,7 @@ main#app{display:block}
 .gc-cell b.gold small{font-size:12px}
 .gc-cell b em{font-style:normal;display:inline-block;margin-right:14px;white-space:nowrap}
 .gc-cell b em:last-child{margin-right:0}
-.gc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:14px;color:var(--seal);margin-top:6px}
+.gc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--seal);margin-top:6px}
 .gc-cell .gc-note{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:5px;letter-spacing:.02em}
 .tbl-note{font-size:12px;color:var(--ink3);line-height:1.75;margin:10px 0 0;padding-left:10px;border-left:2px solid var(--line)}
 .zt th:first-child{width:172px}
@@ -3100,6 +3100,7 @@ const CHANGELOG = [
     ['fix','搜索不再按数值详情匹配：搜「8」不会再有「星级 2~3」这种名称里没有 8、只因经验 28 万带 8 的结果'],
     ['up','咒术师两个流派名补上契约兽：黑炎龙 - 黑龙、应龙苍闪 - 冰龙，与剑士、拳师等职业的写法统一'],
     ['add','搜索结果支持定位：点「外传第 9 章」「星级 8~9」「武器 +8」「仙河功牌 +8」这类条目，进页面后自动滚到该行并高亮标出'],
+    ['up','装备成长强化计算里的「优惠价」改为加粗，和上面的消耗金币一眼分得清'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
