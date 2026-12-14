@@ -3145,6 +3145,7 @@ const CHANGELOG = [
     ['up','活动飘条换成与下载提示同一套卡片样式：纸白底、顶部一道红线、不用红底，标题与正文一律居中；下载提示正文同步居中并去掉句末句号'],
     ['add','下载专区「捏脸专区」英文副标题后加「捏脸导入路径」，点开弹窗给出路径：此电脑 > 图片 > BnS > CharacterCustomize'],
     ['add','下载专区标题后加一枚小问号，点它可随时手动唤出下载提示弹窗（11 秒倒计时照旧）'],
+    ['up','首页活动飘条也能点卡片外的空白处关掉，和下载提示弹窗的操作习惯保持一致'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -4404,10 +4405,12 @@ liveFetch();
   if(hash !== '/' && hash !== '') return;            /* 只在首页出现 */
   const cd = document.getElementById('evToastCd');
   let done = false, tick = null;
+  let out = null;
   const close = ()=>{
     if(done) return; done = true;
     box.classList.remove('on');
     if(tick){ clearInterval(tick); tick = null; }
+    if(out){ document.removeEventListener('click', out, true); out = null; }
   };
   setTimeout(()=>{
     box.classList.add('on');
@@ -4418,6 +4421,10 @@ liveFetch();
       if(cd) cd.textContent = Math.max(left, 0) + 's';
       if(left <= 0){ clearInterval(tick); tick = null; }
     }, 1000);
+    out = e=>{                                        /* 点卡片外的空白处即收掉 */
+      if(!box.contains(e.target)) close();
+    };
+    setTimeout(()=>{ if(!done) document.addEventListener('click', out, true); }, 80);
   }, 600);
   setTimeout(close, 11600);
   X && X.addEventListener('click', close);
