@@ -1,16 +1,7 @@
 {
   "headers": [
     {
-      "source": "/assets/chill.woff2",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/assets/chill-bg.woff2",
+      "source": "/assets/font/*",
       "headers": [
         {
           "key": "Cache-Control",
