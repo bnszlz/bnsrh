@@ -260,8 +260,8 @@ main{min-width:0;padding:0}
   overflow:hidden}
 .guild-band:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--seal)}
 .gb-l .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
-.gb-k{font-family:var(--serif);font-size:12px;font-weight:400;letter-spacing:.24em;color:var(--seal)}
-.gb-en{font-size:12px;letter-spacing:.26em;color:var(--ink3);text-transform:uppercase}
+.gb-k{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.01em;color:var(--seal)}
+.gb-en{font-size:12px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase}
 .gb-srv{margin-left:10px;font-size:12px;letter-spacing:.1em;color:var(--ink2);border:1px solid var(--line);padding:2px 8px;line-height:1.5}
 
 .gb-l h3{font-family:var(--serif);font-size:19.5px;font-weight:400;text-shadow:0 1px 0 rgba(246,243,236,.7);letter-spacing:.06em;line-height:1.45;margin:0;color:var(--ink)}
@@ -321,7 +321,7 @@ main#app{display:block}
 .boss-t{flex-wrap:wrap;row-gap:2px}
 .boss-t .note-b{font-family:var(--mono);font-size:18.5px;font-weight:700;color:var(--ink2);letter-spacing:0;line-height:1.25;min-width:0}
 .boss-h{display:flex;align-items:baseline;gap:10px;min-width:0}
-.boss-h h2{font-size:16px;font-weight:700;letter-spacing:.005em;line-height:1.25}
+.boss-h h2{font-size:15px;font-weight:700;letter-spacing:.01em;line-height:1.25}
 .boss-h .en{font-size:12px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase}
 .boss-date{font-size:12px;color:var(--ink3);letter-spacing:.06em;white-space:nowrap;padding:0;border:0;margin-top:3px}
 .boss-ad{min-width:0;display:flex}
@@ -331,7 +331,7 @@ main#app{display:block}
 .boss-ad .gb-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(246,243,236,0) 82%,rgba(246,243,236,.55) 92%,rgba(246,243,236,.96) 100%)}
 .boss-ad .gb-info{padding:13px 15px 13px 10px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .boss-ad .gb-info .hd{margin-bottom:5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.boss-ad .gb-k{font-size:12px}
+.boss-ad .gb-k{font-size:15px}
 .boss-ad .gb-en{font-size:12px}
 .boss-ad .gb-srv{margin-left:4px;font-size:12px;padding:1px 7px}
 .boss-ad .gb-info h3{font-family:var(--serif);font-size:14px;font-weight:400;letter-spacing:.02em;line-height:1.5;margin:0;color:var(--ink);text-wrap:balance}
@@ -342,8 +342,8 @@ main#app{display:block}
 /* 首页直播推荐 */
 .live-rec{min-width:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .lr-hd{display:flex;align-items:baseline;gap:6px;padding:11px 12px 9px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--paper2),var(--card))}
-.lr-k{font-family:var(--serif);font-size:13.5px;font-weight:700;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
-.lr-en{font-size:12px;letter-spacing:.22em;color:var(--ink3);text-transform:uppercase}
+.lr-k{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
+.lr-en{font-size:12px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase}
 .lr-item{flex:1;display:flex;align-items:center;gap:9px;padding:11px 12px;text-decoration:none;border-bottom:1px solid var(--line);min-width:0;transition:.16s}
 .lr-ava{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 1px rgba(164,52,42,.16)}
 .lr-tx{min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -1044,7 +1044,7 @@ footer li a:hover{color:var(--seal)}
   .boss-ad .gb-media:after{background:linear-gradient(180deg,rgba(246,243,236,0) 52%,rgba(246,243,236,.55) 82%,var(--card) 98%)}
   .boss-ad .gb-info{padding:11px 16px 14px}
   .lr-hd{padding:12px 9px}
-  .lr-k{font-size:12.5px}
+  .lr-k{font-size:15px}
   .live-rec{flex-direction:column}
   .lr-hd{padding:11px 12px 9px;border-right:0;border-bottom:1px solid var(--line);justify-content:flex-start;flex-wrap:wrap}
   .lr-item{padding:11px 12px;gap:9px;border-right:0;border-bottom:1px solid var(--line)}
@@ -3074,6 +3074,7 @@ const CHANGELOG = [
     ['up','首页世界BOSS标题行重排：标题收到 19.5px，刷新时间缩到 17px 并改半角冒号，日期改成「12/14 星期一」灰字、去掉红色下划线'],
     ['up','刷新时间「21:00」改用正文圆体并垂直居中：等宽字体的冒号两侧空隙没了，和标题读成一行'],
     ['up','首页世界BOSS改成时间主导版：21:00 放大到 26px 当主视觉，标题连同 WORLD BOSS 英文副标和日期排在竖线右侧'],
+    ['up','首页三个并排模块的标题统一：主标题一律 15px 粗体，英文副标一律 12px、字距 .18em'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
