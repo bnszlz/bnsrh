@@ -996,7 +996,8 @@ footer li a:hover{color:var(--seal)}
   .top-actions{gap:6px}
   .top-actions a{font-size:12px;padding:5px 8px;letter-spacing:.02em}
   .top-actions a.blk{padding:6px 11px;font-size:12px;letter-spacing:.08em;box-shadow:0 1px 4px rgba(164,52,42,.22)}
-  .top-actions a.home{display:none}
+  .top-actions a.home{display:inline-block}
+  .top-actions a.dl{display:none}
   .top-q{display:none}
   .top-actions a.search{display:inline-block}
   .nav-toggle{width:34px;height:32px;font-size:15px}
@@ -3051,6 +3052,7 @@ const CHANGELOG = [
     ['fix','手机端右下角快捷入口展开后「Q群」被箭头按钮压住：展开高度上限改为按屏幕算，五个按钮不再互相重叠'],
     ['fix','手机端职业页不再显示立绘：窄屏直接看武器、优缺点和技能加点，电脑端立绘保持原样'],
     ['fix','顶栏在 681–820px 的平板宽度会横向出界：该区间收窄域名与按钮间距'],
+    ['fix','手机端页眉换成显示「首页」、收起「下载」：窄屏优先回首页，下载仍可从首页卡片和右下角快捷入口进入'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
