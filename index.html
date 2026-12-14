@@ -752,6 +752,18 @@ main#app{display:block}
 .dlx:hover{background:#fbf8f1}
 .dlx:hover .dlx-badge{background:var(--seal);color:var(--paper);border-color:var(--seal)}
 .dlx:hover .dlx-i{background:var(--seal);color:var(--paper);border-color:var(--seal)}
+/* 下载页提示弹窗 */
+.dlpop{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(21,20,15,.34);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s}
+.dlpop.on{opacity:1;visibility:visible}
+.dlpop-box{position:relative;width:min(380px,100%);background:var(--card);border:1px solid var(--line2);border-top:3px solid var(--seal);box-shadow:0 20px 60px rgba(0,0,0,.22);padding:22px 24px 22px;transform:translateY(6px);transition:transform .22s ease}
+.dlpop.on .dlpop-box{transform:none}
+.dlpop-k{display:block;font-size:12px;letter-spacing:.16em;color:var(--seal)}
+.dlpop-p{margin:10px 0 0;font-size:13.5px;line-height:1.9;color:var(--ink2)}
+.dlpop-p .nw{white-space:nowrap}
+.dlpop-x{position:absolute;top:4px;right:4px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:var(--ink3);background:none;border:0;cursor:pointer;padding:0}
+.dlpop-x:hover{color:var(--seal)}
+html[data-theme="dark"] .dlpop{background:rgba(0,0,0,.58)}
+html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-shadow:0 24px 64px rgba(0,0,0,.72)}
 
 .ach-grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
 .ach{background:var(--card);padding:14px 18px;display:grid;grid-template-columns:1.05fr 1fr 1.35fr .95fr;gap:18px;align-items:center;transition:.16s}
@@ -3101,6 +3113,7 @@ const CHANGELOG = [
     ['up','咒术师两个流派名补上契约兽：黑炎龙 - 黑龙、应龙苍闪 - 冰龙，与剑士、拳师等职业的写法统一'],
     ['add','搜索结果支持定位：点「外传第 9 章」「星级 8~9」「武器 +8」「仙河功牌 +8」这类条目，进页面后自动滚到该行并高亮标出'],
     ['up','装备成长强化计算里的「优惠价」改为加粗，和上面的消耗金币一眼分得清'],
+    ['add','打开下载页弹一次提示：卡刀相关下载暂时关闭直链入口，请到 Q群-群文件 下载；8 秒后自动收起，点 × 或点遮罩也能关'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
@@ -3742,7 +3755,29 @@ function downloadPage(){
 
   <div class="block-title">捏脸专区 <small>FACE PRESETS</small><a class="bt-more" href="https://bns.qq.com/cp/a20240603nlz/index.html" target="_blank" rel="noopener">前往官网购买更多捏脸 ↗</a></div>
   <div class="dlx-grid faces">${DL_FACES.map(f=>item(f[0], f[1], f[2], f[0][0])).join('')}</div>
-  <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`;
+  <p class="tbl-note dl-note">工具类文件为玩家间交流分享，非官方提供；第三方工具存在账号风险，请自行判断后再使用。</p>`
+  + `<div class="dlpop" id="dlPop" role="dialog" aria-modal="true" aria-label="下载提示">
+      <div class="dlpop-box">
+        <button class="dlpop-x" type="button" aria-label="关闭">×</button>
+        <span class="dlpop-k">下载提示</span>
+        <p class="dlpop-p">卡刀相关下载暂时关闭直链入口，如有需求请前往<span class="nw">Q群-群文件</span>下载。</p>
+      </div>
+    </div>`;
+}
+
+let DL_POP_TIMER = null;
+function dlPopBind(){
+  const pop = document.getElementById('dlPop');
+  if(!pop) return;
+  const close = ()=>{ pop.classList.remove('on'); if(DL_POP_TIMER){ clearTimeout(DL_POP_TIMER); DL_POP_TIMER = null; } };
+  pop.addEventListener('click', e=>{
+    if(e.target === pop || e.target.closest('.dlpop-x')) close();
+  });
+  setTimeout(()=>{
+    if(!document.body.contains(pop)) return;
+    pop.classList.add('on');
+    DL_POP_TIMER = setTimeout(close, 8000);
+  }, 120);
 }
 
 /* ================= 留言板 ================= */
@@ -3944,6 +3979,7 @@ function render(){
 
 function bind(){
   livePaint();
+  if(document.getElementById('dlPop')) dlPopBind();
   if(document.getElementById('mbTrack')) gbMarquee();
   if(document.getElementById('mbForm')) gbBindForm();
   if(document.getElementById('mbList')) gbBindList();
