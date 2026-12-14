@@ -292,7 +292,10 @@ main#app{display:block}
 .boss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:13px}
 .boss-n{margin-left:auto;font-size:12px;color:var(--ink3);letter-spacing:.06em}
 .boss-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:0 26px;margin-top:2px}
-.boss-item h3{margin-top:8px}
+.boss-item{position:relative;padding:1px 0 1px 12px;border-left:3px solid rgba(164,52,42,.8);border-radius:1px}
+.boss-item+.boss-item{margin-top:18px}
+.boss .boss-item h3{margin:0 0 2px;padding:0;border:0;font-size:15.5px;line-height:1.35}
+.boss-item dl{margin-top:0}
 .boss{background:var(--card);border:1px solid var(--line);padding:15px 14px 14px 17px;display:flex;flex-direction:column}
 .boss-t{display:flex;align-items:baseline;gap:7px}
 .boss-t b{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--seal);letter-spacing:.01em;line-height:1.2}
@@ -1506,6 +1509,7 @@ html[data-theme="dark"] .gb-l h3,
 html[data-theme="dark"] .gb-r .pp{text-shadow:0 1px 0 rgba(0,0,0,.55)}
 html[data-theme="dark"] .boss-ad .gb-media:after{background:linear-gradient(90deg,rgba(20,19,18,0) 82%,rgba(20,19,18,.55) 92%,rgba(20,19,18,.96) 100%)}
 html[data-theme="dark"] .cls-art{background:transparent;border-color:var(--line)}
+html[data-theme="dark"] .boss-item{border-left-color:rgba(196,84,63,.9)}
 html[data-theme="dark"] .cls-art img{mix-blend-mode:normal}
 html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
 @media (max-width:820px){
@@ -3053,6 +3057,7 @@ const CHANGELOG = [
     ['fix','手机端职业页不再显示立绘：窄屏直接看武器、优缺点和技能加点，电脑端立绘保持原样'],
     ['fix','顶栏在 681–820px 的平板宽度会横向出界：该区间收窄域名与按钮间距'],
     ['fix','手机端页眉换成显示「首页」、收起「下载」：窄屏优先回首页，下载仍可从首页卡片和右下角快捷入口进入'],
+    ['up','首页世界BOSS改成竖条分组：区域名和它的位置、龙脉绑成一块，不再和下一个区域混在一起'],
   ]},
   { d:'2026-12-13', w:'周日', items:[
     ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
