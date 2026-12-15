@@ -1607,6 +1607,11 @@ html[data-theme="dark"] .tbl-gp td.colon{background:rgba(196,84,63,.3)}
 html[data-theme="dark"] .tbl-gp td.colon.emph{background:#74452f}
 html[data-theme="dark"] .tbl-gp th.colhover{color:var(--seal-l);background:#332a22}
 html[data-theme="dark"] .tbl-gp th.colon{color:var(--seal-l);background:#3d3025}
+
+/* 功牌页：四套同页分节 */
+.gp-sec{scroll-margin-top:80px;margin:0 0 38px}
+.gp-sec:last-of-type{margin-bottom:26px}
+.gp-sec .bal-sec-h h2{font-size:20px}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2540,8 +2545,11 @@ function dataPage(key){
     const sets = D.gongpai.sets;
     return pageHead('资料库 / 神/秘功牌', '神/秘功牌',
       '仙河、雪原、仙幻、江湖四套神 / 秘功牌，强化 0–10 的命中、生命、穿刺、暴击、爆伤数值。', 'MYSTIC BADGE')
-    + `<div class="tabs" id="gpTabs">${sets.map((s,i)=>`<button aria-selected="${i===0}" data-i="${i}">${s.name}</button>`).join('')}</div>`
-    + `<div id="gpTable">${gongpaiTable(0)}</div>`
+    + `<div class="tabs" id="gpTabs">${sets.map((s,i)=>`<button data-i="${i}" aria-selected="${i===0}">${s.name}</button>`).join('')}</div>`
+    + sets.map((s,i)=>`<div class="gp-sec" id="gp-${i}">
+        <div class="bal-sec-h"><span class="idx">0${i+1}</span><h2>${esc(s.name)}</h2><small>强化 ${s.levels[0]}–${s.levels[s.levels.length-1]}</small></div>
+        ${gongpaiTable(i)}
+      </div>`).join('')
     + `<p class="tbl-note">「—」表示该强化等级无此属性加成。功牌强化等级越高，单条属性差值越大，优先堆主属性收益更高。</p>`;
   }
   return emptyPage('资料', '该板块暂未收录');
@@ -3159,6 +3167,7 @@ const CHANGELOG = [
     ['new','补上 nosniff / Referrer-Policy / HSTS / X-Frame-Options 四个安全响应头'],
     ['fix','www.bnszlz.xyz 修好：此前 www 仍指向早已停用的旧托管地址，打开就是 404；现在 www 与裸域同一站点，并统一 301 跳到 bnszlz.xyz'],
     ['up','神/秘功牌表改成横排：横向铺满强化 0–10、竖排五个属性，缺值统一为「—」，悬停与点选改为按等级整列高亮'],
+    ['up','神/秘功牌四套（仙河、雪原、仙幻、江湖）改成同一页分节展示，顶部按钮点击自动滚动到对应段落'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
@@ -4298,7 +4307,8 @@ function bind(){
       const b = e.target.closest('button'); if(!b) return;
       [...gp.children].forEach(x=>x.setAttribute('aria-selected','false'));
       b.setAttribute('aria-selected','true');
-      document.getElementById('gpTable').innerHTML = gongpaiTable(+b.dataset.i);
+      const sec = document.getElementById('gp-' + b.dataset.i);
+      if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
     });
   }
   bindCmp();
