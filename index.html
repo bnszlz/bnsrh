@@ -1614,6 +1614,18 @@ html[data-theme="dark"] .tbl-gp th.colon{color:var(--seal-l);background:#3d3025}
 .gp-sec{scroll-margin-top:120px;margin:0 0 38px}
 .gp-sec:last-of-type{margin-bottom:26px}
 .gp-sec .bal-sec-h h2{font-size:20px}
+
+/* 功牌表：左上角斜线表头 */
+.tbl-gp th.corner{
+  --slash:rgba(138,122,96,.55);
+  position:relative;height:48px;padding:0;letter-spacing:0;
+  background-image:linear-gradient(to bottom left,transparent calc(50% - .5px),var(--slash) calc(50% - .5px),var(--slash) calc(50% + .5px),transparent calc(50% + .5px));
+  background-repeat:no-repeat;
+}
+html[data-theme="dark"] .tbl-gp th.corner{--slash:rgba(208,194,168,.34)}
+.tbl-gp th.corner span{position:absolute;font-size:11px;font-weight:400;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.tbl-gp th.corner .c-tr{right:8px;top:6px}
+.tbl-gp th.corner .c-bl{left:8px;bottom:6px}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2565,7 +2577,7 @@ function gongpaiTable(i){
   const lv = s.levels;
   const cell = v => esc((!v || v === '/') ? '—' : v);
   const cols = '<colgroup><col style="width:12%">' + lv.map(()=>'<col style="width:8%">').join('') + '</colgroup>';
-  const head = '<thead><tr><th>强化等级</th>' + lv.map(n=>'<th class="num">' + esc(n) + '</th>').join('') + '</tr></thead>';
+  const head = '<thead><tr><th class="corner"><span class="c-tr">强化等级</span><span class="c-bl">属性</span></th>' + lv.map(n=>'<th class="num">' + esc(n) + '</th>').join('') + '</tr></thead>';
   const rows = s.attrs.map(a=>'<tr><td class="attr">' + esc(a.name) + '</td>'
     + lv.map((n,k)=>'<td class="num emph">' + cell(a.vals[k]) + '</td>').join('') + '</tr>').join('');
   return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">' + cols + head + '<tbody>' + rows + '</tbody></table></div>';
@@ -3172,6 +3184,7 @@ const CHANGELOG = [
     ['up','神/秘功牌四套（仙河、雪原、仙幻、江湖）改成同一页分节展示，顶部按钮点击自动滚动到对应段落'],
     ['fix','页脚「← 返回首页」与「站务日志」去掉常态下划线，改为悬停时才出现并贴合文字'],
     ['up','神/秘功牌顶部四个按钮改为吸顶常驻，并随页面滚动自动高亮当前所在的小节'],
+    ['up','神/秘功牌表左上角改为斜线表头：右上「强化等级」、左下「属性」'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
