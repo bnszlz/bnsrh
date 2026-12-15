@@ -1641,7 +1641,7 @@ html[data-theme="dark"] .tbl-gp th.corner{--slash:rgba(208,194,168,.34)}
 .tbl-gp th.corner .c-bl{left:8px;bottom:6px}
 
 /* 单元格释义提示 */
-.cell-tip{position:fixed;left:0;top:0;z-index:200;pointer-events:none;max-width:260px;
+.cell-tip{position:fixed;left:0;top:0;z-index:200;pointer-events:none;max-width:280px;
   background:var(--card);border:1px solid var(--line2);border-radius:4px;
   box-shadow:0 8px 24px rgba(60,50,35,.16);padding:7px 11px;
   font-size:12px;line-height:1.55;color:var(--ink);white-space:pre-line;
@@ -2496,11 +2496,31 @@ function growPage(ekey){
   const STAT_AFTER = ['+2','+4','+6','+8'];
   const NV = g.versions.length;
   const VCLS = j => j===2 ? ' vf' : j===NV-2 ? ' vd2' : j===NV-1 ? ' vd3' : '';
+  const svList = st => (st.vals||[]).filter(v=>v && v!=='—');
+  const statAt = (st, j) => { const a = svList(st); return j<=2 ? a[0] : j===NV-2 ? a[1] : a[2]; };
+  // 单元格释义：版本 / 强化等级 / 金币与强化石消耗 / 截至该等级已生效的附加属性
+  const gpTip = (j, l)=>{
+    const lv = String(l.lv).charAt(0)==='+' ? l.lv : '+'+l.lv;
+    const out = [`<b>${esc(g.versions[j])}</b> · 强化 ${esc(lv)}`];
+    const gm = String(l.gold||'').match(/^(\d+)\s*\/\s*(\d+)$/);
+    if(gm) out.push(`金币 ${gm[1]}（优惠 ${gm[2]}）`);
+    else if(l.gold) out.push(`金币 ${esc(l.gold)}`);
+    const sm = String(l.stone||'').match(/^(\d+)\s*([绿蓝紫橙])$/);
+    if(sm) out.push(`强化石 ${sm[1]} ${sm[2]}`);
+    else if(l.stone) out.push(`强化石 ${esc(l.stone)}`);
+    const cur = parseInt(String(l.lv).replace('+',''), 10) || 0;
+    g.stats.forEach((st,k)=>{
+      if(cur < (parseInt(STAT_AFTER[k].replace('+',''), 10) + 1)) return;
+      const v = statAt(st, j);
+      if(v && v!=='—') out.push(`${esc(st.name)} ${esc(v)}`);
+    });
+    return out.join('&#10;');
+  };
   const body = [];
   g.levels.forEach((l, i)=>{
     const hlG = ROUTE_HL && String(l.lv).trim() === ROUTE_HL ? ' class="hl"' : '';
     const lvTxt = String(l.lv).charAt(0) === '+' ? l.lv : '+' + l.lv;
-    body.push(`<tr${hlG}><td class="lv" data-c="0">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num emph${VCLS(j)}" data-c="${j+1}" data-tip="${esc('版本：' + g.versions[j])}&#10;${esc('强化 ' + lvTxt)}">${esc(v)}</td>`).join('')}<td class="gap" data-c="${NV+1}">${esc(l.gold||'—')}</td><td data-c="${NV+2}">${esc(l.stone||'—')}</td></tr>`);
+    body.push(`<tr${hlG}><td class="lv" data-c="0">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num emph${VCLS(j)}" data-c="${j+1}" data-tip="${gpTip(j, l)}">${esc(v)}</td>`).join('')}<td class="gap" data-c="${NV+1}">${esc(l.gold||'—')}</td><td data-c="${NV+2}">${esc(l.stone||'—')}</td></tr>`);
     const si = STAT_AFTER.indexOf(l.lv);
     if(si >= 0 && g.stats[si]){
       const st = g.stats[si];
@@ -2686,7 +2706,7 @@ function gongpaiTable(i){
     const el = e.target.closest && e.target.closest('[data-tip]');
     if(!el){ if(tip) tip.classList.remove('on'); return; }
     const t = ensure();
-    t.textContent = el.dataset.tip;
+    t.innerHTML = el.dataset.tip;
     t.classList.add('on');
     place(e.clientX, e.clientY);
   });
@@ -3284,6 +3304,7 @@ const CHANGELOG = [
     ['up','任务、八卦、装备、真言珠、洪门星五处表格统一为神/秘功牌样式：数值列浅黄底棕字，悬停与点选改为整列高亮'],
     ['add','神/秘功牌、装备成长、洪门星级三表加单元格释义：鼠标停在数值上直接显示所属版本与强化等级（星级表显示星级与对应属性）'],
     ['fix','修掉任务、八卦、装备、真言珠、洪门星五表悬停时整行泛起的淡色横带：行底色此前压在透明单元格下面透出来，看着像横向选中；现在只留纵向整列高亮'],
+    ['up','装备成长表释义扩充：除版本与强化等级外，补上该档金币与强化石消耗，以及截至该等级已生效的全部附加属性（+5 显示穿刺、攻击，+9 再叠加爆伤与第二条攻击）'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
