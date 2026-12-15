@@ -566,7 +566,7 @@ html[data-theme="dark"] .btn-back:hover{color:var(--seal-l)}
 .tbl.tbl-k tr.hl td:first-child{box-shadow:inset 3px 0 0 #c95a1e}
 html[data-theme="dark"] .tbl.tbl-k tr.hl td{background:rgba(196,84,63,.22);color:#f3cfa6}
 html[data-theme="dark"] .tbl.tbl-k tr.hl td.emph{background:#6b4530;color:#f5d3aa}
-.tbl-k td.emph.vf{background:#f8e2b4;color:#6d3c0c}
+.tbl-k td.emph.vf{background:#fdf2d6;color:#7a4a12}
 .tbl.tbl-k th.vf{background:#f4d08c;color:#7a2b0a}
 html[data-theme="dark"] .tbl.tbl-k th.vf{background:#6b4530;color:#f5d3aa}
 html[data-theme="dark"] .tbl-k td.emph.vf{background:#5e3a2a;color:#f2cfa6}
@@ -1639,6 +1639,38 @@ html[data-theme="dark"] .tbl-gp th.corner{--slash:rgba(208,194,168,.34)}
 .tbl-gp th.corner span{position:absolute;font-size:11px;font-weight:400;line-height:1;letter-spacing:.02em;white-space:nowrap}
 .tbl-gp th.corner .c-tr{right:8px;top:6px}
 .tbl-gp th.corner .c-bl{left:8px;bottom:6px}
+
+/* 单元格释义提示 */
+.cell-tip{position:fixed;left:0;top:0;z-index:200;pointer-events:none;max-width:260px;
+  background:var(--card);border:1px solid var(--line2);border-radius:4px;
+  box-shadow:0 8px 24px rgba(60,50,35,.16);padding:7px 11px;
+  font-size:12px;line-height:1.55;color:var(--ink);white-space:pre-line;
+  opacity:0;transform:translateY(2px);transition:opacity .12s ease,transform .12s ease}
+.cell-tip.on{opacity:1;transform:translateY(0)}
+.cell-tip b{color:var(--seal);font-weight:700}
+html[data-theme="dark"] .cell-tip{box-shadow:0 8px 24px rgba(0,0,0,.5)}
+
+/* 列聚焦表：行悬停不冲掉强调底色，列高亮优先于行悬停 */
+.tbl.tbl-k tbody tr:hover td{background:transparent}
+.tbl.tbl-k tbody tr:hover td.emph{background:#fdf2d6}
+.tbl.tbl-k td.emph.vd2,.tbl.tbl-k td.emph.vd3{background:#fdf2d6}
+.tbl.tbl-k td.emph.vf,.tbl.tbl-k tbody tr:hover td.emph.vf{background:#fdf2d6}
+.tbl.tbl-k td.colhover{background:#fbf3e2}
+.tbl.tbl-k td.colhover.emph,.tbl.tbl-k tbody tr:hover td.colhover.emph{background:#f8e2b4}
+.tbl.tbl-k td.colon{background:#f8e7c2}
+.tbl.tbl-k td.colon.emph,.tbl.tbl-k tbody tr:hover td.colon.emph{background:#f2d094}
+.tbl.tbl-k th.colhover{color:var(--seal);background:#f2e7cf}
+.tbl.tbl-k th.colon{color:#8a3a12;background:#eed9b0;font-weight:700}
+html[data-theme="dark"] .tbl.tbl-k tbody tr:hover td{background:transparent}
+html[data-theme="dark"] .tbl.tbl-k tbody tr:hover td.emph{background:rgba(196,84,63,.18)}
+html[data-theme="dark"] .tbl.tbl-k td.emph.vd2,html[data-theme="dark"] .tbl.tbl-k td.emph.vd3{background:rgba(196,84,63,.18)}
+html[data-theme="dark"] .tbl.tbl-k td.emph.vf,html[data-theme="dark"] .tbl.tbl-k tbody tr:hover td.emph.vf{background:rgba(196,84,63,.18)}
+html[data-theme="dark"] .tbl.tbl-k td.colhover{background:rgba(255,255,255,.045)}
+html[data-theme="dark"] .tbl.tbl-k td.colhover.emph,html[data-theme="dark"] .tbl.tbl-k tbody tr:hover td.colhover.emph{background:#6b4530}
+html[data-theme="dark"] .tbl.tbl-k td.colon{background:rgba(196,84,63,.3)}
+html[data-theme="dark"] .tbl.tbl-k td.colon.emph,html[data-theme="dark"] .tbl.tbl-k tbody tr:hover td.colon.emph{background:#74452f}
+html[data-theme="dark"] .tbl.tbl-k th.colhover{color:var(--seal-l);background:#332a22}
+html[data-theme="dark"] .tbl.tbl-k th.colon{color:var(--seal-l);background:#3d3025}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2439,7 +2471,11 @@ function table(head, rows, opts){
       const isHl = (opts.hl && String(r[0]).trim() === opts.hl) || (ROUTE_HL && String(r[0]).trim() === ROUTE_HL);
       const cls2 = [opts.sumLast && ri === rows.length-1 ? 'sum' : '', isHl ? 'hl' : ''].filter(Boolean).join(' ');
       const sum = cls2 ? ` class="${cls2}"` : '';
-      return `<tr${sum}>${r.map((c,i)=>`<td data-c="${i}"${tdCls(i, head[i])}>${esc(tidy(c))}</td>`).join('')}</tr>`;
+      return `<tr${sum}>${r.map((c,i)=>{
+        const tip = (opts.tip && i > 0) ? opts.tip(r, i, head[i]) : '';
+        const tipAttr = tip ? ` data-tip="${esc(tip).replace(/\n/g,'&#10;')}"` : '';
+        return `<td data-c="${i}"${tipAttr}${tdCls(i, head[i])}>${esc(tidy(c))}</td>`;
+      }).join('')}</tr>`;
     }).join('')}</tbody>
   </table></div>`;
 }
@@ -2462,7 +2498,8 @@ function growPage(ekey){
   const body = [];
   g.levels.forEach((l, i)=>{
     const hlG = ROUTE_HL && String(l.lv).trim() === ROUTE_HL ? ' class="hl"' : '';
-    body.push(`<tr${hlG}><td class="lv" data-c="0">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num emph${VCLS(j)}" data-c="${j+1}">${esc(v)}</td>`).join('')}<td class="gap" data-c="${NV+1}">${esc(l.gold||'—')}</td><td data-c="${NV+2}">${esc(l.stone||'—')}</td></tr>`);
+    const lvTxt = String(l.lv).charAt(0) === '+' ? l.lv : '+' + l.lv;
+    body.push(`<tr${hlG}><td class="lv" data-c="0">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num emph${VCLS(j)}" data-c="${j+1}" data-tip="${esc('版本：' + g.versions[j])}&#10;${esc('强化 ' + lvTxt)}">${esc(v)}</td>`).join('')}<td class="gap" data-c="${NV+1}">${esc(l.gold||'—')}</td><td data-c="${NV+2}">${esc(l.stone||'—')}</td></tr>`);
     const si = STAT_AFTER.indexOf(l.lv);
     if(si >= 0 && g.stats[si]){
       const st = g.stats[si];
@@ -2555,7 +2592,8 @@ function dataPage(key){
       '各星级区间所需经验（万）与攻击、生命、防御、格挡、闪避的提升量。', 'STAR')
     + `<div class="block-title">升星计算 <small>选当前星级与目标星级，可填已有经验</small></div>`
     + starCalcHtml()
-    + table(s.header, s.rows, {cls:'star-t', pick:true, emp:[1,2,3,4,5,6]})
+    + table(s.header, s.rows, {cls:'star-t', pick:true, emp:[1,2,3,4,5,6],
+        tip:(r,i,h)=>`星级：${r[0]}\n${h}：${tidy(r[i])}`})
     + `<p class="tbl-note">${esc(tidy(s.note))}</p>`;
   }
   if(key === 'bagua'){
@@ -2625,6 +2663,41 @@ function gongpaiTable(i){
     bind(tc);
     clear(tc, 'colhover'); paint(tc, ciOf(cell), 'colhover');
   });
+})();
+
+/* 单元格释义提示：hover 带 data-tip 的格子，鼠标旁浮出两行说明 */
+(function(){
+  let tip = null;
+  const ensure = ()=>{
+    if(!tip){ tip = document.createElement('div'); tip.className = 'cell-tip'; document.body.appendChild(tip); }
+    return tip;
+  };
+  function place(x, y){
+    const t = ensure();
+    const w = t.offsetWidth, h = t.offsetHeight;
+    let left = x + 14, top = y + 16;
+    if(left + w > window.innerWidth - 8) left = x - w - 12;
+    if(top + h > window.innerHeight - 8) top = y - h - 12;
+    t.style.left = Math.max(8, left) + 'px';
+    t.style.top = Math.max(8, top) + 'px';
+  }
+  document.addEventListener('mouseover', e=>{
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if(!el) return;
+    const t = ensure();
+    t.textContent = el.dataset.tip;
+    t.classList.add('on');
+    place(e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', e=>{
+    if(tip && tip.classList.contains('on')) place(e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseout', e=>{
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if(!el) return;
+    if(tip) tip.classList.remove('on');
+  });
+  window.addEventListener('scroll', ()=>{ if(tip) tip.classList.remove('on'); }, {passive:true});
 })();
 
 /* ================= 任务中心 ================= */
@@ -3207,6 +3280,7 @@ const CHANGELOG = [
     ['up','神/秘功牌顶部四个按钮改为吸顶常驻，并随页面滚动自动高亮当前所在的小节'],
     ['up','神/秘功牌表左上角改为斜线表头：右上「强化等级」、左下「属性」'],
     ['up','任务、八卦、装备、真言珠、洪门星五处表格统一为神/秘功牌样式：数值列浅黄底棕字，悬停与点选改为整列高亮'],
+    ['add','神/秘功牌、装备成长、洪门星级三表加单元格释义：鼠标停在数值上直接显示所属版本与强化等级（星级表显示星级与对应属性）'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
