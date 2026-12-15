@@ -557,6 +557,9 @@ main#app{display:block}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--card);margin-bottom:6px}
 .routes>.route{min-width:0}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.tbl-gp{min-width:760px;table-layout:fixed}
+.tbl-gp td.attr{white-space:nowrap;color:var(--ink2)}
+.tbl-gp td.emph{box-shadow:none}
 @media(min-width:1000px){.tbl-wrap.fit{max-width:900px}.tbl-wrap.fit .tbl{min-width:0}}
 .tbl-wrap{position:relative;transition:box-shadow .2s}
 .tbl-wrap.has-x{box-shadow:inset -20px 0 16px -16px rgba(60,50,35,.42)}
@@ -1135,6 +1138,7 @@ html[data-theme="dark"] .evtoast{background:#2b2721;border-color:#5a5245;box-sha
   .sc-cell b{font-size:17px}
   .sc-cell i{font-size:12px}
   .tbl{font-size:12px;min-width:430px}
+.tbl-gp{min-width:660px}
   .grow-calc{flex-direction:column}
   .gc-picks{flex:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}
   .gc-out{flex-direction:column;align-items:stretch}
@@ -2527,10 +2531,13 @@ function baguaTable(i){
 }
 function gongpaiTable(i){
   const s = D.gongpai.sets[i];
-  return table(['强化等级', ...s.attrs.map(a=>a.name)],
-    s.levels.map((lv,k)=>[String(lv), ...s.attrs.map(a=>{ const v = a.vals[k]; return (!v || v === '/') ? '—' : v; })]),
-    {emphCols:['命中','生命','穿刺','暴击','爆伤'], numCols:[0,1,2,3,4,5],
-     cols:[18,16.4,16.4,16.4,16.4,16.4], fit:true});
+  const lv = s.levels;
+  const cell = v => esc((!v || v === '/') ? '—' : v);
+  const cols = '<colgroup><col style="width:12%">' + lv.map(()=>'<col style="width:8%">').join('') + '</colgroup>';
+  const head = '<thead><tr><th>强化等级</th>' + lv.map(n=>'<th class="num">' + esc(n) + '</th>').join('') + '</tr></thead>';
+  const rows = s.attrs.map(a=>'<tr><td class="attr">' + esc(a.name) + '</td>'
+    + lv.map((n,k)=>'<td class="num emph">' + cell(a.vals[k]) + '</td>').join('') + '</tr>').join('');
+  return '<div class="tbl-wrap"><table class="tbl cols tbl-gp">' + cols + head + '<tbody>' + rows + '</tbody></table></div>';
 }
 
 /* ================= 任务中心 ================= */
@@ -3107,7 +3114,7 @@ const CHANGELOG = [
     ['up','页脚链接与活动弹窗关闭键加大点击区域，手机端更好按'],
     ['new','补上 nosniff / Referrer-Policy / HSTS / X-Frame-Options 四个安全响应头'],
     ['fix','www.bnszlz.xyz 修好：此前 www 仍指向早已停用的旧托管地址，打开就是 404；现在 www 与裸域同一站点，并统一 301 跳到 bnszlz.xyz'],
-    ['fix','神/秘功牌表整表对齐：生命列补上强调底与居中，正文只留等级数字，「/」统一为「—」，表格收窄居中不再拉满'],
+    ['up','神/秘功牌表改成横排：表头横向铺满强化 0–10、竖排五个属性，缺值统一为「—」，不再右侧留白'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
