@@ -464,8 +464,9 @@ main#app{display:block}
 .bal-blk .sub{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);letter-spacing:.02em;margin:8px 0 2px}
 .bal-end{margin-top:6px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.95;color:var(--ink2)}
 .bal-src{display:inline-flex;align-items:center;gap:4px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3)}
-.btn-back{font-size:13px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding-bottom:2px;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
-.btn-back:hover{color:#8b2c22;border-color:rgba(139,44,34,.6)}
+.btn-back{font-size:13px;color:var(--seal);letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.btn-back:hover{color:#8b2c22;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:currentColor}
+html[data-theme="dark"] .btn-back:hover{color:var(--seal-l)}
 .site-foot #footBack{margin-right:auto;flex:0 0 auto;font-size:12.5px}
 .site-foot #footBack[hidden]{display:none}
 /* 站务日志 */
@@ -849,8 +850,8 @@ footer p{font-size:12px;color:var(--ink3);line-height:1.85;margin:0;max-width:52
 footer h4{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase;margin-bottom:12px}
 footer li{font-size:12.5px;color:var(--ink2);padding:3px 0}
 footer li a:hover{color:var(--seal)}
-.site-foot .fr-link{color:var(--seal);text-decoration:none;border-bottom:1px solid rgba(164,52,42,.32);display:inline-block;padding:9px 2px;margin:-9px 0}
-.site-foot .fr-link:hover{color:var(--seal-l);border-bottom-color:var(--seal-l)}
+.site-foot .fr-link{color:var(--seal);text-decoration:none;display:inline-block;padding:9px 2px;margin:-9px 0}
+.site-foot .fr-link:hover{color:var(--seal-l);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:currentColor}
 .tbl-credit{color:var(--seal);font-weight:600;border-left-color:var(--seal)}
 .foot-bottom{display:flex;justify-content:space-between;padding:16px 26px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);letter-spacing:.04em;flex-wrap:wrap;gap:8px}
 /* 右下角悬浮组 */
@@ -3168,6 +3169,7 @@ const CHANGELOG = [
     ['fix','www.bnszlz.xyz 修好：此前 www 仍指向早已停用的旧托管地址，打开就是 404；现在 www 与裸域同一站点，并统一 301 跳到 bnszlz.xyz'],
     ['up','神/秘功牌表改成横排：横向铺满强化 0–10、竖排五个属性，缺值统一为「—」，悬停与点选改为按等级整列高亮'],
     ['up','神/秘功牌四套（仙河、雪原、仙幻、江湖）改成同一页分节展示，顶部按钮点击自动滚动到对应段落'],
+    ['fix','页脚「← 返回首页」与「站务日志」去掉常态下划线，改为悬停时才出现并贴合文字'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
