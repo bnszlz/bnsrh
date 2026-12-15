@@ -2537,7 +2537,7 @@ function growPage(ekey){
     const cur = parseInt(String(l.lv).replace('+',''), 10) || 0;
     const attrs = [];
     g.stats.forEach((st,k)=>{
-      if(cur < (parseInt(STAT_AFTER[k].replace('+',''), 10) + 1)) return;
+      if(cur < parseInt(STAT_AFTER[k].replace('+',''), 10)) return;
       const v = statAt(st, j);
       if(v && v!=='—') attrs.push(`${esc(st.name)} ${esc(v)}`);
     });
@@ -3349,6 +3349,7 @@ const CHANGELOG = [
     ['fix','装备成长表释义改为以强化等级为主：首行「强化 +8」，版本名退到右侧灰色小字，下面依次是金币、强化石与该档已生效的附加属性；悬停行首强化格也会给出这一档的消耗'],
     ['up','装备成长表释义在强化石下方加一行红字「强化追加属性」，下面再逐条列出该档已生效的属性'],
     ['fix','任务、八卦、装备、真言珠、洪门星五处表格的悬停与点选改回整行高亮（此前整列），只有神/秘功牌因表已转置仍按列高亮；行首加一道橙色细线'],
+    ['fix','装备成长表释义的附加属性档次对齐表格行位：属性行插在 +2 / +4 / +6 / +8 之后就表示该档起生效，所以 +2 已有穿刺、+8 多出「攻击 12~62」'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
