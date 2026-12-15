@@ -1610,7 +1610,8 @@ html[data-theme="dark"] .tbl-gp th.colhover{color:var(--seal-l);background:#332a
 html[data-theme="dark"] .tbl-gp th.colon{color:var(--seal-l);background:#3d3025}
 
 /* 功牌页：四套同页分节 */
-.gp-sec{scroll-margin-top:80px;margin:0 0 38px}
+#gpTabs{position:sticky;top:62px;z-index:40;background:var(--paper);padding:8px 0 12px;margin:0 0 2px;box-shadow:0 1px 0 var(--line)}
+.gp-sec{scroll-margin-top:120px;margin:0 0 38px}
 .gp-sec:last-of-type{margin-bottom:26px}
 .gp-sec .bal-sec-h h2{font-size:20px}
 </style>
@@ -3170,6 +3171,7 @@ const CHANGELOG = [
     ['up','神/秘功牌表改成横排：横向铺满强化 0–10、竖排五个属性，缺值统一为「—」，悬停与点选改为按等级整列高亮'],
     ['up','神/秘功牌四套（仙河、雪原、仙幻、江湖）改成同一页分节展示，顶部按钮点击自动滚动到对应段落'],
     ['fix','页脚「← 返回首页」与「站务日志」去掉常态下划线，改为悬停时才出现并贴合文字'],
+    ['up','神/秘功牌顶部四个按钮改为吸顶常驻，并随页面滚动自动高亮当前所在的小节'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
@@ -4309,9 +4311,28 @@ function bind(){
       const b = e.target.closest('button'); if(!b) return;
       [...gp.children].forEach(x=>x.setAttribute('aria-selected','false'));
       b.setAttribute('aria-selected','true');
+      window.__gpLock = Date.now() + 760;   // 平滑滚动期间不被滚动监听抢走高亮
       const sec = document.getElementById('gp-' + b.dataset.i);
       if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
     });
+  }
+  if(!window.__gpScrollBound){
+    window.__gpScrollBound = 1;
+    window.addEventListener('scroll', ()=>{
+      const nav = document.getElementById('gpTabs'); if(!nav) return;
+      if(Date.now() < (window.__gpLock || 0)) return;
+      const gs = [...document.querySelectorAll('.gp-sec')]; if(!gs.length) return;
+      const doc = document.documentElement;
+      const atEnd = window.scrollY >= doc.scrollHeight - window.innerHeight - 4;
+      let cur = 0;
+      if(atEnd){
+        cur = gs.length - 1;   // 到底即视为最后一节
+      }else{
+        const line = Math.min(Math.round(window.innerHeight * 0.45), 360);   // 视口上部判定线，且不超过半个节距
+        gs.forEach((el,i)=>{ if(el.getBoundingClientRect().top <= line) cur = i; });
+      }
+      [...nav.children].forEach((b,i)=>b.setAttribute('aria-selected', String(i === cur)));
+    }, {passive:true});
   }
   bindCmp();
   bindRowPick();
