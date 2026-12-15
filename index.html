@@ -1673,6 +1673,20 @@ html[data-theme="dark"] .tbl.tbl-k td.colon{background:rgba(196,84,63,.3)}
 html[data-theme="dark"] .tbl.tbl-k td.colon.emph,html[data-theme="dark"] .tbl.tbl-k tbody tr:hover td.colon.emph{background:#74452f}
 html[data-theme="dark"] .tbl.tbl-k th.colhover{color:var(--seal-l);background:#332a22}
 html[data-theme="dark"] .tbl.tbl-k th.colon{color:var(--seal-l);background:#3d3025}
+
+/* 行聚焦：除神/秘功牌（tbl-gp 按列）外的表格一律整行高亮 */
+.tbl.tbl-k tbody tr.rowhover td{background:#f8e2b4}
+.tbl.tbl-k tbody tr.rowhover td.emph{background:#f8e2b4}
+.tbl.tbl-k tbody tr.rowhover td.gap{background:#f8e2b4}
+.tbl.tbl-k tbody tr.rowon td,.tbl.tbl-k tbody tr.rowon td.emph{background:#f0cf8e}
+.tbl.tbl-k tbody tr.rowhover td:first-child,
+.tbl.tbl-k tbody tr.rowon td:first-child{box-shadow:inset 3px 0 0 rgba(201,90,30,.55)}
+.tbl.tbl-k tbody tr.rowhover td.emph.vf,.tbl.tbl-k tbody tr.rowhover td.emph.vd2,.tbl.tbl-k tbody tr.rowhover td.emph.vd3{background:#f8e2b4}
+.tbl.tbl-k tbody tr.rowon td.emph.vf,.tbl.tbl-k tbody tr.rowon td.emph.vd2,.tbl.tbl-k tbody tr.rowon td.emph.vd3{background:#f0cf8e}
+html[data-theme="dark"] .tbl.tbl-k tbody tr.rowhover td,
+html[data-theme="dark"] .tbl.tbl-k tbody tr.rowhover td.emph{background:rgba(196,84,63,.28)}
+html[data-theme="dark"] .tbl.tbl-k tbody tr.rowon td,
+html[data-theme="dark"] .tbl.tbl-k tbody tr.rowon td.emph{background:rgba(196,84,63,.42)}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2679,12 +2693,20 @@ function gongpaiTable(i){
   const paint = (tb, ci, c)=>tb.querySelectorAll('tr').forEach(tr=>{
     [...tr.children].forEach(td=>{ if(hit(td, ci)) td.classList.add(c); });
   });
+  const clearRows = (tb, c)=>tb.querySelectorAll('tr.' + c).forEach(tr=>tr.classList.remove(c));
   function bind(tb){
     if(tb._gpBind) return;
     tb._gpBind = 1;
-    tb.addEventListener('mouseleave', ()=>clear(tb, 'colhover'));
+    const byRow = tb.classList.contains('tbl-k');
+    tb.addEventListener('mouseleave', ()=>{ byRow ? clearRows(tb, 'rowhover') : clear(tb, 'colhover'); });
     tb.addEventListener('click', e=>{
-      const td = e.target.closest('td'); if(!td) return;
+      const td = e.target.closest('td'); if(!td || !td.parentElement) return;
+      if(byRow){
+        const tr = td.parentElement, same = tr.classList.contains('rowon');
+        clearRows(tb, 'rowon');
+        if(!same) tr.classList.add('rowon');
+        return;
+      }
       const ci = ciOf(td), same = tb._gpSel === ci;
       clear(tb, 'colon');
       if(same){ tb._gpSel = -1; } else { tb._gpSel = ci; paint(tb, ci, 'colon'); }
@@ -2696,6 +2718,12 @@ function gongpaiTable(i){
     const cell = e.target.closest('th, td');
     if(!cell || !tc.contains(cell)) return;
     bind(tc);
+    if(tc.classList.contains('tbl-k')){
+      clearRows(tc, 'rowhover');
+      const tr = cell.parentElement;
+      if(tr && tr.tagName === 'TR' && tr.parentElement.tagName === 'TBODY') tr.classList.add('rowhover');
+      return;
+    }
     clear(tc, 'colhover'); paint(tc, ciOf(cell), 'colhover');
   });
 })();
@@ -3321,6 +3349,7 @@ const CHANGELOG = [
     ['up','装备成长表释义扩充：除版本与强化等级外，补上该档金币与强化石消耗，以及截至该等级已生效的全部附加属性（+5 显示穿刺、攻击，+9 再叠加爆伤与第二条攻击）'],
     ['fix','装备成长表释义改为以强化等级为主：首行「强化 +8」，版本名退到右侧灰色小字，下面依次是金币、强化石与该档已生效的附加属性；悬停行首强化格也会给出这一档的消耗'],
     ['up','装备成长表释义在强化石下方加一行红字「强化追加属性」，下面再逐条列出该档已生效的属性'],
+    ['fix','任务、八卦、装备、真言珠、洪门星五处表格的悬停与点选改回整行高亮（此前整列），只有神/秘功牌因表已转置仍按列高亮；行首加一道橙色细线'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
