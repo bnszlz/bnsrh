@@ -1586,6 +1586,27 @@ html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
   .topbar .wrap{padding:0 10px}
   .top-actions a{padding:5px 3px}
 }
+
+/* 功牌表：按强化等级整列 hover / 点选 */
+.tbl-gp tbody tr{cursor:default}
+.tbl-gp tbody td,.tbl-gp thead th{cursor:pointer;transition:background .12s}
+.tbl-gp tbody tr:hover td{background:transparent}
+.tbl-gp tbody tr:hover td.emph{background:#fdf2d6}
+.tbl-gp tbody tr:hover td:first-child{box-shadow:none}
+.tbl-gp td.colhover{background:#fbf3e2}
+.tbl-gp td.colhover.emph{background:#f8e2b4}
+.tbl-gp th.colhover{color:var(--seal);background:#f2e7cf}
+.tbl-gp td.colon{background:#f8e7c2}
+.tbl-gp td.colon.emph{background:#f2d094}
+.tbl-gp th.colon{color:#8a3a12;background:#eed9b0;font-weight:700}
+html[data-theme="dark"] .tbl-gp tbody tr:hover td{background:transparent}
+html[data-theme="dark"] .tbl-gp tbody tr:hover td.emph{background:rgba(196,84,63,.18)}
+html[data-theme="dark"] .tbl-gp td.colhover{background:rgba(255,255,255,.045)}
+html[data-theme="dark"] .tbl-gp td.colhover.emph{background:#5e3a2a}
+html[data-theme="dark"] .tbl-gp td.colon{background:rgba(196,84,63,.3)}
+html[data-theme="dark"] .tbl-gp td.colon.emph{background:#74452f}
+html[data-theme="dark"] .tbl-gp th.colhover{color:var(--seal-l);background:#332a22}
+html[data-theme="dark"] .tbl-gp th.colon{color:var(--seal-l);background:#3d3025}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2537,8 +2558,31 @@ function gongpaiTable(i){
   const head = '<thead><tr><th>强化等级</th>' + lv.map(n=>'<th class="num">' + esc(n) + '</th>').join('') + '</tr></thead>';
   const rows = s.attrs.map(a=>'<tr><td class="attr">' + esc(a.name) + '</td>'
     + lv.map((n,k)=>'<td class="num emph">' + cell(a.vals[k]) + '</td>').join('') + '</tr>').join('');
-  return '<div class="tbl-wrap"><table class="tbl cols tbl-gp">' + cols + head + '<tbody>' + rows + '</tbody></table></div>';
+  return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">' + cols + head + '<tbody>' + rows + '</tbody></table></div>';
 }
+
+/* 功牌表：按强化等级整列 hover 与点选 */
+(function(){
+  const clear = (tb, c)=>tb.querySelectorAll('.' + c).forEach(el=>el.classList.remove(c));
+  const paint = (tb, ci, c)=>tb.querySelectorAll('tr').forEach(tr=>{ const cell = tr.children[ci]; if(cell) cell.classList.add(c); });
+  function bind(tb){
+    if(tb._gpBind) return;
+    tb._gpBind = 1;
+    tb.addEventListener('mouseleave', ()=>clear(tb, 'colhover'));
+    tb.addEventListener('click', e=>{
+      const td = e.target.closest('td'); if(!td) return;
+      const ci = td.cellIndex, same = tb._gpSel === ci;
+      clear(tb, 'colon');
+      if(same){ tb._gpSel = -1; } else { tb._gpSel = ci; paint(tb, ci, 'colon'); }
+    });
+  }
+  document.addEventListener('mouseover', e=>{
+    const cell = e.target.closest && e.target.closest('table.tbl-gp th, table.tbl-gp td');
+    if(!cell) return;
+    const tb = cell.closest('table'); bind(tb);
+    clear(tb, 'colhover'); paint(tb, cell.cellIndex, 'colhover');
+  });
+})();
 
 /* ================= 任务中心 ================= */
 function taskPage(key){
@@ -3114,7 +3158,7 @@ const CHANGELOG = [
     ['up','页脚链接与活动弹窗关闭键加大点击区域，手机端更好按'],
     ['new','补上 nosniff / Referrer-Policy / HSTS / X-Frame-Options 四个安全响应头'],
     ['fix','www.bnszlz.xyz 修好：此前 www 仍指向早已停用的旧托管地址，打开就是 404；现在 www 与裸域同一站点，并统一 301 跳到 bnszlz.xyz'],
-    ['up','神/秘功牌表改成横排：表头横向铺满强化 0–10、竖排五个属性，缺值统一为「—」，不再右侧留白'],
+    ['up','神/秘功牌表改成横排：横向铺满强化 0–10、竖排五个属性，缺值统一为「—」，悬停与点选改为按等级整列高亮'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
