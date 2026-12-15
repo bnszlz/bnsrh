@@ -1651,6 +1651,7 @@ html[data-theme="dark"] .tbl-gp th.corner{--slash:rgba(208,194,168,.34)}
 html[data-theme="dark"] .cell-tip{box-shadow:0 8px 24px rgba(0,0,0,.5)}
 
 /* 列聚焦表：行悬停不冲掉强调底色，列高亮优先于行悬停 */
+.tbl.tbl-k tbody tr:hover,.tbl-gp tbody tr:hover{background:transparent}
 .tbl.tbl-k tbody tr:hover td{background:transparent}
 .tbl.tbl-k tbody tr:hover td.emph{background:#fdf2d6}
 .tbl.tbl-k td.emph.vd2,.tbl.tbl-k td.emph.vd3{background:#fdf2d6}
@@ -2683,7 +2684,7 @@ function gongpaiTable(i){
   }
   document.addEventListener('mouseover', e=>{
     const el = e.target.closest && e.target.closest('[data-tip]');
-    if(!el) return;
+    if(!el){ if(tip) tip.classList.remove('on'); return; }
     const t = ensure();
     t.textContent = el.dataset.tip;
     t.classList.add('on');
@@ -2698,6 +2699,7 @@ function gongpaiTable(i){
     if(tip) tip.classList.remove('on');
   });
   window.addEventListener('scroll', ()=>{ if(tip) tip.classList.remove('on'); }, {passive:true});
+  window.addEventListener('hashchange', ()=>{ if(tip) tip.classList.remove('on'); });
 })();
 
 /* ================= 任务中心 ================= */
