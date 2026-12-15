@@ -560,7 +560,20 @@ html[data-theme="dark"] .btn-back:hover{color:var(--seal-l)}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 .tbl-gp{min-width:760px;table-layout:fixed}
 .tbl-gp td.attr{white-space:nowrap;color:var(--ink2)}
-.tbl-gp td.emph{box-shadow:none}
+/* 列聚焦表：在整片强调底上保住原有的行级强调 */
+.tbl.tbl-k tr.hl td{background:#f7dcab;color:#7a2b0a}
+.tbl.tbl-k tr.hl td.emph{background:#f4d08c;color:#6d3c0c}
+.tbl.tbl-k tr.hl td:first-child{box-shadow:inset 3px 0 0 #c95a1e}
+html[data-theme="dark"] .tbl.tbl-k tr.hl td{background:rgba(196,84,63,.22);color:#f3cfa6}
+html[data-theme="dark"] .tbl.tbl-k tr.hl td.emph{background:#6b4530;color:#f5d3aa}
+.tbl-k td.emph.vf{background:#f8e2b4;color:#6d3c0c}
+.tbl.tbl-k th.vf{background:#f4d08c;color:#7a2b0a}
+html[data-theme="dark"] .tbl.tbl-k th.vf{background:#6b4530;color:#f5d3aa}
+html[data-theme="dark"] .tbl-k td.emph.vf{background:#5e3a2a;color:#f2cfa6}
+.tbl.tbl-k .stat-row td{background:rgba(164,52,42,.10)}
+html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(196,84,63,.14)}
+.tbl-k td,.tbl-k th{cursor:pointer}
+.tbl-gp td.emph,.tbl-k td.emph{box-shadow:none}
 @media(min-width:1000px){.tbl-wrap.fit{max-width:900px}.tbl-wrap.fit .tbl{min-width:0}}
 .tbl-wrap{position:relative;transition:box-shadow .2s}
 .tbl-wrap.has-x{box-shadow:inset -20px 0 16px -16px rgba(60,50,35,.42)}
@@ -1589,25 +1602,25 @@ html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
 }
 
 /* 功牌表：按强化等级整列 hover / 点选 */
-.tbl-gp tbody tr{cursor:default}
+.tbl-gp tbody tr,.tbl-k tbody tr{cursor:default}
 .tbl-gp tbody td,.tbl-gp thead th{cursor:pointer;transition:background .12s}
-.tbl-gp tbody tr:hover td{background:transparent}
-.tbl-gp tbody tr:hover td.emph{background:#fdf2d6}
-.tbl-gp tbody tr:hover td:first-child{box-shadow:none}
-.tbl-gp td.colhover{background:#fbf3e2}
-.tbl-gp td.colhover.emph{background:#f8e2b4}
-.tbl-gp th.colhover{color:var(--seal);background:#f2e7cf}
-.tbl-gp td.colon{background:#f8e7c2}
-.tbl-gp td.colon.emph{background:#f2d094}
-.tbl-gp th.colon{color:#8a3a12;background:#eed9b0;font-weight:700}
-html[data-theme="dark"] .tbl-gp tbody tr:hover td{background:transparent}
-html[data-theme="dark"] .tbl-gp tbody tr:hover td.emph{background:rgba(196,84,63,.18)}
-html[data-theme="dark"] .tbl-gp td.colhover{background:rgba(255,255,255,.045)}
-html[data-theme="dark"] .tbl-gp td.colhover.emph{background:#5e3a2a}
-html[data-theme="dark"] .tbl-gp td.colon{background:rgba(196,84,63,.3)}
-html[data-theme="dark"] .tbl-gp td.colon.emph{background:#74452f}
-html[data-theme="dark"] .tbl-gp th.colhover{color:var(--seal-l);background:#332a22}
-html[data-theme="dark"] .tbl-gp th.colon{color:var(--seal-l);background:#3d3025}
+.tbl-gp tbody tr:hover td,.tbl-k tbody tr:hover td{background:transparent}
+.tbl-gp tbody tr:hover td.emph,.tbl-k tbody tr:hover td.emph{background:#fdf2d6}
+.tbl-gp tbody tr:hover td:first-child,.tbl-k tbody tr:hover td:first-child{box-shadow:none}
+.tbl-gp td.colhover,.tbl-k td.colhover{background:#fbf3e2}
+.tbl-gp td.colhover.emph,.tbl-k td.colhover.emph{background:#f8e2b4}
+.tbl-gp th.colhover,.tbl-k th.colhover{color:var(--seal);background:#f2e7cf}
+.tbl-gp td.colon,.tbl-k td.colon{background:#f8e7c2}
+.tbl-gp td.colon.emph,.tbl-k td.colon.emph{background:#f2d094}
+.tbl-gp th.colon,.tbl-k th.colon{color:#8a3a12;background:#eed9b0;font-weight:700}
+html[data-theme="dark"] .tbl-gp tbody tr:hover td,html[data-theme="dark"] .tbl-k tbody tr:hover td{background:transparent}
+html[data-theme="dark"] .tbl-gp tbody tr:hover td.emph,html[data-theme="dark"] .tbl-k tbody tr:hover td.emph{background:rgba(196,84,63,.18)}
+html[data-theme="dark"] .tbl-gp td.colhover,html[data-theme="dark"] .tbl-k td.colhover{background:rgba(255,255,255,.045)}
+html[data-theme="dark"] .tbl-gp td.colhover.emph,html[data-theme="dark"] .tbl-k td.colhover.emph{background:#5e3a2a}
+html[data-theme="dark"] .tbl-gp td.colon,html[data-theme="dark"] .tbl-k td.colon{background:rgba(196,84,63,.3)}
+html[data-theme="dark"] .tbl-gp td.colon.emph,html[data-theme="dark"] .tbl-k td.colon.emph{background:#74452f}
+html[data-theme="dark"] .tbl-gp th.colhover,html[data-theme="dark"] .tbl-k th.colhover{color:var(--seal-l);background:#332a22}
+html[data-theme="dark"] .tbl-gp th.colon,html[data-theme="dark"] .tbl-k th.colon{color:var(--seal-l);background:#3d3025}
 
 /* 功牌页：四套同页分节 */
 #gpTabs{position:sticky;top:62px;z-index:40;background:var(--paper);padding:8px 0 12px;margin:0 0 2px;box-shadow:0 1px 0 var(--line)}
@@ -2411,21 +2424,22 @@ function table(head, rows, opts){
     const a = [];
     if(opts.numCols && opts.numCols.includes(i)) a.push('num');
     if(opts.emphCols && opts.emphCols.includes(h)) a.push('emph');
+    if(opts.emp && opts.emp.includes(i)) a.push('emph');
     return a.length ? ` class="${a.join(' ')}"` : '';
   };
   const th = (h,i)=>{
     const c = [opts.numCols && opts.numCols.includes(i) ? 'num' : '', opts.cmp && i > 0 ? 'thcmp' : ''].filter(Boolean).join(' ');
     const btn = opts.cmp && i > 0 ? '<button class="cmp-col" type="button">对比</button>' : '';
-    return `<th${c?` class="${c}"`:''}>${esc(h)}${btn}</th>`;
+    return `<th data-c="${i}"${c?` class="${c}"`:''}>${esc(h)}${btn}</th>`;
   };
   const cg = opts.cols ? `<colgroup>${opts.cols.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>` : '';
-  return `<div class="tbl-wrap${opts.fit?' fit':''}"><table class="tbl${opts.cols?' cols':''}${opts.cmp?' has-cmp':''}${opts.cls?' '+opts.cls:''}">
+  return `<div class="tbl-wrap${opts.fit?' fit':''}"><table class="tbl${opts.cols?' cols':''}${opts.cmp?' has-cmp':''}${opts.cls?' '+opts.cls:''}${opts.pick?' tbl-k no-pick':''}">
     ${cg}<thead><tr>${head.map((h,i)=>th(h,i)).join('')}</tr></thead>
     <tbody>${rows.map((r,ri)=>{
       const isHl = (opts.hl && String(r[0]).trim() === opts.hl) || (ROUTE_HL && String(r[0]).trim() === ROUTE_HL);
       const cls2 = [opts.sumLast && ri === rows.length-1 ? 'sum' : '', isHl ? 'hl' : ''].filter(Boolean).join(' ');
       const sum = cls2 ? ` class="${cls2}"` : '';
-      return `<tr${sum}>${r.map((c,i)=>`<td${tdCls(i, head[i])}>${esc(tidy(c))}</td>`).join('')}</tr>`;
+      return `<tr${sum}>${r.map((c,i)=>`<td data-c="${i}"${tdCls(i, head[i])}>${esc(tidy(c))}</td>`).join('')}</tr>`;
     }).join('')}</tbody>
   </table></div>`;
 }
@@ -2448,14 +2462,14 @@ function growPage(ekey){
   const body = [];
   g.levels.forEach((l, i)=>{
     const hlG = ROUTE_HL && String(l.lv).trim() === ROUTE_HL ? ' class="hl"' : '';
-    body.push(`<tr${hlG}><td class="lv">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num${VCLS(j)}">${esc(v)}</td>`).join('')}<td class="gap">${esc(l.gold||'—')}</td><td>${esc(l.stone||'—')}</td></tr>`);
+    body.push(`<tr${hlG}><td class="lv" data-c="0">${esc(l.lv)}</td>${l.vals.map((v,j)=>`<td class="num emph${VCLS(j)}" data-c="${j+1}">${esc(v)}</td>`).join('')}<td class="gap" data-c="${NV+1}">${esc(l.gold||'—')}</td><td data-c="${NV+2}">${esc(l.stone||'—')}</td></tr>`);
     const si = STAT_AFTER.indexOf(l.lv);
     if(si >= 0 && g.stats[si]){
       const st = g.stats[si];
       // 原表版式：前三个版本共用同一档属性（合并单元格），真·仙幻 / 真·破天 各自单列
       const sv = (st.vals||[]).filter(v=>v && v!=='—');
       const s0 = sv[0]||'—', s1 = sv[1]||'—', s2 = sv[2]||'—';
-      body.push(`<tr class="stat-row"><td>${esc(st.name)}</td><td class="num" colspan="3">${esc(s0)}</td><td class="num vd2">${esc(s1)}</td><td class="num vd3">${esc(s2)}</td><td class="gap" colspan="2"></td></tr>`);
+      body.push(`<tr class="stat-row"><td data-c="0">${esc(st.name)}</td><td class="num" colspan="3" data-c="1" data-span="3">${esc(s0)}</td><td class="num vd2" data-c="4">${esc(s1)}</td><td class="num vd3" data-c="5">${esc(s2)}</td><td class="gap" colspan="2" data-c="${NV+1}" data-span="2"></td></tr>`);
     }
   });
 
@@ -2465,8 +2479,8 @@ function growPage(ekey){
   + sw('部位', D.growth.map(x=>({key:x.key, href:'#/grow/'+x.key, label:x.name})), g.key)
   + `<div class="block-title">强化计算 <small>选版本与强化等级</small></div>`
   + growCalcHtml(g)
-  + `<div class="tbl-wrap"><table class="tbl">
-      <thead><tr><th>强化</th>${g.versions.map((v,j)=>`<th class="num${VCLS(j)}">${esc(v)}</th>`).join('')}<th class="gap">金币/优惠</th><th>强化石</th></tr></thead>
+  + `<div class="tbl-wrap"><table class="tbl tbl-k no-pick">
+      <thead><tr><th data-c="0">强化</th>${g.versions.map((v,j)=>`<th class="num${VCLS(j)}" data-c="${j+1}">${esc(v)}</th>`).join('')}<th class="gap" data-c="${NV+1}">金币/优惠</th><th data-c="${NV+2}">强化石</th></tr></thead>
       <tbody>${body.join('')}</tbody>
     </table></div>`
   + `<p class="tbl-note">「—」表示该版本在该强化等级不可强化。强化石颜色（绿 / 蓝 / 紫 / 橙）对应不同档位材料；金币栏「10/9」形式为「普通 / 优惠」两种价格。</p>`
@@ -2527,11 +2541,11 @@ function dataPage(key){
     return pageHead('资料库 / 真言珠', '真言珠',
       '无极仙与天界 / 泰一的核心差异，以及天界、泰一各档位对应的珠组搭配。', 'GEM')
     + `<div class="block-title">玩法对比 <small>COMPARE</small></div>`
-    + table(['真言珠','优点','缺点','可配合状态触发'], z.items.map(i=>[i.name,i.good,i.bad,i.trigger]))
+    + table(['真言珠','优点','缺点','可配合状态触发'], z.items.map(i=>[i.name,i.good,i.bad,i.trigger]), {pick:true})
     + `<div class="block-title">天界 / 泰一 组合 <small>TIERS</small></div>`
-    + `<div class="tbl-wrap"><table class="tbl zt">
-        <thead><tr><th>天界</th><th>泰一</th><th>组合方式</th></tr></thead>
-        <tbody>${z.taiyi.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="zc-td">${combos[i]?zcCell(combos[i]):'—'}</td></tr>`).join('')}</tbody>
+    + `<div class="tbl-wrap"><table class="tbl zt tbl-k no-pick">
+        <thead><tr><th data-c="0">天界</th><th data-c="1">泰一</th><th data-c="2">组合方式</th></tr></thead>
+        <tbody>${z.taiyi.map((r,i)=>`<tr><td data-c="0">${esc(r[0])}</td><td data-c="1">${esc(r[1])}</td><td class="zc-td" data-c="2">${combos[i]?zcCell(combos[i]):'—'}</td></tr>`).join('')}</tbody>
       </table></div>`
     + `<p class="tbl-note">天界为「12s 内攻击力增加」，泰一为「5s 内暴击伤害增加」，二者按上表逐档对应；同一档位有多个组合时，任意一组三颗即可达成该档效果，档位越高所需珠子越贵。</p>`;
   }
@@ -2541,7 +2555,7 @@ function dataPage(key){
       '各星级区间所需经验（万）与攻击、生命、防御、格挡、闪避的提升量。', 'STAR')
     + `<div class="block-title">升星计算 <small>选当前星级与目标星级，可填已有经验</small></div>`
     + starCalcHtml()
-    + table(s.header, s.rows, {cls:'star-t'})
+    + table(s.header, s.rows, {cls:'star-t', pick:true, emp:[1,2,3,4,5,6]})
     + `<p class="tbl-note">${esc(tidy(s.note))}</p>`;
   }
   if(key === 'bagua'){
@@ -2549,7 +2563,7 @@ function dataPage(key){
     return pageHead('资料库 / 八卦牌属性', '八卦牌属性',
       '太平、飞凤、鬼灵墓、修罗王、妙然五套八卦牌的总属性与 1–8 号位逐级数值。', 'SOUL SHIELD')
     + `<div class="block-title">五套总属性 <small>TOTAL</small></div>`
-    + table(['八卦牌名称', ...b.attr_order], b.total.map(t=>[t.name, ...t.vals]), {cmp:true, hl:'妙然'})
+    + table(['八卦牌名称', ...b.attr_order], b.total.map(t=>[t.name, ...t.vals]), {cmp:true, hl:'妙然', pick:true, emp:[1,2,3,4,5]})
     + `<div class="block-title">逐号位属性 <small>BY SLOT</small></div>`
     + `<div class="tabs" id="baguaTabs">${b.stages.map((s,i)=>`<button aria-selected="${i===0}" data-i="${i}">${s.stage} 号位</button>`).join('')}</div>`
     + `<div id="baguaTable">${baguaTable(0)}</div>`
@@ -2570,7 +2584,7 @@ function dataPage(key){
 }
 function baguaTable(i){
   const s = D.bagua.stages[i];
-  return table(['八卦牌名称', ...D.bagua.attr_order], s.rows.map(r=>[r.name, ...r.vals]), {cmp:true, hl:'妙然'});
+  return table(['八卦牌名称', ...D.bagua.attr_order], s.rows.map(r=>[r.name, ...r.vals]), {cmp:true, hl:'妙然', pick:true, emp:[1,2,3,4,5]});
 }
 function gongpaiTable(i){
   const s = D.gongpai.sets[i];
@@ -2583,26 +2597,33 @@ function gongpaiTable(i){
   return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">' + cols + head + '<tbody>' + rows + '</tbody></table></div>';
 }
 
-/* 功牌表：按强化等级整列 hover 与点选 */
+/* 表格按列 hover 与点选（功牌表 tbl-gp 与列聚焦表 tbl-k 共用） */
 (function(){
+  const ciOf = el => (el.dataset && el.dataset.c !== undefined) ? +el.dataset.c : el.cellIndex;
+  const spOf = el => +(el.dataset && el.dataset.span || 1);
+  const hit = (el, ci) => { const c = ciOf(el); return ci >= c && ci < c + spOf(el); };
   const clear = (tb, c)=>tb.querySelectorAll('.' + c).forEach(el=>el.classList.remove(c));
-  const paint = (tb, ci, c)=>tb.querySelectorAll('tr').forEach(tr=>{ const cell = tr.children[ci]; if(cell) cell.classList.add(c); });
+  const paint = (tb, ci, c)=>tb.querySelectorAll('tr').forEach(tr=>{
+    [...tr.children].forEach(td=>{ if(hit(td, ci)) td.classList.add(c); });
+  });
   function bind(tb){
     if(tb._gpBind) return;
     tb._gpBind = 1;
     tb.addEventListener('mouseleave', ()=>clear(tb, 'colhover'));
     tb.addEventListener('click', e=>{
       const td = e.target.closest('td'); if(!td) return;
-      const ci = td.cellIndex, same = tb._gpSel === ci;
+      const ci = ciOf(td), same = tb._gpSel === ci;
       clear(tb, 'colon');
       if(same){ tb._gpSel = -1; } else { tb._gpSel = ci; paint(tb, ci, 'colon'); }
     });
   }
   document.addEventListener('mouseover', e=>{
-    const cell = e.target.closest && e.target.closest('table.tbl-gp th, table.tbl-gp td');
-    if(!cell) return;
-    const tb = cell.closest('table'); bind(tb);
-    clear(tb, 'colhover'); paint(tb, cell.cellIndex, 'colhover');
+    const tc = e.target.closest && e.target.closest('table.tbl-gp, table.tbl-k');
+    if(!tc) return;
+    const cell = e.target.closest('th, td');
+    if(!cell || !tc.contains(cell)) return;
+    bind(tc);
+    clear(tc, 'colhover'); paint(tc, ciOf(cell), 'colhover');
   });
 })();
 
@@ -2615,7 +2636,7 @@ function taskPage(key){
     return head
     + D.taskDaily.map(g=>`
         <div class="block-title">${esc(g.title)} <small>${g.rows.length} 项</small></div>
-        ${table(g.header, g.rows, {cols:[26,13,16,18,27]})}`).join('')
+        ${table(g.header, g.rows, {cols:[26,13,16,18,27], pick:true, emp:[1,2,3]})}`).join('')
     + `<p class="tbl-note">疲劳与经验以账号当前状态为准；标注「不可挂机」的任务需手动完成。</p>`;
   }
   if(key === 'hidden'){
@@ -2630,7 +2651,7 @@ function taskPage(key){
         const t = r.total || [];
         return `<div class="route">
           <header><h3>${esc(r.title)}</h3><span class="k">ROUTE 0${i+1} · ${r.rows.length} 项</span></header>
-          <div class="body">${table(r.header, r.rows.concat([['收益合计', t[0]||'—', t[1]||'—', t[2]||'—', t[3]||'—']]), {sumLast:true, cols:[25,14,14,18,29]})}</div>
+          <div class="body">${table(r.header, r.rows.concat([['收益合计', t[0]||'—', t[1]||'—', t[2]||'—', t[3]||'—']]), {sumLast:true, cols:[25,14,14,18,29], pick:true, emp:[1,2,3]})}</div>
         </div>`;
       }).join('')}</div>`
     + `<p class="tbl-note">「最高消耗疲劳」为该任务的上限值，实际消耗按进图状态浮动；合计未计入任务道具、每日挑战与传送收益。</p>`;
@@ -2641,8 +2662,8 @@ function taskPage(key){
         const rows = s.rows.map(r=>[r[0], r[1], r[2], r[3], r[4]||'—']);
         if(s.total) rows.push(['合计', '—', s.total[0]||'—', s.total[1]||'—', '—']);
         return `<div class="block-title">${esc(s.title)} <small>${s.rows.length} 章</small></div>`
-          + `<div class="tbl-wrap"><table class="tbl cols"><colgroup><col style="width:8%"><col style="width:32%"><col style="width:18%"><col style="width:12%"><col style="width:30%"></colgroup><thead><tr><th>章节</th><th>章节名称</th><th class="num">经验</th><th class="num">金币</th><th>获得物品</th></tr></thead>
-             <tbody>${rows.map((r,k)=>`<tr class="${[r[0]==='合计'?'sum':'', ROUTE_HL && (!ROUTE_T || s.title===ROUTE_T) && String(r[0]).trim()===ROUTE_HL?'hl':''].filter(Boolean).join(' ')}"><td class="lv">${esc(r[0])}</td><td>${esc(tidy(r[1]))}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td>${itemCell(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
+          + `<div class="tbl-wrap"><table class="tbl cols tbl-k no-pick"><colgroup><col style="width:8%"><col style="width:32%"><col style="width:18%"><col style="width:12%"><col style="width:30%"></colgroup><thead><tr><th data-c="0">章节</th><th data-c="1">章节名称</th><th class="num" data-c="2">经验</th><th class="num" data-c="3">金币</th><th data-c="4">获得物品</th></tr></thead>
+             <tbody>${rows.map((r,k)=>`<tr class="${[r[0]==='合计'?'sum':'', ROUTE_HL && (!ROUTE_T || s.title===ROUTE_T) && String(r[0]).trim()===ROUTE_HL?'hl':''].filter(Boolean).join(' ')}"><td class="lv" data-c="0">${esc(r[0])}</td><td data-c="1">${esc(tidy(r[1]))}</td><td class="num emph" data-c="2">${esc(r[2])}</td><td class="num emph" data-c="3">${esc(r[3])}</td><td data-c="4">${itemCell(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
       }).join('')
     + `<p class="tbl-note">经验与金币为单次通关收益；「获得物品」仅列出原站标注的关键道具，未列出的章节为纯经验金币。</p>`;
   }
@@ -3185,6 +3206,7 @@ const CHANGELOG = [
     ['fix','页脚「← 返回首页」与「站务日志」去掉常态下划线，改为悬停时才出现并贴合文字'],
     ['up','神/秘功牌顶部四个按钮改为吸顶常驻，并随页面滚动自动高亮当前所在的小节'],
     ['up','神/秘功牌表左上角改为斜线表头：右上「强化等级」、左下「属性」'],
+    ['up','任务、八卦、装备、真言珠、洪门星五处表格统一为神/秘功牌样式：数值列浅黄底棕字，悬停与点选改为整列高亮'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
