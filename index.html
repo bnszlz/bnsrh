@@ -2521,11 +2521,13 @@ function growPage(ekey){
     if(sm) out.push(`强化石 ${sm[1]} ${sm[2]}`);
     else if(l.stone) out.push(`强化石 ${esc(l.stone)}`);
     const cur = parseInt(String(l.lv).replace('+',''), 10) || 0;
+    const attrs = [];
     g.stats.forEach((st,k)=>{
       if(cur < (parseInt(STAT_AFTER[k].replace('+',''), 10) + 1)) return;
       const v = statAt(st, j);
-      if(v && v!=='—') out.push(`${esc(st.name)} ${esc(v)}`);
+      if(v && v!=='—') attrs.push(`${esc(st.name)} ${esc(v)}`);
     });
+    if(attrs.length){ out.push('<b>强化追加属性</b>'); out.push(attrs.join('&#10;')); }
     return out.join('&#10;');
   };
   const body = [];
@@ -3318,6 +3320,7 @@ const CHANGELOG = [
     ['fix','修掉任务、八卦、装备、真言珠、洪门星五表悬停时整行泛起的淡色横带：行底色此前压在透明单元格下面透出来，看着像横向选中；现在只留纵向整列高亮'],
     ['up','装备成长表释义扩充：除版本与强化等级外，补上该档金币与强化石消耗，以及截至该等级已生效的全部附加属性（+5 显示穿刺、攻击，+9 再叠加爆伤与第二条攻击）'],
     ['fix','装备成长表释义改为以强化等级为主：首行「强化 +8」，版本名退到右侧灰色小字，下面依次是金币、强化石与该档已生效的附加属性；悬停行首强化格也会给出这一档的消耗'],
+    ['up','装备成长表释义在强化石下方加一行红字「强化追加属性」，下面再逐条列出该档已生效的属性'],
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
