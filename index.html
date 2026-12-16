@@ -1670,6 +1670,13 @@ html[data-theme="dark"] .tbl.tbl-k tbody tr.rowhover td,
 html[data-theme="dark"] .tbl.tbl-k tbody tr.rowhover td.emph{background:rgba(196,84,63,.28)}
 html[data-theme="dark"] .tbl.tbl-k tbody tr.rowon td,
 html[data-theme="dark"] .tbl.tbl-k tbody tr.rowon td.emph{background:rgba(196,84,63,.42)}
+
+.pt-maint{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:14px 0 26px;padding:12px 16px;
+  background:var(--soft);border-left:2px solid var(--seal);font-size:13px;color:var(--ink2)}
+.pt-maint b{font-family:var(--serif);font-size:13px;letter-spacing:.1em;color:var(--seal)}
+.pt-maint span{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.pt-scope{font-size:12px;color:var(--ink3);letter-spacing:.06em}
+.pt-tbl-note{margin:0 0 10px;font-size:12px;color:var(--ink3);letter-spacing:.04em}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -1779,7 +1786,7 @@ const D = JSON.parse(document.getElementById('site-data').textContent);
 
 const NEWS = [
   {tag:'职改', type:'seal', title:'27年1~2月职业平衡内容：气功师 / 召唤师 / 灵剑', src:'官方论坛 · 整理', url:'#/balance/2701', date:'2026-12-10'},
-  {tag:'维护', type:'seal', title:'「月色祷歌：烬燃的业火」版本更新公告', src:'剑灵官网', url:'https://bns.qq.com/webplat/info/news_version3/1298/61649/61650/m22744/202611/993538.shtml', date:'2026-11-28'},
+  {tag:'更新', type:'seal', title:'「月色祷歌：祝圣的钟声」12月17日版本更新', src:'剑灵官网 · 整理', url:'#/patch/1217', date:'2026-12-16'},
   {tag:'大神', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/', date:'2026-11-16'},
   {tag:'大神', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/', date:'2026-10-30'},
   {tag:'大神', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'}
@@ -2214,6 +2221,7 @@ TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, l
 PAGES_SEQ.push({id:'changelog', href:'#/changelog', label:'站务日志', group:'关于'});
 PAGES_SEQ.push({id:'blacklist', href:'#/blacklist', label:'黑榜', group:'关于'});
 PAGES_SEQ.push({id:'balance:2701', href:'#/balance/2701', label:'27年1~2月职业平衡内容', group:'资讯'});
+PAGES_SEQ.push({id:'patch:1217', href:'#/patch/1217', label:'12月17日版本更新 · 月色祷歌：祝圣的钟声', group:'资讯'});
 PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', group:'图画册'});
 PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
 D.achievements.forEach((a,i) => PAGES_SEQ.push({id:'ach:'+i, href:'#/ach/'+i, label:'成就 · '+a.region, group:'成就图鉴'}));
@@ -3258,6 +3266,114 @@ const BALANCE_2701 = {
   outro: ['接下来还有雷剑、黑龙咒术、刺心刺客以及炎帝的改善会在后续中介绍。','本次职改开始，将会进一步优化原有各职业的输出手法和方式，让职业的体验可以更多元化。']
 };
 
+/* 2026-12-17 版本更新公告整理 */
+const PATCH_1217 = {
+  title:'月色祷歌：祝圣的钟声',
+  sub:'怀旧服 12 月 17 日版本更新 · 江湖赛季',
+  date:'2026-12-16',
+  src:'剑灵官网',
+  srcUrl:'https://bns.qq.com/webplat/info/news_version3/1298/61649/61650/m22744/202612/994535.shtml',
+  maint:['2026 年 12 月 17 日 08:00 ~ 14:00','全区全服'],
+  brief:[
+    '新灵魂战令「月色祷歌：祝圣的钟声」，含 Plus 档',
+    '英雄副本「月下对练场」普通模式开启，跨服可进',
+    '江湖赛季限定悬浮祭坛开放，仅入门模式',
+    '真武神灵魂石强化开启，+5 觉醒武神灵魂石可继承',
+    '活动副本更换：喧闹的天空公园关闭、冰冻的蘑菇洞窟开启',
+    '飞龙工商兑换品变更，仅更新羽落梦蝶时列表',
+    '转职礼包停售，江湖寻宝兑换与变换内容结束'
+  ],
+  sections:[
+    {id:'pass', name:'祝圣的钟声', en:'SOUL PASS', blocks:[{t:'灵魂战令', items:[
+      '新增「月色祷歌：祝圣的钟声」，同步推出 Plus 档',
+      '战令持续：2026 年 12 月 17 日更新后 ~ 2027 年 1 月 21 日 05:59',
+      '奖励领取截止：2027 年 1 月 28 日 05:59',
+      '本期 40 级档位奖励，另有额外奖励可兑换'
+    ]}]},
+    {id:'dungeon', name:'月下对练场', en:'DUNGEON', blocks:[{t:'英雄副本 · 普通模式', items:[
+      '新增英雄级副本「月下对练场」普通模式，通过跨服入口进入',
+      '炽热的月下江湖强化石选择箱、妙然八卦牌、觉醒江湖饰品获得概率提高'
+    ]}]},
+    {id:'altar', name:'悬浮祭坛', en:'ALTAR', blocks:[{t:'江湖赛季限定', items:[
+      '版本更新后重新开放悬浮祭坛，仅限入门模式进入',
+      '副本内新增专属精气与江湖赛季专用墨灵吉祥',
+      '开放期间可通过副职业制作悬浮祭坛专属精锐精气'
+    ]}]},
+    {id:'soul', name:'真武神灵魂石', en:'SOUL STONE', blocks:[{t:'强化开启', items:[
+      '通过继承系统，可将 +5 觉醒武神灵魂石继承为真武神灵魂石'
+    ], subs:[
+      {k:'武功点数', v:[
+        '保留当前点数种类与分数，额外随机赋予 1 种当前未持有的武功强化点数',
+        '点数组合改用与江湖赛季饰品相同的武功属性列表，分数范围 3 ~ 6 分'
+      ]},
+      {k:'能力值', v:['保留当前随机能力值种类，数值可能增长']},
+      {k:'武神之力', v:[
+        '继承后随机变为 1 种真武神之力',
+        '从真武神灵魂石起，可用神兽魔晶石与金币重设武神之力'
+      ]}
+    ]}]},
+    {id:'shop', name:'飞龙工商', en:'EXCHANGE', shop:true, blocks:[{t:'兑换品变更', items:[
+      '仅更新羽落梦蝶时的兑换列表，下架黑风里的魔力源泉兑换',
+      '龙吟玉商店本次不调整，1 月版本再改',
+      '祝圣的钟声道具可在 12 月 24 日上架的梦羽圣钟箱中获取'
+    ]}]},
+    {id:'end', name:'活动结束', en:'ENDING', blocks:[{t:'收尾', items:[
+      '转职礼包出售结束，1 月版本更新前仍可使用未用完的转职道具',
+      '江湖寻宝兑换、变换内容结束'
+    ]}]}
+  ],
+  shop:[
+    ['神石最大获得数量限制扩展券(10000)','神石最大获得数量限制扩展券(100)','100','—','—','角色限 15 次'],
+    ['不死鸟的魔力源泉宝物箱','羽落梦蝶时','75','—','—','—'],
+    ['广寒喵','羽落梦蝶时','45','—','—','—'],
+    ['广寒喵头饰','羽落梦蝶时','15','—','—','—'],
+    ['广寒喵装饰','羽落梦蝶时','15','—','—','—'],
+    ['龙吟银霜祥瑞福签','羽落梦蝶时','1000','—','—','—'],
+    ['天使之梦喵','羽落梦蝶时','45','—','—','—'],
+    ['天使之梦喵头饰','羽落梦蝶时','15','—','—','—'],
+    ['天使之梦喵装饰','羽落梦蝶时','15','—','—','—'],
+    ['夜兰喵','羽落梦蝶时','45','—','—','—'],
+    ['夜兰喵帽子','羽落梦蝶时','15','—','—','—'],
+    ['夜兰喵装饰','羽落梦蝶时','15','—','—','—'],
+    ['【璀璨】荆棘喵','羽落梦蝶时','45','—','—','—'],
+    ['【璀璨】荆棘喵之翼','羽落梦蝶时','15','—','—','—'],
+    ['【璀璨】荆棘喵之冠','羽落梦蝶时','15','—','—','—'],
+    ['紫苑罗兰喵','羽落梦蝶时','100','—','—','—'],
+    ['紫苑罗兰喵帽子','羽落梦蝶时','30','—','—','—'],
+    ['紫苑罗兰喵装饰','羽落梦蝶时','20','—','—','—'],
+    ['圣诞幻影八卦牌 Ⅲ1','羽落梦蝶时','75','祝圣的钟','1','—'],
+    ['圣诞幻影八卦牌 Ⅲ2','羽落梦蝶时','75','祝圣的钟','1','—'],
+    ['圣诞幻影八卦牌 Ⅲ3','羽落梦蝶时','75','祝圣的钟','1','—'],
+    ['圣诞幻影八卦牌 Ⅲ4','羽落梦蝶时','90','祝圣的钟','2','—'],
+    ['圣诞幻影八卦牌 Ⅲ5','羽落梦蝶时','90','祝圣的钟','2','—'],
+    ['圣诞幻影八卦牌 Ⅲ6','羽落梦蝶时','105','祝圣的钟','3','—'],
+    ['圣诞幻影八卦牌 Ⅲ7','羽落梦蝶时','105','祝圣的钟','3','—'],
+    ['圣诞幻影八卦牌 Ⅲ8','羽落梦蝶时','105','祝圣的钟','3','—'],
+    ['搭档','羽落梦蝶时','300','—','—','—'],
+    ['裁决','羽落梦蝶时','300','五色线','50','—'],
+    ['业火','羽落梦蝶时','300','五色线','50','—'],
+    ['凌云','羽落梦蝶时','500','五色线','75','—'],
+    ['定制暖春','羽落梦蝶时','700','暖春','1','—'],
+    ['定制凌云','羽落梦蝶时','700','凌云','1','—'],
+    ['夜色','羽落梦蝶时','600','五色线','100','—'],
+    ['夜光','羽落梦蝶时','600','五色线','100','—'],
+    ['【典藏】活力猫猫','羽落梦蝶时','750','五色线','450','—'],
+    ['【典藏】活力猫猫帽','羽落梦蝶时','325','五色线','195','—'],
+    ['【典藏】活力猫猫包','羽落梦蝶时','600','五色线','360','—'],
+    ['活力猫猫幻影剑','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影拳套','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影彩绫','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影法杖','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影斧头','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影短刀','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影灵剑','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影佩刀','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影长枪','羽落梦蝶时','375','五色线','225','—'],
+    ['活力猫猫幻影巨剑','羽落梦蝶时','375','五色线','225','—']
+  ],
+  outro:['内容整理自官方 12 月 17 日版本更新公告，实际开放时间与数值以游戏内为准']
+};
+
 function balGo(id){
   const el = document.getElementById(id);
   if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
@@ -3288,10 +3404,45 @@ function balancePage(){
   + `<p class="tbl-note" style="margin-top:18px">内容整理自官方论坛公告，实际数值以游戏内版本更新为准。</p>`;
 }
 
+function patchGo(id){
+  const el = document.getElementById('pt-'+id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  return false;
+}
+function patchPage(){
+  const b = PATCH_1217;
+  const li = t => `<li>${esc(t)}</li>`;
+  const shopTbl = table(
+    ['兑换道具','所需道具','数量','附加道具','数量','限购'],
+    b.shop, {pick:1, numCols:[2,4], cols:['33','21','9','19','9','9']}
+  );
+  return pageHead('资讯 / 版本更新', b.title, b.sub, 'PATCH')
+  + `<div class="bal-meta"><span><b>发布</b> ${b.date}</span><span><b>来源</b> ${b.src}</span><a class="bal-src" href="${b.srcUrl}" target="_blank" rel="noopener">原文链接 ↗</a></div>`
+  + `<div class="pt-maint"><b>维护时间</b><span>${esc(b.maint[0])}</span><span class="pt-scope">${esc(b.maint[1])}</span></div>`
+  + `<div class="bal-nav">${b.sections.map((x,i)=>`<a href="javascript:void(0)" onclick="patchGo('${x.id}');return false">${String(i+1).padStart(2,'0')} ${esc(x.name)}</a>`).join('')}</div>`
+  + `<div class="bal-sec" id="pt-brief">
+      <div class="bal-sec-h"><h2>本次更新一览</h2><small>SUMMARY</small></div>
+      <div class="bal-blk"><ul>${b.brief.map(li).join('')}</ul></div>
+    </div>`
+  + b.sections.map((sec,i)=>`
+    <div class="bal-sec" id="pt-${sec.id}">
+      <div class="bal-sec-h"><span class="idx">0${i+1}</span><h2>${esc(sec.name)}</h2><small>${sec.en}</small></div>
+      ${sec.blocks.map(bl=>`
+        <div class="bal-blk">
+          <h3>${esc(bl.t)}</h3>
+          <ul>${(bl.items||[]).map(li).join('')}</ul>
+          ${(bl.subs||[]).map(sb=>`<span class="sub">${esc(sb.k)}</span><ul>${sb.v.map(li).join('')}</ul>`).join('')}
+        </div>`).join('')}
+      ${sec.shop ? `<p class="pt-tbl-note">羽落梦蝶时兑换列表 · 每周三 06:00 刷新</p>${shopTbl}` : ''}
+    </div>`).join('')
+  + `<div class="bal-end">${b.outro.map(t=>`<p style="margin:0 0 6px">${esc(t)}</p>`).join('')}</div>`;
+}
+
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   { d:'2026-12-16', w:'周三', items:[
     ['up','首页「墨灵祭坛」活动弹窗已移除'],
+    ['add','新增 12 月 17 日版本更新整理页：省流一览、六节更新要点与飞龙工商兑换表，首页新闻 02 指向该页，页内附官方原文链接'],
   ]},
   { d:'2026-12-15', w:'周二', items:[
     ['up','图画册卡组 27 张模糊卡面全部换成高清立绘：孽缘魔轮、魔王的诅咒、相信黑龙教、与复仇结下的孽缘、记忆里的师徒、魔皇的容器、神物的两张、信念、风又一次扰动、漆黑的因缘、与冥河交汇、雪山奇缘、命运的傀儡、命运的漩涡、破灭中的觉醒、黑暗的诱惑'],
@@ -4264,6 +4415,7 @@ function parseRoute(){
   if(p[0]==='changelog') return R({id:'changelog', kind:'changelog', args:[]});
   if(p[0]==='blacklist') return R({id:'blacklist', kind:'blacklist', args:[]});
   if(p[0]==='balance') return R({id:'balance:'+(p[1]||'2701'), kind:'balance', args:[p[1]||'2701']});
+  if(p[0]==='patch') return R({id:'patch:'+(p[1]||'1217'), kind:'patch', args:[p[1]||'1217']});
   if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
   if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
   if(p[0]==='msg') return R({id:'msg', kind:'msg', args:[]});
@@ -4301,6 +4453,7 @@ function render(){
   else if(r.kind==='album') inner = albumPage();
   else if(r.kind==='albumrule') inner = albumRulePage();
   else if(r.kind==='balance') inner = balancePage();
+  else if(r.kind==='patch') inner = patchPage();
   else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='blacklist') inner = blacklistPage();
   else if(r.kind==='download') inner = downloadPage();
