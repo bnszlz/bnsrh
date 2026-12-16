@@ -202,7 +202,6 @@ ul{margin:0;padding:0;list-style:none}
   .ar-row.row3 .ar-card .nm{font-size:12px}
 }
 
-
 .sgroup{margin-bottom:16px}
 .sgroup>h4{
   font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.18em;
@@ -874,34 +873,13 @@ footer li a:hover{color:var(--seal)}
 .foot-bottom{display:flex;justify-content:space-between;padding:16px 26px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);letter-spacing:.04em;flex-wrap:wrap;gap:8px}
 /* 右下角悬浮组 */
 .fab{position:fixed;right:12px;bottom:46px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center}
-.evtoast{position:fixed;left:50%;top:50%;z-index:210;display:flex;flex-direction:column;align-items:center;gap:9px;
-  padding:20px 48px;width:max-content;max-width:min(560px,calc(100vw - 32px));
-  background:var(--card);color:var(--ink);
-  border:1px solid var(--line2);border-top:3px solid var(--seal);
-  box-shadow:0 20px 60px rgba(0,0,0,.22);
-  opacity:0;transform:translate(-50%,calc(-50% + 14px));pointer-events:none;
-  transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.2,1);text-align:center}
-.evtoast.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
-.evtoast-tag{font-family:var(--serif);font-size:16.5px;font-weight:700;letter-spacing:.16em;line-height:1.25;white-space:nowrap;color:var(--seal)}
-.evtoast-tx{display:flex;align-items:baseline;justify-content:center;gap:9px;white-space:nowrap}
-.evtoast-tx b{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--ink2)}
-.evtoast-tx i{font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--ink2)}
-.evtoast-tip{margin:1px 0 0;font-size:12.5px;line-height:1.75;letter-spacing:.02em;color:var(--ink2)}
-.evtoast-tip .nw{white-space:nowrap}
-.evtoast-tip b{font-weight:700;color:var(--ink)}
-.evtoast-cd{position:absolute;right:38px;top:10px;height:20px;display:flex;align-items:center;
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink3);pointer-events:none}
-.evtoast-x{position:absolute;right:4px;top:4px;width:32px;height:32px;border-radius:50%;font-size:17px;
-  border:1px solid var(--line2);background:transparent;color:var(--ink3);
-  font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.16s}
-.evtoast-x:hover{color:var(--seal);border-color:var(--seal)}
-html[data-theme="dark"] .evtoast{background:#2b2721;border-color:#5a5245;box-shadow:0 24px 64px rgba(0,0,0,.72)}
+
 @media(max-width:680px){
-  .evtoast{max-width:calc(100vw - 36px);padding:17px 34px 16px;gap:8px}
-  .evtoast-tag{font-size:15.5px;letter-spacing:.13em}
-  .evtoast-tx b{font-size:12.5px;letter-spacing:.04em}
-  .evtoast-tx i{font-size:12.5px}
-  .evtoast-tip{font-size:12px;line-height:1.7}
+  
+  
+  
+  
+  
 }
 .fab-btn{
   width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:1px solid var(--seal);
@@ -1725,16 +1703,6 @@ html[data-theme="dark"] .tbl.tbl-k tbody tr.rowon td.emph{background:rgba(196,84
   <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><span><a class="fr-link" href="#/changelog">站务日志</a>&nbsp;&nbsp;建站时间：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
 </footer>
 
-
-
-<div class="evtoast" id="evToast" role="status" aria-live="polite">
-  <span class="evtoast-tag">墨灵祭坛</span>
-  <span class="evtoast-tx"><b>12月17日</b><i>限时开启</i></span>
-  <p class="evtoast-tip">建议提前备好<span class="nw">『<b>圣君堂</b>（墨灵吉祥）』</span><span class="nw">和『<b>万金堂</b>（秘功牌精气）』</span></p>
-  <span class="evtoast-cd" id="evToastCd">11s</span>
-  <button class="evtoast-x" id="evToastX" type="button" aria-label="关闭">×</button>
-</div>
-
 <div class="fab" id="fab">
   <div class="fab-list" id="fabList">
     <a class="fab-btn" id="fabHome" href="#/" title="回到首页"><span class="lbl">首页</span></a>
@@ -2254,7 +2222,6 @@ D.explore.forEach((e,i) => PAGES_SEQ.push({id:'explore:'+i, href:'#/explore/'+i,
 const TOTAL_PAGES = PAGES_SEQ.length;
 
 /* ================= 侧栏：只列一级 ================= */
-
 
 /* 组内切换条 */
 function sw(label, items, curKey){
@@ -3323,6 +3290,9 @@ function balancePage(){
 
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
+  { d:'2026-12-16', w:'周三', items:[
+    ['up','首页「墨灵祭坛」活动弹窗已移除'],
+  ]},
   { d:'2026-12-15', w:'周二', items:[
     ['up','图画册卡组 27 张模糊卡面全部换成高清立绘：孽缘魔轮、魔王的诅咒、相信黑龙教、与复仇结下的孽缘、记忆里的师徒、魔皇的容器、神物的两张、信念、风又一次扰动、漆黑的因缘、与冥河交汇、雪山奇缘、命运的傀儡、命运的漩涡、破灭中的觉醒、黑暗的诱惑'],
     ['fix','卡组「揭秘仙幻的真实」改用完整立绘，修复卡面头像被裁出画面'],
@@ -4715,45 +4685,7 @@ liveFetch();
 })();
 
 </script>
-<script>
-/* 首页活动横幅：每次打开 / 刷新首页飘一次 */
-(function(){
-  const box = document.getElementById('evToast');
-  if(!box) return;
-  const X = document.getElementById('evToastX');
-  const hash = (location.hash || '#/').replace(/^#/, '');
-  if(hash !== '/' && hash !== '') return;            /* 只在首页出现 */
-  const cd = document.getElementById('evToastCd');
-  let done = false, tick = null;
-  let out = null;
-  const close = ()=>{
-    if(done) return; done = true;
-    box.classList.remove('on');
-    if(tick){ clearInterval(tick); tick = null; }
-    if(out){ document.removeEventListener('click', out, true); out = null; }
-  };
-  setTimeout(()=>{
-    box.classList.add('on');
-    let left = 11;
-    if(cd) cd.textContent = left + 's';
-    tick = setInterval(()=>{
-      left--;
-      if(cd) cd.textContent = Math.max(left, 0) + 's';
-      if(left <= 0){ clearInterval(tick); tick = null; }
-    }, 1000);
-    out = e=>{                                        /* 点卡片外的空白处即收掉 */
-      if(!box.contains(e.target)) close();
-    };
-    setTimeout(()=>{ if(!done) document.addEventListener('click', out, true); }, 80);
-  }, 600);
-  setTimeout(close, 11600);
-  X && X.addEventListener('click', close);
-  addEventListener('hashchange', ()=>{                 /* 离开首页立刻收掉 */
-    const h = (location.hash || '#/').replace(/^#/, '');
-    if(h !== '/' && h !== '') close();
-  });
-})();
-</script>
+
 <div id="lb"><span class="x">关闭 · ESC</span><img id="lbImg" alt=""></div>
 </body>
 </html>
