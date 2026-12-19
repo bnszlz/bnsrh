@@ -1481,6 +1481,10 @@ html[data-theme="dark"] .tbl.tbl-k tbody tr.rowon td.emph{background:rgba(196,84
 .pt-maint span{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .pt-scope{font-size:12px;color:var(--ink3);letter-spacing:.06em}
 .pt-tbl-note{margin:0 0 10px;font-size:12px;color:var(--ink3);letter-spacing:.04em}
+.tbl.tbl-k thead tr.sub th{font-size:12px;font-weight:600;letter-spacing:.02em}
+.tbl.tbl-k thead tr.sub th.vf{background:#f6dfb4}
+html[data-theme="dark"] .tbl.tbl-k thead tr.sub th.vf{background:#5e3a2a;color:#f2cfa6}
+.tbl.tbl-k th.vf+.vf,.tbl.tbl-k td.vf+.vf{border-left:1px solid rgba(164,52,42,.16)}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2291,17 +2295,21 @@ function pageHead(crumb, title, desc, badge, cls, afterTitle){
 /* ================= 装备成长 ================= */
 function growPage(ekey){
   const g = D.growth.find(x=>x.key===ekey) || D.growth[0];
-  const rows = g.levels.map(l=>[l.lv, ...l.vals, l.gold||'—', l.stone||'—']);
   // 属性行插在 +2 / +4 / +6 / +8 之后（原表版式）
   const STAT_AFTER = ['+2','+4','+6','+8'];
   const NV = g.versions.length;
+  const RJ = g.versions.indexOf('真·江湖');
+  const RC = !!g.realCrit;           // 武器有暴击
+  const RN = g.realDmg ? (RC ? 3 : 2) : 1;  // 真·江湖拆成几个子列
+  const C_RJ = RJ + 1;               // 真·江湖起始列
+  const C_D2 = C_RJ + RN, C_D3 = C_D2 + 1, C_G = C_D3 + 1, C_S = C_G + 1;
   const VCLS = j => j===2 ? ' vf' : j===NV-2 ? ' vd2' : j===NV-1 ? ' vd3' : '';
   const svList = st => (st.vals||[]).filter(v=>v && v!=='—');
   const statAt = (st, j) => { const a = svList(st); return j<=2 ? a[0] : j===NV-2 ? a[1] : a[2]; };
+  const lvOf = l => String(l.lv).charAt(0)==='+' ? l.lv : '+'+l.lv;
   // 单元格释义：版本 / 强化等级 / 金币与强化石消耗 / 截至该等级已生效的附加属性
   const gpTipRow = (l)=>{
-    const lv = String(l.lv).charAt(0)==='+' ? l.lv : '+'+l.lv;
-    const out = [`<b>强化 ${esc(lv)}</b>`];
+    const out = [`<b>强化 ${esc(lvOf(l))}</b>`];
     const gm = String(l.gold||'').match(/^(\d+)\s*\/\s*(\d+)$/);
     if(gm) out.push(`金币 ${gm[1]}（优惠 ${gm[2]}）`);
     else if(l.gold) out.push(`金币 ${esc(l.gold)}`);
@@ -2311,8 +2319,7 @@ function growPage(ekey){
     return out.join('&#10;');
   };
   const gpTip = (j, l)=>{
-    const lv = String(l.lv).charAt(0)==='+' ? l.lv : '+'+l.lv;
-    const out = [`<b>强化 ${esc(lv)}</b><span class='tv'>${esc(g.versions[j])}</span>`];
+    const out = [`<b>强化 ${esc(lvOf(l))}</b><span class='tv'>${esc(g.versions[j])}</span>`];
     const gm = String(l.gold||'').match(/^(\d+)\s*\/\s*(\d+)$/);
     if(gm) out.push(`金币 ${gm[1]}（优惠 ${gm[2]}）`);
     else if(l.gold) out.push(`金币 ${esc(l.gold)}`);
@@ -2330,38 +2337,57 @@ function growPage(ekey){
     if(attrs.length){ out.push('<b>强化追加属性</b>'); out.push(attrs.join('&#10;')); }
     return out.join('&#10;');
   };
+  const rjTip = (l, label, val)=>`<b>强化 ${esc(lvOf(l))}</b><span class='tv'>真·江湖</span>&#10;${esc(label)} ${esc(String(val))}`;
+
   const body = [];
   g.levels.forEach((l, i)=>{
     const hlG = ROUTE_HL && String(l.lv).trim() === ROUTE_HL ? ' class="hl"' : '';
-    const lvTxt = String(l.lv).charAt(0) === '+' ? l.lv : '+' + l.lv;
-    body.push(`<tr${hlG}><td class="lv" data-c="0" data-tip="${gpTipRow(l)}">${esc(lvTxt)}</td>${l.vals.map((v,j)=>`<td class="num emph${VCLS(j)}" data-c="${j+1}" data-tip="${gpTip(j, l)}">${esc(v)}</td>`).join('')}<td class="gap" data-c="${NV+1}">${esc(l.gold||'—')}</td><td data-c="${NV+2}">${esc(l.stone||'—')}</td></tr>`);
+    const cells = [];
+    cells.push(`<td class="lv" data-c="0" data-tip="${gpTipRow(l)}">${esc(lvOf(l))}</td>`);
+    l.vals.forEach((v, j)=>{
+      if(j === RJ && g.realDmg){
+        // 真·江湖：攻击 / 暴击 / 爆伤 并排在原表内
+        cells.push(`<td class="num emph vf" data-c="${C_RJ}" data-tip="${gpTip(j, l)}">${esc(v)}</td>`);
+        if(RC) cells.push(`<td class="num emph vf" data-c="${C_RJ+1}" data-tip="${rjTip(l,'暴击',g.realCrit[i])}">${esc(g.realCrit[i])}</td>`);
+        cells.push(`<td class="num emph vf" data-c="${C_RJ+RN-1}" data-tip="${rjTip(l,'爆伤',g.realDmg[i])}">${esc(g.realDmg[i])}</td>`);
+      }else{
+        const ci = j < RJ ? j + 1 : j + RN; // 真·江湖拆列后右侧版本整体右移
+        cells.push(`<td class="num emph${VCLS(j)}" data-c="${ci}" data-tip="${gpTip(j, l)}">${esc(v)}</td>`);
+      }
+    });
+    cells.push(`<td class="gap" data-c="${C_G}">${esc(l.gold||'—')}</td>`);
+    cells.push(`<td data-c="${C_S}">${esc(l.stone||'—')}</td>`);
+    body.push(`<tr${hlG}>${cells.join('')}</tr>`);
+
     const st = g.stats.find(x => (x.at || STAT_AFTER[g.stats.indexOf(x)]) === l.lv);
     if(st){
       // 原表版式：前三个版本共用同一档属性（合并单元格），真·仙幻 / 真·破天 各自单列
       const sv = (st.vals||[]).filter(v=>v && v!=='—');
       const s0 = sv[0]||'—', s1 = sv[1]||'—', s2 = sv[2]||'—';
-      body.push(`<tr class="stat-row"><td data-c="0">${esc(st.name)}</td><td class="num" colspan="3" data-c="1" data-span="3">${esc(s0)}</td><td class="num vd2" data-c="4">${esc(s1)}</td><td class="num vd3" data-c="5">${esc(s2)}</td><td class="gap" colspan="2" data-c="${NV+1}" data-span="2"></td></tr>`);
+      const span = RN + 2;
+      body.push(`<tr class="stat-row"><td data-c="0">${esc(st.name)}</td><td class="num" colspan="${span}" data-c="1" data-span="${span}">${esc(s0)}</td><td class="num vd2" data-c="${C_D2}">${esc(s1)}</td><td class="num vd3" data-c="${C_D3}">${esc(s2)}</td><td class="gap" colspan="2" data-c="${C_G}" data-span="2"></td></tr>`);
     }
   });
 
+  const subAttr = ['攻击','暴击','爆伤'].slice(0, RN);
+  const head = `<thead>
+      <tr><th data-c="0" rowspan="${g.realDmg?2:1}">强化</th>${g.versions.slice(0, RJ).map((v,j)=>`<th class="num${VCLS(j)}" data-c="${j+1}" ${g.realDmg?'rowspan="2"':''}>${esc(v)}</th>`).join('')}${g.realDmg
+        ? `<th class="num vf grp" colspan="${RN}" data-c="${C_RJ}" data-span="${RN}">${esc(g.versions[RJ])}</th>`
+        : `<th class="num vf" data-c="${C_RJ}">${esc(g.versions[RJ])}</th>`}${[3,4].map(j=>`<th class="num${VCLS(j)}" data-c="${C_RJ+RN+j-3}" ${g.realDmg?'rowspan="2"':''}>${esc(g.versions[j])}</th>`).join('')}<th class="gap" data-c="${C_G}" ${g.realDmg?'rowspan="2"':''}>金币/优惠</th><th data-c="${C_S}" ${g.realDmg?'rowspan="2"':''}>强化石</th></tr>
+      ${g.realDmg ? `<tr class="sub">${subAttr.map((t,k)=>`<th class="num vf" data-c="${C_RJ+k}">${t}</th>`).join('')}</tr>` : ''}
+    </thead>`;
+
   return pageHead('资料库 / 装备成长 / ' + g.name, '装备成长 · ' + g.name,
-    `五个版本的${g.name}从 +0 强化到 +15 的数值、金币与强化石消耗。红色行为附加属性：前三个版本共用一档，真·仙幻 / 真·破天 各自单列。`,
+    `五个版本的${g.name}从 +0 强化到 +15 的数值、金币与强化石消耗。真·江湖单列展示${g.realCrit?'攻击、暴击与爆伤':'攻击与爆伤'}，红色行为强化追加属性：前三个版本共用一档，真·仙幻 / 真·破天 各自单列。`,
     'GEAR · ' + g.name)
   + sw('部位', D.growth.map(x=>({key:x.key, href:'#/grow/'+x.key, label:x.name})), g.key)
   + `<div class="block-title">强化计算 <small>选版本与强化等级</small></div>`
   + growCalcHtml(g)
   + `<div class="tbl-wrap"><table class="tbl tbl-k no-pick">
-      <thead><tr><th data-c="0">强化</th>${g.versions.map((v,j)=>`<th class="num${VCLS(j)}" data-c="${j+1}">${esc(v)}</th>`).join('')}<th class="gap" data-c="${NV+1}">金币/优惠</th><th data-c="${NV+2}">强化石</th></tr></thead>
+      ${head}
       <tbody>${body.join('')}</tbody>
     </table></div>`
-  + `<p class="tbl-note">「—」表示该版本在该强化等级不可强化。强化石颜色（绿 / 蓝 / 紫 / 橙）对应不同档位材料；金币栏「10/9」形式为「普通 / 优惠」两种价格。</p>`
-  + (g.realDmg ? `<div class="block-title" style="margin-top:34px">真·江湖 属性 <small>随强化等级提升</small></div>`
-    + `<div class="tbl-wrap fit" style="max-width:520px"><table class="tbl tbl-k no-pick" style="table-layout:fixed;min-width:0">
-        <colgroup><col style="width:22%">${g.realCrit?'<col style="width:26%"><col style="width:26%"><col style="width:26%">':'<col style="width:39%"><col style="width:39%">'}</colgroup>
-        <thead><tr><th data-c="0">强化</th><th class="num" data-c="1">攻击</th>${g.realCrit?'<th class="num" data-c="2">暴击</th>':''}<th class="num" data-c="${g.realCrit?3:2}">爆伤</th></tr></thead>
-        <tbody>${g.levels.map((l,i)=>{const t=String(l.lv).charAt(0)==='+'?l.lv:'+'+l.lv;return `<tr><td class="lv" data-c="0">${esc(t)}</td><td class="num emph" data-c="1">${esc(l.vals[2])}</td>${g.realCrit?`<td class="num" data-c="2">${esc(g.realCrit[i])}</td>`:''}<td class="num" data-c="${g.realCrit?3:2}">${esc(g.realDmg[i])}</td></tr>`;}).join('')}</tbody>
-      </table></div>`
-    + `<p class="tbl-note">${esc(g.name)}「真·江湖」单件属性，${g.realCrit?'暴击与爆伤':'爆伤'}为该品级独有，随强化等级提升</p>` : '');
+  + `<p class="tbl-note">「—」表示该版本在该强化等级不可强化。强化石颜色（绿 / 蓝 / 紫 / 橙）对应不同档位材料；金币栏「10/9」形式为「普通 / 优惠」两种价格。真·江湖的${g.realCrit?'暴击、爆伤':'爆伤'}为该品级独有，随强化等级提升。</p>`;
 }
 
 function gcMaxIdx(g, j){
@@ -3256,7 +3282,7 @@ const CHANGELOG = [
     ['fix','咒术师戒指技能「掠夺：魔命」更正为「掠夺：命」'],
     ['up','首页当前活动移除已结束的「好友携手 共战昆仑」'],
     ['add','当前活动新增「祭坛之上再战一场」（12/17 – 1/21，悬浮祭坛）'],
-    ['add','装备成长页新增「真·江湖 属性」表：武器含攻击 / 暴击 / 爆伤，戒指、耳环、项链、手镯、腰带、手套含攻击 / 爆伤，逐级列到 +15'],
+    ['add','装备成长主表「真·江湖」一列拆开：武器为攻击 / 暴击 / 爆伤三列，戒指、耳环、项链、手镯、腰带、手套为攻击 / 爆伤两列，逐级列到 +15'],
     ['fix','装备成长戒指 +9 攻击数值更正'],
   ]},
   { d:'2026-12-18', w:'周五', items:[
