@@ -1244,9 +1244,6 @@ html[data-theme="dark"] .ach:hover{background:rgba(255,255,255,.045)}
 html[data-theme="dark"] .cmp-pop{background:var(--card);border-color:var(--line2)}
 html[data-theme="dark"] .cmp-b.top .n,
 html[data-theme="dark"] .cmp-b.top .v{color:var(--seal-l)}
-html[data-theme="dark"] .gb-ask-in,
-html[data-theme="dark"] .gb-ask-bt button{background:rgba(255,255,255,.05);color:var(--ink);border-color:var(--line2)}
-html[data-theme="dark"] .gb-ask-bt button.ok{background:var(--seal);border-color:var(--seal);color:#fff6f0}
 html[data-theme="dark"] .dlx-badge{background:rgba(255,255,255,.06);color:var(--ink2)}
 html[data-theme="dark"] .dlx-badge.pic,
 html[data-theme="dark"] .dlx:hover .dlx-badge.pic{background:none}
@@ -1326,6 +1323,7 @@ html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
 /* 活动直达：滚动时避开顶部固定栏 */
 #events{scroll-margin-top:80px}
 @media(max-width:680px){ #events{scroll-margin-top:70px} }
+.q-empty{padding:26px 0;font-size:13px;color:var(--ink3);letter-spacing:.06em}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -1392,7 +1390,7 @@ html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
     <div class="qr-head">
       <span class="qr-en">WECHAT</span>
       <h3 class="qr-title">加站长微信<span class="qr-wx" id="wxCopy" role="button" tabindex="0" title="点击复制微信号"><b>douyinyiwei</b><i>复制</i></span></h3>
-      <p class="qr-sub">审核进度 · 游戏疑问 · 交流群 · 内容投稿</p>
+      <p class="qr-sub">游戏疑问 · 交流群 · 内容投稿</p>
     </div>
     <div class="qr-frame"><img class="qr-img" src="assets/wechat-qr.webp" alt="站长微信二维码"></div>
     <p class="qr-foot">扫码或长按识别添加</p>
@@ -2841,7 +2839,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-21', w:'周一', items:[
-    ['up','留言板下线，原入口改为常见问题弹窗查询（关键词模糊匹配 + 未收录自动记录待补）'],
+    ['up','顶栏入口改为常见问题弹窗查询（关键词模糊匹配 + 未收录自动记录待补）'],
     ['up','页面清单与全站搜索新增「常见问题」，题库条目可直接被搜到'],
     ['add','首页顶部新增问答搜索条，右下快捷入口新增「问答」按钮'],
     ['add','问答答案下方新增「点击前往」，可直接跳到对应数据页'],
@@ -2857,23 +2855,22 @@ const CHANGELOG = [
 
   { d:'2026-12-20', w:'周日', items:[
     ['fix','神 / 秘功牌「雪原」四处数值按攻略图校对更正：命中 8 段，爆伤 7–9 段'],
-    ['add','当前活动新增「暖冬同行游」（12/17 – 1/20，暖冬邀请）'],
+    ['add','当前活动新增「暖冬同行游」（12/17 – 1/20，暖冬邀请）']
   ]},
   { d:'2026-12-19', w:'周六', items:[
     ['fix','咒术师戒指技能「掠夺：魔命」更正为「掠夺：命」'],
     ['up','首页当前活动移除已结束的「好友携手 共战昆仑」'],
     ['add','当前活动新增「祭坛之上再战一场」（12/17 – 1/21，悬浮祭坛）'],
     ['add','装备成长主表「真·江湖」一列拆开：武器为攻击 / 暴击 / 爆伤三列，戒指、耳环、项链、手镯、腰带、手套为攻击 / 爆伤两列，逐级列到 +15'],
-    ['fix','装备成长戒指 +9 攻击数值更正'],
+    ['fix','装备成长戒指 +9 攻击数值更正']
   ]},
   { d:'2026-12-18', w:'周五', items:[
-    ['up','黑榜页面与顶栏入口整体下线，举报表单、名单查询与审核面板一并移除，导航与页内目录同步收起该条目，原地址不再保留页面'],
-    ['fix','白青山脉成就点位图从「驱虫法」往下整体错位一格，按成就逐条对位替换，大图弹窗改为按屏幕高度完整显示'],
+    ['fix','白青山脉成就点位图从「驱虫法」往下整体错位一格，按成就逐条对位替换，大图弹窗改为按屏幕高度完整显示']
   ]},
   { d:'2026-12-16', w:'周三', items:[
     ['up','首页「墨灵祭坛」活动弹窗已移除'],
     ['add','新增 12 月 17 日版本更新整理页：省流一览、六节更新要点与飞龙工商兑换表，首页新闻指向该页，页内附官方原文链接'],
-    ['up','首页新闻改为按发布时间自动倒序，新条目不必再手工挪位置'],
+    ['up','首页新闻改为按发布时间自动倒序，新条目不必再手工挪位置']
   ]},
   { d:'2026-12-15', w:'周二', items:[
     ['up','图画册卡组 27 张模糊卡面全部换成高清立绘：孽缘魔轮、魔王的诅咒、相信黑龙教、与复仇结下的孽缘、记忆里的师徒、魔皇的容器、神物的两张、信念、风又一次扰动、漆黑的因缘、与冥河交汇、雪山奇缘、命运的傀儡、命运的漩涡、破灭中的觉醒、黑暗的诱惑'],
@@ -2910,7 +2907,7 @@ const CHANGELOG = [
     ['up','七个部位的强化追加属性按原始资料复核，统一为 +2 / +4 / +6 / +8 四档，属性与数值逐档对齐'],
     ['up','世界BOSS刷新时间改为时段显示：「21:00~22:00」「15:00~16:00」，首页当前场次判断同步改为前缀匹配'],
     ['up','首页世界BOSS的标题与日期排到时间右侧、与时间同一行，窄屏也不再掉到时间下面'],
-    ['up','页脚「发布日期」改为「建站时间」'],
+    ['up','页脚「发布日期」改为「建站时间」']
   ]},
   { d:'2026-12-14', w:'周一', items:[
     ['up','下载页捏脸专区改用龙 / 灵 / 天 / 人四枚种族徽标，替代原来的首字方块'],
@@ -2921,8 +2918,6 @@ const CHANGELOG = [
     ['up','各表收益合计备注统一为「任务获得道具、每日挑战金库、传送费用未计算在内」'],
     ['up','黑风修炼场（1%或55%）补注「55%与100%进度所获收益一致」'],
     ['fix','任务中心「雪浪沙湾指挥部」错字更正为「血浪沙湾指挥部」'],
-    ['fix','留言板站长口令不再写在页面源码里：改为删除或站长回复时现场输入，口令只存本机并先校验再执行'],
-    ['fix','站长口令、删除确认、黑榜审核删除全部改用站内弹窗，微信等内置浏览器屏蔽原生弹窗时不再「点了没反应」'],
     ['up','下载页两个宏的直链暂时收起，改为「卡刀请加 Q 群，群文件里下载」，右侧给「加入Q群」入口'],
     ['add','首页世界BOSS右侧新增「直播推荐」：抖音「天才小熊猫r」与 B站「梦珏丶」，公会招募广告收窄让出位置'],
     ['add','右下角快捷入口在「首页」下新增「直播」，弹窗列出两位主播的头像与名字，点卡片直达直播间'],
@@ -2977,12 +2972,9 @@ const CHANGELOG = [
     ['add','下载专区标题后加一枚小问号，点它可随时手动唤出下载提示弹窗（11 秒倒计时照旧）'],
     ['up','首页活动飘条也能点卡片外的空白处关掉，和下载提示弹窗的操作习惯保持一致'],
     ['up','「天才小熊猫r」的抖音入口由个人主页改为直播间直链，首页直播推荐与右下角直播弹窗点开即进房'],
-    ['up','「梦珏丶」的 B 站入口保持分流：开播时进直播间 24054931，未开播仍回个人空间主页'],
+    ['up','「梦珏丶」的 B 站入口保持分流：开播时进直播间 24054931，未开播仍回个人空间主页']
   ]},
   { d:'2026-12-13', w:'周日', items:[
-    ['fix','修复手机端站长口令登录无反应：浏览器禁用本地存储时口令保存会抛错、点击「连接」静默失败，现改为内存兜底'],
-    ['up','站长审核口令框改为表单提交，手机键盘可直接回车连接；开启面板自动滚到口令区并聚焦输入框'],
-    ['fix','黑榜删除记录的二次确认之前没生效（动作名不匹配），现已补上'],
     ['up','「更新日志」更名为「站务日志」，避免与游戏版本更新混淆'],
     ['up','首页活动飘条对调：活动名「墨灵祭坛」在前，日期作为主体跟随其后'],
     ['up','首页活动飘条分出视觉主次：活动名放大加粗，日期与「即将开启」缩为辅助小字'],
@@ -2990,24 +2982,14 @@ const CHANGELOG = [
     ['up','八卦页表头「套系」改为「八卦牌名称」，栏目名「八卦属性」统一改为「八卦牌属性」']
   ]},
   { d:'2026-12-12', w:'周六', items:[
-    ['add','黑榜查询框右侧新增「我要举报」入口，举报表单改为弹窗填报，不再长期占版面'],
-    ['up','黑榜提交校验与提交结果统一改为居中弹窗提示；证据图改为站内弹窗看图，可左右翻页不跳页'],
-    ['up','黑榜榜单去掉「#」序号列，区服与时间列加宽；发生时间留空时显示提交时刻，精确到时分'],
-    ['up','黑榜昵称支持同一人多个角色一起填（空格 / 逗号 / 顿号分隔，最多 8 个），查名单命中任一别名'],
-    ['up','黑榜页头两段说明合并为一段，顶栏「黑榜」按钮改为实心印章红，更醒目'],
     ['up','手机端右下角「首页 / 护肝 / 下载 / Q 群」收成一个圆钮展开，不再压住长内容末尾'],
     ['up','全站常驻滚动条并预留宽度，切换页面不再左右晃动；内容少的页面页脚贴底'],
     ['up','首页热门新闻「最新」改为按发布日期 10 天内自动显示，到期自动消失'],
-    ['add','站长审核面板改为「待审核 / 已发布」左右标签页，默认停在待审核，带条数药丸'],
-    ['up','举报上传支持 Ctrl+V 直接粘贴截图，提示做成键帽样式'],
-    ['add','举报成功弹窗加入「加站长微信」「进 Q 群 @ 站长」两个入口，并提示可 @ 站长'],
     ['up','微信弹窗重新设计：换成站长当前好友码，标题区、码区、脚注三段排布，去掉重复说明'],
-    ['up','黑榜角色 / 昵称改用印章红加粗，表格、审核面板、搜索命中三处统一'],
     ['up','全站「← 返回首页」统一收进页脚最左侧，与右侧署名左右分布；首页不显示'],
-    ['fix','顶栏「黑榜」后补「下载」按钮，手机窄屏同步压缩间距不换行'],
     ['up','「神秘功牌」改名「神/秘功牌」；命中 / 穿刺 / 暴击 / 爆伤四列加暖底高亮，列宽拉齐'],
     ['up','刺客雷刺手套吹毒改为 1 式「吹毒：破命」，说明补上提高暴击率、暴击伤害，技能加点同步'],
-    ['up','职业页部位技能说明精简，删掉技能名与后缀的解释句'],
+    ['up','职业页部位技能说明精简，删掉技能名与后缀的解释句']
   ]},
   { d:'2026-12-11', w:'周五', items:[
     ['add','新增「27年1~2月职业平衡内容」资讯页：整理气功师、召唤师、灵剑的调整说明，首页热门新闻置顶'],
@@ -3029,15 +3011,12 @@ const CHANGELOG = [
   { d:'2026-12-07', w:'周一', items:[
     ['up','下载专区改版：资源改站内直链托管，下载 1 / 下载 2 同级并排，剑灵小助手直连官网，新增捏脸购买入口'],
     ['add','Q 群改为加群卡片弹窗：群头像、群名、一键加群与复制群号'],
-    ['up','留言板：卡片化排版、回复按钮上移、25 秒发布频率限制与站长标记'],
-    ['fix','任务中心每日任务 / 每日打法 / 外传任务三张表列宽对齐'],
-    ['add','第三方工具使用提示与留言板规则说明']
+    ['fix','任务中心每日任务 / 每日打法 / 外传任务三张表列宽对齐']
   ]},
   { d:'2026-12-06', w:'周日', items:[
     ['add','域名 bnszlz.xyz 接入：CNAME 切换、页头域名同步'],
     ['add','SEO：canonical / og / keywords、robots.txt、sitemap.xml、百度站长验证'],
     ['add','全站关键字搜索上线，顶栏加入圆角搜索框'],
-    ['add','留言板上线（Supabase），支持回复与站长标记，首页跑马灯滚动最新留言'],
     ['add','图画册合成基本规则页与合成树弹窗'],
     ['up','职业页：职业条横排、新增 PVE 推荐技能搭配标签'],
     ['up','世界 BOSS 按刷新时间合并卡片；新增公会招募条与侧栏广告位'],
@@ -3251,7 +3230,7 @@ function faqMissReport(q){
   }catch(e){}
   if(!FAQ_CFG.url || !FAQ_CFG.key) return;
   try{
-    fetch(FAQ_CFG.url.replace(/\/+$/,'') + '/rest/v1/messages', {
+    fetch(FAQ_CFG.url.replace(/\/+$/,'') + '/rest/v1/faq_miss', {
       method:'POST',
       headers:{'apikey':FAQ_CFG.key, Authorization:'Bearer '+FAQ_CFG.key, 'Content-Type':'application/json', Prefer:'return=minimal'},
       body: JSON.stringify({ name:'FAQ未命中', content:'[FAQ] ' + t, parent_id:null, is_owner:false })
@@ -3458,7 +3437,7 @@ function qBind(){
       }
       if(ok){ hits.push(it); if(hits.length >= 60) break; }
     }
-    if(!hits.length){ out.innerHTML = '<div class="mb-empty">没有找到「'+esc(kw)+'」</div>'; return; }
+    if(!hits.length){ out.innerHTML = '<div class="q-empty">没有找到「'+esc(kw)+'」</div>'; return; }
     const rank = it=>{
       const n = it.n.toLowerCase();
       if(n === words[0]) return 0;
@@ -3558,7 +3537,7 @@ function render(){
   const _h1 = app.querySelector('h1');
   let _ht = '';
   if(_h1){ const _c = _h1.cloneNode(true); _c.querySelectorAll('button,.badge').forEach(x=>x.remove()); _ht = _c.textContent; }
-  const _ds = app.querySelector('.page-head .desc') || app.querySelector('.hero .lede') || app.querySelector('.mb-intro') || app.querySelector('.q-tip');
+  const _ds = app.querySelector('.page-head .desc') || app.querySelector('.hero .lede') || app.querySelector('.q-tip');
   syncMeta(_ht, _ds ? _ds.textContent : '');
   const fb = document.getElementById('footBack'); if(fb) fb.hidden = !!full;
   const fh = document.getElementById('fabHome'); if(fh) fh.style.display = r.kind==='home' ? 'none' : '';
