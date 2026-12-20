@@ -1212,6 +1212,104 @@ footer li a:hover{color:var(--seal)}
 }
 .faqm-a .fa-go{display:inline-flex;align-items:center;gap:5px;margin-top:13px;font-size:13px;color:var(--seal);border:1px solid rgba(164,52,42,.35);border-radius:20px;padding:5px 13px;text-decoration:none;transition:.15s}
 .faqm-a .fa-go:hover{background:rgba(164,52,42,.07);border-color:var(--seal)}
+html[data-theme="dark"]{
+  --ink:#ece6d9;--ink2:#c5bfb0;--ink3:#8f897b;
+  --paper:#141312;--paper2:#1a1815;--card:#201d19;
+  --line:#332e26;--line2:#4a4338;
+  --seal:#c4543f;--seal-l:#d9745f;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] .theme-btn{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .theme-btn:hover{background:rgba(255,255,255,.1);color:var(--seal-l);border-color:rgba(196,84,63,.5)}
+html[data-theme="dark"] .theme-btn .th-m{display:none}
+html[data-theme="dark"] .theme-btn .th-s{display:block}
+
+/* 顶栏 */
+html[data-theme="dark"] .topbar{background:rgba(20,19,18,.92)}
+html[data-theme="dark"] .top-actions a{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .top-actions a:hover{background:rgba(255,255,255,.1);color:var(--seal-l);border-color:rgba(196,84,63,.5)}
+html[data-theme="dark"] .top-q{background:rgba(255,255,255,.05);border-color:var(--line2)}
+html[data-theme="dark"] .top-q:focus-within{background:rgba(255,255,255,.09);border-color:rgba(196,84,63,.55)}
+html[data-theme="dark"] .top-q input{color:var(--ink)}
+html[data-theme="dark"] .top-q svg{stroke:var(--ink3)}
+
+/* 卡片 / 浮层 */
+html[data-theme="dark"] .fn:hover,
+html[data-theme="dark"] .event:hover,
+html[data-theme="dark"] .pager a:hover{background:var(--card)}
+html[data-theme="dark"] .news-item:hover,
+html[data-theme="dark"] .dlx:hover,
+html[data-theme="dark"] .ach:hover{background:rgba(255,255,255,.045)}
+html[data-theme="dark"] .cmp-pop{background:var(--card);border-color:var(--line2)}
+html[data-theme="dark"] .cmp-b.top .n,
+html[data-theme="dark"] .cmp-b.top .v{color:var(--seal-l)}
+html[data-theme="dark"] .gb-ask-in,
+html[data-theme="dark"] .gb-ask-bt button{background:rgba(255,255,255,.05);color:var(--ink);border-color:var(--line2)}
+html[data-theme="dark"] .gb-ask-bt button.ok{background:var(--seal);border-color:var(--seal);color:#fff6f0}
+html[data-theme="dark"] .dlx-badge{background:rgba(255,255,255,.06);color:var(--ink2)}
+html[data-theme="dark"] .dlx-badge.pic,
+html[data-theme="dark"] .dlx:hover .dlx-badge.pic{background:none}
+/* 反白按钮：深色下改为浅描边弱化，避免大片白块 */
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .chip.dark{background:rgba(255,255,255,.1);color:var(--ink);border-color:var(--line2)}
+html[data-theme="dark"] .btn:hover{background:var(--seal);color:#fff;border-color:var(--seal)}
+html[data-theme="dark"] .dlx-i:hover,
+html[data-theme="dark"] .dlx:hover .dlx-badge,
+html[data-theme="dark"] .dlx:hover .dlx-i,
+html[data-theme="dark"] .mapbtn:hover{color:#fff}
+
+/* 数据表 */
+html[data-theme="dark"] .tbl td{border-bottom-color:var(--line)}
+html[data-theme="dark"] .tbl th.vd2{background:#25211b}
+html[data-theme="dark"] .tbl th.vd3{background:#2b241a}
+html[data-theme="dark"] .tbl td.vd2{background:rgba(255,255,255,.015)}
+html[data-theme="dark"] .tbl td.vd3{background:rgba(255,255,255,.035)}
+html[data-theme="dark"] .tbl th.vf{background:rgba(196,84,63,.2)}
+html[data-theme="dark"] .tbl td.vf{background:rgba(196,84,63,.09)}
+html[data-theme="dark"] .tbl td.emph{background:rgba(196,84,63,.18);color:#e9b483}
+html[data-theme="dark"] .tbl tr.hl td{background:rgba(196,84,63,.12);color:#e6b48b}
+html[data-theme="dark"] .tbl tr.hl td.num{color:#e6b48b}
+html[data-theme="dark"] .tbl tbody tr:hover{background:transparent}
+html[data-theme="dark"] .tbl tbody tr:hover td{background:#2b251f}
+html[data-theme="dark"] .tbl tr.hl:hover td{background:#3f2c22}
+html[data-theme="dark"] .tbl tbody tr:hover td.emph{background:#54332a;color:#f2cfa6}
+html[data-theme="dark"] .tbl tbody tr.on td{background:rgba(196,84,63,.15);color:#e9c1a0}
+html[data-theme="dark"] .tbl tbody tr.on td.emph{background:rgba(196,84,63,.3);color:#f3cfa6}
+html[data-theme="dark"] .tbl .stat-row td{background:rgba(255,255,255,.03)}
+
+/* 标签文字提亮 */
+html[data-theme="dark"] .cl-tag.fix{color:#e3b061;border-color:rgba(190,140,40,.45);background:rgba(190,140,40,.14)}
+html[data-theme="dark"] .cl-tag.data{color:#8fc088;border-color:rgba(76,107,69,.5);background:rgba(76,107,69,.16)}
+html[data-theme="dark"] .ar-row .ar-card .nm{color:#b79cd8}
+html[data-theme="dark"] .ar-row.row1 .ar-card .nm{color:#e3a05c}
+html[data-theme="dark"] .gc-cell b small.tier.g{color:#8fc088}
+html[data-theme="dark"] .gc-cell b small.tier.b{color:#8ab6e6}
+html[data-theme="dark"] .gc-cell b small.tier.p{color:#b79cd8}
+html[data-theme="dark"] .gc-cell b small.tier.o{color:#dfa963}
+html[data-theme="dark"] .zc-item b{color:#dda75f}
+html[data-theme="dark"] .zc-item b.x{color:#b79cd8}
+
+/* 公会横幅 / 立绘 / 灯箱 */
+html[data-theme="dark"] .guild-band{
+  background-color:#17181b;
+  background-image:linear-gradient(90deg,rgba(14,13,12,.97) 0%,rgba(15,14,13,.95) 29%,rgba(15,14,13,.62) 39%,rgba(15,14,13,.1) 49%,rgba(15,14,13,.05) 73%,rgba(15,14,13,.82) 84%,rgba(15,14,13,.95) 100%),url(assets/guild-band2.webp);
+}
+html[data-theme="dark"] .gb-l h3,
+html[data-theme="dark"] .gb-r .pp{text-shadow:0 1px 0 rgba(0,0,0,.55)}
+html[data-theme="dark"] .boss-ad .gb-media:after{background:linear-gradient(90deg,rgba(20,19,18,0) 82%,rgba(20,19,18,.55) 92%,rgba(20,19,18,.96) 100%)}
+html[data-theme="dark"] .cls-art{background:transparent;border-color:var(--line)}
+html[data-theme="dark"] .boss-item{border-left-color:rgba(196,84,63,.9)}
+html[data-theme="dark"] .cls-art img{mix-blend-mode:normal}
+html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
+/* ===== 深色补充（问答弹窗 / 首页问答条 / 浮动按钮） ===== */
+html[data-theme="dark"] .faqm-a .fa-go{border-color:rgba(196,84,63,.5)}
+html[data-theme="dark"] .faqm-a .fa-go:hover{background:rgba(196,84,63,.14)}
+html[data-theme="dark"] .faqm-a .fa-k{border-color:rgba(196,84,63,.55)}
+html[data-theme="dark"] .faqm-a .fa-k.miss{color:#d8ac6a;border-color:rgba(216,172,106,.5)}
+html[data-theme="dark"] .faqm-q button,
+html[data-theme="dark"] .faqbar button{color:#fff6f0}
+html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2730,7 +2828,9 @@ const CHANGELOG = [
     ['up','留言板下线，原入口改为常见问题弹窗查询（关键词模糊匹配 + 未收录自动记录待补）'],
     ['up','页面清单与全站搜索新增「常见问题」，题库条目可直接被搜到'],
     ['add','首页顶部新增问答搜索条，右下快捷入口新增「问答」按钮'],
-    ['add','问答答案下方新增「点击前往」，可直接跳到对应数据页']
+    ['add','问答答案下方新增「点击前往」，可直接跳到对应数据页'],
+    ['fix','问答搜索收紧：单字与只靠答案命中的关键词不再误判为已收录'],
+    ['fix','深色模式恢复完整配色（此前根变量缺失，切换后页面不变色）']
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -3066,12 +3166,13 @@ function faqTokens(q){
 function faqScore(item, T, toks){
   const Q = faqNorm(item.q), K = faqNorm(item.k||''), A = faqNorm(item.a||'');
   if(!T) return 1;
+  if(T.length < 2) return Q === T ? 240 : 0;
   const n = toks.length || 1;
   let hit = 0, sc = 0;
   toks.forEach(t=>{
     if(Q.includes(t)){ hit++; sc += 14; }
     else if(K.includes(t)){ hit++; sc += 8; }
-    else if(A.includes(t)){ hit++; sc += 4; }
+    else if(A.includes(t)){ sc += 3; }
   });
   if(Q.includes(T)) return 220 + sc - Math.min(60, Q.length - T.length);
   if(K.includes(T) || A.includes(T)) return 90 + sc;
