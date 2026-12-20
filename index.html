@@ -1319,7 +1319,7 @@ html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
 @media(max-width:400px){.theme-btn{width:28px;height:32px}.theme-btn svg{width:14px;height:14px}}
 @media(max-width:340px){.theme-btn{width:26px;height:31px}.theme-btn svg{width:13px;height:13px}}
 .faqm-a .fa-img{display:block;margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper2);line-height:0}
-.faqm-a .fa-img img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;margin:0 auto}
+.faqm-a .fa-img img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;margin:0 auto}
 .faqm-a .fa-img:hover{border-color:var(--line2)}
 .faqm-a .fa-t+.fa-t{margin-top:5px}
 </style>
@@ -3240,7 +3240,7 @@ function faqMissReport(q){
 /* 回答框：第一行是命中的问题，下面是答案，末行可跳转到对应页面 */
 function faqAnswer(item, q){
   const go = item && item.u ? `<a class="fa-go" href="${esc(item.u)}" data-go>点击前往 →</a>` : '';
-  const img = item && item.img ? `<a class="fa-img" href="${esc(item.img)}" target="_blank" rel="noopener"><img src="${esc(item.img)}" alt="继承规则示意" loading="lazy"></a>` : '';
+  const img = item && item.img ? `<a class="fa-img" href="${esc(item.img)}" target="_blank" rel="noopener"><img src="${esc(item.img)}" alt="装备规则示意"></a>` : '';
   return `<p class="fa-q"><span class="fa-k">最匹配</span><span>${q ? faqHl(item.q, q) : esc(item.q)}</span></p>
     ${String(item.a||'').split('\n').map(t=>t.trim()).filter(Boolean).map(t=>`<p class="fa-t">${esc(t)}</p>`).join('')}${img}${go}`;
 }
