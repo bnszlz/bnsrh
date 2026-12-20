@@ -1310,6 +1310,14 @@ html[data-theme="dark"] .faqm-a .fa-k.miss{color:#d8ac6a;border-color:rgba(216,1
 html[data-theme="dark"] .faqm-q button,
 html[data-theme="dark"] .faqbar button{color:#fff6f0}
 html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
+/* ===== 深/浅切换按钮 ===== */
+.theme-btn{width:42px;height:37px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.6);border:1px solid var(--line2);border-radius:2px;color:var(--ink2);cursor:pointer;transition:.18s;flex-shrink:0;box-sizing:border-box}
+.theme-btn:hover{color:var(--seal);border-color:rgba(164,52,42,.42);background:#fffdf8}
+.theme-btn svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn .th-s{display:none}
+@media(max-width:680px){.theme-btn{width:35px;height:33px}.theme-btn svg{width:15px;height:15px}}
+@media(max-width:400px){.theme-btn{width:28px;height:32px}.theme-btn svg{width:14px;height:14px}}
+@media(max-width:340px){.theme-btn{width:26px;height:31px}.theme-btn svg{width:13px;height:13px}}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2830,7 +2838,8 @@ const CHANGELOG = [
     ['add','首页顶部新增问答搜索条，右下快捷入口新增「问答」按钮'],
     ['add','问答答案下方新增「点击前往」，可直接跳到对应数据页'],
     ['fix','问答搜索收紧：单字与只靠答案命中的关键词不再误判为已收录'],
-    ['fix','深色模式恢复完整配色（此前根变量缺失，切换后页面不变色）']
+    ['fix','深色模式恢复完整配色（此前根变量缺失，切换后页面不变色）'],
+    ['fix','顶栏深/浅切换按钮的图标显示恢复正常']
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
