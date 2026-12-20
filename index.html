@@ -883,7 +883,7 @@ footer li a:hover{color:var(--seal)}
 }
 .fab-btn .lbl{font-size:12px;font-weight:600;letter-spacing:.02em;line-height:1.15}
 .qr-modal{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:26px;background:rgba(26,22,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.qr-modal.on{display:grid;z-index:340}
+.qr-modal.on{display:grid;z-index:400}
 .qr-box{position:relative;background:var(--paper);border:1px solid var(--line2);border-radius:4px;padding:15px 15px 13px;box-shadow:0 26px 60px -22px rgba(0,0,0,.6);text-align:center;max-width:94vw}
 .qr-img{display:block;width:min(300px,74vw);height:auto;border-radius:2px}
 .qr-tip{margin:10px 2px 1px;font-family:var(--serif);font-size:12.5px;color:var(--ink2);line-height:1.75;letter-spacing:.03em}
@@ -2845,7 +2845,8 @@ const CHANGELOG = [
     ['fix','深色模式恢复完整配色（此前根变量缺失，切换后页面不变色）'],
     ['fix','顶栏深/浅切换按钮的图标显示恢复正常'],
     ['data','问答题库新增「装备如何继承」，答案附继承规则标注图'],
-    ['data','问答题库新增「仙幻装备拓本如何获取」「仙幻首饰强化石在哪里获得」，答案支持分段排版']
+    ['data','问答题库新增「仙幻装备拓本如何获取」「仙幻首饰强化石在哪里获得」，答案支持分段排版'],
+    ['fix','问答弹窗里点「加入Q群」，群卡片不再被压在问答弹窗下面']
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -3295,7 +3296,7 @@ function faqCloseModal(){
   const m = document.getElementById('faqModal');
   if(!m) return;
   m.classList.remove('on');
-  document.body.style.overflow = '';
+  document.body.style.overflow = document.querySelector('.qr-modal.on') ? 'hidden' : '';
 }
 function faqBind(){
   const m = document.getElementById('faqModal');
@@ -3311,7 +3312,11 @@ function faqBind(){
   const x = document.getElementById('faqClose'); if(x) x.onclick = faqCloseModal;
   const ok = document.getElementById('faqOk'); if(ok) ok.onclick = faqCloseModal;
   m.addEventListener('click', e=>{ if(e.target === m) faqCloseModal(); });
-  document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && m.classList.contains('on')) faqCloseModal(); });
+  document.addEventListener('keydown', e=>{
+    if(e.key !== 'Escape' || !m.classList.contains('on')) return;
+    if(document.querySelector('.qr-modal.on')) return;
+    faqCloseModal();
+  });
   document.addEventListener('submit', e=>{
     const f = e.target;
     if(!f || f.id !== 'faqBarForm') return;
@@ -3806,11 +3811,11 @@ const QQ_GROUP = '43979815';
   const m = document.getElementById('grpModal');
   if(!m) return;
   const open = () => { m.classList.add('on'); document.body.style.overflow = 'hidden'; };
-  const close = () => { m.classList.remove('on'); document.body.style.overflow = ''; };
+  const close = () => { m.classList.remove('on'); document.body.style.overflow = document.querySelector('.faqm.on') ? 'hidden' : ''; };
   const x = document.getElementById('grpClose');
   if(x) x.addEventListener('click', close);
   m.addEventListener('click', e=>{ if(e.target===m) close(); });
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && m.classList.contains('on')) close(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && m.classList.contains('on')){ e.stopImmediatePropagation(); close(); } });
   document.addEventListener('click', e=>{
     const q = e.target.closest('[data-qq]');
     if(!q) return;
