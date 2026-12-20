@@ -1324,6 +1324,20 @@ html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
 #events{scroll-margin-top:80px}
 @media(max-width:680px){ #events{scroll-margin-top:70px} }
 .q-empty{padding:26px 0;font-size:13px;color:var(--ink3);letter-spacing:.06em}
+/* 搜索页 */
+.q-box{margin:0 0 12px}
+.q-in{width:100%;height:50px;padding:0 16px;font-size:15.5px;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:2px;outline:none;letter-spacing:.04em;transition:border-color .15s,box-shadow .15s}
+.q-in:focus{border-color:var(--seal);box-shadow:0 0 0 3px rgba(164,52,42,.08)}
+.q-tip{margin:0 0 20px;font-size:12.5px;color:var(--ink3);letter-spacing:.04em}
+.q-grp{margin:0 0 24px}
+.q-grp h3{font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.14em;color:var(--ink3);margin:0 0 4px;padding-bottom:7px;border-bottom:1px solid var(--line2)}
+.q-row{display:flex;align-items:baseline;gap:14px;padding:10px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.q-row:hover{background:var(--paper2)}
+.q-n{font-size:14.5px;letter-spacing:.02em}
+.q-s{margin-left:auto;font-size:12px;color:var(--ink3);letter-spacing:.04em;text-align:right;flex-shrink:0}
+@media(max-width:680px){.q-row{flex-direction:column;gap:3px}.q-s{margin-left:0;text-align:left}}
+#qOut{padding-right:92px}
+@media(max-width:680px){#qOut{padding-right:0}}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2850,7 +2864,10 @@ const CHANGELOG = [
     ['data','问答题库新增「仙幻装备拓本如何获取」「仙幻首饰强化石在哪里获得」，答案支持分段排版'],
     ['fix','问答弹窗里点「加入Q群」，群卡片不再被压在问答弹窗下面'],
     ['add','站内搜索与问答框输入「活动」「活动链接」时直接跳到首页当前活动区'],
-    ['data','问答题库新增「活动链接在哪里看」，答案可一键前往活动区']
+    ['data','问答题库新增「活动链接在哪里看」，答案可一键前往活动区'],
+    ['fix','搜索页样式补回：输入框恢复整行宽，结果改成按分组分行列出'],
+    ['up','站内搜索单字不再刷结果，提示至少 2 个字'],
+    ['fix','搜索结果右侧来源文字不再被右下浮动按钮压住']
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -3403,7 +3420,7 @@ function buildSearchIndex(){
 function searchPage(kw){
   return `<div class="page-head"><div><h1>搜索</h1></div></div>
   <div class="q-box"><input id="qIn" class="q-in" value="${esc(kw?decodeURIComponent(kw):'')}" placeholder="搜职业、技能、装备、任务、成就、地图…" autocomplete="off" spellcheck="false"></div>
-  <p class="q-tip" id="qTip">多个关键字用空格分开，例如「火龙 戒指」「白青山脉」「太平」。最多显示 60 条。</p>
+  <p class="q-tip" id="qTip">多个关键字用空格分开，至少 2 个字，例如「火龙 戒指」「白青山脉」；最多显示 60 条。</p>
   <div id="qOut"></div>`;
 }
 function qMark(text, words){
@@ -3423,6 +3440,7 @@ function qBind(){
     const kw = (inp.value||'').trim();
     if(!kw){ out.innerHTML = ''; tip.style.display = ''; return; }
     if(EV_KW.test(kw.replace(/\s+/g,''))){ out.innerHTML = ''; tip.style.display = 'none'; goEvents(); return; }
+    if(kw.replace(/\s+/g,'').length < 2){ tip.style.display = ''; out.innerHTML = '<div class="q-empty">关键词太短，再输入一个字试试</div>'; return; }
     tip.style.display = 'none';
     const words = kw.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = [];
