@@ -1341,6 +1341,15 @@ html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
 mark{background:rgba(196,84,63,.18);color:var(--seal);padding:0 2px;border-radius:2px}
 html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)}
 .faqm-a .fa-src{margin:12px 0 0;font-size:12px;color:var(--ink3);letter-spacing:.06em}
+.pwm{position:fixed;inset:0;z-index:1300;background:rgba(20,19,18,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.pwm-box{position:relative;width:100%;max-width:360px;background:var(--card);border-top:2px solid var(--seal);padding:22px 20px 18px}
+.pwm-box h3{margin:0 0 6px;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink);letter-spacing:.04em}
+.pwm-box p{margin:0 0 14px;font-size:12.5px;color:var(--ink3);letter-spacing:.04em}
+.pwm-box form{display:flex;gap:8px}
+.pwm-box input{flex:1;min-width:0;height:42px;padding:0 12px;font-size:15px;font-family:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:2px;outline:none}
+.pwm-box input:focus{border-color:var(--seal)}
+.pwm-box button[type=submit]{height:42px;padding:0 18px;font-size:14px;font-family:inherit;color:#fff6f0;background:var(--seal);border:1px solid var(--seal);border-radius:2px;cursor:pointer;flex:none}
+.pwm-x{position:absolute;top:8px;right:10px;width:26px;height:26px;font-size:18px;line-height:1;color:var(--ink3);background:none;border:0;cursor:pointer}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -1555,6 +1564,36 @@ const itemCell = v => {
 /* ===== 直播状态（Supabase live_status 表） ===== */
 const LIVE_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9' };
 const LIVE_ST = { bili:0, douyin:0 };
+const GB_PW = 'bns_live_pw';   /* 站长口令本机保存，仅用于切换抖音开播状态 */
+function liveAskPw(){
+  return new Promise(res=>{
+    if(stGet(GB_PW)) return res(true);
+    const m = document.createElement('div');
+    m.className = 'pwm';
+    m.innerHTML = '<div class="pwm-box">'
+      + '<button class="pwm-x" type="button" aria-label="关闭">×</button>'
+      + '<h3>站长口令</h3>'
+      + '<p>用于切换抖音开播状态，只保存在本机</p>'
+      + '<form><input type="password" autocomplete="off" placeholder="输入口令"><button type="submit">确定</button></form>'
+      + '</div>';
+    document.body.appendChild(m);
+    const close = v=>{
+      m.remove();
+      document.body.style.overflow = (document.querySelector('.qr-modal.on') || document.querySelector('.faqm.on')) ? 'hidden' : '';
+      res(v);
+    };
+    m.querySelector('.pwm-x').onclick = ()=>close(false);
+    m.addEventListener('click', e=>{ if(e.target === m) close(false); });
+    m.querySelector('form').addEventListener('submit', e=>{
+      e.preventDefault();
+      const v = (m.querySelector('input').value || '').trim();
+      if(!v) return;
+      stSet(GB_PW, v);
+      close(true);
+    });
+    setTimeout(()=>{ const inp = m.querySelector('input'); if(inp) inp.focus(); }, 60);
+  });
+}
 let LIVE_ROOM = '24054931';   /* B站直播间号：开播时卡片改跳直播间，未开播仍跳主页 */
 function livePaint(){
   document.querySelectorAll('[data-live-host]').forEach(el=>{
@@ -1584,7 +1623,7 @@ async function liveFetch(){
   livePaint();
 }
 async function liveToggle(host){
-  if(!(await gbAskOwner())) return;
+  if(!(await liveAskPw())) return;
   const next = !LIVE_ST[host];
   try{
     const r = await fetch(LIVE_CFG.url+'/rest/v1/rpc/live_set', {
@@ -2872,7 +2911,8 @@ const CHANGELOG = [
     ['up','站内搜索单字不再刷结果，提示至少 2 个字'],
     ['fix','搜索结果右侧来源文字不再被右下浮动按钮压住'],
     ['data','问答题库新增 10 条萌新向问题：成长、升级、八卦、氪金、买号、每日挑战等'],
-    ['add','答题结尾可显示内容来源署名，排在答案最末行']
+    ['add','答题结尾可显示内容来源署名，排在答案最末行'],
+    ['fix','修复直播开播状态切换点了没反应：口令弹窗与口令变量在早前清理时被一并删掉，现补回站内口令弹窗']
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
