@@ -1199,6 +1199,17 @@ footer li a:hover{color:var(--seal)}
   .faqm{padding:14px}
   .faqm-box{width:100%;max-height:90vh;border-radius:14px;padding:36px 16px 14px}
 }
+/* ===== 首页问答横条 ===== */
+.faqbar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:5px;margin:0 0 20px;box-shadow:0 2px 12px -8px rgba(0,0,0,.28)}
+.faqbar input{flex:1;min-width:0;border:0;outline:0;background:none;padding:9px 12px;font:inherit;font-size:14.5px;color:var(--ink)}
+.faqbar input::placeholder{color:var(--ink3)}
+.faqbar button{border:0;background:var(--seal);color:#fff;font:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;padding:9px 20px;border-radius:7px;cursor:pointer;transition:.16s;flex:none}
+.faqbar button:hover{filter:brightness(1.08)}
+@media(max-width:680px){
+  .faqbar{margin:0 0 14px}
+  .faqbar input{font-size:13.5px;padding:8px 9px}
+  .faqbar button{padding:8px 14px;letter-spacing:.04em}
+}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -1238,6 +1249,7 @@ footer li a:hover{color:var(--seal)}
     <button class="fab-btn" type="button" id="fabHeal" title="游戏疑问 · 交流群 · 内容投稿"><span class="lbl">护肝</span></button>
     <a class="fab-btn" href="#/download" title="下载专区"><span class="lbl">下载</span></a>
     <button class="fab-btn" type="button" data-qq title="加入Q群 43979815"><span class="lbl">Q群</span></button>
+    <button class="fab-btn" type="button" data-faq title="常见问题查询"><span class="lbl">问答</span></button>
   </div>
   <button class="fab-btn up" id="totop" type="button" aria-label="回到顶部">↑</button>
   <button class="fab-btn fab-toggle" id="fabToggle" type="button" aria-label="展开快捷入口" aria-expanded="false" title="快捷入口">＋</button>
@@ -1514,6 +1526,10 @@ function home(){
   return `
   <section class="section home-first boss-sec" id="today-boss">
     <div class="wrap">
+      <form class="faqbar" id="faqBarForm" autocomplete="off" role="search">
+        <input id="faqBarIn" maxlength="60" placeholder="${window.innerWidth<680?'输入关键词查问答，如「八卦牌」':'遇到问题先查一下，例如「洪门星级」「八卦牌」「图画册」'}" aria-label="常见问题查询">
+        <button type="submit">查询</button>
+      </form>
       <div class="boss-layout">
       <div class="boss-main">
       ${bossGroups.length ? `<div class="boss-grid">${showGroups.map(g=>`
@@ -2710,7 +2726,8 @@ function patchPage(){
 const CHANGELOG = [
   {d:'2026-12-21', w:'周一', items:[
     ['up','留言板下线，原入口改为常见问题弹窗查询（关键词模糊匹配 + 未收录自动记录待补）'],
-    ['up','页面清单与全站搜索新增「常见问题」，题库条目可直接被搜到']
+    ['up','页面清单与全站搜索新增「常见问题」，题库条目可直接被搜到'],
+    ['add','首页顶部新增问答搜索条，右下快捷入口新增「问答」按钮']
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -3171,6 +3188,15 @@ function faqBind(){
   const ok = document.getElementById('faqOk'); if(ok) ok.onclick = faqCloseModal;
   m.addEventListener('click', e=>{ if(e.target === m) faqCloseModal(); });
   document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && m.classList.contains('on')) faqCloseModal(); });
+  document.addEventListener('submit', e=>{
+    const f = e.target;
+    if(!f || f.id !== 'faqBarForm') return;
+    e.preventDefault();
+    const inp = f.querySelector('input');
+    const v = inp ? inp.value.trim() : '';
+    if(!v){ if(inp) inp.focus(); return; }
+    faqOpenModal(v);
+  }, true);
   document.addEventListener('click', e=>{
     const b = e.target.closest('[data-faq]');
     if(!b) return;
