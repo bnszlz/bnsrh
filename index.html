@@ -2914,6 +2914,7 @@ const CHANGELOG = [
     ['add','答题结尾可显示内容来源署名，排在答案最末行'],
     ['fix','修复直播开播状态切换点了没反应：口令弹窗与口令变量在早前清理时被一并删掉，现补回站内口令弹窗'],
     ['data','问答题库新增「江湖装备强化石如何获取」，武器与饰品的副本产出、硬币兑换绿色强化石分条列出'],
+    ['fix','站内搜索补回问答类结果：命中题库条目此前因分组缺失被整组丢弃，只剩空白页'],
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -3483,7 +3484,7 @@ function qBind(){
   const inp = document.getElementById('qIn'), out = document.getElementById('qOut'), tip = document.getElementById('qTip');
   if(!inp || !out) return;
   if(!SEARCH_INDEX) SEARCH_INDEX = buildSearchIndex();
-  const ORDER = ['页面','工具','职业','技能','装备','数据','任务','成就','地图'];
+  const ORDER = ['页面','问答','工具','职业','技能','装备','数据','任务','成就','地图'];
   let timer = null;
   const run = ()=>{
     const kw = (inp.value||'').trim();
