@@ -1360,6 +1360,15 @@ html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)
 .pvet-ok{appearance:none;border:1px solid var(--seal);background:var(--seal);color:#fffdf8;font:inherit;font-size:13px;font-weight:600;letter-spacing:.1em;padding:9px 34px;border-radius:2px;cursor:pointer;transition:background .16s,border-color .16s}
 .pvet-ok:hover{background:var(--seal-l);border-color:var(--seal-l)}
 @media (max-width:560px){.pvet-box{padding:20px 18px 15px}.pvet-tx{font-size:13.5px;margin:12px 0 16px}}
+
+/* 技能名配色说明 */
+.sk-legend{display:flex;flex-wrap:wrap;gap:3px 20px;margin:4px 0 14px;font-size:12.5px;line-height:1.85;color:var(--ink2);letter-spacing:.02em}
+.sk-legend .lg{display:inline-block}
+.sk-legend b{font-weight:600;letter-spacing:.02em}
+.sk-legend b.rec{color:#ea580c}
+.sk-legend b.any{color:var(--ink)}
+.sk-legend .sm{color:var(--ink3);font-size:11.5px;letter-spacing:.06em;margin-left:2px}
+@media (max-width:560px){.sk-legend{display:block;font-size:12px}.sk-legend .lg{display:block}}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2408,6 +2417,7 @@ function classPage(ckey, skey){
   <div class="chips">${sp.locks.map(a=>`<span class="chip">${skillIcon(c.key,a)}${esc(a)}</span>`).join('')||'<span class="chip">无</span>'}</div>
 
   <div class="block-title">装备部位技能 <small>BY SLOT</small></div>
+  <p class="sk-legend"><span class="lg"><b class="rec">橙色技能名</b>：推荐技能，尽量保证一致（包括后缀）</span><span class="lg"><b class="any">黑色技能名</b>：可自由选择，与打本几乎没有影响</span></p>
   <div class="slots">
     ${slots.map(s=>`
       <div class="slot">
@@ -2934,6 +2944,7 @@ const CHANGELOG = [
     ['data','问答题库新增「江湖装备强化石如何获取」，武器与饰品的副本产出、硬币兑换绿色强化石分条列出'],
     ['fix','站内搜索补回问答类结果：命中题库条目此前因分组缺失被整组丢弃，只剩空白页'],
     ['add','职业技能搭配页每次打开弹出提示：本搭配为当前版本PVE推荐技能搭配方案'],
+    ['up','部位技能列表上方新增配色说明：橙色为推荐技能、黑色可自由选择'],
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
