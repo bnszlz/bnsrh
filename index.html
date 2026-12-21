@@ -1350,6 +1350,16 @@ html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)
 .pwm-box input:focus{border-color:var(--seal)}
 .pwm-box button[type=submit]{height:42px;padding:0 18px;font-size:14px;font-family:inherit;color:#fff6f0;background:var(--seal);border:1px solid var(--seal);border-radius:2px;cursor:pointer;flex:none}
 .pwm-x{position:absolute;top:8px;right:10px;width:26px;height:26px;font-size:18px;line-height:1;color:var(--ink3);background:none;border:0;cursor:pointer}
+
+/* 职业搭配页 PVE 提示弹窗 */
+.pvet{position:fixed;inset:0;z-index:1350;display:none;place-items:center;padding:24px;background:rgba(26,22,20,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.pvet.on{display:grid}
+.pvet-box{position:relative;width:min(372px,92vw);background:var(--card);border:1px solid var(--line2);border-top:3px solid var(--seal);border-radius:3px;padding:24px 24px 18px;text-align:center;box-shadow:0 30px 72px -28px rgba(0,0,0,.68)}
+.pvet-en{display:block;font-size:10.5px;letter-spacing:.24em;color:var(--ink3);text-transform:uppercase}
+.pvet-tx{margin:14px 0 20px;font-family:var(--serif);font-size:14.5px;line-height:1.95;color:var(--ink);letter-spacing:.03em}
+.pvet-ok{appearance:none;border:1px solid var(--seal);background:var(--seal);color:#fffdf8;font:inherit;font-size:13px;font-weight:600;letter-spacing:.1em;padding:9px 34px;border-radius:2px;cursor:pointer;transition:background .16s,border-color .16s}
+.pvet-ok:hover{background:var(--seal-l);border-color:var(--seal-l)}
+@media (max-width:560px){.pvet-box{padding:20px 18px 15px}.pvet-tx{font-size:13.5px;margin:12px 0 16px}}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -1407,6 +1417,14 @@ html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)
       <button class="pri" type="button" id="faqOk">知道了</button>
       <button type="button" data-qq>加入Q群</button>
     </div>
+  </div>
+</div>
+
+<div class="pvet" id="pveTip" role="dialog" aria-modal="true" aria-label="PVE 搭配说明">
+  <div class="pvet-box">
+    <span class="pvet-en">PVE BUILD</span>
+    <p class="pvet-tx">本搭配为当前版本PVE推荐技能搭配方案。</p>
+    <button class="pvet-ok" type="button" id="pveOk">知道了</button>
   </div>
 </div>
 
@@ -2915,6 +2933,7 @@ const CHANGELOG = [
     ['fix','修复直播开播状态切换点了没反应：口令弹窗与口令变量在早前清理时被一并删掉，现补回站内口令弹窗'],
     ['data','问答题库新增「江湖装备强化石如何获取」，武器与饰品的副本产出、硬币兑换绿色强化石分条列出'],
     ['fix','站内搜索补回问答类结果：命中题库条目此前因分组缺失被整组丢弃，只剩空白页'],
+    ['add','职业技能搭配页每次打开弹出提示：本搭配为当前版本PVE推荐技能搭配方案'],
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -3579,7 +3598,30 @@ function syncMeta(title, desc){
   if(ot) ot.setAttribute('content', full);
 }
 
+/* 职业搭配页：每次打开提示当前版本 PVE 推荐 */
+function pveTipOpen(){
+  const m = document.getElementById('pveTip'); if(!m) return;
+  m.classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function pveTipClose(){
+  const m = document.getElementById('pveTip'); if(!m) return;
+  m.classList.remove('on');
+  document.body.style.overflow = '';
+}
+function pveBind(){
+  const m = document.getElementById('pveTip'); if(!m || m.dataset.bound) return;
+  m.dataset.bound = '1';
+  const ok = document.getElementById('pveOk');
+  if(ok) ok.addEventListener('click', pveTipClose);
+  m.addEventListener('click', e=>{ if(e.target === m) pveTipClose(); });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && m.classList.contains('on')){ pveTipClose(); e.stopPropagation(); }
+  }, true);
+}
+
 function render(){
+
   const r = parseRoute();
   ROUTE_HL = (r.q && r.q.hl) ? String(r.q.hl).trim() : '';
   ROUTE_T = (r.q && r.q.t) ? String(r.q.t).trim() : '';
@@ -3616,6 +3658,8 @@ function render(){
     const tr = document.querySelector('.tbl tr.hl');
     if(tr) tr.scrollIntoView({block:'center'});
   }, 90);
+  if(r.kind === 'class'){ pveBind(); setTimeout(pveTipOpen, 60); }
+  else { const _pv = document.getElementById('pveTip'); if(_pv && _pv.classList.contains('on')) pveTipClose(); }
 }
 
 function bind(){
