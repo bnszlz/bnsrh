@@ -2092,7 +2092,7 @@ function dataPage(key){
   if(key === 'zhenyan'){
     const z = D.zhenyan;
     const combos = z.combos || [];
-    const zcCell = g => `<div class="zc">${g.map(grp=>`<span class="zc-item">${grp.map(n=>`<b${n.indexOf('觉醒')===0?' class="x"':''}>${esc(n)}</b>`).join('')}</span>`).join('')}</div>`;
+    const zcCell = g => `<div class="zc">${g.map(grp=>`<span class="zc-item">${grp.map(n=>`<b${n.indexOf('觉醒无极玄')===0?' class="x"':''}>${esc(n)}</b>`).join('')}</span>`).join('')}</div>`;
     return pageHead('资料库 / 真言珠', '真言珠',
       '无极仙与天界 / 泰一的核心差异，以及天界、泰一各档位对应的珠组搭配。', 'GEM')
     + `<div class="block-title">玩法对比 <small>COMPARE</small></div>`
@@ -2935,6 +2935,7 @@ const CHANGELOG = [
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
     ['up','任务表任务名与整行单元格改为垂直居中对齐'],
     ['add','真言珠「天界/泰一组合」表上方补充红字释义：五种效果随机一种，本表仅列天界与泰一'],
+    ['up','真言珠组合表：觉醒无极仙改为橙色，觉醒无极玄保持紫色'],
     ['data','「惩戒江湖之暗」备注副本清单按训练基地/指挥部/后勤部等全称细化'],
     ['data','「阻止江湖袭击」备注改为海蛇补给基地：司令部（火炮兰）等全称']
   ]},
