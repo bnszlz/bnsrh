@@ -1370,6 +1370,10 @@ html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)
 .pvet-ls b.rec{color:#ea580c}
 .pvet-ls b.any{color:var(--ink)}
 @media (max-width:560px){.pvet-ls li{font-size:12px}}
+
+/* 真言珠组合表红字释义 */
+.zt-note{margin:2px 0 12px;font-size:12.5px;line-height:1.8;color:var(--seal);letter-spacing:.02em}
+@media (max-width:560px){.zt-note{font-size:12px}}
 </style>
 <script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -2094,6 +2098,7 @@ function dataPage(key){
     + `<div class="block-title">玩法对比 <small>COMPARE</small></div>`
     + table(['真言珠','优点','缺点','可配合状态触发'], z.items.map(i=>[i.name,i.good,i.bad,i.trigger]), {pick:true})
     + `<div class="block-title">天界 / 泰一 组合 <small>TIERS</small></div>`
+    + `<p class="zt-note">组合效果为天界、云雨、泰一、流水、长寿随机一种。此表仅列举天界和泰一效果。</p>`
     + `<div class="tbl-wrap"><table class="tbl zt tbl-k no-pick">
         <thead><tr><th data-c="0">天界</th><th data-c="1">泰一</th><th data-c="2">组合方式</th></tr></thead>
         <tbody>${z.taiyi.map((r,i)=>`<tr><td data-c="0">${esc(r[0])}</td><td data-c="1">${esc(r[1])}</td><td class="zc-td" data-c="2">${combos[i]?zcCell(combos[i]):'—'}</td></tr>`).join('')}</tbody>
@@ -2929,6 +2934,7 @@ const CHANGELOG = [
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
     ['up','任务表任务名与整行单元格改为垂直居中对齐'],
+    ['add','真言珠「天界/泰一组合」表上方补充红字释义：五种效果随机一种，本表仅列天界与泰一'],
     ['data','「惩戒江湖之暗」备注副本清单按训练基地/指挥部/后勤部等全称细化'],
     ['data','「阻止江湖袭击」备注改为海蛇补给基地：司令部（火炮兰）等全称']
   ]},
