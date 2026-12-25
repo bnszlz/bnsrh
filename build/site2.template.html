@@ -1446,14 +1446,6 @@ html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)
   </div>
 </div>
 
-<div class="pvet" id="busyTip" role="dialog" aria-modal="true" aria-label="提示">
-  <div class="pvet-box">
-    <span class="pvet-en">PLEASE WAIT</span>
-    <p class="pvet-tx">数据校对中，请稍等</p>
-    <button class="pvet-ok" type="button" id="busyOk">知道了</button>
-  </div>
-</div>
-
 <div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-label="加站长微信">
   <div class="qr-box">
     <button class="qr-x" type="button" id="qrClose" aria-label="关闭">×</button>
@@ -2098,8 +2090,20 @@ function growCalcHtml(g){
 /* ================= 真言珠 / 星级 / 八卦 / 功牌 ================= */
 function dataPage(key){
   if(key === 'zhenyan'){
-    return pageHead('资料库 / 真言珠', '真言珠', '数据校对中，请稍等', 'GEM')
-    + `<div class="empty">数据校对中，请稍等</div>`;
+    const z = D.zhenyan;
+    const combos = z.combos || [];
+    const zcCell = g => `<div class="zc">${g.map(grp=>`<span class="zc-item">${grp.map(n=>`<b${n.indexOf('觉醒无极玄')===0?' class="x"':''}>${esc(n)}</b>`).join('')}</span>`).join('')}</div>`;
+    return pageHead('资料库 / 真言珠', '真言珠',
+      '无极仙与天界 / 泰一的核心差异，以及天界、泰一各档位对应的珠组搭配。', 'GEM')
+    + `<div class="block-title">玩法对比 <small>COMPARE</small></div>`
+    + table(['真言珠','优点','缺点','可配合状态触发'], z.items.map(i=>[i.name,i.good,i.bad,i.trigger]), {pick:true})
+    + `<div class="block-title">天界 / 泰一 组合 <small>TIERS</small></div>`
+    + `<p class="zt-note">组合效果为天界、云雨、泰一、流水、长寿随机一种。此表仅列举天界和泰一效果。</p>`
+    + `<div class="tbl-wrap"><table class="tbl zt tbl-k no-pick">
+        <thead><tr><th data-c="0">天界</th><th data-c="1">泰一</th><th data-c="2">组合方式</th></tr></thead>
+        <tbody>${z.taiyi.map((r,i)=>`<tr><td data-c="0">${esc(r[0])}</td><td data-c="1">${esc(r[1])}</td><td class="zc-td" data-c="2">${combos[i]?zcCell(combos[i]):'—'}</td></tr>`).join('')}</tbody>
+      </table></div>`
+    + `<p class="tbl-note">天界为「12s 内攻击力增加」，泰一为「5s 内暴击伤害增加」，二者按上表逐档对应；同一档位有多个组合时，任意一组三颗即可达成该档效果，档位越高所需珠子越贵。</p>`;
   }
   if(key === 'star'){
     const s = D.star;
@@ -2932,7 +2936,7 @@ const CHANGELOG = [
     ['up','任务表任务名与整行单元格改为垂直居中对齐'],
     ['add','真言珠「天界/泰一组合」表上方补充红字释义：五种效果随机一种，本表仅列天界与泰一'],
     ['up','真言珠组合表：觉醒无极仙改为橙色，觉醒无极玄保持紫色'],
-    ['up','真言珠页面暂时下线，入口点击与直达均提示「数据校对中，请稍等」，核对完成后恢复'],
+    ['data','真言珠档位组合按核对结果更新，页面恢复上线'],
     ['data','「惩戒江湖之暗」备注副本清单按训练基地/指挥部/后勤部等全称细化'],
     ['data','「阻止江湖袭击」备注改为海蛇补给基地：司令部（火炮兰）等全称']
   ]},
@@ -3648,34 +3652,6 @@ function pveBind(){
   }, true);
 }
 
-/* 真言珠临时下线：入口点击与直达均提示校对中 */
-function busyOpen(){
-  const m = document.getElementById('busyTip'); if(!m) return;
-  m.classList.add('on');
-  document.body.style.overflow = 'hidden';
-}
-function busyClose(){
-  const m = document.getElementById('busyTip'); if(!m) return;
-  m.classList.remove('on');
-  document.body.style.overflow = '';
-}
-function busyBind(){
-  const m = document.getElementById('busyTip'); if(!m) return;
-  const ok = document.getElementById('busyOk');
-  if(ok && !m.dataset.bound){
-    m.dataset.bound = '1';
-    ok.addEventListener('click', busyClose);
-    m.addEventListener('click', e=>{ if(e.target === m) busyClose(); });
-    document.addEventListener('keydown', e=>{
-      if(e.key === 'Escape' && m.classList.contains('on')){ busyClose(); e.stopPropagation(); }
-    }, true);
-    document.addEventListener('click', e=>{
-      const a = e.target.closest && e.target.closest('a[href="#/data/zhenyan"]');
-      if(a){ e.preventDefault(); busyOpen(); }
-    });
-  }
-}
-
 function render(){
 
   const r = parseRoute();
@@ -3716,11 +3692,10 @@ function render(){
   }, 90);
   if(r.kind === 'class'){ pveBind(); setTimeout(pveTipOpen, 60); }
   else { const _pv = document.getElementById('pveTip'); if(_pv && _pv.classList.contains('on')) pveTipClose(); }
-  if(r.kind === 'data' && r.args[0] === 'zhenyan'){ busyBind(); busyOpen(); }
+
 }
 
 function bind(){
-  busyBind();
   livePaint();
   if(document.getElementById('dlPop')) dlPopBind();
   if(document.getElementById('pathPop')) pathPopBind();
