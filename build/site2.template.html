@@ -582,7 +582,7 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(196,84,63,.14)}
 .tbl tr:last-child td{border-bottom:0}
 .tbl tbody tr:hover{background:#fbf8f1}
 .tbl td.num{font-family:var(--mono);font-size:12.5px;text-align:center}
-.tbl td.emph{background:#fdf2d6;color:#7a4a12;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;
+.tbl td.emph{background:#fdf2d6;color:#7a4a12;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;vertical-align:middle;
   box-shadow:inset 1px 0 0 rgba(164,52,42,.10),inset -1px 0 0 rgba(164,52,42,.10)}
 .tbl tbody tr:hover td.emph{background:#fbe9bf}
 .tbl tbody tr.on td.emph{background:#f7dcab;color:#6d3c0c}
@@ -2926,6 +2926,10 @@ function patchPage(){
 
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
+  {d:'2026-12-25', w:'周五', items:[
+    ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
+    ['data','「惩戒江湖之暗」备注副本清单按训练基地/指挥部/后勤部等全称细化']
+  ]},
   {d:'2026-12-24', w:'周四', items:[
     ['data','修正「江湖装备强化石如何获取」副本产出：武器/戒指/耳环/项链为悬浮祭坛、冥想庭院、黑风魔女；手镯/手套/腰带为悬浮祭坛、月下修炼场']
   ]},
