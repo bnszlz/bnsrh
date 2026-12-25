@@ -578,7 +578,7 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(196,84,63,.14)}
   background:var(--paper2);font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.08em;
   text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;color:var(--ink2);
 }
-.tbl td{padding:8.5px 12px;border-bottom:1px solid #ece7db;vertical-align:top;line-height:1.65}
+.tbl td{padding:8.5px 12px;border-bottom:1px solid #ece7db;vertical-align:middle;line-height:1.65}
 .tbl tr:last-child td{border-bottom:0}
 .tbl tbody tr:hover{background:#fbf8f1}
 .tbl td.num{font-family:var(--mono);font-size:12.5px;text-align:center}
@@ -2928,6 +2928,7 @@ function patchPage(){
 const CHANGELOG = [
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
+    ['up','任务表任务名与整行单元格改为垂直居中对齐'],
     ['data','「惩戒江湖之暗」备注副本清单按训练基地/指挥部/后勤部等全称细化'],
     ['data','「阻止江湖袭击」备注改为海蛇补给基地：司令部（火炮兰）等全称']
   ]},
