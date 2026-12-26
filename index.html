@@ -364,11 +364,11 @@ main#app{display:block}
 /* 开播中：头像红环呼吸 */
 .lv-card.is-live .lv-ava,.lr-item.is-live .lr-ava{animation:lvenv 1.9s ease-out infinite}
 @keyframes lvenv{
-  0%{box-shadow:0 0 0 2px rgba(190,54,42,.95),0 0 0 3px rgba(190,54,42,.5)}
-  62%,100%{box-shadow:0 0 0 2px rgba(190,54,42,.95),0 0 0 13px rgba(190,54,42,0)}
+  0%{box-shadow:0 0 0 2px rgba(47,111,143,.95),0 0 0 3px rgba(47,111,143,.5)}
+  62%,100%{box-shadow:0 0 0 2px rgba(47,111,143,.95),0 0 0 13px rgba(47,111,143,0)}
 }
 @media(prefers-reduced-motion:reduce){
-  .lv-card.is-live .lv-ava,.lr-item.is-live .lr-ava{animation:none;box-shadow:0 0 0 2px rgba(190,54,42,.95)}
+  .lv-card.is-live .lv-ava,.lr-item.is-live .lr-ava{animation:none;box-shadow:0 0 0 2px rgba(47,111,143,.95)}
 }
 /* 直播弹窗底部：站长开播开关 */
 .lv-adm{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding:9px 2px 0;border-top:1px dashed var(--line);font-size:12px;color:var(--ink3);letter-spacing:.03em}
@@ -388,9 +388,9 @@ main#app{display:block}
   .lr-item{border-bottom:0;border-right:1px solid var(--line);padding:11px 12px}
   .lr-item:last-child{border-right:0}
 }
-.itm-flag{color:#c0392b;font-weight:600;letter-spacing:.01em}
+.itm-flag{color:var(--seal);font-weight:600;letter-spacing:.01em}
 /* 开播中的「直播中」标记 */
-.live-tag{display:none;align-items:center;gap:3px;font-style:normal;font-weight:700;font-size:12px;letter-spacing:.06em;line-height:1.5;color:#fff;background:#c0392b;border-radius:2px;padding:1px 5px;white-space:nowrap}
+.live-tag{display:none;align-items:center;gap:3px;font-style:normal;font-weight:700;font-size:12px;letter-spacing:.06em;line-height:1.5;color:#fff;background:var(--seal);border-radius:2px;padding:1px 5px;white-space:nowrap}
 .live-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:#fff;animation:livedot 1.2s ease-in-out infinite}
 @keyframes livedot{0%,100%{opacity:1}50%{opacity:.2}}
 .is-live .live-tag{display:inline-flex}
@@ -3045,6 +3045,9 @@ function patchPage(){
 
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
+  {d:'2026-12-27', w:'周日', items:[
+    ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝']
+  ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
     ['up','神/秘功牌标题下概览释义删除，仙河秘功牌强化随机属性红字说明置于标题下方'],
