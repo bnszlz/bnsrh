@@ -924,7 +924,7 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-skill{font-size:13px;font-weight:600;color:var(--ink);line-height:1.6}
 .bg-desc{font-size:13px;color:var(--ink2);line-height:1.7}
 .bg-detail-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
-.bg-detail-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
+.bg-detail-side{position:sticky;top:74px;display:flex;flex-direction:column;gap:12px}
 .bg-detail-side .bg-detail-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
 .bg-side-meta{display:flex;flex-direction:column;gap:4px}
 .bg-side-name{font-weight:600;font-size:15px;color:var(--ink)}
@@ -1100,6 +1100,7 @@ footer li a:hover{color:var(--seal)}
 @media (max-width:680px){
   .wrap{padding:0 16px}
   .topbar .wrap{height:56px;gap:8px}
+  .bg-detail-side{top:68px}
   .brand .mark{font-size:15px;letter-spacing:.03em}
   .brand .domain{display:none}
   .top-actions{gap:6px}
@@ -3089,7 +3090,8 @@ const CHANGELOG = [
     ['data','更新武神塔·陆孙普攻机制：暴拳 / 截拳 / 冲拳描述修订，新增后撤、被击倒擒拿锁喉、天来跃'],
     ['data','武神塔·陆孙详情页补充三阶段总体概览：基本 / 喝酒 / 冰大阶段与通用注意事项'],
     ['up','个人副本条目名称统一为「武神塔 陆孙」'],
-    ['add','BOSS攻略详情页改为左侧立绘 + 右侧讲解布局，当前机制滚动高亮并在立绘旁标注跟随']
+    ['add','BOSS攻略详情页改为左侧立绘 + 右侧讲解布局，当前机制滚动高亮并在立绘旁标注跟随'],
+    ['fix','修复 BOSS攻略详情页左侧立绘吸顶时被顶栏遮挡，sticky 偏移避开导航高度']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
