@@ -908,6 +908,13 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-name{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:6px}
 .bg-boss{font-size:13px;color:var(--seal-l);margin-bottom:6px}
 .bg-tip{font-size:13px;color:var(--ink2);line-height:1.7}
+.bg-sec{margin-top:12px}
+.bg-sec-t{font-size:13px;font-weight:600;color:var(--seal-l);letter-spacing:.02em;margin-bottom:8px}
+.bg-rows{margin:0;padding:0;list-style:none}
+.bg-row{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed var(--line)}
+.bg-row:first-child{border-top:none;padding-top:2px}
+.bg-skill{font-size:13px;font-weight:600;color:var(--ink);line-height:1.6}
+.bg-desc{font-size:13px;color:var(--ink2);line-height:1.7}
 
 /* ---------- 页脚 ---------- */
 footer{border-top:1px solid var(--line);background:var(--paper2);padding:44px 0 0}
@@ -3057,7 +3064,8 @@ function patchPage(){
 const CHANGELOG = [
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
-    ['up','常用功能新增 BOSS攻略入口，页面分极限 / 个人 / 英雄 / 团体副本四类，条目待补充']
+    ['up','常用功能新增 BOSS攻略入口，页面分极限 / 个人 / 英雄 / 团体副本四类，条目待补充'],
+    ['up','个人副本新增武神塔·陆孙攻略，按普攻机制与两阶段特殊机制整理']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3369,19 +3377,54 @@ function downloadPage(){
 /* ================= BOSS攻略 ================= */
 const BOSS_GUIDE = [
   {key:'extreme', name:'极限副本', en:'EXTREME', items:[]},
-  {key:'solo',    name:'个人副本', en:'SOLO',    items:[]},
+  {key:'solo',    name:'个人副本', en:'SOLO',    items:[
+    {name:'武神塔', boss:'陆孙', sections:[
+      {title:'普攻机制', rows:[
+        ['暴拳',''],
+        ['侧身闪','移动至侧面，移动过程中无敌'],
+        ['扫堂腿','击倒技能，不解控会被擒拿；可格挡，也可 QESS 等抵抗'],
+        ['截拳','反制技能；无反制穿刺类攻击会被反制造成晕眩，不解控会被浮空'],
+        ['冲拳','红色技能范围提示，走位躲避'],
+        ['侧身闪后释放结冰','降低移动速度'],
+        ['冲拳','红色技能范围提示，走位躲避']
+      ]},
+      {title:'特殊机制：90%~40%', rows:[
+        ['喝米酒，然后蓄力释放范围攻击','QESS 等抵抗技能'],
+        ['暴拳 - 暴拳 - 暴拳','可格挡'],
+        ['侧躺醉酒','防御姿态；无反制穿刺类攻击会被反制造成晕眩，不解控会被浮空'],
+        ['吹火','红色技能范围提示，走位躲避'],
+        ['喝高粱酒或者烧酒','高粱酒：4 次近战攻击，前 3 次带有小段位移击退效果，第 4 次击飞效果（可格挡）；烧酒：4 次远程攻击，造成伤害并叠加火种，全部命中火种引爆并造成大量伤害（躲避发射体技能可躲避，可格挡）']
+      ]},
+      {title:'特殊机制：40%~0%', rows:[
+        ['冰雾冰花掌','跳中并将玩家吸近，之后爆开；QESS 等抵抗技能'],
+        ['3s 后全地图落冰，同时陆孙释放拳舞','4 次攻击，第 4 次击飞；落冰位置随机，可默数 3s 结束后 ss 或其他无敌技能（红儿高粱酒也是一个不错的选择）'],
+        ['蓄力 - 冲击波 - 一闪 - 冲拳 - 截拳 - 侧身闪 - 扫堂腿 - 侧身结冰','注意截拳、侧身闪之后的扫堂腿技能应对即可']
+      ]}
+    ]}
+  ]},
   {key:'hero',    name:'英雄副本', en:'HERO',    items:[]},
   {key:'raid',    name:'团体副本', en:'RAID',    items:[]}
 ];
 function bossGuidePage(){
   const head = pageHead('副本攻略', 'BOSS攻略', '按副本类型整理首领 BOSS 与打法要点，内容持续补充中。', 'BOSS GUIDE');
+  const cardBody = it => {
+    if(it.sections && it.sections.length){
+      return it.sections.map(s=>`
+        <div class="bg-sec">
+          <div class="bg-sec-t">${esc(s.title)}</div>
+          <ul class="bg-rows">${s.rows.map(r=>`
+            <li class="bg-row"><span class="bg-skill">${esc(r[0])}</span>${r[1]?`<span class="bg-desc">${esc(r[1])}</span>`:''}</li>`).join('')}</ul>
+        </div>`).join('');
+    }
+    return it.tip ? `<div class="bg-tip">${esc(it.tip)}</div>` : '';
+  };
   const sec = BOSS_GUIDE.map(cat=>{
     const cards = cat.items.length
       ? `<div class="bg-grid">${cat.items.map(it=>`
           <div class="bg-card">
             <div class="bg-name">${esc(it.name)}</div>
             <div class="bg-boss">首领：${esc(it.boss)}</div>
-            <div class="bg-tip">${esc(it.tip)}</div>
+            ${cardBody(it)}
           </div>`).join('')}</div>`
       : `<div class="empty">该分类副本攻略整理中，后续补充。</div>`;
     return `<div class="block-title">${esc(cat.name)} <small>${cat.en}</small></div>${cards}`;
