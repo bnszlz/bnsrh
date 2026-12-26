@@ -2130,6 +2130,7 @@ function dataPage(key){
     const sets = D.gongpai.sets;
     return pageHead('资料库 / 神/秘功牌', '神/秘功牌',
       '仙河、雪原、仙幻、江湖四套神 / 秘功牌，强化 0–10 的命中、生命、穿刺、暴击、爆伤数值。', 'MYSTIC BADGE')
+    + `<p class="zt-note">仙河秘功牌强化+1时：随机获得命中、格挡、闪避其中一种属性；仙河秘功牌强化+2时：随机获得恢复、生命、穿刺其中一种属性；仙河秘功牌强化+3时：随机获得防御、暴击、爆伤其中一种属性。</p>`
     + `<div class="tabs" id="gpTabs">${sets.map((s,i)=>`<button data-i="${i}" aria-selected="${i===0}">${s.name}</button>`).join('')}</div>`
     + sets.map((s,i)=>`<div class="gp-sec" id="gp-${i}">
         <div class="bal-sec-h"><span class="idx">0${i+1}</span><h2>${esc(s.name)}</h2><small>强化 ${s.levels[0]}–${s.levels[s.levels.length-1]}</small></div>
@@ -2931,6 +2932,9 @@ function patchPage(){
 
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
+  {d:'2026-12-26', w:'周六', items:[
+    ['add','神/秘功牌释义补充红字说明：仙河秘功牌强化+1/+2/+3 随机获得的属性范围']
+  ]},
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
     ['up','任务表任务名与整行单元格改为垂直居中对齐'],
