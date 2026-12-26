@@ -570,6 +570,11 @@ html[data-theme="dark"] .tbl-k td.emph.vf{background:#5e3a2a;color:#f2cfa6}
 html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(196,84,63,.14)}
 .tbl-k td,.tbl-k th{cursor:pointer}
 .tbl-gp td.emph,.tbl-k td.emph{box-shadow:none}
+.tbl-gp td.grp{text-align:center;color:var(--ink2);font-size:12px;letter-spacing:.05em;white-space:nowrap;border-right:1px solid var(--line)}
+.tbl-gp tr.g1{background:rgba(185,118,43,.22)}
+.tbl-gp tr.g2{background:rgba(61,58,51,.13)}
+.tbl-gp tr.g3{background:rgba(164,52,42,.17)}
+.tbl-gp tr.g1 td,.tbl-gp tr.g2 td,.tbl-gp tr.g3 td,.tbl-gp tr.g1 td.emph,.tbl-gp tr.g2 td.emph,.tbl-gp tr.g3 td.emph{background:transparent}
 @media(min-width:1000px){.tbl-wrap.fit{max-width:900px}.tbl-wrap.fit .tbl{min-width:0}}
 .tbl-wrap{position:relative;transition:box-shadow .2s}
 .tbl-wrap.has-x{box-shadow:inset -20px 0 16px -16px rgba(60,50,35,.42)}
@@ -1265,6 +1270,10 @@ html[data-theme="dark"] .tbl td.vd3{background:rgba(255,255,255,.035)}
 html[data-theme="dark"] .tbl th.vf{background:rgba(196,84,63,.2)}
 html[data-theme="dark"] .tbl td.vf{background:rgba(196,84,63,.09)}
 html[data-theme="dark"] .tbl td.emph{background:rgba(196,84,63,.18);color:#e9b483}
+html[data-theme="dark"] .tbl-gp tr.g1{background:rgba(217,116,95,.22)}
+html[data-theme="dark"] .tbl-gp tr.g2{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .tbl-gp tr.g3{background:rgba(196,84,63,.22)}
+html[data-theme="dark"] .tbl-gp tr.g1 td,html[data-theme="dark"] .tbl-gp tr.g2 td,html[data-theme="dark"] .tbl-gp tr.g3 td,html[data-theme="dark"] .tbl-gp tr.g1 td.emph,html[data-theme="dark"] .tbl-gp tr.g2 td.emph,html[data-theme="dark"] .tbl-gp tr.g3 td.emph{background:transparent}
 html[data-theme="dark"] .tbl tr.hl td{background:rgba(196,84,63,.12);color:#e6b48b}
 html[data-theme="dark"] .tbl tr.hl td.num{color:#e6b48b}
 html[data-theme="dark"] .tbl tbody tr:hover{background:transparent}
@@ -2146,11 +2155,23 @@ function baguaTable(i){
 function gongpaiTable(i){
   const s = D.gongpai.sets[i];
   const lv = s.levels;
+  const by = Object.fromEntries(s.attrs.map(a=>[a.name,a.vals]));
   const cell = v => esc((!v || v === '/') ? '—' : v);
-  const cols = '<colgroup><col style="width:12%">' + lv.map(()=>'<col style="width:8%">').join('') + '</colgroup>';
-  const head = '<thead><tr><th class="corner"><span class="c-tr">强化等级</span><span class="c-bl">属性</span></th>' + lv.map(n=>'<th class="num">' + esc(n) + '</th>').join('') + '</tr></thead>';
-  const rows = s.attrs.map(a=>'<tr><td class="attr">' + esc(a.name) + '</td>'
-    + lv.map((n,k)=>'<td class="num emph">' + cell(a.vals[k]) + '</td>').join('') + '</tr>').join('');
+  const groups = [
+    {label:'第一行', attrs:['命中']},
+    {label:'第二行', attrs:['生命','穿刺']},
+    {label:'第三行', attrs:['暴击','爆伤']}
+  ];
+  const cols = '<colgroup><col style="width:11%"><col style="width:12%">' + lv.map(()=>'<col style="width:7.5%">').join('') + '</colgroup>';
+  const head = '<thead><tr><th class="corner" colspan="2"><span class="c-tr">强化等级</span><span class="c-bl">属性</span></th>' + lv.map(n=>'<th class="num">' + esc(n) + '</th>').join('') + '</tr></thead>';
+  let rows='';
+  groups.forEach((g,gi)=>{
+    g.attrs.forEach((n,ai)=>{
+      const grpTd = ai===0 ? `<td class="grp" rowspan="${g.attrs.length}">${esc(g.label)}</td>` : '';
+      rows += `<tr class="g${gi+1}">${grpTd}<td class="attr">${esc(n)}</td>`
+        + lv.map((_,k)=>`<td class="num emph">${cell((by[n]||[])[k])}</td>`).join('') + '</tr>';
+    });
+  });
   return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">' + cols + head + '<tbody>' + rows + '</tbody></table></div>';
 }
 
@@ -2932,7 +2953,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-26', w:'周六', items:[
-    ['up','神/秘功牌标题下概览释义删除，仙河秘功牌强化随机属性红字说明置于标题下方']
+    ['up','神/秘功牌标题下概览释义删除，仙河秘功牌强化随机属性红字说明置于标题下方'],
+    ['up','神/秘功牌表按命中 / 生命·穿刺 / 暴击·爆伤三组分列，整行分组底色区分，深浅主题适配']
   ]},
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
