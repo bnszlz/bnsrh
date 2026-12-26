@@ -902,9 +902,16 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .empty{padding:60px 0;text-align:center;color:var(--ink3);font-size:14px}
 
 /* ---------- BOSS攻略 ---------- */
-.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:10px}
-.bg-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;transition:.16s}
-.bg-card:hover{border-color:var(--line2)}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:10px}
+.bg-tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;transition:.16s}
+.bg-tile:hover{border-color:var(--line2);transform:translateY(-2px)}
+.bg-avatar{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.bg-tile-name{padding:11px 12px;font-weight:600;font-size:14px;color:var(--ink);text-align:center}
+.bg-detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:10px}
+.bg-detail-top{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.bg-detail-img{width:180px;height:210px;object-fit:cover;border-radius:10px;flex:none}
+.bg-detail-meta{padding-top:4px}
+.bg-cat{font-size:13px;color:var(--ink3);margin-top:6px}
 .bg-name{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:6px}
 .bg-boss{font-size:13px;color:var(--seal-l);margin-bottom:6px}
 .bg-tip{font-size:13px;color:var(--ink2);line-height:1.7}
@@ -3065,7 +3072,8 @@ const CHANGELOG = [
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
     ['up','常用功能新增 BOSS攻略入口，页面分极限 / 个人 / 英雄 / 团体副本四类，条目待补充'],
-    ['up','个人副本新增武神塔·陆孙攻略，按普攻机制与两阶段特殊机制整理']
+    ['up','个人副本新增武神塔·陆孙攻略，按普攻机制与两阶段特殊机制整理'],
+    ['up','BOSS攻略改为头像列表 + 独立详情页：列表只显示头像与副本名，点击进入详情页查看完整攻略']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3378,7 +3386,7 @@ function downloadPage(){
 const BOSS_GUIDE = [
   {key:'extreme', name:'极限副本', en:'EXTREME', items:[]},
   {key:'solo',    name:'个人副本', en:'SOLO',    items:[
-    {name:'武神塔', boss:'陆孙', sections:[
+    {key:'lu-sun', name:'武神塔', boss:'陆孙', img:'assets/boss/lu-sun.webp', sections:[
       {title:'普攻机制', rows:[
         ['暴拳',''],
         ['侧身闪','移动至侧面，移动过程中无敌'],
@@ -3405,31 +3413,40 @@ const BOSS_GUIDE = [
   {key:'hero',    name:'英雄副本', en:'HERO',    items:[]},
   {key:'raid',    name:'团体副本', en:'RAID',    items:[]}
 ];
+function bgSections(it){
+  if(!it.sections || !it.sections.length) return it.tip ? `<div class="bg-tip">${esc(it.tip)}</div>` : '';
+  return it.sections.map(s=>`
+    <div class="bg-sec">
+      <div class="bg-sec-t">${esc(s.title)}</div>
+      <ul class="bg-rows">${s.rows.map(r=>`
+        <li class="bg-row"><span class="bg-skill">${esc(r[0])}</span>${r[1]?`<span class="bg-desc">${esc(r[1])}</span>`:''}</li>`).join('')}</ul>
+    </div>`).join('');
+}
 function bossGuidePage(){
   const head = pageHead('副本攻略', 'BOSS攻略', '按副本类型整理首领 BOSS 与打法要点，内容持续补充中。', 'BOSS GUIDE');
-  const cardBody = it => {
-    if(it.sections && it.sections.length){
-      return it.sections.map(s=>`
-        <div class="bg-sec">
-          <div class="bg-sec-t">${esc(s.title)}</div>
-          <ul class="bg-rows">${s.rows.map(r=>`
-            <li class="bg-row"><span class="bg-skill">${esc(r[0])}</span>${r[1]?`<span class="bg-desc">${esc(r[1])}</span>`:''}</li>`).join('')}</ul>
-        </div>`).join('');
-    }
-    return it.tip ? `<div class="bg-tip">${esc(it.tip)}</div>` : '';
-  };
   const sec = BOSS_GUIDE.map(cat=>{
     const cards = cat.items.length
       ? `<div class="bg-grid">${cat.items.map(it=>`
-          <div class="bg-card">
-            <div class="bg-name">${esc(it.name)}</div>
-            <div class="bg-boss">首领：${esc(it.boss)}</div>
-            ${cardBody(it)}
-          </div>`).join('')}</div>`
+          <a class="bg-tile" href="#/bossguide/${it.key}">
+            <img class="bg-avatar" src="${it.img}" alt="${esc(it.name)}" loading="lazy">
+            <div class="bg-tile-name">${esc(it.name)}</div>
+          </a>`).join('')}</div>`
       : `<div class="empty">该分类副本攻略整理中，后续补充。</div>`;
     return `<div class="block-title">${esc(cat.name)} <small>${cat.en}</small></div>${cards}`;
   }).join('');
   return head + sec + `<p class="tbl-note">攻略内容为玩家经验整理，具体以游戏内实际机制与掉落为准。</p>`;
+}
+function bossGuideDetailPage(key){
+  let cat=null, it=null;
+  for(const c of BOSS_GUIDE){ const f=c.items.find(x=>x.key===key); if(f){ cat=c; it=f; break; } }
+  if(!it) return emptyPage('未找到攻略', '该副本攻略不存在或已移除。');
+  const head = pageHead('副本攻略', it.name, '首领：'+it.boss+' · '+cat.name, cat.en);
+  return head + `<a class="btn-back" href="#/bossguide" style="display:inline-block;margin-bottom:16px">← 返回 BOSS攻略</a>
+    <div class="bg-detail">
+      <div class="bg-detail-top"><img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}"></div>
+      ${bgSections(it)}
+    </div>
+    <p class="tbl-note">攻略内容为玩家经验整理，具体以游戏内实际机制与掉落为准。</p>`;
 }
 
 /* 捏脸分组画廊 */
@@ -3916,7 +3933,10 @@ function parseRoute(){
   if(p[0]==='patch') return R({id:'patch:'+(p[1]||'1217'), kind:'patch', args:[p[1]||'1217']});
   if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
   if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
-  if(p[0]==='bossguide') return R({id:'bossguide', kind:'bossguide', args:[]});
+  if(p[0]==='bossguide'){
+    if(p[1]) return R({id:'bossdetail:'+p[1], kind:'bossdetail', args:[p[1]]});
+    return R({id:'bossguide', kind:'bossguide', args:[]});
+  }
   if(p[0]==='faq' || p[0]==='msg'){
     window.__faqQ = p[1] ? decodeURIComponent(p[1]) : '';
     return R({id:'home', kind:'home', args:[]});
@@ -3982,6 +4002,7 @@ function render(){
   else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='bossguide') inner = bossGuidePage();
+  else if(r.kind==='bossdetail') inner = bossGuideDetailPage(r.args[0]);
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
 
   const app = document.getElementById('app');
