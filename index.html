@@ -426,6 +426,14 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .fn h3{font-size:16px;font-weight:600;margin-bottom:5px}
 .fn p{font-size:12px;color:var(--ink3);line-height:1.65;margin:0;min-height:38px}
 .fn .go{font-size:12px;color:var(--seal);letter-spacing:.1em;margin-top:10px;display:inline-block}
+/* 冬季积雪：卡片顶部雪条 */
+.fn,.boss,.event,.dlx,.news,.prof{position:relative}
+.fn::before,.boss::before,.event::before,.dlx::before,.news::before,.prof::before{
+  content:'';position:absolute;top:0;left:10px;right:10px;height:7px;
+  background:linear-gradient(#fbfdfe,#e3eef5);border-radius:0 0 10px 10px;
+  box-shadow:0 1px 2px rgba(47,111,143,.18);pointer-events:none;z-index:1}
+html[data-theme="dark"] .fn::before,html[data-theme="dark"] .boss::before,html[data-theme="dark"] .event::before,html[data-theme="dark"] .dlx::before,html[data-theme="dark"] .news::before,html[data-theme="dark"] .prof::before{
+  background:linear-gradient(#fff,#cfe0e8);box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .fn:hover .go i{transform:translateX(3px)}
 .fn .go i{display:inline-block;font-style:normal;transition:.2s}
 
@@ -1440,7 +1448,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .zt-note{margin:2px 0 12px;font-size:12.5px;line-height:1.8;color:var(--seal);letter-spacing:.02em}
 @media (max-width:560px){.zt-note{font-size:12px}}
 </style>
-<script>try{if(localStorage.getItem('bns_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script>try{if(localStorage.getItem('bns_theme')!=='light')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
 
@@ -3029,20 +3037,22 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-26', w:'周六', items:[
-    ['up','全站切换冬季皮肤：强调色由朱砂红改为冬蓝，浅色 / 深色两套主题同步适配，表格高亮、选中、遮罩与暖底暖棕一并转冷'],
-    ['up','首页横幅更换为冷调雪夜氛围图（雪夜山谷横图 + 月夜剑客竖图）'],
-    ['up','新增全站飘雪：细雪与六角雪花分层飘落，深浅主题雪色分别调整；各区块标题前增加雪花装饰'],
-    ['up','页脚新增雪人插画装饰，移动端隐藏'],
-    ['up','首页常用功能卡片桌面端改为一行 5 个，平板两列、手机单列'],
-    ['up','捏脸专区由整包 rar 下载改为分组画廊：按种族性别切换查看全部缩略图，点缩略图弹大图灯箱，灯箱内下载对应原图'],
-    ['up','捏脸点击下载原图后弹出「捏脸导入路径」提示弹窗'],
-    ['data','捏脸收录 288 张（灵族男152 / 灵族女54 / 人族男16 / 人族女26 / 龙族男6 / 龙族女6 / 天族女28）'],
+    ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
     ['up','神/秘功牌标题下概览释义删除，仙河秘功牌强化随机属性红字说明置于标题下方'],
     ['up','神/秘功牌表按命中 / 生命·穿刺 / 暴击·爆伤三组分列，整行分组底色区分，深浅主题适配'],
     ['up','神/秘功牌改为弹窗查询：选种类（江湖/仙幻/雪原/仙河）与强化阶段0–10，结果按三行分组显示'],
-    ['up','神/秘功牌弹窗底部按+1/+2/+3分段显示仙河随机属性红字说明'],
     ['up','神/秘功牌弹窗新增「全套成长一览」折叠表，展示所选种类+0~10完整成长数据'],
-    ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区']
+    ['up','神/秘功牌弹窗底部按+1/+2/+3分段显示仙河随机属性红字说明'],
+    ['data','捏脸收录 288 张（灵族男152 / 灵族女54 / 人族男16 / 人族女26 / 龙族男6 / 龙族女6 / 天族女28）'],
+    ['up','捏脸点击下载原图后弹出「捏脸导入路径」提示弹窗'],
+    ['up','捏脸专区由整包 rar 下载改为分组画廊：按种族性别切换查看全部缩略图，点缩略图弹大图灯箱，灯箱内下载对应原图'],
+    ['up','首页常用功能卡片桌面端改为一行 5 个，平板两列、手机单列'],
+    ['up','页脚新增雪人插画装饰，移动端隐藏'],
+    ['up','新增全站飘雪：细雪与六角雪花分层飘落，深浅主题雪色分别调整；各区块标题前增加雪花装饰'],
+    ['up','首页横幅更换为冷调雪夜氛围图（雪夜山谷横图 + 月夜剑客竖图）'],
+    ['up','全站切换冬季皮肤：强调色由朱砂红改为冬蓝，浅色 / 深色两套主题同步适配，表格高亮、选中、遮罩与暖底暖棕一并转冷'],
+    ['up','首页各模块卡片顶部增加积雪装饰，深浅主题适配'],
+    ['up','站点默认主题改为深色：未手动选择时进入深色，顶栏可切回浅色']
   ]},
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
