@@ -404,7 +404,7 @@ main#app{display:block}
 .sec-head .en{font-size:12px;letter-spacing:.24em;color:var(--ink3);text-transform:uppercase}
 .sec-head .more{margin-left:auto;font-size:12.5px;color:var(--seal);border-bottom:1px solid rgba(164,52,42,.3);padding:8px 0 3px;margin-top:-8px}
 
-.grid-fn{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.grid-fn{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
 .fn{background:var(--card);padding:22px 20px 20px;display:block;transition:.2s;position:relative}
 .fn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--seal);transform:scaleX(0);transition:.24s}
 .fn:hover{background:#fff;transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,35,.28)}
@@ -1027,6 +1027,10 @@ footer li a:hover{color:var(--seal)}
   .brand .domain{display:none}
   .top-actions{gap:6px}
   .top-actions a{padding:5px 8px;font-size:12px;letter-spacing:.02em}
+}
+
+@media(max-width:900px) and (min-width:681px){
+  .grid-fn{grid-template-columns:repeat(2,1fr)}
 }
 
 @media (max-width:680px){
@@ -3010,6 +3014,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-26', w:'周六', items:[
+    ['up','首页常用功能卡片桌面端改为一行 5 个，平板两列、手机单列'],
     ['up','捏脸专区由整包 rar 下载改为分组画廊：按种族性别切换查看全部缩略图，点缩略图弹大图灯箱，灯箱内下载对应原图'],
     ['up','捏脸点击下载原图后弹出「捏脸导入路径」提示弹窗'],
     ['data','捏脸收录 288 张（灵族男152 / 灵族女54 / 人族男16 / 人族女26 / 龙族男6 / 龙族女6 / 天族女28）'],
