@@ -1208,6 +1208,13 @@ footer li a:hover{color:var(--seal)}
 .gp-seg button.on{background:var(--seal);border-color:var(--seal);color:#fffdf8}
 .gp-row select{flex:1;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink)}
 .gp-result{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gp-note-line{display:block}
+.gp-all{margin-top:14px}
+.gp-all-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;font-size:12.5px;color:var(--ink2);background:none;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.gp-all-toggle .gp-all-arrow{transition:transform .2s;color:var(--ink3)}
+.gp-all.open .gp-all-arrow{transform:rotate(180deg)}
+.gp-all-body{margin-top:10px}
+.gp-all-body .tbl-wrap{border:1px solid var(--line);border-radius:8px}
 .gp-r{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .gp-r:last-child{border-bottom:0}
 .gp-rl{flex:0 0 56px;font-size:12px;color:var(--ink3)}
@@ -1472,6 +1479,13 @@ html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)
       <select id="gpLv" aria-label="强化阶段"></select>
     </div>
     <div class="gp-result" id="gpResult"></div>
+    <div class="gp-all" id="gpAll">
+      <button type="button" class="gp-all-toggle" id="gpAllToggle" aria-expanded="false">
+        <span>全套成长一览</span><span class="gp-all-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="gp-all-body" id="gpAllBody" hidden></div>
+    </div>
+    <p class="zt-note gp-note"><span class="gp-note-line">仙河秘功牌强化+1时：随机获得命中、格挡、闪避其中一种属性；</span><span class="gp-note-line">仙河秘功牌强化+2时：随机获得恢复、生命、穿刺其中一种属性；</span><span class="gp-note-line">仙河秘功牌强化+3时：随机获得防御、暴击、爆伤其中一种属性。</span></p>
     <div class="faqm-bt"><button class="pri" type="button" id="gpOk">知道了</button></div>
   </div>
 </div>
@@ -2170,7 +2184,6 @@ function dataPage(key){
   }
   if(key === 'gongpai'){
     return pageHead('资料库 / 神/秘功牌', '神/秘功牌', '', 'MYSTIC BADGE')
-    + `<p class="zt-note">仙河秘功牌强化+1时：随机获得命中、格挡、闪避其中一种属性；仙河秘功牌强化+2时：随机获得恢复、生命、穿刺其中一种属性；仙河秘功牌强化+3时：随机获得防御、暴击、爆伤其中一种属性。</p>`
     + `<div class="empty">请从入口选择神/秘功牌种类与强化阶段</div>`;
   }
   return emptyPage('资料', '该板块暂未收录');
@@ -2982,7 +2995,9 @@ const CHANGELOG = [
   {d:'2026-12-26', w:'周六', items:[
     ['up','神/秘功牌标题下概览释义删除，仙河秘功牌强化随机属性红字说明置于标题下方'],
     ['up','神/秘功牌表按命中 / 生命·穿刺 / 暴击·爆伤三组分列，整行分组底色区分，深浅主题适配'],
-    ['up','神/秘功牌改为弹窗查询：选种类（江湖/仙幻/雪原/仙河）与强化阶段0–10，结果按三行分组显示']
+    ['up','神/秘功牌改为弹窗查询：选种类（江湖/仙幻/雪原/仙河）与强化阶段0–10，结果按三行分组显示'],
+    ['up','神/秘功牌弹窗底部按+1/+2/+3分段显示仙河随机属性红字说明'],
+    ['up','神/秘功牌弹窗新增「全套成长一览」折叠表，展示所选种类+0~10完整成长数据']
   ]},
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
@@ -3474,6 +3489,15 @@ const GP = {set:'江湖', lv:'5'};
 const GP_SETS = ['江湖','仙幻','雪原','仙河'];
 function gpSetData(){ return D.gongpai.sets.find(x=>x.name===GP.set) || D.gongpai.sets[0]; }
 function gpCell(v){ return (!v || v==='/') ? '—' : esc(v); }
+function gpAllTable(){
+  const s=gpSetData(); const lv=s.levels;
+  const by=Object.fromEntries(s.attrs.map(a=>[a.name,a.vals]));
+  const groups=[['第一行',['命中']],['第二行',['生命','穿刺']],['第三行',['暴击','爆伤']]];
+  const head='<thead><tr><th class="corner" colspan="2"><span class="c-tr">强化等级</span><span class="c-bl">属性</span></th>'+lv.map(n=>'<th class="num">'+esc(n)+'</th>').join('')+'</tr></thead>';
+  let rows='';
+  groups.forEach((g,gi)=>{ g[1].forEach((n,ai)=>{ const grp=ai===0?'<td class="grp" rowspan="'+g[1].length+'">'+esc(g[0])+'</td>':''; rows+='<tr class="g'+(gi+1)+'">'+grp+'<td class="attr">'+esc(n)+'</td>'+lv.map((_,k)=>'<td class="num emph">'+gpCell((by[n]||[])[k])+'</td>').join('')+'</tr>'; }); });
+  return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">'+head+'<tbody>'+rows+'</tbody></table></div>';
+}
 function gpRender(){
   const s = gpSetData();
   const li = Math.max(0, s.levels.indexOf(GP.lv));
@@ -3481,6 +3505,7 @@ function gpRender(){
   const groups = [['第一行',['命中']],['第二行',['生命','穿刺']],['第三行',['暴击','爆伤']]];
   const rows = groups.map(([lab,names])=>`<div class="gp-r"><span class="gp-rl">${lab}</span>${names.map(n=>`<span class="gp-attr">${esc(n)}<b>${gpCell(by[n][li])}</b></span>`).join('')}</div>`).join('');
   document.getElementById('gpResult').innerHTML = rows;
+  const all=document.getElementById('gpAllBody'); if(all) all.innerHTML=gpAllTable();
   document.querySelectorAll('#gpSets button').forEach(b=>b.classList.toggle('on', b.dataset.set===GP.set));
   const lv=document.getElementById('gpLv'); if(lv) lv.value=GP.lv;
 }
@@ -3492,6 +3517,8 @@ function gpBind(){
   const lv=document.getElementById('gpLv');
   gpSetData().levels.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent='+'+n; lv.appendChild(o); });
   lv.addEventListener('change',()=>{ GP.lv=lv.value; gpRender(); });
+  const allt=document.getElementById('gpAllToggle'), allb=document.getElementById('gpAllBody');
+  allt.addEventListener('click',()=>{ const open=allb.hidden; allb.hidden=!open; allt.setAttribute('aria-expanded',open); document.getElementById('gpAll').classList.toggle('open',open); });
   document.getElementById('gpClose').addEventListener('click',gpCloseModal);
   document.getElementById('gpOk').addEventListener('click',gpCloseModal);
   m.addEventListener('click',e=>{ if(e.target===m) gpCloseModal(); });
