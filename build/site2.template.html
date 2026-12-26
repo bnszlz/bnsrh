@@ -1443,7 +1443,6 @@ html[data-theme="dark"] mark{background:rgba(217,116,95,.22);color:var(--seal-l)
     <a class="fab-btn" id="fabHome" href="#/" title="回到首页"><span class="lbl">首页</span></a>
     <button class="fab-btn" type="button" data-live title="直播推荐"><span class="lbl">直播</span></button>
     <button class="fab-btn" type="button" id="fabHeal" title="游戏疑问 · 交流群 · 内容投稿"><span class="lbl">护肝</span></button>
-    <a class="fab-btn" href="#/download" title="下载专区"><span class="lbl">下载</span></a>
     <button class="fab-btn" type="button" data-qq title="加入Q群 43979815"><span class="lbl">Q群</span></button>
     <button class="fab-btn" type="button" data-faq title="常见问题查询"><span class="lbl">问答</span></button>
   </div>
@@ -1631,7 +1630,8 @@ const ICON_PATHS = {
   compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/>',
   star:'<path d="M12 3l2.6 5.6 6.1.8-4.5 4.3 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-  cards:'<rect x="8" y="3" width="12" height="15" rx="1.5"/><path d="M5 6v13.5A1.5 1.5 0 006.5 21H16"/><path d="M11.5 9.6h5M11.5 13h3.2"/>'
+  cards:'<rect x="8" y="3" width="12" height="15" rx="1.5"/><path d="M5 6v13.5A1.5 1.5 0 006.5 21H16"/><path d="M11.5 9.6h5M11.5 13h3.2"/>',
+  download:'<path d="M12 3v10"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/>'
 };
 function icon(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICON_PATHS[n]||ICON_PATHS.sword)+'</svg>'; }
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1783,7 +1783,8 @@ function home(){
     {href:'#/album', icon:'cards', name:'图画册搭配', desc:'勾选卡牌算伤害，22 点内求最优组合'},
     {href:'#/data/zhenyan', icon:'gem', name:'真言珠', desc:'无极仙与天界 / 泰一档位效果'},
     {href:'#/explore/0', icon:'compass', name:'探险搜集', desc:'五个区域的地图点位与关联成就'},
-    {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'}
+    {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'},
+    {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'}
   ];
   return `
   <section class="section home-first boss-sec" id="today-boss">
@@ -2997,7 +2998,8 @@ const CHANGELOG = [
     ['up','神/秘功牌表按命中 / 生命·穿刺 / 暴击·爆伤三组分列，整行分组底色区分，深浅主题适配'],
     ['up','神/秘功牌改为弹窗查询：选种类（江湖/仙幻/雪原/仙河）与强化阶段0–10，结果按三行分组显示'],
     ['up','神/秘功牌弹窗底部按+1/+2/+3分段显示仙河随机属性红字说明'],
-    ['up','神/秘功牌弹窗新增「全套成长一览」折叠表，展示所选种类+0~10完整成长数据']
+    ['up','神/秘功牌弹窗新增「全套成长一览」折叠表，展示所选种类+0~10完整成长数据'],
+    ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区']
   ]},
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
