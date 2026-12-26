@@ -918,10 +918,22 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-sec{margin-top:12px}
 .bg-sec-t{font-size:13px;font-weight:600;color:var(--seal-l);letter-spacing:.02em;margin-bottom:8px}
 .bg-rows{margin:0;padding:0;list-style:none}
-.bg-row{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed var(--line)}
+.bg-row{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-top:1px dashed var(--line);border-radius:8px;transition:background .16s,opacity .16s}
 .bg-row:first-child{border-top:none;padding-top:2px}
+.bg-row.active{background:var(--line)}
 .bg-skill{font-size:13px;font-weight:600;color:var(--ink);line-height:1.6}
 .bg-desc{font-size:13px;color:var(--ink2);line-height:1.7}
+.bg-detail-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+.bg-detail-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
+.bg-detail-side .bg-detail-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
+.bg-side-meta{display:flex;flex-direction:column;gap:4px}
+.bg-side-name{font-weight:600;font-size:15px;color:var(--ink)}
+.bg-side-cat{font-size:12px;color:var(--ink3);letter-spacing:.04em}
+.bg-cur-tag{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--seal-l);background:var(--line);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.bg-cur-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--seal-l);flex:none}
+.bg-cur-tag .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-detail-body{min-width:0}
+@media(max-width:760px){.bg-detail-layout{grid-template-columns:1fr}.bg-detail-side{position:static}}
 
 /* ---------- 页脚 ---------- */
 footer{border-top:1px solid var(--line);background:var(--paper2);padding:44px 0 0}
@@ -3076,7 +3088,8 @@ const CHANGELOG = [
     ['up','BOSS攻略改为头像列表 + 独立详情页：列表只显示头像与副本名，点击进入详情页查看完整攻略'],
     ['up','更新武神塔·陆孙普攻机制：暴拳 / 截拳 / 冲拳描述修订，新增后撤、被击倒擒拿锁喉、天来跃'],
     ['up','武神塔·陆孙详情页补充三阶段总体概览：基本 / 喝酒 / 冰大阶段与通用注意事项'],
-    ['up','个人副本条目名称统一为「武神塔 陆孙」']
+    ['up','个人副本条目名称统一为「武神塔 陆孙」'],
+    ['up','BOSS攻略详情页改为左侧立绘 + 右侧讲解布局，当前机制滚动高亮并在立绘旁标注跟随']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3458,11 +3471,43 @@ function bossGuideDetailPage(key){
     </div>` : '';
   return head + `<a class="btn-back" href="#/bossguide" style="display:inline-block;margin-bottom:16px">← 返回 BOSS攻略</a>
     <div class="bg-detail">
-      <div class="bg-detail-top"><img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}"></div>
-      ${intro}
-      ${bgSections(it)}
+      <div class="bg-detail-layout">
+        <aside class="bg-detail-side">
+          <img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}">
+          <div class="bg-side-meta">
+            <div class="bg-side-name">${esc(it.name)}</div>
+            <div class="bg-side-cat">${esc(cat.name)} · 首领：${esc(it.boss)}</div>
+          </div>
+          <div class="bg-cur-tag" id="bgCurTag"><span class="dot"></span><span class="txt" id="bgCurTagTxt">当前机制</span></div>
+        </aside>
+        <div class="bg-detail-body">
+          ${intro}
+          ${bgSections(it)}
+        </div>
+      </div>
     </div>
     <p class="tbl-note">攻略内容为玩家经验整理，具体以游戏内实际机制与掉落为准。</p>`;
+}
+function initBgDetail(){
+  const rows=[].slice.call(document.querySelectorAll('.bg-detail .bg-row'));
+  if(!rows.length) return;
+  const txt=document.getElementById('bgCurTagTxt');
+  const setActive=(el)=>{
+    rows.forEach(r=>r.classList.remove('active'));
+    el.classList.add('active');
+    if(txt){ const sk=el.querySelector('.bg-skill'); if(sk) txt.textContent=sk.textContent; }
+  };
+  const onScroll=()=>{
+    const line=120;
+    let cur=rows[rows.length-1];
+    for(let i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().top>=line){ cur=rows[i-1]||rows[0]; break; } }
+    setActive(cur);
+  };
+  if(window._bgDetailOnScroll){ window.removeEventListener('scroll',window._bgDetailOnScroll,{passive:true}); }
+  window._bgDetailOnScroll=onScroll;
+  window.addEventListener('scroll',onScroll,{passive:true});
+  rows.forEach(r=>r.addEventListener('click',()=>setActive(r)));
+  onScroll();
 }
 
 /* 捏脸分组画廊 */
@@ -4041,6 +4086,8 @@ function render(){
   if(r.kind === 'class'){ pveBind(); setTimeout(pveTipOpen, 60); }
   else { const _pv = document.getElementById('pveTip'); if(_pv && _pv.classList.contains('on')) pveTipClose(); }
   if(r.kind === 'data' && r.args[0]==='gongpai'){ gpOpenModal(); }
+  if(r.kind === 'bossdetail'){ initBgDetail(); }
+  else if(window._bgDetailOnScroll){ window.removeEventListener('scroll',window._bgDetailOnScroll,{passive:true}); window._bgDetailOnScroll=null; }
 
 }
 
