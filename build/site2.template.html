@@ -932,6 +932,8 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-cur-tag{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--seal-l);background:var(--line);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 .bg-cur-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--seal-l);flex:none}
 .bg-cur-tag .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-cur-desc{font-size:12.5px;color:var(--ink2);line-height:1.7;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.bg-cur-desc:empty{display:none}
 .bg-detail-body{min-width:0}
 @media(max-width:760px){.bg-detail-layout{grid-template-columns:1fr}.bg-detail-side{position:static}}
 
@@ -3092,7 +3094,8 @@ const CHANGELOG = [
     ['up','个人副本条目名称统一为「武神塔 陆孙」'],
     ['add','BOSS攻略详情页改为左侧立绘 + 右侧讲解布局，当前机制滚动高亮并在立绘旁标注跟随'],
     ['fix','修复 BOSS攻略详情页左侧立绘吸顶时被顶栏遮挡，sticky 偏移避开导航高度'],
-    ['data','英雄副本新增雪域宫内城·修罗王攻略，按火神 / 冰神 / 随机冰火三段特殊机制整理']
+    ['data','英雄副本新增雪域宫内城·修罗王攻略，按火神 / 冰神 / 随机冰火三段特殊机制整理'],
+    ['add','BOSS攻略详情页左侧当前技能标注下新增描述框，跟随高亮条目显示对应机制说明']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3505,6 +3508,7 @@ function bossGuideDetailPage(key){
             <div class="bg-side-cat">${esc(cat.name)} · 首领：${esc(it.boss)}</div>
           </div>
           <div class="bg-cur-tag" id="bgCurTag"><span class="dot"></span><span class="txt" id="bgCurTagTxt">当前机制</span></div>
+          <div class="bg-cur-desc" id="bgCurTagDesc"></div>
         </aside>
         <div class="bg-detail-body">
           ${intro}
@@ -3518,10 +3522,12 @@ function initBgDetail(){
   const rows=[].slice.call(document.querySelectorAll('.bg-detail .bg-row'));
   if(!rows.length) return;
   const txt=document.getElementById('bgCurTagTxt');
+  const desc=document.getElementById('bgCurTagDesc');
   const setActive=(el)=>{
     rows.forEach(r=>r.classList.remove('active'));
     el.classList.add('active');
     if(txt){ const sk=el.querySelector('.bg-skill'); if(sk) txt.textContent=sk.textContent; }
+    if(desc){ const d=el.querySelector('.bg-desc'); desc.textContent=d?d.textContent:''; }
   };
   const onScroll=()=>{
     const line=120;
