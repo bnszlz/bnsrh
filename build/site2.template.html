@@ -426,14 +426,16 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .fn h3{font-size:16px;font-weight:600;margin-bottom:5px}
 .fn p{font-size:12px;color:var(--ink3);line-height:1.65;margin:0;min-height:38px}
 .fn .go{font-size:12px;color:var(--seal);letter-spacing:.1em;margin-top:10px;display:inline-block}
-/* 冬季积雪：卡片顶部雪条 */
-.fn,.boss,.event,.dlx,.news,.prof{position:relative}
-.fn::before,.boss::before,.event::before,.dlx::before,.news::before,.prof::before{
-  content:'';position:absolute;top:0;left:10px;right:10px;height:7px;
-  background:linear-gradient(#fbfdfe,#e3eef5);border-radius:0 0 10px 10px;
-  box-shadow:0 1px 2px rgba(47,111,143,.18);pointer-events:none;z-index:1}
-html[data-theme="dark"] .fn::before,html[data-theme="dark"] .boss::before,html[data-theme="dark"] .event::before,html[data-theme="dark"] .dlx::before,html[data-theme="dark"] .news::before,html[data-theme="dark"] .prof::before{
-  background:linear-gradient(#fff,#cfe0e8);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* 冬季积雪：卡片底部堆积的不规则雪边（贴最下沿，上缘波浪起伏） */
+.fn,.boss,.event,.dlx,.news,.prof,.ach{position:relative}
+.fn::after,.boss::after,.event::after,.dlx::after,.news::after,.prof::after,.ach::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:14px;transform:none;background-color:transparent;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M0,7 C25,3 45,11 70,7 S115,3 140,8 S185,4 210,7 S230,5 240,7 L240,14 L0,14 Z' fill='%23fdfefe' stroke='%23d3e2ea' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat:repeat-x;background-size:240px 14px;
+  box-shadow:0 -1px 3px rgba(47,111,143,.22);pointer-events:none;z-index:1}
+html[data-theme="dark"] .fn::after,html[data-theme="dark"] .boss::after,html[data-theme="dark"] .event::after,html[data-theme="dark"] .dlx::after,html[data-theme="dark"] .news::after,html[data-theme="dark"] .prof::after,html[data-theme="dark"] .ach::after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M0,7 C25,3 45,11 70,7 S115,3 140,8 S185,4 210,7 S230,5 240,7 L240,14 L0,14 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+  box-shadow:0 -1px 2px rgba(0,0,0,.25)}
 .fn:hover .go i{transform:translateX(3px)}
 .fn .go i{display:inline-block;font-style:normal;transition:.2s}
 
@@ -1448,7 +1450,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .zt-note{margin:2px 0 12px;font-size:12.5px;line-height:1.8;color:var(--seal);letter-spacing:.02em}
 @media (max-width:560px){.zt-note{font-size:12px}}
 </style>
-<script>try{if(localStorage.getItem('bns_theme')!=='light')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script>try{document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
 
@@ -3051,8 +3053,9 @@ const CHANGELOG = [
     ['up','新增全站飘雪：细雪与六角雪花分层飘落，深浅主题雪色分别调整；各区块标题前增加雪花装饰'],
     ['up','首页横幅更换为冷调雪夜氛围图（雪夜山谷横图 + 月夜剑客竖图）'],
     ['up','全站切换冬季皮肤：强调色由朱砂红改为冬蓝，浅色 / 深色两套主题同步适配，表格高亮、选中、遮罩与暖底暖棕一并转冷'],
-    ['up','首页各模块卡片顶部增加积雪装饰，深浅主题适配'],
-    ['up','站点默认主题改为深色：未手动选择时进入深色，顶栏可切回浅色']
+    ['up','首页各模块卡片底部增加积雪装饰，不规则波浪雪边，深浅主题适配'],
+    ['up','全站强制默认深色：不再记忆浅色选择，打开即为深色；顶栏仍可临时切换浅色'],
+    ['fix','修复卡片积雪被原有悬停底线压平导致不显示，雪边透出的蓝色底纹已清除']
   ]},
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
@@ -4264,7 +4267,6 @@ liveFetch();
   btn.addEventListener('click', ()=>{
     const d = root.getAttribute('data-theme') === 'dark';
     if(d) root.removeAttribute('data-theme'); else root.setAttribute('data-theme','dark');
-    stSet('bns_theme', d ? 'light' : 'dark');
     paint();
     toast(d ? '已切换到浅色外观' : '已切换到深色外观');
   });
