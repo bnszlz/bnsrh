@@ -655,6 +655,11 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .cmp-b.top .n .tag{display:inline-block;margin-left:4px;padding:0 4px;font-size:12px;font-weight:700;letter-spacing:.05em;line-height:14px;color:#fff;background:#255a75;border-radius:2px;vertical-align:1px}
 .cmp-b.top .bar i{background:#255a75}
 .cmp-b.top .v{color:#2f6f8f;font-weight:700}
+/* 单元格悬停释义浮层 */
+.cell-tip{position:fixed;z-index:95;display:none;max-width:280px;background:var(--card);border:1px solid var(--line2);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.3);padding:9px 12px;font-size:12.5px;line-height:1.7;color:var(--ink);white-space:pre-line;pointer-events:none}
+.cell-tip.on{display:block}
+.cell-tip b{color:var(--seal-l)}
+.cell-tip .tv{color:var(--ink3);margin-left:6px;font-size:12px;font-weight:400}
 
 .tbl tr.sum td{background:var(--paper2);font-weight:600}
 @media (min-width:821px){
@@ -3055,7 +3060,8 @@ const CHANGELOG = [
     ['up','全站切换冬季皮肤：强调色由朱砂红改为冬蓝，浅色 / 深色两套主题同步适配，表格高亮、选中、遮罩与暖底暖棕一并转冷'],
     ['up','首页各模块卡片底部增加积雪装饰，不规则波浪雪边，深浅主题适配'],
     ['up','全站强制默认深色：不再记忆浅色选择，打开即为深色；顶栏仍可临时切换浅色'],
-    ['fix','修复卡片积雪被原有悬停底线压平导致不显示，雪边透出的蓝色底纹已清除']
+    ['fix','修复卡片积雪被原有悬停底线压平导致不显示，雪边透出的蓝色底纹已清除'],
+    ['fix','修复装备等表格单元格悬停释义浮层缺少样式：裸文字排在页面底部，现补回卡片浮层、跟随鼠标与多行换行，深浅主题适配']
   ]},
   {d:'2026-12-25', w:'周五', items:[
     ['up','任务表数值列（金币/疲劳/经验）改为垂直居中对齐'],
