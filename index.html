@@ -901,6 +901,14 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 
 .empty{padding:60px 0;text-align:center;color:var(--ink3);font-size:14px}
 
+/* ---------- BOSS攻略 ---------- */
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:10px}
+.bg-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;transition:.16s}
+.bg-card:hover{border-color:var(--line2)}
+.bg-name{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:6px}
+.bg-boss{font-size:13px;color:var(--seal-l);margin-bottom:6px}
+.bg-tip{font-size:13px;color:var(--ink2);line-height:1.7}
+
 /* ---------- 页脚 ---------- */
 footer{border-top:1px solid var(--line);background:var(--paper2);padding:44px 0 0}
 footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:38px;padding-bottom:34px}
@@ -1801,6 +1809,7 @@ PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', gr
 PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
 D.achievements.forEach((a,i) => PAGES_SEQ.push({id:'ach:'+i, href:'#/ach/'+i, label:'成就 · '+a.region, group:'成就图鉴'}));
 D.explore.forEach((e,i) => PAGES_SEQ.push({id:'explore:'+i, href:'#/explore/'+i, label:'探险 · '+e.region, group:'探险搜集'}));
+PAGES_SEQ.push({id:'bossguide', href:'#/bossguide', label:'BOSS攻略', group:'副本攻略'});
 
 const TOTAL_PAGES = PAGES_SEQ.length;
 
@@ -1836,7 +1845,8 @@ function home(){
     {href:'#/data/zhenyan', icon:'gem', name:'真言珠', desc:'无极仙与天界 / 泰一档位效果'},
     {href:'#/explore/0', icon:'compass', name:'探险搜集', desc:'五个区域的地图点位与关联成就'},
     {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'},
-    {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'}
+    {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'},
+    {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'}
   ];
   return `
   <section class="section home-first boss-sec" id="today-boss">
@@ -3046,7 +3056,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-27', w:'周日', items:[
-    ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝']
+    ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
+    ['up','常用功能新增 BOSS攻略入口，页面分极限 / 个人 / 英雄 / 团体副本四类，条目待补充']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3353,6 +3364,29 @@ function downloadPage(){
         <a id="facePopDl" class="dlx-i" download>下载原图</a>
       </div>
     </div>`;
+}
+
+/* ================= BOSS攻略 ================= */
+const BOSS_GUIDE = [
+  {key:'extreme', name:'极限副本', en:'EXTREME', items:[]},
+  {key:'solo',    name:'个人副本', en:'SOLO',    items:[]},
+  {key:'hero',    name:'英雄副本', en:'HERO',    items:[]},
+  {key:'raid',    name:'团体副本', en:'RAID',    items:[]}
+];
+function bossGuidePage(){
+  const head = pageHead('副本攻略', 'BOSS攻略', '按副本类型整理首领 BOSS 与打法要点，内容持续补充中。', 'BOSS GUIDE');
+  const sec = BOSS_GUIDE.map(cat=>{
+    const cards = cat.items.length
+      ? `<div class="bg-grid">${cat.items.map(it=>`
+          <div class="bg-card">
+            <div class="bg-name">${esc(it.name)}</div>
+            <div class="bg-boss">首领：${esc(it.boss)}</div>
+            <div class="bg-tip">${esc(it.tip)}</div>
+          </div>`).join('')}</div>`
+      : `<div class="empty">该分类副本攻略整理中，后续补充。</div>`;
+    return `<div class="block-title">${esc(cat.name)} <small>${cat.en}</small></div>${cards}`;
+  }).join('');
+  return head + sec + `<p class="tbl-note">攻略内容为玩家经验整理，具体以游戏内实际机制与掉落为准。</p>`;
 }
 
 /* 捏脸分组画廊 */
@@ -3839,6 +3873,7 @@ function parseRoute(){
   if(p[0]==='patch') return R({id:'patch:'+(p[1]||'1217'), kind:'patch', args:[p[1]||'1217']});
   if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
   if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
+  if(p[0]==='bossguide') return R({id:'bossguide', kind:'bossguide', args:[]});
   if(p[0]==='faq' || p[0]==='msg'){
     window.__faqQ = p[1] ? decodeURIComponent(p[1]) : '';
     return R({id:'home', kind:'home', args:[]});
@@ -3903,6 +3938,7 @@ function render(){
   else if(r.kind==='patch') inner = patchPage();
   else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='download') inner = downloadPage();
+  else if(r.kind==='bossguide') inner = bossGuidePage();
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
 
   const app = document.getElementById('app');
