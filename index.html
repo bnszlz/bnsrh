@@ -11927,7 +11927,8 @@ const CHANGELOG = [
     ['add','站长创建 / 保存会员可选有效期：5 分钟、1 天、3 天、7 天、15 天、1 个月、1 个季度、1 年（后端需执行 membership_fix5.sql）'],
     ['fix','修复退出登录确认弹窗被会员 / 管理弹窗遮挡：确认框层级提升到主弹窗之上'],
     ['up','功牌累计消耗按档位分段列出：神功牌 / 秘功牌各自分仙河、雪原、仙幻、江湖列出碎片与金币（原价 + 优惠），并保留合计'],
-    ['up','登录后身份区显示「欢迎 脱敏账号 登陆资料站」（仅保留前三位字符，其余以星号代替）；会员权益与退出登录按钮同一行']
+    ['up','登录后身份区显示「欢迎 脱敏账号 登陆资料站」（仅保留前三位字符，其余以星号代替）；会员权益与退出登录按钮同一行'],
+    ['up','站长界面不再显示「会员权益」按钮，仅普通会员可见']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13149,10 +13150,13 @@ function mbRender(){
       meta.textContent='最高权限 · 可管理会员账号';
     }
     adminEntry.hidden = MB_HIDE_TAB || !isAdmin;
-    document.getElementById('mbLoggedInBt').appendChild(document.getElementById('mbPrivBtn'));
+    const privBtn=document.getElementById('mbPrivBtn');
+    privBtn.hidden = memberAsAdmin || isAdmin;  /* 站长界面不显示会员权益 */
+    document.getElementById('mbLoggedInBt').appendChild(privBtn);
     document.getElementById('mbPrivBar').hidden = true;
   }else{
     form.hidden=false; loggedBox.hidden=true;
+    document.getElementById('mbPrivBtn').hidden=false;
     document.getElementById('mbPrivBar').appendChild(document.getElementById('mbPrivBtn'));
     document.getElementById('mbPrivBar').hidden = false;
     document.getElementById('mbUser').value=''; document.getElementById('mbPw').value='';
