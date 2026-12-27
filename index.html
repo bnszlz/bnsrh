@@ -846,6 +846,8 @@ html[data-theme="dark"] .dlpop{background:rgba(0,0,0,.58)}
 html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-shadow:0 24px 64px rgba(0,0,0,.72)}
 #pathPop .dlpop-box{width:min(430px,100%)}
 #pathPop{z-index:100}
+/* 退出确认框叠在登录 / 管理弹窗（.faqm 350）之上，避免被盖住 */
+#mbLogoutConfirm{z-index:1400}
 #pathPop .dlpop-p{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;line-height:2.1}
 @media(max-width:680px){#pathPop .dlpop-box{padding-left:14px;padding-right:14px}
   #pathPop .dlpop-p{font-size:11px;line-height:2;letter-spacing:0}}
@@ -11918,7 +11920,8 @@ const CHANGELOG = [
     ['up','功牌累计消耗拆分为神功牌、秘功牌两组，各自列出碎片、原价金币与九折优惠金币，补齐神功牌金币汇总'],
     ['up','功牌五档属性：访客仅显示最大值挡位，底部提供「查看全部挡位属性」链接，点击弹出会员登录；会员 / 站长登录后可见全部挡位'],
     ['up','会员管理弹窗密码框默认明文显示，不再隐藏输入'],
-    ['add','站长创建 / 保存会员可选有效期：5 分钟、1 天、3 天、7 天、15 天、1 个月、1 个季度、1 年（后端需执行 membership_fix5.sql）']
+    ['add','站长创建 / 保存会员可选有效期：5 分钟、1 天、3 天、7 天、15 天、1 个月、1 个季度、1 年（后端需执行 membership_fix5.sql）'],
+    ['fix','修复退出登录确认弹窗被会员 / 管理弹窗遮挡：确认框层级提升到主弹窗之上']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
