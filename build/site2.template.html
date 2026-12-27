@@ -364,11 +364,11 @@ main#app{display:block}
 /* 开播中：头像红环呼吸 */
 .lv-card.is-live .lv-ava,.lr-item.is-live .lr-ava{animation:lvenv 1.9s ease-out infinite}
 @keyframes lvenv{
-  0%{box-shadow:0 0 0 2px rgba(190,54,42,.95),0 0 0 3px rgba(190,54,42,.5)}
-  62%,100%{box-shadow:0 0 0 2px rgba(190,54,42,.95),0 0 0 13px rgba(190,54,42,0)}
+  0%{box-shadow:0 0 0 2px rgba(47,111,143,.95),0 0 0 3px rgba(47,111,143,.5)}
+  62%,100%{box-shadow:0 0 0 2px rgba(47,111,143,.95),0 0 0 13px rgba(47,111,143,0)}
 }
 @media(prefers-reduced-motion:reduce){
-  .lv-card.is-live .lv-ava,.lr-item.is-live .lr-ava{animation:none;box-shadow:0 0 0 2px rgba(190,54,42,.95)}
+  .lv-card.is-live .lv-ava,.lr-item.is-live .lr-ava{animation:none;box-shadow:0 0 0 2px rgba(47,111,143,.95)}
 }
 /* 直播弹窗底部：站长开播开关 */
 .lv-adm{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding:9px 2px 0;border-top:1px dashed var(--line);font-size:12px;color:var(--ink3);letter-spacing:.03em}
@@ -388,9 +388,9 @@ main#app{display:block}
   .lr-item{border-bottom:0;border-right:1px solid var(--line);padding:11px 12px}
   .lr-item:last-child{border-right:0}
 }
-.itm-flag{color:#c0392b;font-weight:600;letter-spacing:.01em}
+.itm-flag{color:var(--seal);font-weight:600;letter-spacing:.01em}
 /* 开播中的「直播中」标记 */
-.live-tag{display:none;align-items:center;gap:3px;font-style:normal;font-weight:700;font-size:12px;letter-spacing:.06em;line-height:1.5;color:#fff;background:#c0392b;border-radius:2px;padding:1px 5px;white-space:nowrap}
+.live-tag{display:none;align-items:center;gap:3px;font-style:normal;font-weight:700;font-size:12px;letter-spacing:.06em;line-height:1.5;color:#fff;background:var(--seal);border-radius:2px;padding:1px 5px;white-space:nowrap}
 .live-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:#fff;animation:livedot 1.2s ease-in-out infinite}
 @keyframes livedot{0%,100%{opacity:1}50%{opacity:.2}}
 .is-live .live-tag{display:inline-flex}
@@ -901,6 +901,47 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 
 .empty{padding:60px 0;text-align:center;color:var(--ink3);font-size:14px}
 
+/* ---------- BOSS攻略 ---------- */
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:10px}
+.bg-tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;transition:.16s}
+.bg-tile:hover{border-color:var(--line2);transform:translateY(-2px)}
+.bg-avatar{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.bg-avatar-ph{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink3);background:var(--paper2);text-align:center}
+.bg-tile-name{padding:11px 12px;font-weight:600;font-size:14px;color:var(--ink);text-align:center}
+.bg-detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:10px}
+.bg-detail-top{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.bg-detail-img{width:180px;height:210px;object-fit:cover;border-radius:10px;flex:none}
+.bg-detail-meta{padding-top:4px}
+.bg-cat{font-size:13px;color:var(--ink3);margin-top:6px}
+.bg-name{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:6px}
+.bg-boss{font-size:13px;color:var(--seal-l);margin-bottom:6px}
+.bg-tip{font-size:13px;color:var(--ink2);line-height:1.7}
+.bg-sec{margin-top:12px}
+.bg-sec-t{font-size:13px;font-weight:600;color:var(--seal-l);letter-spacing:.02em;margin-bottom:8px}
+.bg-rows{margin:0;padding:0;list-style:none}
+.bg-row{display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-top:1px dashed var(--line);border-radius:8px;transition:background .16s,opacity .16s}
+.bg-row:first-child{border-top:none;padding-top:2px}
+.bg-row.active{background:var(--line)}
+.bg-row:hover{background:var(--line)}
+.bg-skill{font-size:13px;font-weight:600;color:var(--ink);line-height:1.6}
+.bg-desc{font-size:13px;color:var(--ink2);line-height:1.7}
+.bg-row-img{max-width:320px;width:auto;height:auto;align-self:flex-start;border-radius:8px;border:1px solid var(--line);margin-top:6px;display:block}
+.bg-detail-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+.bg-detail-side{position:sticky;top:74px;display:flex;flex-direction:column;gap:12px}
+.bg-detail-side .bg-detail-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
+.bg-side-meta{display:flex;flex-direction:column;gap:4px}
+.bg-side-name{font-weight:600;font-size:15px;color:var(--ink)}
+.bg-side-cat{font-size:12px;color:var(--ink3);letter-spacing:.04em}
+.bg-cur-tag{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--seal-l);background:var(--line);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.bg-cur-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--seal-l);flex:none}
+.bg-cur-tag .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-cur-desc{font-size:12.5px;color:var(--ink2);line-height:1.7;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.bg-cur-desc:empty{display:none}
+.bg-detail-body{min-width:0;overflow:hidden}
+.bg-map-wrap{float:right;margin:2px 0 14px 18px}
+.bg-map{width:200px;max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+@media(max-width:760px){.bg-detail-layout{grid-template-columns:1fr}.bg-detail-side{position:static}.bg-map-wrap{float:none;margin:0 0 14px;text-align:center}.bg-map{width:220px;margin:0 auto}}
+
 /* ---------- 页脚 ---------- */
 footer{border-top:1px solid var(--line);background:var(--paper2);padding:44px 0 0}
 footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:38px;padding-bottom:34px}
@@ -1066,6 +1107,7 @@ footer li a:hover{color:var(--seal)}
 @media (max-width:680px){
   .wrap{padding:0 16px}
   .topbar .wrap{height:56px;gap:8px}
+  .bg-detail-side{top:68px}
   .brand .mark{font-size:15px;letter-spacing:.03em}
   .brand .domain{display:none}
   .top-actions{gap:6px}
@@ -1801,6 +1843,7 @@ PAGES_SEQ.push({id:'album', href:'#/album', label:'图画册搭配计算器', gr
 PAGES_SEQ.push({id:'albumrule', href:'#/album-rule', label:'图画册合成基本规则', group:'图画册'});
 D.achievements.forEach((a,i) => PAGES_SEQ.push({id:'ach:'+i, href:'#/ach/'+i, label:'成就 · '+a.region, group:'成就图鉴'}));
 D.explore.forEach((e,i) => PAGES_SEQ.push({id:'explore:'+i, href:'#/explore/'+i, label:'探险 · '+e.region, group:'探险搜集'}));
+PAGES_SEQ.push({id:'bossguide', href:'#/bossguide', label:'BOSS攻略', group:'副本攻略'});
 
 const TOTAL_PAGES = PAGES_SEQ.length;
 
@@ -1836,7 +1879,8 @@ function home(){
     {href:'#/data/zhenyan', icon:'gem', name:'真言珠', desc:'无极仙与天界 / 泰一档位效果'},
     {href:'#/explore/0', icon:'compass', name:'探险搜集', desc:'五个区域的地图点位与关联成就'},
     {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'},
-    {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'}
+    {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'},
+    {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'}
   ];
   return `
   <section class="section home-first boss-sec" id="today-boss">
@@ -3045,6 +3089,35 @@ function patchPage(){
 
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
+  {d:'2026-12-27', w:'周日', items:[
+    ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
+    ['add','常用功能新增 BOSS攻略入口，页面分极限 / 个人 / 英雄 / 团体副本四类，条目待补充'],
+    ['data','个人副本新增武神塔·陆孙攻略，按普攻机制与两阶段特殊机制整理'],
+    ['up','BOSS攻略改为头像列表 + 独立详情页：列表只显示头像与副本名，点击进入详情页查看完整攻略'],
+    ['data','更新武神塔·陆孙普攻机制：暴拳 / 截拳 / 冲拳描述修订，新增后撤、被击倒擒拿锁喉、天来跃'],
+    ['data','武神塔·陆孙详情页补充三阶段总体概览：基本 / 喝酒 / 冰大阶段与通用注意事项'],
+    ['up','个人副本条目名称统一为「武神塔 陆孙」'],
+    ['add','BOSS攻略详情页改为左侧立绘 + 右侧讲解布局，当前机制滚动高亮并在立绘旁标注跟随'],
+    ['fix','修复 BOSS攻略详情页左侧立绘吸顶时被顶栏遮挡，sticky 偏移避开导航高度'],
+    ['data','英雄副本新增雪域宫内城·修罗王攻略，按火神 / 冰神 / 随机冰火三段特殊机制整理'],
+    ['add','BOSS攻略详情页左侧当前技能标注下新增描述框，跟随高亮条目显示对应机制说明'],
+    ['data','极限副本新增女王祭坛·蛇魔王后攻略，按普通阶段、90/60/30% 特殊机制及震地、刃鳞蛇卫子 BOSS 整理'],
+    ['data','个人副本新增武神塔·苏向阳攻略，按注意事项与 100/80/60/40/20% 血量阶段整理'],
+    ['up','个人副本条目顺序调整：武神塔·苏向阳置于陆孙之前'],
+    ['up','BOSS攻略详情页左侧浮层：未点击时悬停预览条目，单击锁定后左侧固定显示，悬停不再临时切换，不再随滚动跟随'],
+    ['data','英雄副本新增分裂迷宫·上层区攻略，按房间 1~4 流程与最终 BOSS 钢古铁机制整理'],
+    ['up','个人副本条目名称调整：苏向阳改为修行房间、陆孙改为试炼房间'],
+    ['up','英雄副本条目名称调整：修罗王改为雪域宫内城区'],
+    ['up','分裂迷宫条目名称调整为分裂迷宫上层区 钢古铁'],
+    ['add','BOSS攻略详情页支持副本路线地图展示，分裂迷宫上层区已附房间路线图'],
+    ['up','路线地图改为正文右上角浮动展示、文字环绕，窄屏改为居中不环绕'],
+    ['data','英雄副本新增分裂迷宫·下层区歼灭者MK-Ⅱ攻略，按房间 1~7 流程与开凿型 09号 / 形态Ⅱ 三段机制整理'],
+    ['data','极限副本新增狂气雪人洞·暴走雪人攻略，按简单打法与 90/70/50% 血量阶段机制整理'],
+    ['data','英雄副本新增黑龙教地下监狱·扎汗攻略，按布卡 / 魔骨喀 / 扎汗三段 BOSS 机制整理，千疮百孔附技能截图'],
+    ['data','团体副本新增暗黑摩天楼四 BOSS：千毒龙、白泰星、矛将军盾将军、浊魔王，按毒 buff / 隔离分工 / 走格子 / 80%·30% 隔离机制整理'],
+    ['data','极限副本新增黑龙教殿堂·震天魔王攻略，按邪尾蛇 / 艾兰 / 震天魔王三段机制整理，灵魂隔离 / 魔气弹字幕、格挡球、抵制浮空 buff、飞燕剑场景附插图，首领头像补齐'],
+    ['data','「江湖装备强化石如何获取」副本产出补充：武器/戒指/耳环/项链加海蛇补给基地：司令部，手镯/手套/腰带加雪域宫内城区']
+  ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
     ['up','神/秘功牌标题下概览释义删除，仙河秘功牌强化随机属性红字说明置于标题下方'],
@@ -3350,6 +3423,421 @@ function downloadPage(){
         <a id="facePopDl" class="dlx-i" download>下载原图</a>
       </div>
     </div>`;
+}
+
+/* ================= BOSS攻略 ================= */
+const BOSS_GUIDE = [
+  {key:'extreme', name:'极限副本', en:'EXTREME', items:[
+    {key:'bao-zou-xue-ren', name:'狂气雪人洞 暴走雪人', boss:'暴走雪人', img:'assets/boss/bao-zou-xue-ren.webp', intro:[
+      ['副本结构','boss1、boss2 技能简单；BOSS 3 暴走雪人按 90%、70%、50% 血量推进，50% 起与 70% 机制循环直至消灭。'],
+      ['通用要点','靠近主 T / boss 脚底获得热气 buff；寒气精髓（冰圈）及时踩掉；看清“寒气精髓被暴走雪人吸收了”字幕前后的全屏与连击。'],
+      ['70% 阶段','寒气层数叠加，需有人热气 buff 叠满 5 层得强化热气再踩冰圈，注意蓄力砸地团灭点。']
+    ], sections:[
+      {title:'简单打法（通用要点）', rows:[
+        ['靠近主 T / boss 脚底','获得热气 buff'],
+        ['寒气精髓（冰圈）','及时踩掉'],
+        ['吸收字幕前后','字幕“寒气精髓被暴走雪人吸收了”出现前 boss 会有全屏技能，跳一下即可躲避；出现后 boss 出至少 5 连击，有个剑士御剑最好']
+      ]},
+      {title:'BOSS 3 - 暴走雪人', rows:[
+        ['普通攻击','挥击 → 击掌 → 突袭 / 扑腾 → 喵星拳；注意点：此阶段主 T 近身，若远离则直接施展扑腾']
+      ]},
+      {title:'血量 90%', rows:[
+        ['吸收热气（全屏吸人）','字幕提示：暴走雪人在吸收周围的热气；boss 跳中，全屏吸人；全屏吸人可抵抗：御剑、群蒲、冰花等'],
+        ['低温症 / 热气','所有玩家获得<低温症>，同时 boss 抓取主 T，主 T 将获得<热气>；靠近主 T 玩家也可获得该 buff'],
+        ['扔出主 T 三次起跳','接着 boss 将主 T 扔出并跳至主 T 落点处，然后 boss 3 次原地起跳；原地起跳可打断，所有人靠近主 T，消除<低温症>并获得<热气>buff'],
+        ['蓄力砸地','boss 举起双手蓄力砸向地面；开启群保技能：御剑、群蒲、冰花等；同时 boss 脚底生成地热蒸汽，站在其上可获得<热气>buff']
+      ]},
+      {title:'血量 70%', rows:[
+        ['寒气层数','boss 跳中，此时 boss 有 5 层寒气，后每吸收一个冰圈增加 1 层；1 层寒气 boss 捶地时多加 1 次'],
+        ['强化寒气精髓积攒','字幕提示：暴走雪人的力量得到强化寒气精髓正在积攒'],
+        ['吸收热气（无法抵抗）','字幕提示：暴走雪人在吸收周围的热气；此全屏吸人无法抵抗；接着 boss 会将主 T 扔出并跳至最远目标处，可安排人拉远'],
+        ['寒气精髓冰圈','场地生成寒气精髓（冰圈）；需有人身上热气 buff 叠满 5 层→<强化热气>，然后踩掉冰圈'],
+        ['全屏冻结','屏幕红光一闪，boss 释放全屏技能；跳跃即可躲避，不然会被冻住 10s'],
+        ['吸收寒气','字幕提示：暴走雪人在吸收周围的寒气；字幕提示：寒气精髓被暴走雪人吸收了；boss 吸收场上所有寒气精髓（冰圈）并根据身上寒气层数释放全屏技能，最少 5 次全屏（每吸收 1 个冰圈加 1 次）；寒气层数初始 5 层，后每吸收一个冰圈增加 1 层，群保技能可抵抗，御剑可完美抵抗'],
+        ['蓄力砸地（团灭点）','boss 举起双手蓄力砸向地面；伤害高，注意使用保护技能；群保技能可抵抗（御剑、群蒲、冰花等）']
+      ]},
+      {title:'血量 50%', rows:[
+        ['循环','此机制与 70% 机制一样，一直循环直至 boss 被消灭']
+      ]}
+    ]},
+    {key:'she-mo-wang-hou', name:'女王祭坛 蛇魔王后', boss:'蛇魔王后', img:'assets/boss/she-mo-wang-hou.webp', intro:[
+      ['阶段划分','女王祭坛·蛇魔王后分为普通阶段（100%~90%）与 90% / 60% / 30% 三段重复的特殊机制，另含震地、刃鳞蛇卫两个子 BOSS。'],
+      ['普通阶段','100%~90% 为普通阶段，注意主T 与队员站位于对立面。'],
+      ['全屏毒液','玩家上无毒石柱碰触小球获得 20s 免疫毒 buff，控住 boss 后全屏毒液消失；该机制在血量降至 60%、30% 时再次出现。']
+    ], sections:[
+      {title:'普通阶段（100%~90%）', rows:[
+        ['站位','100%~90% 为普通阶段，注意主T 与队员站位于对立面'],
+        ['猫拉蛇怪小怪打法','刃鳞蛇卫关卡时将猫放置于蛇怪喷于地面的毒液之中毒死（不要 Q 住）；也可最终 boss 开怪前换对立势力服装将猫打死，开怪后让猫咪最后一个攻击 boss 即可']
+      ]},
+      {title:'特殊机制：90% / 60% / 30%', rows:[
+        ['蛇小怪 + 石化射线','场地周围出现 3 只蛇小怪，boss 向最远敌人喷涂 3 次毒液并于地面存在一段时间，之后向主T 释放石化射线；主T 需走位调整位置让石化射线扫中场周围的小蛇怪，队友趁其石化后迅速击杀（猫拉小怪则可不必理会此机制）'],
+        ['扇形高伤','BOSS 释放扇形高伤害技能，场地周围出现另外 3 只小蛇怪'],
+        ['跳中 2 次','BOSS 跳中 2 次；无敌类技能可抵抗（群蒲、御剑、群替、QESS 等均可）'],
+        ['三次射线','BOSS 释放 3 次左右射线；主T 走位使射线命中中场边缘的 6 根石柱，从而将石柱之上的毒液消除'],
+        ['全屏毒液','玩家使用轻功爬上场地周围被射线命中后无毒的石柱，碰触石柱上的小球会获得 20s 的免疫毒 buff，然后等待 boss 出现控点之后将 boss 控住（提前讲好晕控还是击倒），控制之后全屏毒液消失；此机制当血量降至 60%、30% 会再次出现']
+      ]},
+      {title:'BOSS1 震地', rows:[
+        ['图腾石柱','BOSS 血量降至一定程度后会在场地周围召唤 4 只图腾石柱；boss 会以最远单位-主T-最远单位-主T 的顺序依次跳跃 4 次，玩家需让其落地时落于石柱附近从而将石柱砸碎；若石柱未被击碎则过一段时间会召唤几只小怪，boss 也会不断跳向主T 和最远玩家']
+      ]},
+      {title:'BOSS2 刃鳞蛇卫', rows:[
+        ['双蛇卫减伤护盾','一左一右 2 只蛇卫，当其中一只血量降至 70%/40% 时会生成减伤护盾，直至另一侧血量同样降至 70%/40% 为止'],
+        ['传送阵压血','每隔一段时间场地周围会生成通向另一个 boss 房间的传送阵，生成减伤护盾的一方可通过传送阵传送至另一 boss 房间，将其血量迅速压至两方 boss 相同']
+      ]}
+    ]},
+    {key:'hei-long-jiao-tang', name:'黑龙教殿堂 震天魔王', boss:'震天魔王', img:'assets/boss/hei-long-jiao-tang.webp', intro:[
+      ['副本结构','三个 BOSS：大神官邪尾蛇、妖魔艾兰、震天魔王；掉落真破天 / 觉醒破天武器首饰、真破天 / 觉醒破天八卦等。'],
+      ['通用要点','老一血毒 / 炸弹 buff 拉好；老二全屏时 ss 远离，有花粉等远程抵抗技能就站其中输出；老三注意挡球与控制。']
+    ], sections:[
+      {title:'BOSS 1 - 大神官邪尾蛇', rows:[
+        ['普攻阶段（100%~70%）','攻击模式：尾巴砸地 - 方形喷毒 - 原地转圈 - 半圆形喷毒 - 方形喷毒 - 原地转圈 - 原地起跳（黄色攻击可格挡，红色攻击可抵抗）'],
+        ['进入机制（70%）','字幕提示：邪尾蛇注入血毒，请使用尖牙引爆血毒；此时 boss 会将最远单位大挪移拉至身前并给与血毒 buff，然后朝其吐 3 口血毒；被拉之人 ss 远离，将 3 口毒远离人群'],
+        ['炸弹 buff','接着 boss 给最远之人一个炸弹 buff（一个红色的圈）；这时带血毒 buff 和带炸弹 buff 的人需站在一起；boss 会跳向两人；其他队友不要靠近，队友可给冰花或群体蒲公英保护'],
+        ['团灭点','炸弹 buff 爆炸会延长血毒 buff 时间被 boss 吸收；若没被 boss 吸收血毒会爆炸并造成大量伤害'],
+        ['解毒控点','接着 boss 会进行解毒，此时控点，三种相同控制技能打断']
+      ]},
+      {title:'BOSS 2 - 妖魔艾兰', rows:[
+        ['打法要点','此 boss 没什么打法，只需注意一点：后滚翻 f 和 ss 不要乱交，等 boss 全屏吸人（红圈）后交后滚翻 / ss 出圈（全屏吸无法抵抗）；如果没有出圈，则会原地跳舞，然后开花粉等远程抵抗']
+      ]},
+      {title:'BOSS 3 - 震天魔王（前置说明）', rows:[
+        ['P1 狂暴','P1 血量低于 30% 不会狂暴机制已修复，需继续走机制'],
+        ['P2 机制','P2 新机制已添加，前期机制与 P1 一致，血量 55% 之后不同'],
+        ['隔离安排','指挥提前安排 3 人进入隔离及顺序，前三波可同一批人进入，第四波剩余三人进入；难点：隔离内获得抵制浮空 buff 给与 boss 三击倒'],
+        ['受控与击退','boss 受控之后（3 控）若不压猫会释放全屏击退技能，可自保或群保；当听到 boss 说“虫子一样的家伙，去死吧”时 boss 会释放全屏击退技能，听到时就可以给自保或群保']
+      ]},
+      {title:'BOSS 3 - 震天魔王：普攻阶段（100%~80%）', rows:[
+        ['攻击模式','黄色攻击可格挡，红色攻击可抵抗；扇形左右手扫击 - 前后方形攻击 - 方形攻击 - 半圈左右手扫击 - 更大范围左右手半圈扫击 - 大范围圆圈扫击']
+      ]},
+      {title:'BOSS 3 - 震天魔王：进入机制（80%~55%，P1）', rows:[
+        ['进隔离','字幕提示：震天魔王向某人施展灵魂隔离，必须在不同的空间内进行联合攻击；距离 boss 最远（3 人进站在最远且站在一起）','assets/boss/hall-sub1.webp'],
+        ['魔气弹字幕','字幕提示：不完整的魔气弹穿破空间，出现在眼前','assets/boss/hall-sub2.webp'],
+        ['隔离外格挡球','boss 会向 4 个队友丢球（走位即可），之后注意将 4 个方向依次出现的球格挡掉','assets/boss/hall-qiu.webp'],
+        ['隔离内','迅速击杀四个点位的小怪，小怪击杀后球掉落造成击倒，可跳跃躲避'],
+        ['全屏技能与打断','随后 boss 释放全屏技能（此时需要给 3 个相同的控制技能来打断，注意 boss 受控后击退技能）；猫不要压，不然队友不出隔离；随后 boss 释放 5 连击（剑士御剑等，P1 伤害不高，硬吃无妨），接着进入普攻阶段，一段时间后再次进入隔离模式']
+      ]},
+      {title:'BOSS 3 - 震天魔王：P2 添加机制（55%，含飞燕剑时机）', rows:[
+        ['隔离外丢球','boss 会向 4 个队友丢球（走位即可），之后注意将 4 个方向依次出现的球格挡掉'],
+        ['隔离轮换','第二波、第三波进隔离队员相同，第四波进入队员换另外 3 名队员'],
+        ['隔离内麻坎','3、6、9 点方位随机出现一个麻坎，可留一人 T 住麻坎或用猫 Q 住，其余人迅速击杀四个点位的小怪，最后合力击杀麻坎；击杀麻坎后隔离内队友会获得 30s 抵制浮空 buff（隔离 buff 剩余 30s 之内时再击杀麻坎）','assets/boss/hall-icon.webp'],
+        ['全屏浮空','随后 boss 释放全屏技能，隔离外队员会被强制浮空，隔离内队员给与 3 个倒地技能，然后出隔离'],
+        ['飞燕剑时机（隔离外无抵制浮空 buff）','提前 ss 或走位远离 boss，当 boss 释放完上图技能之后数 2s 然后立即放出飞燕剑即可（等飞燕剑飞到时可刚好出现控点）','assets/boss/hall-flyyan.webp']
+      ]}
+    ]}
+
+  ]},
+  {key:'solo',    name:'个人副本', en:'SOLO',    items:[
+    {key:'su-xiang-yang', name:'修行房间 苏向阳', boss:'苏向阳', img:'assets/boss/su-xiang-yang.webp', intro:[
+      ['阶段划分','苏向阳（武神塔 20 层）按 100%、80%、60%、40%、20% 血量推进，40% 与 20% 技能循环与 60% 一致。'],
+      ['距离注意','不可距离苏向阳太远，否则会被冲向抓住，造成伤害及虚弱并叠加 [心脏劫掠]（恢复降低，叠加 2 次直接死亡）。'],
+      ['地震波','苏向阳挑起时跟着跳；被地震波命中会晕眩并叠加 [铁甲内伤]（叠加 3 层死亡），抵抗技能可抵抗伤害与控制，但 buff 依然会叠加。']
+    ], sections:[
+      {title:'注意事项', rows:[
+        ['距离过远','不可距离苏向阳太远，不然会冲向你并抓住，造成伤害及虚弱并施加 [心脏劫掠] buff（恢复降低，叠加 2 次直接死亡）'],
+        ['地震波跟随跳跃','每当苏向阳挑起时跟着跳；被地震波命中会造成伤害及晕眩效果并施加 [铁甲内伤] buff（叠加 3 层死亡，抵抗技能可抵抗伤害和控制，但依然会叠加 buff）']
+      ]},
+      {title:'100% 阶段', rows:[
+        ['直插','前摇较长向前方很远处直插，无法格挡，击退效果；走位即可'],
+        ['旋风1','前摇较长，连续向前旋转 8 米左右，附带反制和击飞效果；可格挡，原地格挡会被击退，走位走到苏向阳非正面 3 米外即可'],
+        ['锤地','挥刀向前方方形区域砸下，前摇较长；可格挡，走位即可'],
+        ['2连挑飞','第一下伤害不高，但第二下带击飞效果，且锁定目标，被击飞后会触发破竹，伤害较高；通常硬吃第一下，抵抗第二下'],
+        ['跳身后砸地','苏向阳跳向玩家身后挥刀砸地，命中造成伤害及晕眩效果，然后踩地火产生持续范围伤害，之后进入反击状态或喝酒；此时停手即可，喝酒时注意打断']
+      ]},
+      {title:'80% 阶段', rows:[
+        ['黄龙偃月刀吸入','苏向阳使用黄龙偃月刀，将玩家吸入苏向阳脚下并虚弱，短暂延迟后再次挥刀并造成大量伤害；吸入后 F 后滚翻解控，然后抵抗技能躲避'],
+        ['旋风2','前摇较长，蓄力朝玩家挥刀转圈；可格挡或抵抗'],
+        ['直插','前摇较长向前方很远处直插，无法格挡，击退效果；走位即可'],
+        ['旋风1','前摇较长，连续向前旋转 8 米左右，附带反制和击飞效果；可格挡，原地格挡会被击退，走位走到苏向阳非正面 3 米外即可'],
+        ['锤地','挥刀向前方方形区域砸下，前摇较长；可格挡，走位即可'],
+        ['2连挑飞','第一下伤害不高，但第二下带击飞效果，且锁定目标，被击飞后会触发破竹，伤害较高；通常硬吃第一下，抵抗第二下']
+      ]},
+      {title:'60% 阶段', rows:[
+        ['连续跳跃 3 次','苏向阳连续跳跃 3 次，之后进入反击状态或喝酒（此技能会持续随机出现）；注意停手，喝酒时注意打断'],
+        ['黄龙偃月刀吸入','苏向阳使用黄龙偃月刀，将玩家吸入苏向阳脚下并虚弱，短暂延迟后再次挥刀并造成大量伤害；吸入后 F 后滚翻解控，然后抵抗技能躲避'],
+        ['旋风2','前摇较长，蓄力朝玩家挥刀转圈；可格挡或闪避'],
+        ['直插','前摇较长向前方很远处直插，无法格挡，击退效果；走位即可'],
+        ['旋风1','前摇较长，连续向前旋转 8 米左右，附带反制和击飞效果；可格挡，原地格挡会被击退，走位走到苏向阳非正面 3 米外即可'],
+        ['锤地','挥刀向前方方形区域砸下，前摇较长；可格挡，走位即可'],
+        ['膝撞','前摇极短并附带晕眩效果，被晕如不解控会被苏向阳咽喉吃一套连招；TAB 解控'],
+        ['2连挑飞','第一下伤害不高，但第二下带击飞效果，且锁定目标，被击飞后会触发破竹，伤害较高；通常硬吃第一下，抵抗第二下']
+      ]},
+      {title:'40% / 20% 阶段', rows:[
+        ['技能循环','与 60% 阶段一致']
+      ]}
+    ]},
+    {key:'lu-sun', name:'试炼房间 陆孙', boss:'陆孙', img:'assets/boss/lu-sun.webp', intro:[
+      ['阶段划分','陆孙分为 3 个阶段：基本阶段、喝酒阶段、冰大阶段。'],
+      ['全阶段注意','一旦中了陆孙的反击晕眩，没有立刻解控就会被浮空秒杀。'],
+      ['基本阶段','攻击模式为暴拳、侧身闪、扫堂腿、截拳、冲拳循环；距离太远陆孙会天来跃（可以防御）；本阶段全程吃控。'],
+      ['喝酒阶段','陆孙每隔一段时间会喝烧酒或高粱酒，都可以打断。成功喝烧酒则闪避大大增加，不论是否打断成功都会向玩家投掷 4 个碟子；成功喝高粱酒则攻击力增加，会使用霸天拳舞，最后一下浮空秒杀。攻击模式为醉拳二段、醉拳一段、倒地（防御姿态）、吹火循环；除吹火外全程吃控，醉酒防御姿态打中陆孙将反击晕眩；玩家离陆孙超过 8 米会丢掷碟子，丢完碟子后玩家仍较远则使用霸天拳舞。'],
+      ['冰大阶段','陆孙血量在 40% 左右时进入冰大阶段。']
+    ], sections:[
+      {title:'普攻机制', rows:[
+        ['暴拳','横向向前打拳，带有结冰效果'],
+        ['侧身闪','移动至侧面，移动过程中无敌'],
+        ['扫堂腿','击倒技能，不解控会被擒拿；可格挡，也可 QESS 等抵抗'],
+        ['截拳','双手向前防御挡上，反击成功后造成眩晕效果'],
+        ['冲拳','蓄拳 2 秒向前击打，无视防御，带有击退效果和冻伤效果'],
+        ['后撤','冲拳后衔接；往后移动，带有结冰效果'],
+        ['侧身闪后释放结冰','降低移动速度'],
+        ['被击倒后','擒拿 + 锁喉'],
+        ['天来跃','距离太远时向敌人跳跃近身攻击']
+      ]},
+      {title:'特殊机制：90%~40%', rows:[
+        ['喝米酒，然后蓄力释放范围攻击','QESS 等抵抗技能'],
+        ['暴拳 - 暴拳 - 暴拳','可格挡'],
+        ['侧躺醉酒','防御姿态；无反制穿刺类攻击会被反制造成晕眩，不解控会被浮空'],
+        ['吹火','红色技能范围提示，走位躲避'],
+        ['喝高粱酒或者烧酒','高粱酒：4 次近战攻击，前 3 次带有小段位移击退效果，第 4 次击飞效果（可格挡）；烧酒：4 次远程攻击，造成伤害并叠加火种，全部命中火种引爆并造成大量伤害（躲避发射体技能可躲避，可格挡）']
+      ]},
+      {title:'特殊机制：40%~0%', rows:[
+        ['冰雾冰花掌','跳中并将玩家吸近，之后爆开；QESS 等抵抗技能'],
+        ['3s 后全地图落冰，同时陆孙释放拳舞','4 次攻击，第 4 次击飞；落冰位置随机，可默数 3s 结束后 ss 或其他无敌技能（红儿高粱酒也是一个不错的选择）'],
+        ['蓄力 - 冲击波 - 一闪 - 冲拳 - 截拳 - 侧身闪 - 扫堂腿 - 侧身结冰','注意截拳、侧身闪之后的扫堂腿技能应对即可']
+      ]}
+    ]}
+  ]},
+  {key:'hero',    name:'英雄副本', en:'HERO',    items:[
+    {key:'zha-han', name:'黑龙教地下监狱 扎汗', boss:'扎汗', img:'assets/boss/zha-han.webp', intro:[
+      ['副本结构','三个 BOSS：布卡、魔骨喀、扎汗；普通阶段暂无真假凝视，更高难度后续开放再补充。'],
+      ['老一要点','三种控随机循环，转圈时出控点打断；浊气圈达到 10 个后 Boss 狂暴。'],
+      ['老三要点','注视时被注视者站最远、其余集中 Boss 脚下停手；千疮百孔站原地不动即可免受伤害。']
+    ], sections:[
+      {title:'简单打法', rows:[
+        ['掉落','普通模式掉落感人，保底出一张牌子'],
+        ['老一 布卡','控制能给对就给，给不对也无妨，可莽过，有猫就压'],
+        ['老二 魔骨喀','能控控，控完压猫'],
+        ['老三 扎汗','稳妥打法带个召唤 / 群保刺客，提示注视时后红圈给隐身，然后注视单位继续输出，其他单位停手，不要移动位置，千疮百孔时脚下会出现紫色区域，不受伤害']
+      ]},
+      {title:'BOSS 1 - 布卡', rows:[
+        ['普通攻击（固定顺序）','平 A / 下段斩 - 顶肚子（不可格挡）- 快速平 A - 原地二连 / 前移三连'],
+        ['颈部（晕眩双控）','字幕提示：布卡将魔功之力集中于颈部；手上抬（召唤部下）+ 转圈'],
+        ['肩部（虚弱双控）','字幕提示：布卡将魔功之力集中于肩部；爆气 + 转圈'],
+        ['腿部（击倒双控）','字幕提示：布卡将魔功之力集中于腿部；突进 + 转圈'],
+        ['浊气圈','约 40 秒会出现 1 个浊气圈，打断失败也会出现 1 个浊气圈（当浊气圈达到 10 个后 Boss 狂暴）'],
+        ['注意核心','控制给对！三种控随机循环一轮，转圈时出控点并打断；若没控成功，那么这个技能还会再出现一次']
+      ]},
+      {title:'BOSS 2 - 魔骨喀', rows:[
+        ['普攻阶段（100%~90%）','普通攻击（顺序随机）：平 A、转 3 圈、吐息、跳'],
+        ['召唤 2 小怪（90%）','Boss 跳中召唤 2 小怪（Boss 出现控点，打断后可压猫延长时间以便为队友击杀小怪争取时间）；左边为近战小怪，当喊话“守护魔骨卡大人！！”时会释放全屏晕，注意打断；右边为远程小怪，丢毒、仇恨目标太远会跳人，未即时击杀小怪 Boss 会全屏攻击 5 次（字幕提示：魔骨喀使用魔骨爆炸，剑士可开御剑）'],
+        ['全屏攻击循环','Boss 跳中 - 全屏攻击（可打断）- 冲撞（可格挡）；Boss 跳远 - 全屏攻击（可打断）- 冲撞（可格挡）；Boss 跳中 - 全屏攻击（可打断）- 冲撞（可格挡）'],
+        ['毒气珠','循环三次之后 Boss 跳中 - 丢毒气珠（花粉 / 罩子等），此阶段 Boss 冲撞是随机的，所有玩家可站于主 T 身后']
+      ]},
+      {title:'BOSS 3 - 扎汗', rows:[
+        ['普攻阶段（100%~90%）','拍地 1-3 次 + 随机技能（对主 T：左右挥；对主 T / 最远的人：翻滚、蓄力上挑、大范围剑气、拍地）'],
+        ['注视（90%）','字幕提示：扎汗对某个人进行注视，请确保扎汗只能看到注视者；距离 boss 最远单位为被注视者（拉到注视后身上会出现红圈并有凝视图标），此时所有单位集中站在 Boss 脚下'],
+        ['红圈隐身','接着 Boss 会有一个抬手的动作，然后释放一个红圈技能；当手抬到最高时放蒲公英或群体替身，除注视者外其他单位全部停手（别移动位置）；注视者连续攻击第一时间解除隐身'],
+        ['千疮百孔','之后 Boss 向注视者释放 4 次攻击，然后释放全屏攻击：千疮百孔；脚底生成紫色范围，站在原地不动即可免受伤害','assets/boss/zha-han-qcbk.webp'],
+        ['技能循环','注视 - 4 连球（主 T，可格挡 / 罩子 / 花粉等）- 红圈（此时放技能进隐身）- 千疮百孔 - 范围落雷（走位躲避）- 魔气狱（此时可控，拉到后所有人交 Tab 即可）- 抓人 - 注视'],
+        ['备注','目前普通阶段无真假凝视，后续开放更高难度后此页面再做补充']
+      ]}
+    ]},
+    {key:'jianmie-zhe-mk2', name:'分裂迷宫下层区 歼灭者MK-Ⅱ', boss:'歼灭者MK-Ⅱ', img:'assets/boss/jianmie-zhe-mk2.webp', map:'assets/boss/jianmie-zhe-mk2-map.webp', intro:[
+      ['副本结构','下层区按房间 1~7 推进，最终 BOSS 为开凿型 09号，形态Ⅱ 为歼灭者MK-Ⅱ。'],
+      ['机制要点','房间 1 按颜色对应首领（蓝 / 绿 / 红 / 白）；房间 4 站红 / 蓝罩内可免疫；房间 5 开无敌应对沈贪贪。'],
+      ['形态Ⅱ','歼灭者MK-Ⅱ 地母之怒、链式锥管发射、充能法器三段机制。']
+    ], sections:[
+      {title:'房间流程', rows:[
+        ['房间 1：容易上火的设定','蓝色 黑鳍将军（水里=蓝）；绿色 毒爆龙（绿毛龙）；红色 赤龙鬼（赤=红）；白色 巴拉汗（雪=白）'],
+        ['房间 2','烫脚'],
+        ['房间 3：傲飞 地火（没难度）','注意傲飞 地火全屏时打断即可（硬抗也能过）'],
+        ['房间 4：法器强化队长们（难度不大）','字幕：法器强化队长们准备施展炎炎掌 / 玄冰掌；站在红色 / 蓝色罩子内可免疫伤害；推荐打法：先将红色罩子内队长击杀即可'],
+        ['房间 5：沈贪贪 董钱多','直接开沈贪贪然后无敌技能即可；若失误，字幕“运气掠夺”时开无敌技能即可'],
+        ['房间 6：法器强化队长高顾（乱拳打死）','若无法快速击杀，可从地图四角捡锤子敲掉炮台'],
+        ['房间 7','烫脚']
+      ]},
+      {title:'最终 BOSS：歼灭者MK-Ⅱ', rows:[
+        ['开凿型 09号','若无法快速击杀，主 T 拉激光射炮台即可'],
+        ['形态Ⅱ：地母之怒','字幕：歼灭者MK-Ⅱ 施展了地母之怒；持续时间较长；御剑可完美躲避；冰花可躲避 2 次'],
+        ['形态Ⅱ：链式锥管发射','字幕：歼灭者MK-Ⅱ 完成了多发链式锥管发射准备；朝最远目标扔煤气罐，拉罐者尽量将其拉至 BOSS 脚下，目的为 BOSS 格挡再原地即可吸收冷冻区；注意不要两个罐叠在同一位置'],
+        ['形态Ⅱ：充能法器','字幕：召唤了充能法器；前两次范围技能不予理会，让其炸碎周围的小火箭；第三次时可选择控制输出一波（可选择不控）']
+      ]}
+    ]},
+    {key:'gang-gu-tie', name:'分裂迷宫上层区 钢古铁', boss:'钢古铁', img:'assets/boss/gang-gu-tie.webp', map:'assets/boss/gang-gu-tie-map.webp', intro:[
+      ['副本结构','上层区按房间 1→4 推进，最终 BOSS 为钢古铁；房间 1 调查队长洪征、房间 2 法器管理兵长苏莫利、房间 3 机关、房间 4 烫脚。'],
+      ['机制要点','房间 2 可不必理会机制；最终 BOSS 血量 90%、60%、30% 进入机制，注意正确的晕眩 / 击倒打断。'],
+      ['总结','数值本，除需要控制时注意下，无脑输出就好。']
+    ], sections:[
+      {title:'房间流程', rows:[
+        ['房间 1：调查队长洪征','炸弹仍 7 号，注意观察被炸起的高度；高 10 号、低 4 号；即高大、低小（数字）或高左、低右（角色左右）'],
+        ['房间 2：法器管理兵长苏莫利（可不必理会机制）','血量下到一定程度后出现两个蓝色木桩和两头牛；蓝色木桩存在时牛会撞仇恨玩家；蓝色木桩打碎时变为红色，牛会撞红色并一起消失'],
+        ['房间 3','开启机关即可'],
+        ['房间 4','烫脚']
+      ]},
+      {title:'最终 BOSS：钢古铁', rows:[
+        ['进入机制','血量 90%、60%、30% 进入机制'],
+        ['大锯','字幕提示：钢骨铁消耗动力生成了大锯；会分别朝最远和主 T 各丢一发锯子，格挡后停住'],
+        ['保护膜（减伤 90%）','字幕提示：钢骨铁使用动力生成了保护膜（减伤 90%）；可使用晕眩 / 击倒引发过剩能量；注意晕眩还是击倒，给错会大大消耗打本时间；正确的控制技能打断后，BOSS 会原地虚弱 10s']
+      ]},
+      {title:'总结', rows:[
+        ['数值本','除需要控制时注意下，无脑输出就好']
+      ]}
+    ]},
+    {key:'xiu-luo-wang', name:'雪域宫内城区 修罗王', boss:'修罗王', img:'assets/boss/xiu-luo-wang.webp', intro:[
+      ['阶段划分','修罗王分为 3 个阶段：90%~70% 火神模式、70%~50% 冰神模式、50%~0% 随机冰火模式。'],
+      ['火神阶段（90%~70%）','回到中间进入火神模式，脚下释放火神领域且免疫远程攻击，随后射出 8 条火气；另有冰炎弹、凝视火剑、吸人扫堂腿、生命之花等机制。'],
+      ['冰神阶段（70%~50%）','回到中间进入冰神模式，地图随机位置炸圈 3 次，随后脚下生成寒冰领域且免疫远程攻击；释放冰炎弹后射出 8 条冰气。'],
+      ['随机阶段（50%~0%）','回到中间随机进入冰神模式或火神模式，应对方式参照上述阶段即可。']
+    ], sections:[
+      {title:'特殊机制：90%~70%', rows:[
+        ['火神模式开场','BOSS 回到中间进入火神模式，脚下释放火神领域且免疫远程攻击，随后射出 8 条火气；花粉、混元罩、烟雾弹、金刚令等躲避溅射体技能可抵抗'],
+        ['两个冰炎弹','格挡后可消除冰炎弹，场内存在 6 个冰炎弹时会狂暴'],
+        ['凝视','凝视最近的单位（包括猫、召唤兽），被凝视单位会受到 4 次火剑攻击并于脚下生成持续数秒的火圈；被凝视单位 buff 栏有凝视图标。应对 1：凝视玩家可 ss 退至地图边缘然后绕圈跑动，直至 4 次火剑释放完毕；应对 2：火气释放完毕时召唤兽距离 boss 最近，玩家可 ss 至地图边缘，当召唤兽 buff 栏出现凝视图标时第一时间将召唤兽拉回（猫咪拉回时注意 Q 在原地）'],
+        ['吸人扫堂腿','释放技能将所有人吸至身前并释放扫堂腿；无敌类技能可抵抗（群蒲、御剑、群替、QESS 等均可）'],
+        ['生命之花','场地中随机位置生成生命之花，踩掉即可；超过 3 朵被 boss 吸收会狂暴']
+      ]},
+      {title:'特殊机制：70%~50%', rows:[
+        ['冰神模式开场','BOSS 回到中间进入冰神模式，地图随机位置炸圈 3 次，随后脚下生成寒冰领域且免疫远程攻击'],
+        ['冰炎弹 + 冰气','释放 2 个冰炎弹，随后射出 8 条冰气；先格挡冰炎弹后释放躲避溅射体技能'],
+        ['吸人扫堂腿','释放技能将所有人吸至身前并释放扫堂腿；无敌类技能可抵抗（群蒲、御剑、群替、QESS 等均可）']
+      ]},
+      {title:'特殊机制：50%~0%', rows:[
+        ['随机冰火模式','BOSS 回到中间随机进入冰神模式或者火神模式，应对方式参照上述应对即可']
+      ]}
+    ]}
+  ]},
+  {key:'raid',    name:'团体副本', en:'RAID',    items:[
+    {key:'qian-du-long', name:'暗黑摩天楼 千毒龙', boss:'千毒龙', img:'assets/boss/qian-du-long.webp', intro:[
+      ['副本进度','打完 12 区间的先进本（此时进度显示 2-4），之后其他人进本会有是否同步进度提示，选确定则成功染到 3 的进度。'],
+      ['持续毒 buff','所有人随时间叠加中毒层数，层数越高掉血越多，靠场上有人负责运毒来免疫毒 buff 的伤害。']
+    ], sections:[
+      {title:'毒 buff（持续机制）', rows:[
+        ['紫毒攻毒 buff','开怪后场上 2 点、7 点方向各生成一只血毒虫，命中血毒虫时获得 30s 紫毒攻毒 buff，可免疫环境中毒伤害'],
+        ['赤毒攻毒 buff','伤害增加，免疫环境中毒，15s 后变为青毒'],
+        ['青毒攻毒 buff','伤害增加，免疫环境中毒；青毒 buff 到期后环境伤害将再次生效'],
+        ['运毒','命中 2 点血毒虫时获得 5s 的圈，将其带到 boss 后腿处（队员集结处），时间结束红圈原地炸开，接触到红圈炸开的玩家随机获得赤毒攻毒或青毒攻毒 buff'],
+        ['二次运毒','运毒单位红毒转青、玩家青毒 buff 时间小于 5s 时再次攻击血毒虫进行第二次运毒工作（看红转青是因为当身上带有任意 buff 时再次获得 buff 则立即死亡）']
+      ]},
+      {title:'血量 90%/60%/30% 进入机制', rows:[
+        ['无敌召唤小怪','boss 千毒龙进入无敌状态，场上 3、6、9、12 点方向生成 4 只小怪，提前分配队员给双控；4 只小怪全部控制之后，boss 千毒龙进入可攻击状态'],
+        ['喷毒范围圈','当血量 80%/50%/20% 时，boss 千毒龙跳跃之后向主 T 喷吐 3 口范围毒圈，然后生成 3 朵生命之花并持续为 boss 恢复生命值；喷毒时主 T 拉开与 boss 距离远离队员，持有红毒 buff 的可踩掉生命之花，但红毒 buff 会消失并承受环境伤害（高输出队可无视踩花）'],
+        ['再喷毒','之后 boss 千毒龙再喷吐 4 口范围毒圈']
+      ]}
+    ]},
+    {key:'bai-tai-xing', name:'暗黑摩天楼 白泰星', boss:'白泰星', img:'assets/boss/bai-tai-xing.webp', intro:[
+      ['隔离内外','隔离内为白泰星幻影；隔离外为绿子星、紫薇星、黄居星。']
+    ], sections:[
+      {title:'站位分工', rows:[
+        ['分组站位','输出最高 6 人站于地图中间进隔离；另一队 2 人一组分别于地图 3 个点位并面向外围'],
+        ['隔离内','全力输出，控点给晕眩（击倒会将最近的 3 人带着恢复 buff 送出隔离）'],
+        ['隔离外','一队进隔离后开始打三只小怪（控点控制可清除队友的 buff，30 层 buff 时立即死亡）'],
+        ['击杀现身','击杀白泰星幻影与绿子星、紫薇星、黄居星时，boss 白泰星现身，全力输出快速击杀即可']
+      ]}
+    ]},
+    {key:'mao-dun-jiang-jun', name:'暗黑摩天楼 矛将军 盾将军', boss:'矛将军 盾将军', img:'assets/boss/mao-dun-jiang-jun.webp', imgPos:'center 30%', intro:[
+      ['红蓝线方向','矛将军为远程，盾将军为近战，注意红蓝线对应的伤害与防御方向。']
+    ], sections:[
+      {title:'红蓝线机制', rows:[
+        ['矛将军（远程）','吃红线 3 次即狂暴，吃蓝线造成伤害'],
+        ['盾将军（近战）','吃蓝线增加防御，吃红线造成伤害']
+      ]},
+      {title:'特殊机制 - 走格子（可无视此机制）', rows:[
+        ['减伤护盾','开场一段时间后 boss 会生成 1 个 5 层的减伤护盾；字幕提示：矛将军、盾将军向入侵者注入火焰和寒气'],
+        ['红蓝倒计时 buff','玩家获得蓝色和红色死亡倒计时 buff，快结束时给群保或自爆，也可走格子'],
+        ['走格子','两个率先出发的远程玩家提前站在第一块格子上，等格子亮起获得免疫 buff 之后立刻前往下一个格子，每人完成该机制则消除一层护盾，5 人完成则护盾被击破，boss 虚弱']
+      ]}
+    ]},
+    {key:'zhen-tian-mo-wang', name:'暗黑摩天楼 浊魔王', boss:'浊魔王', img:'assets/boss/zhen-tian-mo-wang.webp?v=2', intro:[
+      ['阶段划分','普通攻击阶段后进入 80%、30% 两波隔离机制，无尘与魔气叠加是隔离内的重点。']
+    ], sections:[
+      {title:'普通攻击阶段', rows:[
+        ['普攻连招','扇形 3 连击（第 3 下击退）- 前方挠地 4 连击（第 4 下击飞）- 跳远落乌鸦喷火 - 外内 / 内外惩罚圈'],
+        ['惩罚圈','惩罚圈命中后会持续掉血，超过 2 层差不多可以等死了'],
+        ['乌鸦头','乌鸦头锁定最近玩家（头上会有提示），普通阶段 3 只，机制阶段 2 只；被选定远离队友']
+      ]},
+      {title:'机制阶段：血量 80%', rows:[
+        ['跳中上天','boss 跳中上天，场上 4 点、8 点、12 点生成 1 只小怪；团长需提前安排好 3 名进隔离玩家，提前站于场地最外围'],
+        ['集火分工','可一队打 12 点，二队打 4 点，主 T 单 8 点；当一队二队打完之后一起集火 8 点（伤害不足时可晕眩控制浮空一波）；小怪击杀完成后除第一波进隔离的 3 人外所有人集合 7 点方向，出现第一个安全区'],
+        ['进隔离','最远 3 名玩家进入隔离（同时进入）；主 T 视角：当前一个安全区确定时，主 T 可逆时针移动一格，从而将安全区固定在 7 点方向，主 T 移动过程中需注意 boss 普攻避免被击飞'],
+        ['特殊技能','boss 两次普通之后会随机出现特殊技能：反击旋风或喷火；反击旋风会被 boss 反击无法动弹，建议停手；喷火则可无视；召唤玩家可 Q 猫（长方形黄色攻击），然后 E 猫回身边，此时猫会被秒杀，快速 TAB 召唤出来等待下次继续 Q E TAB 循环'],
+        ['控点','两次特殊技能之后会出现控点（4 控）'],
+        ['隔离内','分别击杀 4 点、8 点、12 点无尘，之后踩魔灵火出隔离；同时身上带有后遗症 buff（不可再次被选中进入隔离，否则立即死亡）']
+      ]},
+      {title:'机制阶段：血量 30%', rows:[
+        ['跳中上天','boss 跳中上天，场上 4 点、8 点、12 点生成 1 只小怪；团长需提前安排好 1-5 进隔离玩家，提前站于场地最外围'],
+        ['集火分工','同样一队打 12 点，另一队打 4 点，主 T 单 8 点，之后一起集火 8 点；小怪击杀完成后最远 1 名玩家进入隔离（一个一个进入）所有人集合 7 点方向，出现第一个安全区'],
+        ['魔气中断','无尘会持续给 boss 叠加魔气，100 层狂暴，需打断或击杀无尘让其在 3s 内无法给 boss 叠加魔气才能使魔气中断'],
+        ['隔离内击杀顺序','第一个进入隔离玩家留爆发技能快速击杀 12 点无尘，然后前往 4 点；第二个进入隔离玩家同样快速击杀 8 点无尘，然后前往 4 点；此时仅剩 4 点一个无尘，第二个进入隔离玩家配合前两个进入玩家给 3s 以上控制并浮空，赶在出第二波无尘（2 点 6 点 10 点方向）出现之前断一波魔气'],
+        ['隔离停留','每人可在隔离内待 1 分 30s，时间即将结束时踩魔灵火出隔离；可不隔离，等时间到后安全区死亡并复活取消 buff；出隔离同时身上带有后遗症 buff（不可再次被选中进入隔离，否则立即死亡）']
+      ]}
+    ]}
+  ]}
+];
+
+
+
+function bgSections(it){
+  if(!it.sections || !it.sections.length) return it.tip ? `<div class="bg-tip">${esc(it.tip)}</div>` : '';
+  return it.sections.map(s=>`
+    <div class="bg-sec">
+      <div class="bg-sec-t">${esc(s.title)}</div>
+      <ul class="bg-rows">${s.rows.map(r=>`
+        <li class="bg-row"><span class="bg-skill">${esc(r[0])}</span>${r[1]?`<span class="bg-desc">${esc(r[1])}</span>`:''}${r[2]?`<img class="bg-row-img" src="${r[2]}" alt="${esc(r[0])} 技能截图">`:''}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+function bossGuidePage(){
+  const head = pageHead('副本攻略', 'BOSS攻略', '按副本类型整理首领 BOSS 与打法要点，内容持续补充中。', 'BOSS GUIDE');
+  const sec = BOSS_GUIDE.map(cat=>{
+    const cards = cat.items.length
+      ? `<div class="bg-grid">${cat.items.map(it=>`
+          <a class="bg-tile" href="#/bossguide/${it.key}">
+            ${it.img?`<img class="bg-avatar" src="${it.img}" alt="${esc(it.name)}"${it.imgPos?` style="object-position:${it.imgPos}"`:''} loading="lazy">`:`<div class="bg-avatar bg-avatar-ph">头像待补</div>`}
+            <div class="bg-tile-name">${esc(it.name)}</div>
+          </a>`).join('')}</div>`
+      : `<div class="empty">该分类副本攻略整理中，后续补充。</div>`;
+    return `<div class="block-title">${esc(cat.name)} <small>${cat.en}</small></div>${cards}`;
+  }).join('');
+  return head + sec + `<p class="tbl-note">攻略内容为玩家经验整理，具体以游戏内实际机制与掉落为准。</p>`;
+}
+function bossGuideDetailPage(key){
+  let cat=null, it=null;
+  for(const c of BOSS_GUIDE){ const f=c.items.find(x=>x.key===key); if(f){ cat=c; it=f; break; } }
+  if(!it) return emptyPage('未找到攻略', '该副本攻略不存在或已移除。');
+  const head = pageHead('副本攻略', it.name, '首领：'+it.boss+' · '+cat.name, cat.en);
+  const intro = it.intro && it.intro.length ? `<div class="bg-sec">
+      <div class="bg-sec-t">阶段概览</div>
+      <ul class="bg-rows">${it.intro.map(x=>`<li class="bg-row"><span class="bg-skill">${esc(x[0])}</span><span class="bg-desc">${esc(x[1])}</span></li>`).join('')}</ul>
+    </div>` : '';
+  return head + `<a class="btn-back" href="#/bossguide" style="display:inline-block;margin-bottom:16px">← 返回 BOSS攻略</a>
+    <div class="bg-detail">
+      <div class="bg-detail-layout">
+        <aside class="bg-detail-side">
+          ${it.img?`<img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}">`:`<div class="bg-detail-img bg-avatar-ph">头像待补</div>`}
+          <div class="bg-side-meta">
+            <div class="bg-side-name">${esc(it.name)}</div>
+            <div class="bg-side-cat">${esc(cat.name)} · 首领：${esc(it.boss)}</div>
+          </div>
+          <div class="bg-cur-tag" id="bgCurTag"><span class="dot"></span><span class="txt" id="bgCurTagTxt">当前机制</span></div>
+          <div class="bg-cur-desc" id="bgCurTagDesc"></div>
+        </aside>
+        <div class="bg-detail-body">
+          ${it.map?`<div class="bg-map-wrap"><img class="bg-map" src="${it.map}?v=2" alt="${esc(it.name)} 地图"></div>`:''}
+          ${intro}
+          ${bgSections(it)}
+        </div>
+      </div>
+    </div>
+    <p class="tbl-note">攻略内容为玩家经验整理，具体以游戏内实际机制与掉落为准。</p>`;
+}
+function initBgDetail(){
+  const rows=[].slice.call(document.querySelectorAll('.bg-detail .bg-row'));
+  if(!rows.length) return;
+  const txt=document.getElementById('bgCurTagTxt');
+  const desc=document.getElementById('bgCurTagDesc');
+  const render=(el)=>{
+    rows.forEach(r=>r.classList.remove('active'));
+    if(!el) return;
+    el.classList.add('active');
+    if(txt){ const sk=el.querySelector('.bg-skill'); if(sk) txt.textContent=sk.textContent; }
+    if(desc){ const d=el.querySelector('.bg-desc'); desc.textContent=d?d.textContent:''; }
+  };
+  let locked=rows[0];
+  let pinned=false;
+  render(locked);
+  rows.forEach(r=>{
+    r.addEventListener('mouseenter',()=>{ if(!pinned) render(r); });
+    r.addEventListener('mouseleave',()=>{ if(!pinned) render(locked); });
+    r.addEventListener('click',()=>{ pinned=true; locked=r; render(r); });
+  });
+  if(window._bgDetailOnScroll){ window.removeEventListener('scroll',window._bgDetailOnScroll,{passive:true}); window._bgDetailOnScroll=null; }
 }
 
 /* 捏脸分组画廊 */
@@ -3836,6 +4324,10 @@ function parseRoute(){
   if(p[0]==='patch') return R({id:'patch:'+(p[1]||'1217'), kind:'patch', args:[p[1]||'1217']});
   if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
   if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
+  if(p[0]==='bossguide'){
+    if(p[1]) return R({id:'bossdetail:'+p[1], kind:'bossdetail', args:[p[1]]});
+    return R({id:'bossguide', kind:'bossguide', args:[]});
+  }
   if(p[0]==='faq' || p[0]==='msg'){
     window.__faqQ = p[1] ? decodeURIComponent(p[1]) : '';
     return R({id:'home', kind:'home', args:[]});
@@ -3900,6 +4392,8 @@ function render(){
   else if(r.kind==='patch') inner = patchPage();
   else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='download') inner = downloadPage();
+  else if(r.kind==='bossguide') inner = bossGuidePage();
+  else if(r.kind==='bossdetail') inner = bossGuideDetailPage(r.args[0]);
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
 
   const app = document.getElementById('app');
@@ -3922,6 +4416,8 @@ function render(){
   if(r.kind === 'class'){ pveBind(); setTimeout(pveTipOpen, 60); }
   else { const _pv = document.getElementById('pveTip'); if(_pv && _pv.classList.contains('on')) pveTipClose(); }
   if(r.kind === 'data' && r.args[0]==='gongpai'){ gpOpenModal(); }
+  if(r.kind === 'bossdetail'){ initBgDetail(); }
+  else if(window._bgDetailOnScroll){ window.removeEventListener('scroll',window._bgDetailOnScroll,{passive:true}); window._bgDetailOnScroll=null; }
 
 }
 
