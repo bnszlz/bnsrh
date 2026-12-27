@@ -3130,7 +3130,8 @@ const CHANGELOG = [
     ['fix','修复功牌升级消耗段号错位：升到 m 段对应长图 (m-1) 段行数据，+8 段（7→8）成功率 40% 起逐段对齐'],
     ['fix','跨档位升级补全档满过渡步：一档升至 10 段后追加「档名 10 → 下一档 0」过渡消耗（仙河→雪原→仙幻→江湖）'],
     ['up','消耗碎片名称与数量整体不被挤断行，神功牌 / 秘功牌碎片数量不再单独掉到第二行'],
-    ['up','升级消耗整条保持单行不折行，成功率按内容宽度靠右、把剩余空间留给左侧消耗文本']
+    ['up','升级消耗整条保持单行不折行，成功率按内容宽度靠右、把剩余空间留给左侧消耗文本'],
+    ['up','功牌升级步骤标签由「档名 +m 段」改为起止段格式，如「江湖 0 ~ 江湖 1」；跨档过渡步标签保持「档名 10 → 下一档 0」']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -4173,14 +4174,14 @@ function gpCostRender(){
   if(ti===ci && tl<=cl){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
   const costsOf=name=>((gpPathData(name)||{}).costs||[]);
   const steps=[];
-  const push=(set,lv,cost,transit)=>{ if(cost&&cost.length) steps.push({set,lv,cost,transit:!!transit}); };
+  const push=(set,from,lv,cost,transit)=>{ if(cost&&cost.length) steps.push({set,from,lv,cost,transit:!!transit}); };
   if(ti===ci){
-    for(let m=cl+1;m<=tl;m++) push(cs,m,costsOf(cs)[m-1]);
+    for(let m=cl+1;m<=tl;m++) push(cs,m-1,m,costsOf(cs)[m-1]);
   }else{
-    for(let m=cl+1;m<=10;m++) push(cs,m,costsOf(cs)[m-1]);
-    push(cs,10,costsOf(cs)[10],true);
-    for(let p=ci+1;p<ti;p++){ const mid=GP_PATH[p]; for(let m=1;m<=10;m++) push(mid,m,costsOf(mid)[m-1]); push(mid,10,costsOf(mid)[10],true); }
-    for(let m=1;m<=tl;m++) push(ts,m,costsOf(ts)[m-1]);
+    for(let m=cl+1;m<=10;m++) push(cs,m-1,m,costsOf(cs)[m-1]);
+    push(cs,10,0,costsOf(cs)[10],true);
+    for(let p=ci+1;p<ti;p++){ const mid=GP_PATH[p]; for(let m=1;m<=10;m++) push(mid,m-1,m,costsOf(mid)[m-1]); push(mid,10,0,costsOf(mid)[10],true); }
+    for(let m=1;m<=tl;m++) push(ts,m-1,m,costsOf(ts)[m-1]);
   }
   if(!steps.length){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
   let html='';
@@ -4188,7 +4189,7 @@ function gpCostRender(){
     const routes=st.cost;
     const head=st.transit
       ? `${esc(st.set)} 10 → ${esc(GP_PATH[GP_PATH.indexOf(st.set)+1]||'—')} 0`
-      : `${esc(st.set)} +${st.lv} 段`;
+      : `${esc(st.set)} ${st.from} ~ ${esc(st.set)} ${st.lv}`;
     html+=`<div class="gp-cv"><div class="gp-cv-head">${head}</div>`;
     routes.forEach(r=>{
       html+=`<div class="gp-cv-r">
