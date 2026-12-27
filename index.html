@@ -1700,9 +1700,9 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <button type="button" data-role="member" class="on">会员</button>
       <button type="button" data-role="admin">站长</button>
     </div>
-    <form id="mbForm" class="mb-form">
-      <label class="mb-field"><span>账号</span><input id="mbUser" type="text" autocomplete="off" placeholder="输入账号"></label>
-      <label class="mb-field"><span>密码</span><input id="mbPw" type="password" autocomplete="off" placeholder="输入密码"></label>
+    <form id="mbForm" class="mb-form" autocomplete="off">
+      <label class="mb-field"><span>账号</span><input id="mbUser" name="mb_login_account" type="text" autocomplete="off" placeholder="输入账号"></label>
+      <label class="mb-field"><span>密码</span><input id="mbPw" name="mb_login_secret" type="password" autocomplete="new-password" placeholder="输入密码"></label>
       <button class="pri mb-submit" type="submit" id="mbSubmit">登录</button>
       <p class="mb-err" id="mbErr" hidden></p>
     </form>
@@ -11942,7 +11942,8 @@ const CHANGELOG = [
     ['up','功牌累计神功牌碎片口径：跨段突破碎片按起点档归类，明细行碎片名仍按数据标注显示'],
     ['up','站长新建会员表单加格式校验：账号至少3位仅字母数字，密码至少4位；占位提示同步更新'],
     ['fix','登录请求加 8 秒超时与网络异常兜底，避免按钮一直禁用卡住；账号密码错误 / 网络超时给出明确提示，失败后清空密码并聚焦'],
-    ['up','登录弹窗层叠上移避免被功牌 / 问答弹窗遮挡；登录成功后即时刷新功牌面板解锁已开放档位']
+    ['up','登录弹窗层叠上移避免被功牌 / 问答弹窗遮挡；登录成功后即时刷新功牌面板解锁已开放档位'],
+    ['fix','会员登录弹窗打开时不再自动带入浏览器记住的密码，账号、密码框默认清空，无需手动删除']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13186,6 +13187,7 @@ function mbOpen(forceMember, forceAdmin){
   MB_HIDE_MEMBER = !!forceAdmin;
   MB_ROLE = forceAdmin ? 'admin' : (forceMember ? 'member' : MB_ROLE);
   mbRender(); m.classList.add('on'); document.body.style.overflow='hidden';
+  setTimeout(()=>{ const u=document.getElementById('mbUser'), p=document.getElementById('mbPw'); if(u) u.value=''; if(p) p.value=''; },60);
 }
 function mbClose(){ const m=document.getElementById('mbModal'); if(!m)return; m.classList.remove('on'); const pt=document.getElementById('mbPrivTip'); if(pt) pt.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
 function mbBind(){
