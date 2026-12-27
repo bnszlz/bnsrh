@@ -1584,7 +1584,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <a class="search" href="#/q">搜索</a>
       <a href="#qq" data-qq>Q群</a>
       <a class="msg" href="#/faq" data-faq>问答</a>
-      <a class="top-member" href="#/member" data-top-member>会员</a>
+      <a id="topMember" class="top-member" href="#/member" data-top-member>登录</a>
       <button class="theme-btn" id="themeBtn" type="button" title="切换外观：浅色 / 深色" aria-label="切换外观" aria-pressed="false">
         <svg class="th-m" viewBox="0 0 16 16" aria-hidden="true"><path transform="translate(1.21,-1.36)" d="M13.4 10.1A5.7 5.7 0 0 1 5.9 2.6 6.2 6.2 0 1 0 13.4 10.1Z"/></svg>
         <svg class="th-s" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.1v1.9M8 13v1.9M1.1 8H3M13 8h1.9M3.1 3.1l1.3 1.3M11.6 11.6l1.3 1.3M12.9 3.1l-1.3 1.3M4.4 11.6l-1.3 1.3"/></svg>
@@ -11874,7 +11874,8 @@ const CHANGELOG = [
     ['up','升级消耗区补充释义：计算结果为最小花费，概率成功均按一次成功计算'],
     ['add','升级消耗区底部新增累计汇总：秘功牌碎片合计、原价金币合计与九折优惠金币，并列五属性净提升（目标段减当前段）'],
     ['up','累计汇总条移到逐段消耗列表上方，释义说明缩为单行小字'],
-    ['add','会员弹窗新增「会员权益」入口，点击弹窗说明会员与站长各自权限功能']
+    ['add','会员弹窗新增「会员权益」入口，点击弹窗说明会员与站长各自权限功能'],
+    ['up','右上角入口未登录显示「登录」、登录后显示「退出」并高亮已登录状态，点击即可退出登录']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13063,6 +13064,12 @@ function mbRender(){
     form.hidden=false; loggedBox.hidden=true;
     document.getElementById('mbUser').value=''; document.getElementById('mbPw').value='';
   }
+  const topBtn=document.getElementById('topMember');
+  if(topBtn){
+    topBtn.textContent = logged ? '退出' : '登录';
+    topBtn.classList.toggle('on', logged);
+    topBtn.title = logged ? (isAdmin?'已登录 · 站长':'已登录 · 会员') : '会员登录';
+  }
 }
 function mbOpen(forceMember){
   const m=document.getElementById('mbModal'); if(!m)return;
@@ -13110,7 +13117,12 @@ function mbBind(){
 document.addEventListener('click',e=>{
   const top=e.target.closest && e.target.closest('[data-top-member]');
   const foot=e.target.closest && e.target.closest('a[href^="#/member"]');
-  if(top){ e.preventDefault(); mbBind(); mbOpen(true); }
+  if(top){ e.preventDefault(); mbBind();
+    if(mbIsMember()||mbIsAdmin()){
+      if(mbAdminSession()&&!mbMemberSession()) mbLogoutAdmin(); else mbLogoutMember();
+      mbRender(); toast('已退出登录');
+    }else{ mbOpen(true); }
+  }
   else if(foot){ e.preventDefault(); mbBind(); mbOpen(false); }
 });
 
@@ -13804,7 +13816,7 @@ document.addEventListener('click', e=>{
 addEventListener('hashchange', render);
 render();
 liveFetch();
-function mbInit(){ if(mbIsMember() || mbIsAdmin()) mbLoadTiers(); }
+function mbInit(){ if(mbIsMember() || mbIsAdmin()) mbLoadTiers(); mbRender(); }
 mbInit();
 
 /* 外观：浅色 / 深色 */
