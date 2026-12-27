@@ -936,6 +936,8 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-cur-desc{font-size:12.5px;color:var(--ink2);line-height:1.7;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 .bg-cur-desc:empty{display:none}
 .bg-detail-body{min-width:0}
+.bg-map-wrap{margin:0 0 16px}
+.bg-map{width:100%;max-width:280px;border-radius:10px;border:1px solid var(--line);display:block}
 @media(max-width:760px){.bg-detail-layout{grid-template-columns:1fr}.bg-detail-side{position:static}}
 
 /* ---------- 页脚 ---------- */
@@ -3103,7 +3105,9 @@ const CHANGELOG = [
     ['up','BOSS攻略详情页左侧浮层：未点击时悬停预览条目，单击锁定后左侧固定显示，悬停不再临时切换，不再随滚动跟随'],
     ['data','英雄副本新增分裂迷宫·上层区攻略，按房间 1~4 流程与最终 BOSS 钢古铁机制整理'],
     ['up','个人副本条目名称调整：苏向阳改为修行房间、陆孙改为试炼房间'],
-    ['up','英雄副本条目名称调整：修罗王改为雪域宫内城区']
+    ['up','英雄副本条目名称调整：修罗王改为雪域宫内城区'],
+    ['up','分裂迷宫条目名称调整为分裂迷宫上层区 钢古铁'],
+    ['add','BOSS攻略详情页支持副本路线地图展示，分裂迷宫上层区已附房间路线图']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3512,7 +3516,7 @@ const BOSS_GUIDE = [
     ]}
   ]},
   {key:'hero',    name:'英雄副本', en:'HERO',    items:[
-    {key:'gang-gu-tie', name:'分裂迷宫 上层区', boss:'钢古铁', img:'assets/boss/gang-gu-tie.webp', intro:[
+    {key:'gang-gu-tie', name:'分裂迷宫上层区 钢古铁', boss:'钢古铁', img:'assets/boss/gang-gu-tie.webp', map:'assets/boss/gang-gu-tie-map.webp', intro:[
       ['副本结构','上层区按房间 1→4 推进，最终 BOSS 为钢古铁；房间 1 调查队长洪征、房间 2 法器管理兵长苏莫利、房间 3 机关、房间 4 烫脚。'],
       ['机制要点','房间 2 可不必理会机制；最终 BOSS 血量 90%、60%、30% 进入机制，注意正确的晕眩 / 击倒打断。'],
       ['总结','数值本，除需要控制时注意下，无脑输出就好。']
@@ -3602,6 +3606,7 @@ function bossGuideDetailPage(key){
           <div class="bg-cur-desc" id="bgCurTagDesc"></div>
         </aside>
         <div class="bg-detail-body">
+          ${it.map?`<div class="bg-map-wrap"><img class="bg-map" src="${it.map}" alt="${esc(it.name)} 地图"></div>`:''}
           ${intro}
           ${bgSections(it)}
         </div>
