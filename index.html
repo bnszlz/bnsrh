@@ -1301,6 +1301,12 @@ footer li a:hover{color:var(--seal)}
 .gp-head{margin-bottom:6px;text-align:center}
 .gp-en{display:block;font-size:10.5px;letter-spacing:.24em;color:var(--ink3);text-transform:uppercase}
 .gp-head h3{font-family:var(--serif);font-size:18px;margin:6px 0 0}
+.gp-title{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.gp-title h3{margin:0}
+.gp-q{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ink3);font:inherit;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.gp-q:hover{color:var(--seal);border-color:var(--seal)}
+.pvet-x{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;background:none;color:var(--ink3);font:inherit;font-size:20px;line-height:1;cursor:pointer;border-radius:6px}
+.pvet-x:hover{color:var(--seal)}
 .gp-row{display:flex;align-items:center;gap:12px;margin:14px 0}
 .gp-lab{flex:0 0 56px;font-size:13px;color:var(--ink2)}
 .gp-seg{display:flex;flex-wrap:wrap;gap:8px;flex:1}
@@ -1308,7 +1314,6 @@ footer li a:hover{color:var(--seal)}
 .gp-seg button.on{background:var(--seal);border-color:var(--seal);color:#fffdf8}
 .gp-row select{flex:1;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink)}
 .gp-result{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.gp-note-line{display:block}
 .gp-all{margin-top:14px}
 .gp-all-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;font-size:12.5px;color:var(--ink2);background:none;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
 .gp-all-toggle .gp-all-arrow{transition:transform .2s;color:var(--ink3)}
@@ -1592,7 +1597,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 <div class="faqm" id="gpModal" role="dialog" aria-modal="true" aria-label="神/秘功牌">
   <div class="faqm-box gp-box">
     <button class="faqm-x" type="button" id="gpClose" aria-label="关闭">×</button>
-    <div class="gp-head"><span class="gp-en">MYSTIC BADGE</span><h3>神/秘功牌</h3></div>
+    <div class="gp-head"><span class="gp-en">MYSTIC BADGE</span><div class="gp-title"><h3>神/秘功牌</h3><button type="button" class="gp-q" id="gpNoteBtn" aria-label="查看强化说明">?</button></div></div>
     <div class="gp-row">
       <span class="gp-lab">种类</span>
       <div class="gp-seg" id="gpSets" role="group" aria-label="功牌种类"></div>
@@ -1621,8 +1626,20 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       </div>
       <div class="gp-cost-result" id="gpCostResult"></div>
     </div>
-    <p class="zt-note gp-note"><span class="gp-note-line">仙河秘功牌强化+1时：随机获得命中、格挡、闪避其中一种属性；</span><span class="gp-note-line">仙河秘功牌强化+2时：随机获得恢复、生命、穿刺其中一种属性；</span><span class="gp-note-line">仙河秘功牌强化+3时：随机获得防御、暴击、爆伤其中一种属性。</span></p>
     <div class="faqm-bt"><button class="pri" type="button" id="gpOk">知道了</button></div>
+  </div>
+</div>
+
+<div class="pvet" id="gpNoteTip" role="dialog" aria-modal="true" aria-label="功牌强化说明">
+  <div class="pvet-box">
+    <button class="pvet-x" type="button" id="gpNoteX" aria-label="关闭">×</button>
+    <span class="pvet-en">BADGE NOTE</span>
+    <ul class="pvet-ls">
+      <li>仙河秘功牌强化+1时：随机获得命中、格挡、闪避其中一种属性；</li>
+      <li>仙河秘功牌强化+2时：随机获得恢复、生命、穿刺其中一种属性；</li>
+      <li>仙河秘功牌强化+3时：随机获得防御、暴击、爆伤其中一种属性。</li>
+    </ul>
+    <button class="pvet-ok" type="button" id="gpNoteOk">知道了</button>
   </div>
 </div>
 
@@ -11640,7 +11657,8 @@ const CHANGELOG = [
     ['up','消耗碎片名称与数量整体不被挤断行，神功牌 / 秘功牌碎片数量不再单独掉到第二行'],
     ['up','升级消耗整条保持单行不折行，成功率按内容宽度靠右、把剩余空间留给左侧消耗文本'],
     ['up','功牌升级步骤标签由「档名 +m 段」改为起止段格式，如「江湖 0 ~ 江湖 1」；跨档过渡步标签保持「档名 10 → 下一档 0」'],
-    ['up','全套成长一览表横向滚动时锁定左侧分组列与属性名列（sticky 冻结），冻结列背景按分组不透明着色避免透出滚过的数值']
+    ['up','全套成长一览表横向滚动时锁定左侧分组列与属性名列（sticky 冻结），冻结列背景按分组不透明着色避免透出滚过的数值'],
+    ['up','神/秘功牌弹窗底部常驻强化说明移入标题旁「？」按钮释义浮层，主界面不再常驻该段文字']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12739,10 +12757,18 @@ function gpBind(){
   document.getElementById('gpClose').addEventListener('click',gpCloseModal);
   document.getElementById('gpOk').addEventListener('click',gpCloseModal);
   m.addEventListener('click',e=>{ if(e.target===m) gpCloseModal(); });
+  const noteTip=document.getElementById('gpNoteTip');
+  const noteOpen=()=>noteTip.classList.add('on');
+  const noteClose=()=>noteTip.classList.remove('on');
+  document.getElementById('gpNoteBtn').addEventListener('click',noteOpen);
+  document.getElementById('gpNoteX').addEventListener('click',noteClose);
+  document.getElementById('gpNoteOk').addEventListener('click',noteClose);
+  noteTip.addEventListener('click',e=>{ if(e.target===noteTip) noteClose(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&noteTip.classList.contains('on')){ noteClose(); e.stopPropagation(); } },true);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&m.classList.contains('on')){ gpCloseModal(); e.stopPropagation(); } },true);
 }
 function gpOpenModal(){ const m=document.getElementById('gpModal'); if(!m)return; gpBind(); gpRender(); m.classList.add('on'); document.body.style.overflow='hidden'; }
-function gpCloseModal(){ const m=document.getElementById('gpModal'); if(!m)return; m.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on')?'hidden':''; }
+function gpCloseModal(){ const m=document.getElementById('gpModal'); if(!m)return; m.classList.remove('on'); const nt=document.getElementById('gpNoteTip'); if(nt) nt.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on')?'hidden':''; }
 document.addEventListener('click',e=>{
   const a=e.target.closest && e.target.closest('a[href^="#/data/gongpai"]');
   if(a){ e.preventDefault(); gpOpenModal(); }
