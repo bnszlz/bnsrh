@@ -11875,7 +11875,8 @@ const CHANGELOG = [
     ['up','右上角入口未登录显示「登录」、登录后显示「退出」并高亮已登录状态，点击即可退出登录'],
     ['up','常用功能卡片图标与名称改为同一行显示，整体压缩卡片高度'],
     ['up','主页技能搭配改为职业立绘大图 + 名称卡片，多流派取第一张立绘'],
-    ['up','功牌累计消耗汇总条下方新增神功牌碎片合计，与秘功牌碎片并列']
+    ['up','功牌累计消耗汇总条下方新增神功牌碎片合计，与秘功牌碎片并列'],
+    ['fix','修复功牌汇总误将必成路线一并计入消耗，改为按概率路线一次成功合计；修复金币小数被截断累加']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12949,11 +12950,12 @@ function gpCostRender(){
   }
   if(!steps.length){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
   let gold=0, frag=0, sgFrag=0;
-  steps.forEach(st=>st.cost.forEach(r=>{
-    gold+=parseInt(r.sg[0],10)||0;
+  steps.forEach(st=>{
+    const r=st.cost[0]; if(!r) return;
+    gold+=parseFloat(r.sg[0])||0;
     frag+=parseInt(r.mg[2],10)||0;
     sgFrag+=parseInt(r.sg[2],10)||0;
-  }));
+  });
   const discGold=Math.round(gold*0.9*10)/10;
   const cd=gpPathData(cs), td=gpPathData(ts);
   const diffOrder=['暴击','爆伤','穿刺','命中','生命'];
