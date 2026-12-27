@@ -1364,7 +1364,9 @@ footer li a:hover{color:var(--seal)}
 .mb-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2)}
 .mb-field span{color:var(--ink3)}
 .mb-field input{font:inherit;font-size:14px;height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none}
+.mb-field select{font:inherit;font-size:14px;height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none}
 .mb-field input:focus{border-color:var(--seal)}
+.mb-field select:focus{border-color:var(--seal)}
 .mb-submit{margin-top:4px}
 .mb-err{margin:2px 0 0;font-size:12.5px;color:#d2546a}
 .mb-who{margin:6px 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
@@ -1740,6 +1742,16 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <label class="mb-field"><span>账号</span><input id="mbAmUser" type="text" autocomplete="off" placeholder="会员账号"></label>
       <label class="mb-field"><span>密码</span><input id="mbAmPw" type="text" autocomplete="off" placeholder="留空则不改密码"></label>
       <label class="mb-field"><span>备注</span><input id="mbAmNote" type="text" autocomplete="off" placeholder="选填，如玩家昵称"></label>
+      <label class="mb-field"><span>有效期</span><select id="mbAmTerm">
+        <option value="5m">5 分钟</option>
+        <option value="1d">1 天</option>
+        <option value="3d">3 天</option>
+        <option value="7d">7 天</option>
+        <option value="15d">15 天</option>
+        <option value="1mon" selected>1 个月</option>
+        <option value="1q">1 个季度</option>
+        <option value="1y">1 年</option>
+      </select></label>
       <div class="faqm-bt">
         <button class="pri" type="submit" id="mbAmSave">保存会员</button>
         <button type="button" id="mbAmCancel" hidden>取消编辑</button>
@@ -11905,7 +11917,8 @@ const CHANGELOG = [
     ['fix','功牌属性净提升：占位符 /、- 视为 0 参与计算，修复仙河等占位段位被整行跳过的问题'],
     ['up','功牌累计消耗拆分为神功牌、秘功牌两组，各自列出碎片、原价金币与九折优惠金币，补齐神功牌金币汇总'],
     ['up','功牌五档属性：访客仅显示最大值挡位，底部提供「查看全部挡位属性」链接，点击弹出会员登录；会员 / 站长登录后可见全部挡位'],
-    ['up','会员管理弹窗密码框默认明文显示，不再隐藏输入']
+    ['up','会员管理弹窗密码框默认明文显示，不再隐藏输入'],
+    ['add','站长创建 / 保存会员可选有效期：5 分钟、1 天、3 天、7 天、15 天、1 个月、1 个季度、1 年（后端需执行 membership_fix5.sql）']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13198,7 +13211,7 @@ document.addEventListener('click',e=>{
 /* ===== 站长：会员管理 ===== */
 let MB_EDIT_ID = null;
 function mbAmErr(msg){ const el=document.getElementById('mbAmErr'); if(msg){ el.hidden=false; el.textContent=msg; } else el.hidden=true; }
-function mbAmResetForm(){ MB_EDIT_ID=null; document.getElementById('mbAmUser').value=''; document.getElementById('mbAmPw').value=''; document.getElementById('mbAmNote').value=''; document.getElementById('mbAmCancel').hidden=true; document.getElementById('mbAmSave').textContent='保存会员'; mbAmErr(''); }
+function mbAmResetForm(){ MB_EDIT_ID=null; document.getElementById('mbAmUser').value=''; document.getElementById('mbAmPw').value=''; document.getElementById('mbAmNote').value=''; document.getElementById('mbAmTerm').value='1mon'; document.getElementById('mbAmCancel').hidden=true; document.getElementById('mbAmSave').textContent='保存会员'; mbAmErr(''); }
 async function adminRefreshList(){
   const admin=mbAdminSession(); if(!admin) return;
   const j=await mbRpc('admin_list_members', { p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'' });
@@ -13258,10 +13271,11 @@ function adminBind(){
     const u=(document.getElementById('mbAmUser').value||'').trim();
     const pw=document.getElementById('mbAmPw').value||'';
     const note=(document.getElementById('mbAmNote').value||'').trim();
+    const term=(document.getElementById('mbAmTerm').value||'1mon');
     if(!u){ mbAmErr('请输入会员账号'); return; }
     if(!MB_EDIT_ID && !pw){ mbAmErr('新会员需设置密码'); return; }
     const save=document.getElementById('mbAmSave'); save.disabled=true;
-    const j=await mbRpc('admin_save_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_days:30 });
+    const j=await mbRpc('admin_save_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_term:term });
     save.disabled=false;
     if(!j||j.ok!==true){ mbAmErr(j&&j.err==='dup'?'账号已存在':(j&&j.err==='auth'?'站长登录已失效':'保存失败，请重试')); return; }
     toast(MB_EDIT_ID?'已更新':'已新增会员');
