@@ -1352,6 +1352,10 @@ footer li a:hover{color:var(--seal)}
 .gp-sum-lab{flex:0 0 auto;font-size:12px;color:var(--ink3)}
 .gp-sum-attrs,.gp-sum-items{flex:1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2)}
 .gp-sum-a b,.gp-sum-i b{font-family:var(--mono);color:var(--ink)}
+.gp-sum-grp{background:var(--paper2,rgba(47,111,143,.05))}
+.gp-sum-grp .gp-sum-lab{font-weight:600;color:var(--ink)}
+.gp-sum-grp .gp-sum-items{font-size:12px}
+.gp-sum-row .gp-sum-lab{min-width:52px}
 .gp-sum-i.gp-disc b{color:var(--seal)}
 .pct-ok{color:#2f9e6e}
 .pct-mid{color:#c9941f}
@@ -11921,7 +11925,8 @@ const CHANGELOG = [
     ['up','功牌五档属性：访客仅显示最大值挡位，底部提供「查看全部挡位属性」链接，点击弹出会员登录；会员 / 站长登录后可见全部挡位'],
     ['up','会员管理弹窗密码框默认明文显示，不再隐藏输入'],
     ['add','站长创建 / 保存会员可选有效期：5 分钟、1 天、3 天、7 天、15 天、1 个月、1 个季度、1 年（后端需执行 membership_fix5.sql）'],
-    ['fix','修复退出登录确认弹窗被会员 / 管理弹窗遮挡：确认框层级提升到主弹窗之上']
+    ['fix','修复退出登录确认弹窗被会员 / 管理弹窗遮挡：确认框层级提升到主弹窗之上'],
+    ['up','功牌累计消耗按档位分段列出：神功牌 / 秘功牌各自分仙河、雪原、仙幻、江湖列出碎片与金币（原价 + 优惠），并保留合计']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13005,13 +13010,17 @@ function gpCostRender(){
     for(let m=1;m<=tl;m++) push(ts,m-1,m,costsOf(ts)[m-1]);
   }
   if(!steps.length){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
-  let sgGold=0, sgFrag=0, mgGold=0, mgFrag=0;
+  const bySet={};
   steps.forEach(st=>{
     const r=st.cost[0]; if(!r) return;
-    sgGold+=parseFloat(r.sg[0])||0; sgFrag+=parseInt(r.sg[2],10)||0;
-    mgGold+=parseFloat(r.mg[0])||0; mgFrag+=parseInt(r.mg[2],10)||0;
+    const k=st.set;
+    if(!bySet[k]) bySet[k]={sgG:0,sgF:0,mgG:0,mgF:0};
+    bySet[k].sgG+=parseFloat(r.sg[0])||0; bySet[k].sgF+=parseInt(r.sg[2],10)||0;
+    bySet[k].mgG+=parseFloat(r.mg[0])||0; bySet[k].mgF+=parseInt(r.mg[2],10)||0;
   });
-  const sgDisc=Math.round(sgGold*0.9*10)/10, mgDisc=Math.round(mgGold*0.9*10)/10;
+  const order=GP_PATH.filter(n=>bySet[n]);
+  const sumSG=order.reduce((a,n)=>a+bySet[n].sgF,0), sumMG=order.reduce((a,n)=>a+bySet[n].mgF,0);
+  const sumSGG=order.reduce((a,n)=>a+bySet[n].sgG,0), sumMGG=order.reduce((a,n)=>a+bySet[n].mgG,0);
   const cd=gpPathData(cs), td=gpPathData(ts);
   const diffOrder=['暴击','爆伤','穿刺','命中','生命'];
   const diffs=diffOrder.map(n=>{
@@ -13025,16 +13034,17 @@ function gpCostRender(){
       diffs.map(x=>`<span class="gp-sum-a">${esc(x.n)} <b>+${esc(x.d)}</b></span>`).join('')+'</span></div>';
   }
   sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab" style="font-weight:600">累计消耗</span></div>';
-  sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">神功牌</span><span class="gp-sum-items">'+
-    `<span class="gp-sum-i">神功牌碎片 ×<b>${esc(sgFrag)}</b></span>`+
-    `<span class="gp-sum-i">原价金币 <b>${esc(sgGold)}</b> 金</span>`+
-    `<span class="gp-sum-i gp-disc">门派优惠(-10%) <b>${esc(sgDisc)}</b> 金</span>`+
-    '</span></div>';
-  sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">秘功牌</span><span class="gp-sum-items">'+
-    `<span class="gp-sum-i">秘功牌碎片 ×<b>${esc(mgFrag)}</b></span>`+
-    `<span class="gp-sum-i">原价金币 <b>${esc(mgGold)}</b> 金</span>`+
-    `<span class="gp-sum-i gp-disc">门派优惠(-10%) <b>${esc(mgDisc)}</b> 金</span>`+
-    '</span></div></div>';
+  const disc=v=>Math.round(v*0.9*10)/10;
+  const r1=v=>Math.round(v*10)/10;
+  const tierRow=(lab,b,fKey,gKey)=>`<div class="gp-sum-row"><span class="gp-sum-lab">${esc(lab)}</span><span class="gp-sum-items">`+
+    `<span class="gp-sum-i">碎片 ×<b>${esc(b[fKey])}</b></span>`+
+    `<span class="gp-sum-i">金币 <b>${esc(r1(b[gKey]))}</b> 金</span>`+
+    `<span class="gp-sum-i gp-disc">优惠 <b>${esc(disc(b[gKey]))}</b> 金</span></span></div>`;
+  sumHtml+=`<div class="gp-sum-row gp-sum-grp"><span class="gp-sum-lab">神功牌</span><span class="gp-sum-items">合计 碎片 ×<b>${esc(sumSG)}</b> · 金币 <b>${esc(r1(sumSGG))}</b> 金（优惠 <b>${esc(disc(sumSGG))}</b>）</span></div>`;
+  order.forEach(n=>{ sumHtml+=tierRow(n, bySet[n], 'sgF', 'sgG'); });
+  sumHtml+=`<div class="gp-sum-row gp-sum-grp"><span class="gp-sum-lab">秘功牌</span><span class="gp-sum-items">合计 碎片 ×<b>${esc(sumMG)}</b> · 金币 <b>${esc(r1(sumMGG))}</b> 金（优惠 <b>${esc(disc(sumMGG))}</b>）</span></div>`;
+  order.forEach(n=>{ sumHtml+=tierRow(n, bySet[n], 'mgF', 'mgG'); });
+  sumHtml+='</div>';
   let html=sumHtml+'<p class="gp-cost-hint">计算结果为最小花费。概率成功均按一次成功计算；金币已按九折（10% 优惠）计列，碎片不打折。</p>';
   steps.forEach(st=>{
     const routes=st.cost;
