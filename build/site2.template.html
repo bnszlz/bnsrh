@@ -3100,7 +3100,7 @@ const CHANGELOG = [
     ['data','极限副本新增女王祭坛·蛇魔王后攻略，按普通阶段、90/60/30% 特殊机制及震地、刃鳞蛇卫子 BOSS 整理'],
     ['data','个人副本新增武神塔·苏向阳攻略，按注意事项与 100/80/60/40/20% 血量阶段整理'],
     ['up','个人副本条目顺序调整：武神塔·苏向阳置于陆孙之前'],
-    ['up','BOSS攻略详情页左侧浮层改为悬停预览条目内容，单击锁定显示，不再随滚动跟随']
+    ['up','BOSS攻略详情页左侧浮层：未点击时悬停预览条目，单击锁定后左侧固定显示，悬停不再临时切换，不再随滚动跟随']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3599,11 +3599,12 @@ function initBgDetail(){
     if(desc){ const d=el.querySelector('.bg-desc'); desc.textContent=d?d.textContent:''; }
   };
   let locked=rows[0];
+  let pinned=false;
   render(locked);
   rows.forEach(r=>{
-    r.addEventListener('mouseenter',()=>render(r));
-    r.addEventListener('mouseleave',()=>render(locked));
-    r.addEventListener('click',()=>{ locked=r; render(r); });
+    r.addEventListener('mouseenter',()=>{ if(!pinned) render(r); });
+    r.addEventListener('mouseleave',()=>{ if(!pinned) render(locked); });
+    r.addEventListener('click',()=>{ pinned=true; locked=r; render(r); });
   });
   if(window._bgDetailOnScroll){ window.removeEventListener('scroll',window._bgDetailOnScroll,{passive:true}); window._bgDetailOnScroll=null; }
 }
