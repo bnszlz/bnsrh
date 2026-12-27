@@ -596,10 +596,18 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .tbl-k td,.tbl-k th{cursor:pointer}
 .tbl-gp td.emph,.tbl-k td.emph{box-shadow:none}
 .tbl-gp td.grp{text-align:center;color:var(--ink2);font-size:12px;letter-spacing:.05em;white-space:nowrap;border-right:1px solid var(--line)}
-.tbl-gp tr.g1{background:rgba(185,118,43,.22)}
-.tbl-gp tr.g2{background:rgba(61,58,51,.13)}
-.tbl-gp tr.g3{background:rgba(47,111,143,.17)}
-.tbl-gp tr.g1 td,.tbl-gp tr.g2 td,.tbl-gp tr.g3 td,.tbl-gp tr.g1 td.emph,.tbl-gp tr.g2 td.emph,.tbl-gp tr.g3 td.emph{background:transparent}
+.tbl-gp tr.g1 td{background:rgba(185,118,43,.22)}
+.tbl-gp tr.g2 td{background:rgba(61,58,51,.13)}
+.tbl-gp tr.g3 td{background:rgba(47,111,143,.17)}
+.tbl-gp tr.g1 td.grp,.tbl-gp tr.g1 td.attr{background:#ECDFD0}
+.tbl-gp tr.g2 td.grp,.tbl-gp tr.g2 td.attr{background:#E2E4E4}
+.tbl-gp tr.g3 td.grp,.tbl-gp tr.g3 td.attr{background:#D8E5EB}
+.tbl-gp tr.g1 td,.tbl-gp tr.g2 td,.tbl-gp tr.g3 td,.tbl-gp tr.g1 td.emph,.tbl-gp tr.g2 td.emph,.tbl-gp tr.g3 td.emph{box-shadow:none}
+/* 横向滚动冻结左侧两列（分组列 + 属性名列） */
+.tbl-gp td.grp,.tbl-gp td.attr,.tbl-gp th.corner{position:sticky;z-index:2}
+.tbl-gp td.grp{left:0;width:62px}
+.tbl-gp td.attr{left:62px;width:90px}
+.tbl-gp th.corner{left:0;z-index:3}
 @media(min-width:1000px){.tbl-wrap.fit{max-width:900px}.tbl-wrap.fit .tbl{min-width:0}}
 .tbl-wrap{position:relative;transition:box-shadow .2s}
 .tbl-wrap.has-x{box-shadow:inset -20px 0 16px -16px rgba(60,50,35,.42)}
@@ -1405,10 +1413,12 @@ html[data-theme="dark"] .tbl td.vd3{background:rgba(255,255,255,.035)}
 html[data-theme="dark"] .tbl th.vf{background:rgba(95,168,201,.2)}
 html[data-theme="dark"] .tbl td.vf{background:rgba(95,168,201,.09)}
 html[data-theme="dark"] .tbl td.emph{background:rgba(95,168,201,.18);color:#cfe0e8}
-html[data-theme="dark"] .tbl-gp tr.g1{background:rgba(130,194,221,.22)}
-html[data-theme="dark"] .tbl-gp tr.g2{background:rgba(255,255,255,.08)}
-html[data-theme="dark"] .tbl-gp tr.g3{background:rgba(95,168,201,.22)}
-html[data-theme="dark"] .tbl-gp tr.g1 td,html[data-theme="dark"] .tbl-gp tr.g2 td,html[data-theme="dark"] .tbl-gp tr.g3 td,html[data-theme="dark"] .tbl-gp tr.g1 td.emph,html[data-theme="dark"] .tbl-gp tr.g2 td.emph,html[data-theme="dark"] .tbl-gp tr.g3 td.emph{background:transparent}
+html[data-theme="dark"] .tbl-gp tr.g1 td{background:rgba(130,194,221,.22)}
+html[data-theme="dark"] .tbl-gp tr.g2 td{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .tbl-gp tr.g3 td{background:rgba(95,168,201,.22)}
+html[data-theme="dark"] .tbl-gp tr.g1 td.grp,html[data-theme="dark"] .tbl-gp tr.g1 td.attr{background:#324A55}
+html[data-theme="dark"] .tbl-gp tr.g2 td.grp,html[data-theme="dark"] .tbl-gp tr.g2 td.attr{background:#2E3940}
+html[data-theme="dark"] .tbl-gp tr.g3 td.grp,html[data-theme="dark"] .tbl-gp tr.g3 td.attr{background:#2B4451}
 html[data-theme="dark"] .tbl tr.hl td{background:rgba(95,168,201,.12);color:#cfe0e8}
 html[data-theme="dark"] .tbl tr.hl td.num{color:#cfe0e8}
 html[data-theme="dark"] .tbl tbody tr:hover{background:transparent}
@@ -10830,7 +10840,7 @@ function gongpaiTable(i){
     {label:'第二行', attrs:['生命','穿刺']},
     {label:'第三行', attrs:['暴击','爆伤']}
   ];
-  const cols = '<colgroup><col style="width:11%"><col style="width:12%">' + lv.map(()=>'<col style="width:7.5%">').join('') + '</colgroup>';
+  const cols = '<colgroup><col style="width:62px"><col style="width:90px">' + lv.map(()=>'<col>').join('') + '</colgroup>';
   const head = '<thead><tr><th class="corner" colspan="2"><span class="c-tr">强化等级</span><span class="c-bl">属性</span></th>' + lv.map(n=>'<th class="num">' + esc(n) + '</th>').join('') + '</tr></thead>';
   let rows='';
   groups.forEach((g,gi)=>{
@@ -11629,7 +11639,8 @@ const CHANGELOG = [
     ['fix','跨档位升级补全档满过渡步：一档升至 10 段后追加「档名 10 → 下一档 0」过渡消耗（仙河→雪原→仙幻→江湖）'],
     ['up','消耗碎片名称与数量整体不被挤断行，神功牌 / 秘功牌碎片数量不再单独掉到第二行'],
     ['up','升级消耗整条保持单行不折行，成功率按内容宽度靠右、把剩余空间留给左侧消耗文本'],
-    ['up','功牌升级步骤标签由「档名 +m 段」改为起止段格式，如「江湖 0 ~ 江湖 1」；跨档过渡步标签保持「档名 10 → 下一档 0」']
+    ['up','功牌升级步骤标签由「档名 +m 段」改为起止段格式，如「江湖 0 ~ 江湖 1」；跨档过渡步标签保持「档名 10 → 下一档 0」'],
+    ['up','全套成长一览表横向滚动时锁定左侧分组列与属性名列（sticky 冻结），冻结列背景按分组不透明着色避免透出滚过的数值']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12640,10 +12651,11 @@ function gpAllTable(){
   const s=gpSetData(); const lv=s.levels;
   const by=Object.fromEntries(s.attrs.map(a=>[a.name,a.vals]));
   const groups=[['第一行',['命中']],['第二行',['生命','穿刺']],['第三行',['暴击','爆伤']]];
+  const cols='<colgroup><col style="width:62px"><col style="width:90px">'+lv.map(()=>'<col>').join('')+'</colgroup>';
   const head='<thead><tr><th class="corner" colspan="2"><span class="c-tr">强化等级</span><span class="c-bl">属性</span></th>'+lv.map(n=>'<th class="num">'+esc(n)+'</th>').join('')+'</tr></thead>';
   let rows='';
   groups.forEach((g,gi)=>{ g[1].forEach((n,ai)=>{ const grp=ai===0?'<td class="grp" rowspan="'+g[1].length+'">'+esc(g[0])+'</td>':''; rows+='<tr class="g'+(gi+1)+'">'+grp+'<td class="attr">'+esc(n)+'</td>'+lv.map((_,k)=>'<td class="num emph">'+gpCell((by[n]||[])[k])+'</td>').join('')+'</tr>'; }); });
-  return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">'+head+'<tbody>'+rows+'</tbody></table></div>';
+  return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">'+cols+head+'<tbody>'+rows+'</tbody></table></div>';
 }
 function gpRender(){
   const s = gpSetData();
