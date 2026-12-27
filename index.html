@@ -11876,7 +11876,8 @@ const CHANGELOG = [
     ['up','常用功能卡片图标与名称改为同一行显示，整体压缩卡片高度'],
     ['up','主页技能搭配改为职业立绘大图 + 名称卡片，多流派取第一张立绘'],
     ['up','功牌累计消耗汇总条下方新增神功牌碎片合计，与秘功牌碎片并列'],
-    ['fix','修复功牌汇总误将必成路线一并计入消耗，改为按概率路线一次成功合计；修复金币小数被截断累加']
+    ['fix','修复功牌汇总误将必成路线一并计入消耗，改为按概率路线一次成功合计；修复金币小数被截断累加'],
+    ['up','功牌消耗说明释义从逐段列表底部移到累计汇总条下方']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12977,7 +12978,7 @@ function gpCostRender(){
   sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">神功牌</span><span class="gp-sum-items">'+
     `<span class="gp-sum-i">神功牌碎片 ×<b>${esc(sgFrag)}</b></span>`+
     '</span></div></div>';
-  let html=sumHtml;
+  let html=sumHtml+'<p class="gp-cost-hint">计算结果为最小花费。概率成功均按一次成功计算；金币已按九折（10% 优惠）计列，碎片不打折。</p>';
   steps.forEach(st=>{
     const routes=st.cost;
     const head=st.transit
@@ -12995,7 +12996,6 @@ function gpCostRender(){
     });
     html+='</div>';
   });
-  html += '<p class="gp-cost-hint">计算结果为最小花费。概率成功均按一次成功计算；金币已按九折（10% 优惠）计列，碎片不打折。</p>';
   box.innerHTML=html;
 }
 function gpBind(){
