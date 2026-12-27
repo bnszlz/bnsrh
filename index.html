@@ -518,21 +518,14 @@ html[data-theme="dark"] .btn-back:hover{color:var(--seal-l)}
 
 @media(max-width:640px){.bal-qa{padding:12px 12px}.bal-qa .q,.bal-qa .a{padding-left:0}.bal-qa .q::before,.bal-qa .a::before{position:static;display:block;margin-bottom:2px}}
 
-.grid-prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:12px}
-.prof{background:var(--card);border:1px solid var(--line);padding:20px 16px 16px;text-align:center;transition:.22s;position:relative;overflow:hidden}
+.grid-prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px}
+.prof{background:var(--card);border:1px solid var(--line);padding:0;text-align:center;transition:.22s;position:relative;overflow:hidden}
 .prof::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--seal);transform:scaleX(0);transition:.24s}
 .prof:hover{border-color:var(--line2);transform:translateY(-2px)}
 .prof:hover::after{transform:scaleX(1)}
-.stamp{
-  width:60px;height:60px;margin:0 auto 10px;background:var(--seal);opacity:.9;
-  -webkit-mask-image:var(--ic);mask-image:var(--ic);
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  -webkit-mask-position:center;mask-position:center;
-  -webkit-mask-size:contain;mask-size:contain;
-  transition:.24s;
-}
-.prof:hover .stamp{opacity:1;transform:scale(1.04)}
-.prof strong{display:block;font-family:var(--serif);font-size:15.5px;font-weight:600}
+.prof-art{margin:0;overflow:hidden;background:var(--paper2)}
+.prof-art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 100%;mix-blend-mode:multiply}
+.prof strong{display:block;padding:11px 12px;font-family:var(--serif);font-size:15.5px;font-weight:600}
 .prof small{display:block;font-size:12px;color:var(--ink3);margin-top:3px;letter-spacing:.05em}
 
 .grid-event{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px}
@@ -1494,6 +1487,7 @@ html[data-theme="dark"] .boss-ad .gb-media:after{background:linear-gradient(90de
 html[data-theme="dark"] .cls-art{background:transparent;border-color:var(--line)}
 html[data-theme="dark"] .boss-item{border-left-color:rgba(95,168,201,.9)}
 html[data-theme="dark"] .cls-art img{mix-blend-mode:normal}
+html[data-theme="dark"] .prof-art img{mix-blend-mode:normal}
 html[data-theme="dark"] #lb img{border-color:rgba(255,255,255,.16)}
 /* ===== 深色补充（问答弹窗 / 首页问答条 / 浮动按钮） ===== */
 html[data-theme="dark"] .faqm-a .fa-go{border-color:rgba(95,168,201,.5)}
@@ -10741,11 +10735,11 @@ function home(){
     <div class="wrap">
       <div class="sec-head"><h2>技能搭配</h2><span class="en">Classes</span></div>
       <div class="grid-prof">
-        ${D.classes.map(c=>`
+        ${D.classes.map(c=>{const art=profArtName(c,0); return `
           <a class="prof" href="#/class/${c.key}/s0">
-            <div class="stamp" style="--ic:url('${(D.profIcons||{})[c.key]||''}')"></div>
+            <figure class="prof-art"><img src="${profArt(c,0)}" data-art="${art}" alt="${esc(c.name)}" loading="lazy"></figure>
             <strong>${esc(c.name)}</strong>
-          </a>`).join('')}
+          </a>`;}).join('')}
       </div>
     </div>
   </section>
@@ -11879,7 +11873,8 @@ const CHANGELOG = [
     ['up','累计汇总条移到逐段消耗列表上方，释义说明缩为单行小字'],
     ['add','会员弹窗新增「会员权益」入口，点击弹窗说明会员与站长各自权限功能'],
     ['up','右上角入口未登录显示「登录」、登录后显示「退出」并高亮已登录状态，点击即可退出登录'],
-    ['up','常用功能卡片图标与名称改为同一行显示，整体压缩卡片高度']
+    ['up','常用功能卡片图标与名称改为同一行显示，整体压缩卡片高度'],
+    ['up','主页技能搭配改为职业立绘大图 + 名称卡片，多流派取第一张立绘']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13832,7 +13827,7 @@ mbInit();
     const d = root.getAttribute('data-theme') === 'dark';
     btn.setAttribute('aria-pressed', d ? 'true' : 'false');
     btn.setAttribute('title', d ? '切换外观：当前深色，点击回浅色' : '切换外观：当前浅色，点击去深色');
-    document.querySelectorAll('.cls-art img[data-art]').forEach(im=>{
+    document.querySelectorAll('.cls-art img[data-art], .prof-art img[data-art]').forEach(im=>{
       const want = 'assets/hero/' + (d ? 'dark/' : '') + im.getAttribute('data-art') + '.webp';
       if(im.getAttribute('src') !== want) im.setAttribute('src', want);
     });
