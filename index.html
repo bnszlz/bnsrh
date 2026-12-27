@@ -1356,6 +1356,8 @@ footer li a:hover{color:var(--seal)}
 .mb-form{margin-top:16px;display:flex;flex-direction:column;gap:12px}
 .mb-a-row{display:flex;gap:10px}
 .mb-a-row .mb-field{flex:1}
+.mb-admin-form .mb-field{align-items:center;text-align:center}
+.mb-admin-form .mb-field input{width:100%}
 .mb-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2)}
 .mb-field span{color:var(--ink3)}
 .mb-field input{font:inherit;font-size:14px;height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none}
@@ -1719,11 +1721,9 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
   <div class="faqm-box mb-box">
     <button class="faqm-x" type="button" id="mbAdminClose" aria-label="关闭">×</button>
     <div class="gp-head"><span class="gp-en">ADMIN</span><div class="gp-title"><h3>会员管理</h3></div></div>
-    <form id="mbAdminForm" class="mb-form">
-      <div class="mb-a-row">
-        <label class="mb-field"><span>账号</span><input id="mbAmUser" type="text" autocomplete="off" placeholder="会员账号"></label>
-        <label class="mb-field"><span>密码</span><input id="mbAmPw" type="password" autocomplete="off" placeholder="留空则不改密码"></label>
-      </div>
+    <form id="mbAdminForm" class="mb-form mb-admin-form">
+      <label class="mb-field"><span>账号</span><input id="mbAmUser" type="text" autocomplete="off" placeholder="会员账号"></label>
+      <label class="mb-field"><span>密码</span><input id="mbAmPw" type="password" autocomplete="off" placeholder="留空则不改密码"></label>
       <label class="mb-field"><span>备注</span><input id="mbAmNote" type="text" autocomplete="off" placeholder="选填，如玩家昵称"></label>
       <div class="faqm-bt">
         <button class="pri" type="submit" id="mbAmSave">保存会员</button>
@@ -11880,7 +11880,8 @@ const CHANGELOG = [
     ['up','功牌累计消耗汇总条下方新增神功牌碎片合计，与秘功牌碎片并列'],
     ['fix','修复功牌汇总误将必成路线一并计入消耗，改为按概率路线一次成功合计；修复金币小数被截断累加'],
     ['up','功牌消耗说明释义从逐段列表底部移到累计汇总条下方'],
-    ['up','会员权益弹窗标题改为「会员功能」，移除站长权益说明，仅保留会员功能；权益说明入口未登录即可打开']
+    ['up','会员权益弹窗标题改为「会员功能」，移除站长权益说明，仅保留会员功能；权益说明入口未登录即可打开'],
+    ['up','会员管理弹窗账号、密码、备注字段改为各自单独一行并居中']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
