@@ -1327,6 +1327,7 @@ footer li a:hover{color:var(--seal)}
 .gp-cv-costs{flex:1;display:flex;flex-direction:column;gap:5px}
 .gp-cv-cost{font-size:12.5px;color:var(--ink2)}
 .gp-cv-cost b{font-family:var(--mono);color:var(--ink)}
+.gp-frag{white-space:nowrap}
 .gp-cv-pct{flex:1;text-align:center;font-family:var(--mono);font-size:19px;font-weight:700}
 .pct-ok{color:#2f9e6e}
 .pct-mid{color:#c9941f}
@@ -3125,7 +3126,10 @@ const CHANGELOG = [
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率，A 为概率提升、B 为必然成功'],
     ['data','录入仙河、雪原、仙幻、江湖四档 0–10 段成功率与神功牌 / 秘功牌金币、碎片消耗'],
     ['add','升级消耗支持跨档位计算，可分别选择当前与目标档位及段数（仙河→雪原→仙幻→江湖）'],
-    ['up','升级消耗区去掉 A/B 路线标注与释义，神功牌 / 秘功牌消耗靠左、成功率居中放大，碎片名称改为全称（XX神功牌碎片 / 秘功牌碎片）']
+    ['up','升级消耗区去掉 A/B 路线标注与释义，神功牌 / 秘功牌消耗靠左、成功率居中放大，碎片名称改为全称（XX神功牌碎片 / 秘功牌碎片）'],
+    ['fix','修复功牌升级消耗段号错位：升到 m 段对应长图 (m-1) 段行数据，+8 段（7→8）成功率 40% 起逐段对齐'],
+    ['fix','跨档位升级补全档满过渡步：一档升至 10 段后追加「档名 10 → 下一档 0」过渡消耗（仙河→雪原→仙幻→江湖）'],
+    ['up','消耗碎片名称与数量整体不被挤断行，神功牌 / 秘功牌碎片数量不再单独掉到第二行']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -4166,29 +4170,30 @@ function gpCostRender(){
   if(isNaN(cl)||isNaN(tl)||ci<0||ti<0){ box.innerHTML=''; return; }
   if(ti<ci){ box.innerHTML='<p class="gp-cost-hint">目标档位需不早于当前档位</p>'; return; }
   if(ti===ci && tl<=cl){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
+  const costsOf=name=>((gpPathData(name)||{}).costs||[]);
   const steps=[];
+  const push=(set,lv,cost,transit)=>{ if(cost&&cost.length) steps.push({set,lv,cost,transit:!!transit}); };
   if(ti===ci){
-    for(let k=cl+1;k<=tl;k++) steps.push({set:cs, lv:k});
+    for(let m=cl+1;m<=tl;m++) push(cs,m,costsOf(cs)[m-1]);
   }else{
-    for(let k=cl+1;k<=10;k++) steps.push({set:cs, lv:k});
-    for(let p=ci+1;p<ti;p++){ const mid=GP_PATH[p]; for(let k=1;k<=10;k++) steps.push({set:mid, lv:k}); }
-    for(let k=1;k<=tl;k++) steps.push({set:ts, lv:k});
+    for(let m=cl+1;m<=10;m++) push(cs,m,costsOf(cs)[m-1]);
+    push(cs,10,costsOf(cs)[10],true);
+    for(let p=ci+1;p<ti;p++){ const mid=GP_PATH[p]; for(let m=1;m<=10;m++) push(mid,m,costsOf(mid)[m-1]); push(mid,10,costsOf(mid)[10],true); }
+    for(let m=1;m<=tl;m++) push(ts,m,costsOf(ts)[m-1]);
   }
   if(!steps.length){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
   let html='';
   steps.forEach(st=>{
-    const sd=gpPathData(st.set);
-    const routes=(sd&&sd.costs||[])[st.lv];
-    const head=`${esc(st.set)} +${st.lv} 段`;
-    if(!routes||!routes.length){
-      html+=`<div class="gp-cv"><div class="gp-cv-head">${head}</div><div class="gp-cost-hint">已满段，无后续消耗</div></div>`; return;
-    }
+    const routes=st.cost;
+    const head=st.transit
+      ? `${esc(st.set)} 10 → ${esc(GP_PATH[GP_PATH.indexOf(st.set)+1]||'—')} 0`
+      : `${esc(st.set)} +${st.lv} 段`;
     html+=`<div class="gp-cv"><div class="gp-cv-head">${head}</div>`;
     routes.forEach(r=>{
       html+=`<div class="gp-cv-r">
         <div class="gp-cv-costs">
-          <span class="gp-cv-cost">神功牌 <b>${esc(r.sg[0])}</b> 金币 · ${esc(r.sg[1])}神功牌碎片 ×<b>${esc(r.sg[2])}</b></span>
-          <span class="gp-cv-cost">秘功牌 <b>${esc(r.mg[0])}</b> 金币 · 秘功牌碎片 ×<b>${esc(r.mg[2])}</b></span>
+          <span class="gp-cv-cost">神功牌 <b>${esc(r.sg[0])}</b> 金币 · <span class="gp-frag">${esc(r.sg[1])}神功牌碎片 ×<b>${esc(r.sg[2])}</b></span></span>
+          <span class="gp-cv-cost">秘功牌 <b>${esc(r.mg[0])}</b> 金币 · <span class="gp-frag">秘功牌碎片 ×<b>${esc(r.mg[2])}</b></span></span>
         </div>
         <div class="gp-cv-pct ${gpPctCls(r.pct)}">${esc(r.pct)}</div>
       </div>`;
