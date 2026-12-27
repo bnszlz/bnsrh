@@ -1693,21 +1693,23 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <p class="mb-who" id="mbWho"></p>
       <p class="mb-sub" id="mbMeta"></p>
       <div class="faqm-bt">
-        <button class="mb-out" type="button" id="mbPrivBtn">会员权益</button>
         <button class="pri" type="button" id="mbAdminEntry" hidden>管理会员</button>
         <button class="mb-out" type="button" id="mbLogout">退出登录</button>
       </div>
     </div>
+    <div class="faqm-bt">
+      <button class="mb-out" type="button" id="mbPrivBtn">会员权益</button>
+    </div>
   </div>
 </div>
 
-<div class="pvet" id="mbPrivTip" role="dialog" aria-modal="true" aria-label="会员权益">
+<div class="pvet" id="mbPrivTip" role="dialog" aria-modal="true" aria-label="会员功能">
   <div class="pvet-box">
     <button class="pvet-x" type="button" id="mbPrivX" aria-label="关闭">×</button>
     <span class="pvet-en">MEMBER BENEFITS</span>
+    <p class="pvet-tx">会员功能</p>
     <ul class="pvet-ls">
-      <li><b class="any">会员：</b>登录后可查看神/秘功牌五档中除最大值外的其余挡位数值；未登录访客仅显示最大值挡位。</li>
-      <li><b class="any">站长：</b>最高权限，可管理会员账号（新增、改密、续期、删除），并可查看全部已录入档位。</li>
+      <li><span><b class="any">查看档位</b>：登录后可查看神/秘功牌五档中除最大值外的其余挡位数值；未登录访客仅显示最大值挡位。</span></li>
     </ul>
     <button class="pvet-ok" type="button" id="mbPrivOk">知道了</button>
   </div>
@@ -11877,7 +11879,8 @@ const CHANGELOG = [
     ['up','主页技能搭配改为职业立绘大图 + 名称卡片，多流派取第一张立绘'],
     ['up','功牌累计消耗汇总条下方新增神功牌碎片合计，与秘功牌碎片并列'],
     ['fix','修复功牌汇总误将必成路线一并计入消耗，改为按概率路线一次成功合计；修复金币小数被截断累加'],
-    ['up','功牌消耗说明释义从逐段列表底部移到累计汇总条下方']
+    ['up','功牌消耗说明释义从逐段列表底部移到累计汇总条下方'],
+    ['up','会员权益弹窗标题改为「会员功能」，移除站长权益说明，仅保留会员功能；权益说明入口未登录即可打开']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
