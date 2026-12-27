@@ -11943,7 +11943,8 @@ const CHANGELOG = [
     ['up','站长新建会员表单加格式校验：账号至少3位仅字母数字，密码至少4位；占位提示同步更新'],
     ['fix','登录请求加 8 秒超时与网络异常兜底，避免按钮一直禁用卡住；账号密码错误 / 网络超时给出明确提示，失败后清空密码并聚焦'],
     ['up','登录弹窗层叠上移避免被功牌 / 问答弹窗遮挡；登录成功后即时刷新功牌面板解锁已开放档位'],
-    ['fix','会员登录弹窗打开时不再自动带入浏览器记住的密码，账号、密码框默认清空，无需手动删除']
+    ['fix','会员登录弹窗打开时不再自动带入浏览器记住的密码，账号、密码框默认清空，无需手动删除'],
+    ['up','功牌累计神功牌碎片按明细行写明的种类归类：跨赛季突破碎片计入目标档位，与明细行碎片名称一致']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13032,7 +13033,7 @@ function gpCostRender(){
   steps.forEach(st=>{
     const r=st.cost[0]; if(!r) return;
     sgG+=parseFloat(r.sg[0])||0;
-    const fn=st.set; sgFrag[fn]=(sgFrag[fn]||0)+(parseInt(r.sg[2],10)||0);
+    const fn=r.sg[1]||st.set; sgFrag[fn]=(sgFrag[fn]||0)+(parseInt(r.sg[2],10)||0);
     mgG+=parseFloat(r.mg[0])||0; mgF+=parseInt(r.mg[2],10)||0;
   });
   const sumMG=mgF, sumSGG=sgG, sumMGG=mgG;
@@ -13053,7 +13054,7 @@ function gpCostRender(){
   const r1=v=>Math.round(v*10)/10;
   const gS=r1(sumSGG), gM=r1(sumMGG);
   sumHtml+='<div class="gp-sum-row gp-sum-title"><span class="gp-sum-lab">累计消耗</span></div>';
-  /* 神功牌碎片按起点档位分列（跨段突破归起点档）；秘功牌碎片合计；神功、秘功金币分行各列原价与九折优惠 */
+  /* 神功牌碎片按明细行写明的种类（赛季）分列，跨段突破碎片归目标档；秘功牌碎片合计；神功、秘功金币分行各列原价与九折优惠 */
   const sgParts=sgOrder.map(n=>`${esc(n)} ×<b>${esc(sgFrag[n])}</b>`);
   sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">神功牌碎片</span><span class="gp-sum-items">${sgParts.join(' · ')}</span></div>`;
   sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">秘功牌碎片</span><span class="gp-sum-items">×<b>${esc(sumMG)}</b></span></div>`;
