@@ -1314,22 +1314,20 @@ footer li a:hover{color:var(--seal)}
 .gp-attr b{font-family:var(--mono);color:var(--ink);margin-left:6px}
 .gp-cost{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .gp-cost-h{font-size:13px;font-weight:600;margin-bottom:4px}
-.gp-cost-legend{font-size:11.5px;color:var(--ink3);margin:2px 0 10px}
-.gp-cost .gp-row{margin:10px 0}
+.gp-cost-row{flex-wrap:wrap;gap:8px 10px}
+.gp-cost-row select{flex:0 1 auto;min-width:0}
 .gp-cost .gp-lab{flex:0 0 auto}
 .gp-cost-arrow{color:var(--ink3);font-size:15px}
 .gp-cost-result{margin-top:10px}
 .gp-cost-hint{font-size:12.5px;color:var(--ink3);padding:10px 2px}
 .gp-cv{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
 .gp-cv-head{padding:8px 12px;font-size:12.5px;color:var(--ink2);background:var(--paper);border-bottom:1px solid var(--line)}
-.gp-cv-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.gp-cv-r{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .gp-cv-r:last-child{border-bottom:0}
-.gp-cv-pct{flex:0 0 118px;font-family:var(--mono);font-size:12.5px;display:flex;align-items:center}
-.gp-cv-cost{flex:1;min-width:150px;font-size:12.5px;color:var(--ink2)}
+.gp-cv-costs{flex:1;display:flex;flex-direction:column;gap:5px}
+.gp-cv-cost{font-size:12.5px;color:var(--ink2)}
 .gp-cv-cost b{font-family:var(--mono);color:var(--ink)}
-.gp-tag{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;font-size:11px;margin-right:6px}
-.tag-A{background:rgba(47,111,143,.14);color:var(--seal)}
-.tag-B{background:rgba(70,120,200,.16);color:#3b6fc4}
+.gp-cv-pct{flex:1;text-align:center;font-family:var(--mono);font-size:19px;font-weight:700}
 .pct-ok{color:#2f9e6e}
 .pct-mid{color:#c9941f}
 .pct-low{color:#d2546a}
@@ -1601,12 +1599,13 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     </div>
     <div class="gp-cost">
       <div class="gp-cost-h">升级消耗 · 成功率</div>
-      <p class="gp-cost-legend">A 为概率提升路线，B 为必然成功路线；消耗为对应路线下神功牌 / 秘功牌的金币与碎片。</p>
-      <div class="gp-row">
-        <span class="gp-lab">当前强化</span>
+      <div class="gp-row gp-cost-row">
+        <span class="gp-lab">当前</span>
+        <select id="gpCurSet" aria-label="当前档位"></select>
         <select id="gpCur" aria-label="当前强化"></select>
         <span class="gp-cost-arrow">→</span>
-        <span class="gp-lab">目标强化</span>
+        <span class="gp-lab">目标</span>
+        <select id="gpTgtSet" aria-label="目标档位"></select>
         <select id="gpTgt" aria-label="目标强化"></select>
       </div>
       <div class="gp-cost-result" id="gpCostResult"></div>
@@ -3124,7 +3123,9 @@ function patchPage(){
 const CHANGELOG = [
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率，A 为概率提升、B 为必然成功'],
-    ['data','录入仙河、雪原、仙幻、江湖四档 0–10 段成功率与神功牌 / 秘功牌金币、碎片消耗']
+    ['data','录入仙河、雪原、仙幻、江湖四档 0–10 段成功率与神功牌 / 秘功牌金币、碎片消耗'],
+    ['add','升级消耗支持跨档位计算，可分别选择当前与目标档位及段数（仙河→雪原→仙幻→江湖）'],
+    ['up','升级消耗区去掉 A/B 路线标注与释义，神功牌 / 秘功牌消耗靠左、成功率居中放大，碎片名称改为全称（XX神功牌碎片 / 秘功牌碎片）']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -4125,9 +4126,11 @@ function faqCloseModal(){
 }
 
 /* 神/秘功牌弹窗查询 */
-const GP = {set:'江湖', lv:'5', cur:'0', tgt:'5'};
+const GP = {set:'江湖', lv:'5', curSet:'江湖', cur:'0', tgtSet:'江湖', tgt:'5'};
 const GP_SETS = ['江湖','仙幻','雪原','仙河'];
+const GP_PATH = ['仙河','雪原','仙幻','江湖'];
 function gpSetData(){ return D.gongpai.sets.find(x=>x.name===GP.set) || D.gongpai.sets[0]; }
+function gpPathData(name){ return D.gongpai.sets.find(x=>x.name===name); }
 function gpCell(v){ return (!v || v==='/') ? '—' : esc(v); }
 function gpAllTable(){
   const s=gpSetData(); const lv=s.levels;
@@ -4149,33 +4152,49 @@ function gpRender(){
   document.querySelectorAll('#gpSets button').forEach(b=>b.classList.toggle('on', b.dataset.set===GP.set));
   const lv=document.getElementById('gpLv'); if(lv) lv.value=GP.lv;
   const cur=document.getElementById('gpCur'), tgt=document.getElementById('gpTgt');
+  const curSet=document.getElementById('gpCurSet'), tgtSet=document.getElementById('gpTgtSet');
   if(cur) cur.value=GP.cur; if(tgt) tgt.value=GP.tgt;
+  if(curSet) curSet.value=GP.curSet; if(tgtSet) tgtSet.value=GP.tgtSet;
   gpCostRender();
 }
 function gpPctCls(pct){ const n=parseFloat(pct); if(n>=100) return 'pct-ok'; if(n>=80) return 'pct-mid'; return 'pct-low'; }
 function gpCostRender(){
-  const s=gpSetData();
   const box=document.getElementById('gpCostResult'); if(!box) return;
-  const cur=parseInt(GP.cur,10), tgt=parseInt(GP.tgt,10);
-  if(isNaN(cur)||isNaN(tgt)){ box.innerHTML=''; return; }
-  if(tgt<=cur){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
+  const cs=GP.curSet, ts=GP.tgtSet;
+  const cl=parseInt(GP.cur,10), tl=parseInt(GP.tgt,10);
+  const ci=GP_PATH.indexOf(cs), ti=GP_PATH.indexOf(ts);
+  if(isNaN(cl)||isNaN(tl)||ci<0||ti<0){ box.innerHTML=''; return; }
+  if(ti<ci){ box.innerHTML='<p class="gp-cost-hint">目标档位需不早于当前档位</p>'; return; }
+  if(ti===ci && tl<=cl){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
+  const steps=[];
+  if(ti===ci){
+    for(let k=cl+1;k<=tl;k++) steps.push({set:cs, lv:k});
+  }else{
+    for(let k=cl+1;k<=10;k++) steps.push({set:cs, lv:k});
+    for(let p=ci+1;p<ti;p++){ const mid=GP_PATH[p]; for(let k=1;k<=10;k++) steps.push({set:mid, lv:k}); }
+    for(let k=1;k<=tl;k++) steps.push({set:ts, lv:k});
+  }
+  if(!steps.length){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
   let html='';
-  for(let k=cur+1;k<=tgt;k++){
-    const routes=(s.costs||[])[k];
+  steps.forEach(st=>{
+    const sd=gpPathData(st.set);
+    const routes=(sd&&sd.costs||[])[st.lv];
+    const head=`${esc(st.set)} +${st.lv} 段`;
     if(!routes||!routes.length){
-      html+=`<div class="gp-cv"><div class="gp-cv-head">+${k} 段</div><div class="gp-cost-hint">已满段，无后续消耗</div></div>`; continue;
+      html+=`<div class="gp-cv"><div class="gp-cv-head">${head}</div><div class="gp-cost-hint">已满段，无后续消耗</div></div>`; return;
     }
-    html+=`<div class="gp-cv"><div class="gp-cv-head">+${k} 段</div>`;
+    html+=`<div class="gp-cv"><div class="gp-cv-head">${head}</div>`;
     routes.forEach(r=>{
-      const tag=r.tag?`<i class="gp-tag tag-${r.tag}">${r.tag}</i>`:'';
       html+=`<div class="gp-cv-r">
-        <span class="gp-cv-pct ${gpPctCls(r.pct)}">${tag}${esc(r.pct)}</span>
-        <span class="gp-cv-cost">神功牌 <b>${esc(r.sg[0])}</b> 金币 · ${esc(r.sg[1])}×<b>${esc(r.sg[2])}</b></span>
-        <span class="gp-cv-cost">秘功牌 <b>${esc(r.mg[0])}</b> 金币 · ${esc(r.mg[1])}×<b>${esc(r.mg[2])}</b></span>
+        <div class="gp-cv-costs">
+          <span class="gp-cv-cost">神功牌 <b>${esc(r.sg[0])}</b> 金币 · ${esc(r.sg[1])}神功牌碎片 ×<b>${esc(r.sg[2])}</b></span>
+          <span class="gp-cv-cost">秘功牌 <b>${esc(r.mg[0])}</b> 金币 · 秘功牌碎片 ×<b>${esc(r.mg[2])}</b></span>
+        </div>
+        <div class="gp-cv-pct ${gpPctCls(r.pct)}">${esc(r.pct)}</div>
       </div>`;
     });
     html+='</div>';
-  }
+  });
   box.innerHTML=html;
 }
 function gpBind(){
@@ -4186,7 +4205,13 @@ function gpBind(){
   const lv=document.getElementById('gpLv');
   gpSetData().levels.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent='+'+n; lv.appendChild(o); });
   lv.addEventListener('change',()=>{ GP.lv=lv.value; gpRender(); });
-  const cur=document.getElementById('gpCur'), tgt=document.getElementById('gpTgt');
+  const curSet=document.getElementById('gpCurSet'), cur=document.getElementById('gpCur');
+  const tgtSet=document.getElementById('gpTgtSet'), tgt=document.getElementById('gpTgt');
+  [curSet,tgtSet].forEach(sel=>{
+    if(!sel) return;
+    GP_PATH.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+    sel.addEventListener('change',()=>{ GP[sel.id==='gpCurSet'?'curSet':'tgtSet']=sel.value; gpCostRender(); });
+  });
   [cur,tgt].forEach(sel=>{
     if(!sel) return;
     gpSetData().levels.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent='+'+n; sel.appendChild(o); });
