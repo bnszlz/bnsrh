@@ -10471,7 +10471,7 @@ function mbParse(k){ try{ return JSON.parse(stGet(k)||'null'); }catch(e){ return
 function mbMemberSession(){ return mbParse(MB_LKEY.member); }
 function mbAdminSession(){ return mbParse(MB_LKEY.admin); }
 function mbIsMember(){ const s=mbMemberSession(); return !!(s && s.username); }
-function mbIsAdmin(){ const s=mbAdminSession(); return !!(s && s.username); }
+function mbIsAdmin(){ const a=mbAdminSession(); if(a && a.username) return true; const m=mbMemberSession(); return !!(m && m.role==='admin'); }
 async function mbRpc(fn, body){
   try{
     const r = await fetch(MB_CFG.url+'/rest/v1/rpc/'+fn, {
@@ -10495,7 +10495,7 @@ async function mbLoadTiers(){
 async function mbLoginMember(u, pw){
   const j=await mbRpc('member_login', { p_username:u, p_pw:pw });
   if(!j || j.ok !== true) return { ok:false, err:j && j.err };
-  stSet(MB_LKEY.member, JSON.stringify({ username:j.username, expire_at:j.expire_at }));
+  stSet(MB_LKEY.member, JSON.stringify({ username:j.username, expire_at:j.expire_at, role:j.role||'member' }));
   stSet(MB_LKEY.memberPw, pw);
   await mbLoadTiers();
   return { ok:true };
@@ -11881,7 +11881,8 @@ const CHANGELOG = [
     ['fix','修复功牌汇总误将必成路线一并计入消耗，改为按概率路线一次成功合计；修复金币小数被截断累加'],
     ['up','功牌消耗说明释义从逐段列表底部移到累计汇总条下方'],
     ['up','会员权益弹窗标题改为「会员功能」，移除站长权益说明，仅保留会员功能；权益说明入口未登录即可打开'],
-    ['up','会员管理弹窗账号、密码、备注字段改为各自单独一行并居中']
+    ['up','会员管理弹窗账号、密码、备注字段改为各自单独一行并居中'],
+    ['add','会员登录框兼容站长账密：站长凭据可在会员入口登录，按最高等级会员识别（后端需执行 membership_fix3.sql）']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13062,7 +13063,11 @@ function mbRender(){
   document.getElementById('mbTitle').textContent = asAdmin ? '站长登录' : '会员登录';
   if(logged){
     form.hidden=true; loggedBox.hidden=false;
-    if(isMember){
+    const memberAsAdmin = !!(member && member.role==='admin');
+    if(memberAsAdmin){
+      who.textContent='站长 · '+member.username;
+      meta.textContent='最高权限 · 可管理会员账号';
+    }else if(isMember){
       who.textContent='会员 · '+member.username;
       meta.textContent='有效期至 '+mbFmtExpire(member.expire_at);
     }else{
