@@ -11931,7 +11931,8 @@ const CHANGELOG = [
     ['up','功牌累计消耗按档位分段列出：神功牌 / 秘功牌各自分仙河、雪原、仙幻、江湖列出碎片与金币（原价 + 优惠），并保留合计'],
     ['up','登录后身份区显示「欢迎 脱敏账号 登陆资料站」（仅保留前三位字符，其余以星号代替）；会员权益与退出登录按钮同一行'],
     ['up','站长界面不再显示「会员权益」按钮，仅普通会员可见'],
-    ['up','功牌累计消耗口径：仅神功牌碎片按档位分列种类数量，秘功牌碎片与金币合计；累计消耗标题居中加粗，移除九折/碎片不打折释义']
+    ['up','功牌累计消耗口径：仅神功牌碎片按档位分列种类数量，秘功牌碎片与金币合计；累计消耗标题居中加粗，移除九折/碎片不打折释义'],
+    ['up','功牌累计消耗金币拆分神功牌、秘功牌两行，各自列原价与九折优惠，不再合并相加']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13040,13 +13041,14 @@ function gpCostRender(){
   }
   const disc=v=>Math.round(v*0.9*10)/10;
   const r1=v=>Math.round(v*10)/10;
-  const totalGold=r1(sumSGG+sumMGG);
+  const gS=r1(sumSGG), gM=r1(sumMGG);
   sumHtml+='<div class="gp-sum-row gp-sum-title"><span class="gp-sum-lab">累计消耗</span></div>';
-  /* 神功牌碎片按档位分列种类数量；秘功牌碎片、金币均合计 */
+  /* 神功牌碎片按档位分列种类数量；秘功牌碎片合计；神功、秘功金币分行各列原价与九折优惠 */
   const sgParts=order.map(n=>`${esc(n)} ×<b>${esc(bySet[n].sgF)}</b>`);
   sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">神功牌碎片</span><span class="gp-sum-items">${sgParts.join(' · ')}</span></div>`;
   sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">秘功牌碎片</span><span class="gp-sum-items">×<b>${esc(sumMG)}</b></span></div>`;
-  sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">金币</span><span class="gp-sum-items">原价 <b>${esc(totalGold)}</b> 金 · <span class="gp-disc">优惠 <b>${esc(disc(totalGold))}</b> 金</span></span></div>`;
+  sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">神功牌金币</span><span class="gp-sum-items">原价 <b>${esc(gS)}</b> 金 · <span class="gp-disc">优惠 <b>${esc(disc(gS))}</b> 金</span></span></div>`;
+  sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">秘功牌金币</span><span class="gp-sum-items">原价 <b>${esc(gM)}</b> 金 · <span class="gp-disc">优惠 <b>${esc(disc(gM))}</b> 金</span></span></div>`;
   sumHtml+='</div>';
   let html=sumHtml+'<p class="gp-cost-hint">计算结果为最小花费。概率成功均按一次成功计算。</p>';
   steps.forEach(st=>{
