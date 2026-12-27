@@ -1346,6 +1346,29 @@ footer li a:hover{color:var(--seal)}
 .pct-ok{color:#2f9e6e}
 .pct-mid{color:#c9941f}
 .pct-low{color:#d2546a}
+/* ===== 会员中心 ===== */
+.mb-box{width:min(420px,94vw)}
+.mb-form{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.mb-a-row{display:flex;gap:10px}
+.mb-a-row .mb-field{flex:1}
+.mb-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink2)}
+.mb-field span{color:var(--ink3)}
+.mb-field input{font:inherit;font-size:14px;height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none}
+.mb-field input:focus{border-color:var(--seal)}
+.mb-submit{margin-top:4px}
+.mb-err{margin:2px 0 0;font-size:12.5px;color:#d2546a}
+.mb-who{margin:6px 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
+.mb-sub{margin:0 0 4px;font-size:12.5px;color:var(--ink3)}
+.mb-out{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
+.mb-list{margin-top:16px;display:flex;flex-direction:column;gap:10px;max-height:38vh;overflow:auto}
+.mb-list-empty{font-size:12.5px;color:var(--ink3);padding:12px 2px;text-align:center}
+.mb-mem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.mb-mem-main{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.mb-mem-note{font-size:12px;color:var(--ink3)}
+.mb-mem-meta{font-size:12px;color:var(--ink3)}
+.mb-mem-op{display:flex;gap:8px;margin-top:4px}
+.mb-mem-op button{font:inherit;font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
+.mb-mem-op .mb-del{color:#d2546a;border-color:rgba(210,84,106,.4)}
 .faqm-bt button{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
 .faqm-bt button.pri{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 .faqm-bt button:hover{filter:brightness(1.06)}
@@ -1563,7 +1586,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 <main id="app"></main>
 
 <footer class="site-foot">
-  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><img class="snowman-decor" src="assets/snowman.webp" alt="" aria-hidden="true"><span><a class="fr-link" href="#/changelog">站务日志</a>&nbsp;&nbsp;建站时间：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
+  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><img class="snowman-decor" src="assets/snowman.webp" alt="" aria-hidden="true"><span><a class="fr-link" href="#/changelog">站务日志</a>&nbsp;&nbsp;<a class="fr-link" href="#/member">会员中心</a>&nbsp;&nbsp;建站时间：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
 </footer>
 
 <div class="fab" id="fab">
@@ -1641,6 +1664,51 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <li>仙河秘功牌强化+3时：随机获得防御、暴击、爆伤其中一种属性。</li>
     </ul>
     <button class="pvet-ok" type="button" id="gpNoteOk">知道了</button>
+  </div>
+</div>
+
+<div class="faqm" id="mbModal" role="dialog" aria-modal="true" aria-label="会员登录">
+  <div class="faqm-box mb-box">
+    <button class="faqm-x" type="button" id="mbClose" aria-label="关闭">×</button>
+    <div class="gp-head"><span class="gp-en">MEMBER</span><div class="gp-title"><h3 id="mbTitle">会员登录</h3></div></div>
+    <div class="gp-seg" id="mbTab" role="group" aria-label="登录身份">
+      <button type="button" data-role="member" class="on">会员</button>
+      <button type="button" data-role="admin">站长</button>
+    </div>
+    <form id="mbForm" class="mb-form">
+      <label class="mb-field"><span>账号</span><input id="mbUser" type="text" autocomplete="off" placeholder="输入账号"></label>
+      <label class="mb-field"><span>密码</span><input id="mbPw" type="password" autocomplete="off" placeholder="输入密码"></label>
+      <button class="pri mb-submit" type="submit" id="mbSubmit">登录</button>
+      <p class="mb-err" id="mbErr" hidden></p>
+    </form>
+    <div id="mbLoggedIn" hidden>
+      <p class="mb-who" id="mbWho"></p>
+      <p class="mb-sub" id="mbMeta"></p>
+      <div class="faqm-bt">
+        <button class="pri" type="button" id="mbAdminEntry" hidden>管理会员</button>
+        <button class="mb-out" type="button" id="mbLogout">退出登录</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="faqm" id="mbAdminModal" role="dialog" aria-modal="true" aria-label="会员管理">
+  <div class="faqm-box mb-box">
+    <button class="faqm-x" type="button" id="mbAdminClose" aria-label="关闭">×</button>
+    <div class="gp-head"><span class="gp-en">ADMIN</span><div class="gp-title"><h3>会员管理</h3></div></div>
+    <form id="mbAdminForm" class="mb-form">
+      <div class="mb-a-row">
+        <label class="mb-field"><span>账号</span><input id="mbAmUser" type="text" autocomplete="off" placeholder="会员账号"></label>
+        <label class="mb-field"><span>密码</span><input id="mbAmPw" type="password" autocomplete="off" placeholder="留空则不改密码"></label>
+      </div>
+      <label class="mb-field"><span>备注</span><input id="mbAmNote" type="text" autocomplete="off" placeholder="选填，如玩家昵称"></label>
+      <div class="faqm-bt">
+        <button class="pri" type="submit" id="mbAmSave">保存会员</button>
+        <button type="button" id="mbAmCancel" hidden>取消编辑</button>
+      </div>
+      <p class="mb-err" id="mbAmErr" hidden></p>
+    </form>
+    <div class="mb-list" id="mbAdminList"></div>
   </div>
 </div>
 
@@ -8547,13 +8615,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              [
-                "559",
-                "385",
-                "266",
-                "183",
-                "126"
-              ],
+              null,
               null,
               null,
               null
@@ -8582,13 +8644,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              [
-                "425",
-                "293",
-                "202",
-                "139",
-                "96"
-              ],
+              null,
               null,
               null,
               null
@@ -8617,13 +8673,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              [
-                "444",
-                "306",
-                "211",
-                "146",
-                "100"
-              ],
+              null,
               null,
               null,
               null
@@ -10390,6 +10440,49 @@ const itemCell = v => {
 };
 
 /* ===== 直播状态（Supabase live_status 表） ===== */
+/* ===== 会员 / 站长（Supabase） ===== */
+const MB_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9' };
+const MB_LKEY = { member:'bns_member', memberPw:'bns_member_pw', admin:'bns_admin', adminPw:'bns_admin_pw' };
+let MB_TIERS = {};   /* 会员缓存的五档低档值：{ 档位: { 段: { 属性: [...] } } } */
+function mbParse(k){ try{ return JSON.parse(stGet(k)||'null'); }catch(e){ return null; } }
+function mbMemberSession(){ return mbParse(MB_LKEY.member); }
+function mbAdminSession(){ return mbParse(MB_LKEY.admin); }
+function mbIsMember(){ const s=mbMemberSession(); return !!(s && s.username); }
+function mbIsAdmin(){ const s=mbAdminSession(); return !!(s && s.username); }
+async function mbRpc(fn, body){
+  try{
+    const r = await fetch(MB_CFG.url+'/rest/v1/rpc/'+fn, {
+      method:'POST',
+      headers:{ apikey:MB_CFG.key, Authorization:'Bearer '+MB_CFG.key, 'Content-Type':'application/json' },
+      body: JSON.stringify(body||{})
+    });
+    return await r.json().catch(()=>null);
+  }catch(e){ return null; }
+}
+/* 登录成功后拉取五档低档值；失败不阻断登录 */
+async function mbLoadTiers(){
+  const s=mbMemberSession(); if(!s) return;
+  const j=await mbRpc('badge_tiers_get', { p_username:s.username, p_pw:stGet(MB_LKEY.memberPw)||'' });
+  MB_TIERS = (j && j.ok && j.tiers) ? j.tiers : {};
+}
+async function mbLoginMember(u, pw){
+  const j=await mbRpc('member_login', { p_username:u, p_pw:pw });
+  if(!j || j.ok !== true) return { ok:false, err:j && j.err };
+  stSet(MB_LKEY.member, JSON.stringify({ username:j.username, expire_at:j.expire_at }));
+  stSet(MB_LKEY.memberPw, pw);
+  await mbLoadTiers();
+  return { ok:true };
+}
+async function mbLoginAdmin(u, pw){
+  const j=await mbRpc('admin_login', { p_username:u, p_pw:pw });
+  if(!j || j.ok !== true) return { ok:false, err:j && j.err };
+  stSet(MB_LKEY.admin, JSON.stringify({ username:j.username }));
+  stSet(MB_LKEY.adminPw, pw);
+  return { ok:true };
+}
+function mbLogoutMember(){ stDel(MB_LKEY.member); stDel(MB_LKEY.memberPw); MB_TIERS = {}; }
+function mbLogoutAdmin(){ stDel(MB_LKEY.admin); stDel(MB_LKEY.adminPw); }
+
 const LIVE_CFG = { url:'https://aaonxcebvrhhguvozpvv.supabase.co', key:'sb_publishable_rOpJIt9wkFdoFZvAn2gztw_A4V91IV9' };
 const LIVE_ST = { bili:0, douyin:0 };
 const GB_PW = 'bns_live_pw';   /* 站长口令本机保存，仅用于切换抖音开播状态 */
@@ -11743,7 +11836,9 @@ const CHANGELOG = [
     ['up','全套成长一览表横向滚动时锁定左侧分组列与属性名列（sticky 冻结），冻结列背景按分组不透明着色避免透出滚过的数值'],
     ['up','神/秘功牌弹窗底部常驻强化说明移入标题旁「？」按钮释义浮层，主界面不再常驻该段文字'],
     ['up','全套成长一览标题标注「（最大值属性）」；属性面板预留五档档位展示位，待五档数据录入后并列显示'],
-    ['data','录入仙幻+7段穿刺 / 暴击 / 爆伤五档档位值；命中、生命及其余段位五档待补']
+    ['data','录入仙幻+7段穿刺 / 暴击 / 爆伤五档档位值；命中、生命及其余段位五档待补'],
+    ['add','页脚新增会员中心入口：会员登录后可查看神/秘功牌五档中除最大值外的其余档位，未登录访客仅显示最大值挡位'],
+    ['add','站长独立账号登录后进入会员管理：可新增、改密、续期（30 天）、删除会员账号，会员有效期自发放或续期当天重算']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12758,7 +12853,12 @@ function gpAllTable(){
   groups.forEach((g,gi)=>{ g[1].forEach((n,ai)=>{ const grp=ai===0?'<td class="grp" rowspan="'+g[1].length+'">'+esc(g[0])+'</td>':''; rows+='<tr class="g'+(gi+1)+'">'+grp+'<td class="attr">'+esc(n)+'</td>'+lv.map((_,k)=>'<td class="num emph">'+gpCell((by[n]||[])[k])+'</td>').join('')+'</tr>'; }); });
   return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">'+cols+head+'<tbody>'+rows+'</tbody></table></div>';
 }
-function gpTierVals(a, li){
+function gpTierVals(a, li, attrName){
+  /* 严格下发：五档低档值只在会员登录后由后端接口返回，缓存在 MB_TIERS；非会员不可见 */
+  if(mbIsMember()){
+    const cached = MB_TIERS[GP.set] && MB_TIERS[GP.set][String(li)] && MB_TIERS[GP.set][String(li)][attrName];
+    if(Array.isArray(cached) && cached.length>=2) return cached;
+  }
   const t = a && a.tiers; if(!t) return null;
   const v = t[li];
   return (Array.isArray(v) && v.length>=2) ? v : null;
@@ -12770,7 +12870,7 @@ function gpRender(){
   const aMap = Object.fromEntries(s.attrs.map(a=>[a.name,a]));
   const groups = [['第一行',['命中']],['第二行',['生命','穿刺']],['第三行',['暴击','爆伤']]];
   const rows = groups.map(([lab,names])=>`<div class="gp-r"><span class="gp-rl">${lab}</span>${names.map(n=>{
-    const tier=gpTierVals(aMap[n],li);
+    const tier=gpTierVals(aMap[n],li,n);
     const val=tier
       ? `<b>${esc(tier[0])}</b><span class="gp-tier">${tier.slice(1).map(x=>esc(x)).join(' / ')}</span>`
       : `<b>${gpCell(by[n][li])}</b>`;
@@ -12868,6 +12968,132 @@ document.addEventListener('click',e=>{
   const a=e.target.closest && e.target.closest('a[href^="#/data/gongpai"]');
   if(a){ e.preventDefault(); gpOpenModal(); }
 });
+
+/* ===== 会员中心弹窗 ===== */
+let MB_ROLE = 'member';
+function mbFmtExpire(at){ if(!at) return ''; const d=new Date(at); if(isNaN(d)) return ''; return d.toLocaleDateString('zh-CN'); }
+function mbRender(){
+  const member=mbMemberSession(), admin=mbAdminSession();
+  const logged = MB_ROLE==='admin' ? admin : member;
+  document.querySelectorAll('#mbTab button').forEach(b=>b.classList.toggle('on', b.dataset.role===MB_ROLE));
+  const form=document.getElementById('mbForm'), loggedBox=document.getElementById('mbLoggedIn');
+  const who=document.getElementById('mbWho'), meta=document.getElementById('mbMeta'), adminEntry=document.getElementById('mbAdminEntry');
+  document.getElementById('mbTitle').textContent = MB_ROLE==='admin' ? '站长登录' : '会员登录';
+  const err=document.getElementById('mbErr'); err.hidden=true; err.textContent='';
+  if(logged){
+    form.hidden=true; loggedBox.hidden=false;
+    if(MB_ROLE==='admin'){ who.textContent='站长 · '+admin.username; meta.textContent='可管理会员账号'; adminEntry.hidden=false; }
+    else{ who.textContent='会员 · '+member.username; meta.textContent='有效期至 '+mbFmtExpire(member.expire_at); adminEntry.hidden=true; }
+  }else{
+    form.hidden=false; loggedBox.hidden=true;
+    document.getElementById('mbUser').value=''; document.getElementById('mbPw').value='';
+  }
+}
+function mbOpen(){ const m=document.getElementById('mbModal'); if(!m)return; mbRender(); m.classList.add('on'); document.body.style.overflow='hidden'; }
+function mbClose(){ const m=document.getElementById('mbModal'); if(!m)return; m.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
+function mbBind(){
+  const m=document.getElementById('mbModal'); if(!m||m.dataset.bound) return; m.dataset.bound='1';
+  document.getElementById('mbTab').addEventListener('click',e=>{ const b=e.target.closest('button[data-role]'); if(!b)return; MB_ROLE=b.dataset.role; mbRender(); });
+  document.getElementById('mbClose').addEventListener('click',mbClose);
+  m.addEventListener('click',e=>{ if(e.target===m) mbClose(); });
+  document.getElementById('mbForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=(document.getElementById('mbUser').value||'').trim(), pw=document.getElementById('mbPw').value||'';
+    const err=document.getElementById('mbErr');
+    if(!u||!pw){ err.hidden=false; err.textContent='请输入账号和密码'; return; }
+    const submit=document.getElementById('mbSubmit'); submit.disabled=true;
+    const res = MB_ROLE==='admin' ? await mbLoginAdmin(u,pw) : await mbLoginMember(u,pw);
+    submit.disabled=false;
+    if(!res.ok){ err.hidden=false; err.textContent = res.err==='expired' ? '会员已过期，请联系站长' : '账号或密码不正确'; return; }
+    mbRender();
+    toast(MB_ROLE==='admin'?'站长已登录':'会员已登录');
+  });
+  document.getElementById('mbLogout').addEventListener('click',()=>{
+    if(MB_ROLE==='admin') mbLogoutAdmin(); else mbLogoutMember();
+    mbRender(); toast('已退出登录');
+  });
+  document.getElementById('mbAdminEntry').addEventListener('click',()=>{ mbClose(); adminOpen(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&m.classList.contains('on')){ mbClose(); e.stopPropagation(); } },true);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest && e.target.closest('a[href^="#/member"]');
+  if(a){ e.preventDefault(); mbBind(); mbOpen(); }
+});
+
+/* ===== 站长：会员管理 ===== */
+let MB_EDIT_ID = null;
+function mbAmErr(msg){ const el=document.getElementById('mbAmErr'); if(msg){ el.hidden=false; el.textContent=msg; } else el.hidden=true; }
+function mbAmResetForm(){ MB_EDIT_ID=null; document.getElementById('mbAmUser').value=''; document.getElementById('mbAmPw').value=''; document.getElementById('mbAmNote').value=''; document.getElementById('mbAmCancel').hidden=true; document.getElementById('mbAmSave').textContent='保存会员'; mbAmErr(''); }
+async function adminRefreshList(){
+  const admin=mbAdminSession(); if(!admin) return;
+  const j=await mbRpc('admin_list_members', { p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'' });
+  const box=document.getElementById('mbAdminList');
+  if(!j || j.ok !== true){ box.innerHTML='<p class="mb-list-empty">站长登录已失效，请重新登录</p>'; return; }
+  const list=j.members||[];
+  if(!list.length){ box.innerHTML='<p class="mb-list-empty">暂无会员账号</p>'; return; }
+  box.innerHTML=list.map(m=>{
+    const exp=mbFmtExpire(m.expire_at), last=m.last_login?mbFmtExpire(m.last_login):'—';
+    const note=m.note?`<span class="mb-mem-note">${esc(m.note)}</span>`:'';
+    return `<div class="mb-mem">
+      <div class="mb-mem-main"><b>${esc(m.username)}</b>${note}</div>
+      <div class="mb-mem-meta">有效期至 ${exp} · 最近登录 ${last}</div>
+      <div class="mb-mem-op">
+        <button type="button" data-op="edit" data-id="${m.id}" data-user="${esc(m.username)}" data-note="${esc(m.note||'')}">编辑</button>
+        <button type="button" class="mb-del" data-op="del" data-id="${m.id}">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function adminOpen(){
+  if(!mbIsAdmin()){ MB_ROLE='admin'; mbOpen(); toast('请先以站长身份登录'); return; }
+  adminBind();
+  const m=document.getElementById('mbAdminModal'); if(!m)return;
+  mbAmResetForm();
+  await adminRefreshList();
+  m.classList.add('on'); document.body.style.overflow='hidden';
+}
+function adminClose(){ const m=document.getElementById('mbAdminModal'); if(!m)return; m.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
+function adminBind(){
+  const m=document.getElementById('mbAdminModal'); if(!m||m.dataset.bound) return; m.dataset.bound='1';
+  document.getElementById('mbAdminClose').addEventListener('click',adminClose);
+  m.addEventListener('click',e=>{ if(e.target===m) adminClose(); });
+  document.getElementById('mbAmCancel').addEventListener('click',mbAmResetForm);
+  document.getElementById('mbAdminList').addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-op]'); if(!b)return;
+    const id=parseInt(b.dataset.id,10);
+    if(b.dataset.op==='edit'){
+      MB_EDIT_ID=id;
+      document.getElementById('mbAmUser').value=b.dataset.user;
+      document.getElementById('mbAmNote').value=b.dataset.note;
+      document.getElementById('mbAmPw').value='';
+      document.getElementById('mbAmCancel').hidden=false;
+      document.getElementById('mbAmSave').textContent='保存修改';
+      mbAmErr('');
+    }else if(b.dataset.op==='del'){
+      if(b.dataset.arm !== '1'){ b.dataset.arm='1'; b.textContent='确认删除？'; return; }
+      const admin=mbAdminSession();
+      const j=await mbRpc('admin_delete_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:id });
+      if(j&&j.ok===true){ toast('已删除'); mbAmResetForm(); adminRefreshList(); }
+      else mbAmErr('操作失败，请重试');
+    }
+  });
+  document.getElementById('mbAdminForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const admin=mbAdminSession(); if(!admin) return;
+    const u=(document.getElementById('mbAmUser').value||'').trim();
+    const pw=document.getElementById('mbAmPw').value||'';
+    const note=(document.getElementById('mbAmNote').value||'').trim();
+    if(!u){ mbAmErr('请输入会员账号'); return; }
+    if(!MB_EDIT_ID && !pw){ mbAmErr('新会员需设置密码'); return; }
+    const save=document.getElementById('mbAmSave'); save.disabled=true;
+    const j=await mbRpc('admin_save_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_days:30 });
+    save.disabled=false;
+    if(!j||j.ok!==true){ mbAmErr(j&&j.err==='dup'?'账号已存在':(j&&j.err==='auth'?'站长登录已失效':'保存失败，请重试')); return; }
+    toast(MB_EDIT_ID?'已更新':'已新增会员');
+    mbAmResetForm(); adminRefreshList();
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&m.classList.contains('on')){ adminClose(); e.stopPropagation(); } },true);
+}
 function faqBind(){
   const m = document.getElementById('faqModal');
   if(!m || m.dataset.bound) return;
@@ -13484,6 +13710,8 @@ document.addEventListener('click', e=>{
 addEventListener('hashchange', render);
 render();
 liveFetch();
+function mbInit(){ if(mbIsMember()) mbLoadTiers(); }
+mbInit();
 
 /* 外观：浅色 / 深色 */
 (function(){
