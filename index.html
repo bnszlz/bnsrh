@@ -11883,7 +11883,8 @@ const CHANGELOG = [
     ['up','会员权益弹窗标题改为「会员功能」，移除站长权益说明，仅保留会员功能；权益说明入口未登录即可打开'],
     ['up','会员管理弹窗账号、密码、备注字段改为各自单独一行并居中'],
     ['add','会员登录框兼容站长账密：站长凭据可在会员入口登录，按最高等级会员识别（后端需执行 membership_fix3.sql）'],
-    ['up','会员登录后身份框优先显示备注昵称（未填昵称则回退账号）']
+    ['up','会员登录后身份框优先显示备注昵称（未填昵称则回退账号）'],
+    ['up','页脚「会员中心」入口仅保留站长登录，隐藏会员登录标签；顶栏入口仍为会员登录']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13049,12 +13050,16 @@ document.addEventListener('click',e=>{
 /* ===== 会员中心弹窗 ===== */
 let MB_ROLE = 'member';
 let MB_HIDE_TAB = false;   /* true=右上角会员入口视角：隐藏站长 tab，仅会员 */
+let MB_HIDE_MEMBER = false; /* true=页脚入口视角：隐藏会员 tab，仅站长 */
 function mbFmtExpire(at){ if(!at) return ''; const d=new Date(at); if(isNaN(d)) return ''; return d.toLocaleDateString('zh-CN'); }
 function mbRender(){
   const member=mbMemberSession(), admin=mbAdminSession();
   const tab=document.getElementById('mbTab');
   tab.hidden = MB_HIDE_TAB;
-  document.querySelectorAll('#mbTab button').forEach(b=>b.classList.toggle('on', b.dataset.role===MB_ROLE));
+  document.querySelectorAll('#mbTab button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.role===MB_ROLE);
+    b.hidden = MB_HIDE_MEMBER && b.dataset.role==='member';
+  });
   const form=document.getElementById('mbForm'), loggedBox=document.getElementById('mbLoggedIn');
   const who=document.getElementById('mbWho'), meta=document.getElementById('mbMeta'), adminEntry=document.getElementById('mbAdminEntry');
   const err=document.getElementById('mbErr'); err.hidden=true; err.textContent='';
@@ -13088,10 +13093,11 @@ function mbRender(){
     topBtn.title = logged ? (isAdmin?'已登录 · 站长':'已登录 · 会员') : '会员登录';
   }
 }
-function mbOpen(forceMember){
+function mbOpen(forceMember, forceAdmin){
   const m=document.getElementById('mbModal'); if(!m)return;
   MB_HIDE_TAB = !!forceMember;
-  if(MB_HIDE_TAB) MB_ROLE='member';
+  MB_HIDE_MEMBER = !!forceAdmin;
+  MB_ROLE = forceAdmin ? 'admin' : (forceMember ? 'member' : MB_ROLE);
   mbRender(); m.classList.add('on'); document.body.style.overflow='hidden';
 }
 function mbClose(){ const m=document.getElementById('mbModal'); if(!m)return; m.classList.remove('on'); const pt=document.getElementById('mbPrivTip'); if(pt) pt.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
@@ -13140,7 +13146,7 @@ document.addEventListener('click',e=>{
       mbRender(); toast('已退出登录');
     }else{ mbOpen(true); }
   }
-  else if(foot){ e.preventDefault(); mbBind(); mbOpen(false); }
+  else if(foot){ e.preventDefault(); mbBind(); mbOpen(false, true); }
 });
 
 /* ===== 站长：会员管理 ===== */
