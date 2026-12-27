@@ -1334,7 +1334,7 @@ footer li a:hover{color:var(--seal)}
 .gp-cost .gp-lab{flex:0 0 auto}
 .gp-cost-arrow{color:var(--ink3);font-size:15px}
 .gp-cost-result{margin-top:10px}
-.gp-cost-hint{font-size:12.5px;color:var(--ink3);padding:10px 2px}
+.gp-cost-hint{font-size:10px;color:var(--ink3);padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-cv{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
 .gp-cv-head{padding:8px 12px;font-size:12.5px;color:var(--ink2);background:var(--paper);border-bottom:1px solid var(--line)}
 .gp-cv-r{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -11859,7 +11859,8 @@ const CHANGELOG = [
     ['up','会员与站长登录密码校验不区分大小写'],
     ['up','神/秘功牌升级消耗每行金币并列九折优惠价（10% 优惠），碎片不打折'],
     ['up','升级消耗区补充释义：计算结果为最小花费，概率成功均按一次成功计算'],
-    ['add','升级消耗区底部新增累计汇总：秘功牌碎片合计、原价金币合计与九折优惠金币，并列五属性净提升（目标段减当前段）']
+    ['add','升级消耗区底部新增累计汇总：秘功牌碎片合计、原价金币合计与九折优惠金币，并列五属性净提升（目标段减当前段）'],
+    ['up','累计汇总条移到逐段消耗列表上方，释义说明缩为单行小字']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12945,7 +12946,17 @@ function gpCostRender(){
     if(isNaN(cv)||isNaN(tv)) return null;
     return {n,d:tv-cv};
   }).filter(Boolean);
-  let html='';
+  let sumHtml='<div class="gp-sum">';
+  if(diffs.length){
+    sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">属性净提升</span><span class="gp-sum-attrs">'+
+      diffs.map(x=>`<span class="gp-sum-a">${esc(x.n)} <b>+${esc(x.d)}</b></span>`).join('')+'</span></div>';
+  }
+  sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">累计消耗</span><span class="gp-sum-items">'+
+    `<span class="gp-sum-i">秘功牌碎片 ×<b>${esc(frag)}</b></span>`+
+    `<span class="gp-sum-i">原价金币 <b>${esc(gold)}</b> 金</span>`+
+    `<span class="gp-sum-i gp-disc">门派优惠(-10%) <b>${esc(discGold)}</b> 金</span>`+
+    '</span></div></div>';
+  let html=sumHtml;
   steps.forEach(st=>{
     const routes=st.cost;
     const head=st.transit
@@ -12963,17 +12974,6 @@ function gpCostRender(){
     });
     html+='</div>';
   });
-  let sumHtml='<div class="gp-sum">';
-  if(diffs.length){
-    sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">属性净提升</span><span class="gp-sum-attrs">'+
-      diffs.map(x=>`<span class="gp-sum-a">${esc(x.n)} <b>+${esc(x.d)}</b></span>`).join('')+'</span></div>';
-  }
-  sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">累计消耗</span><span class="gp-sum-items">'+
-    `<span class="gp-sum-i">秘功牌碎片 ×<b>${esc(frag)}</b></span>`+
-    `<span class="gp-sum-i">原价金币 <b>${esc(gold)}</b> 金</span>`+
-    `<span class="gp-sum-i gp-disc">门派优惠(-10%) <b>${esc(discGold)}</b> 金</span>`+
-    '</span></div></div>';
-  html += sumHtml;
   html += '<p class="gp-cost-hint">计算结果为最小花费。概率成功均按一次成功计算；金币已按九折（10% 优惠）计列，碎片不打折。</p>';
   box.innerHTML=html;
 }
