@@ -1324,11 +1324,11 @@ footer li a:hover{color:var(--seal)}
 .gp-cv-head{padding:8px 12px;font-size:12.5px;color:var(--ink2);background:var(--paper);border-bottom:1px solid var(--line)}
 .gp-cv-r{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .gp-cv-r:last-child{border-bottom:0}
-.gp-cv-costs{flex:1;display:flex;flex-direction:column;gap:5px}
-.gp-cv-cost{font-size:12.5px;color:var(--ink2)}
+.gp-cv-costs{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.gp-cv-cost{font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .gp-cv-cost b{font-family:var(--mono);color:var(--ink)}
 .gp-frag{white-space:nowrap}
-.gp-cv-pct{flex:1;text-align:center;font-family:var(--mono);font-size:19px;font-weight:700}
+.gp-cv-pct{flex:0 0 auto;text-align:center;font-family:var(--mono);font-size:19px;font-weight:700;margin-left:12px}
 .pct-ok{color:#2f9e6e}
 .pct-mid{color:#c9941f}
 .pct-low{color:#d2546a}
@@ -11627,7 +11627,8 @@ const CHANGELOG = [
     ['up','升级消耗区去掉 A/B 路线标注与释义，神功牌 / 秘功牌消耗靠左、成功率居中放大，碎片名称改为全称（XX神功牌碎片 / 秘功牌碎片）'],
     ['fix','修复功牌升级消耗段号错位：升到 m 段对应长图 (m-1) 段行数据，+8 段（7→8）成功率 40% 起逐段对齐'],
     ['fix','跨档位升级补全档满过渡步：一档升至 10 段后追加「档名 10 → 下一档 0」过渡消耗（仙河→雪原→仙幻→江湖）'],
-    ['up','消耗碎片名称与数量整体不被挤断行，神功牌 / 秘功牌碎片数量不再单独掉到第二行']
+    ['up','消耗碎片名称与数量整体不被挤断行，神功牌 / 秘功牌碎片数量不再单独掉到第二行'],
+    ['up','升级消耗整条保持单行不折行，成功率按内容宽度靠右、把剩余空间留给左侧消耗文本']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
