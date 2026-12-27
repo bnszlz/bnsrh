@@ -6774,6 +6774,19 @@
               "368",
               "383",
               "398"
+            ],
+            "tiers": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -6790,6 +6803,19 @@
               "4335",
               "4506",
               "4684"
+            ],
+            "tiers": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -6806,6 +6832,25 @@
               "581",
               "604",
               "627"
+            ],
+            "tiers": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              [
+                "559",
+                "385",
+                "266",
+                "183",
+                "126"
+              ],
+              null,
+              null,
+              null
             ]
           },
           {
@@ -6822,6 +6867,25 @@
               "441",
               "459",
               "477"
+            ],
+            "tiers": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              [
+                "425",
+                "293",
+                "202",
+                "139",
+                "96"
+              ],
+              null,
+              null,
+              null
             ]
           },
           {
@@ -6838,6 +6902,25 @@
               "461",
               "480",
               "498"
+            ],
+            "tiers": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              [
+                "444",
+                "306",
+                "211",
+                "146",
+                "100"
+              ],
+              null,
+              null,
+              null
             ]
           }
         ],
