@@ -3607,7 +3607,7 @@ function bossGuideDetailPage(key){
           <div class="bg-cur-desc" id="bgCurTagDesc"></div>
         </aside>
         <div class="bg-detail-body">
-          ${it.map?`<div class="bg-map-wrap"><img class="bg-map" src="${it.map}" alt="${esc(it.name)} 地图"></div>`:''}
+          ${it.map?`<div class="bg-map-wrap"><img class="bg-map" src="${it.map}?v=2" alt="${esc(it.name)} 地图"></div>`:''}
           ${intro}
           ${bgSections(it)}
         </div>
