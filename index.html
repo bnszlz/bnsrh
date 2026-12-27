@@ -11899,7 +11899,8 @@ const CHANGELOG = [
     ['up','页脚「会员中心」入口仅保留站长登录，隐藏会员登录标签；顶栏入口仍为会员登录'],
     ['up','退出登录增加二次确认弹窗：取消保留登录态，确定后才退出'],
     ['up','登录密码校验改为区分大小写（后端需执行 membership_fix4.sql）'],
-    ['fix','功牌属性净提升：占位符 /、- 视为 0 参与计算，修复仙河等占位段位被整行跳过的问题']
+    ['fix','功牌属性净提升：占位符 /、- 视为 0 参与计算，修复仙河等占位段位被整行跳过的问题'],
+    ['up','功牌累计消耗拆分为神功牌、秘功牌两组，各自列出碎片、原价金币与九折优惠金币，补齐神功牌金币汇总']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12979,14 +12980,13 @@ function gpCostRender(){
     for(let m=1;m<=tl;m++) push(ts,m-1,m,costsOf(ts)[m-1]);
   }
   if(!steps.length){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
-  let gold=0, frag=0, sgFrag=0;
+  let sgGold=0, sgFrag=0, mgGold=0, mgFrag=0;
   steps.forEach(st=>{
     const r=st.cost[0]; if(!r) return;
-    gold+=parseFloat(r.sg[0])||0;
-    frag+=parseInt(r.mg[2],10)||0;
-    sgFrag+=parseInt(r.sg[2],10)||0;
+    sgGold+=parseFloat(r.sg[0])||0; sgFrag+=parseInt(r.sg[2],10)||0;
+    mgGold+=parseFloat(r.mg[0])||0; mgFrag+=parseInt(r.mg[2],10)||0;
   });
-  const discGold=Math.round(gold*0.9*10)/10;
+  const sgDisc=Math.round(sgGold*0.9*10)/10, mgDisc=Math.round(mgGold*0.9*10)/10;
   const cd=gpPathData(cs), td=gpPathData(ts);
   const diffOrder=['暴击','爆伤','穿刺','命中','生命'];
   const diffs=diffOrder.map(n=>{
@@ -12999,13 +12999,16 @@ function gpCostRender(){
     sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">属性净提升</span><span class="gp-sum-attrs">'+
       diffs.map(x=>`<span class="gp-sum-a">${esc(x.n)} <b>+${esc(x.d)}</b></span>`).join('')+'</span></div>';
   }
-  sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">累计消耗</span><span class="gp-sum-items">'+
-    `<span class="gp-sum-i">秘功牌碎片 ×<b>${esc(frag)}</b></span>`+
-    `<span class="gp-sum-i">原价金币 <b>${esc(gold)}</b> 金</span>`+
-    `<span class="gp-sum-i gp-disc">门派优惠(-10%) <b>${esc(discGold)}</b> 金</span>`+
-    '</span></div>';
+  sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab" style="font-weight:600">累计消耗</span></div>';
   sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">神功牌</span><span class="gp-sum-items">'+
     `<span class="gp-sum-i">神功牌碎片 ×<b>${esc(sgFrag)}</b></span>`+
+    `<span class="gp-sum-i">原价金币 <b>${esc(sgGold)}</b> 金</span>`+
+    `<span class="gp-sum-i gp-disc">门派优惠(-10%) <b>${esc(sgDisc)}</b> 金</span>`+
+    '</span></div>';
+  sumHtml+='<div class="gp-sum-row"><span class="gp-sum-lab">秘功牌</span><span class="gp-sum-items">'+
+    `<span class="gp-sum-i">秘功牌碎片 ×<b>${esc(mgFrag)}</b></span>`+
+    `<span class="gp-sum-i">原价金币 <b>${esc(mgGold)}</b> 金</span>`+
+    `<span class="gp-sum-i gp-disc">门派优惠(-10%) <b>${esc(mgDisc)}</b> 金</span>`+
     '</span></div></div>';
   let html=sumHtml+'<p class="gp-cost-hint">计算结果为最小花费。概率成功均按一次成功计算；金币已按九折（10% 优惠）计列，碎片不打折。</p>';
   steps.forEach(st=>{
