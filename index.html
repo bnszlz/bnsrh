@@ -1325,6 +1325,7 @@ footer li a:hover{color:var(--seal)}
 .gp-rl{flex:0 0 56px;font-size:12px;color:var(--ink3)}
 .gp-attr{flex:1;font-size:13px;color:var(--ink2)}
 .gp-attr b{font-family:var(--mono);color:var(--ink);margin-left:6px}
+.gp-attr .gp-tier{margin-left:6px;font-family:var(--mono);font-size:11px;color:var(--ink3)}
 .gp-cost{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .gp-cost-h{font-size:13px;font-weight:600;margin-bottom:4px}
 .gp-cost-row{flex-wrap:wrap;gap:8px 10px}
@@ -1609,7 +1610,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     <div class="gp-result" id="gpResult"></div>
     <div class="gp-all" id="gpAll">
       <button type="button" class="gp-all-toggle" id="gpAllToggle" aria-expanded="false">
-        <span>全套成长一览</span><span class="gp-all-arrow" aria-hidden="true">▾</span>
+        <span>全套成长一览（最大值属性）</span><span class="gp-all-arrow" aria-hidden="true">▾</span>
       </button>
       <div class="gp-all-body" id="gpAllBody" hidden></div>
     </div>
@@ -11657,7 +11658,8 @@ const CHANGELOG = [
     ['up','升级消耗整条保持单行不折行，成功率按内容宽度靠右、把剩余空间留给左侧消耗文本'],
     ['up','功牌升级步骤标签由「档名 +m 段」改为起止段格式，如「江湖 0 ~ 江湖 1」；跨档过渡步标签保持「档名 10 → 下一档 0」'],
     ['up','全套成长一览表横向滚动时锁定左侧分组列与属性名列（sticky 冻结），冻结列背景按分组不透明着色避免透出滚过的数值'],
-    ['up','神/秘功牌弹窗底部常驻强化说明移入标题旁「？」按钮释义浮层，主界面不再常驻该段文字']
+    ['up','神/秘功牌弹窗底部常驻强化说明移入标题旁「？」按钮释义浮层，主界面不再常驻该段文字'],
+    ['up','全套成长一览标题标注「（最大值属性）」；属性面板预留五档档位展示位，待五档数据录入后并列显示']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12672,12 +12674,24 @@ function gpAllTable(){
   groups.forEach((g,gi)=>{ g[1].forEach((n,ai)=>{ const grp=ai===0?'<td class="grp" rowspan="'+g[1].length+'">'+esc(g[0])+'</td>':''; rows+='<tr class="g'+(gi+1)+'">'+grp+'<td class="attr">'+esc(n)+'</td>'+lv.map((_,k)=>'<td class="num emph">'+gpCell((by[n]||[])[k])+'</td>').join('')+'</tr>'; }); });
   return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">'+cols+head+'<tbody>'+rows+'</tbody></table></div>';
 }
+function gpTierVals(a, li){
+  const t = a && a.tiers; if(!t) return null;
+  const v = t[li];
+  return (Array.isArray(v) && v.length>=2) ? v : null;
+}
 function gpRender(){
   const s = gpSetData();
   const li = Math.max(0, s.levels.indexOf(GP.lv));
   const by = Object.fromEntries(s.attrs.map(a=>[a.name,a.vals]));
+  const aMap = Object.fromEntries(s.attrs.map(a=>[a.name,a]));
   const groups = [['第一行',['命中']],['第二行',['生命','穿刺']],['第三行',['暴击','爆伤']]];
-  const rows = groups.map(([lab,names])=>`<div class="gp-r"><span class="gp-rl">${lab}</span>${names.map(n=>`<span class="gp-attr">${esc(n)}<b>${gpCell(by[n][li])}</b></span>`).join('')}</div>`).join('');
+  const rows = groups.map(([lab,names])=>`<div class="gp-r"><span class="gp-rl">${lab}</span>${names.map(n=>{
+    const tier=gpTierVals(aMap[n],li);
+    const val=tier
+      ? `<b>${esc(tier[0])}</b><span class="gp-tier">${tier.slice(1).map(x=>esc(x)).join(' / ')}</span>`
+      : `<b>${gpCell(by[n][li])}</b>`;
+    return `<span class="gp-attr">${esc(n)}${val}</span>`;
+  }).join('')}</div>`).join('');
   document.getElementById('gpResult').innerHTML = rows;
   const all=document.getElementById('gpAllBody'); if(all) all.innerHTML=gpAllTable();
   document.querySelectorAll('#gpSets button').forEach(b=>b.classList.toggle('on', b.dataset.set===GP.set));
