@@ -1323,6 +1323,9 @@ footer li a:hover{color:var(--seal)}
 .gp-attr{flex:1;font-size:13px;color:var(--ink2)}
 .gp-attr b{font-family:var(--mono);color:var(--ink);margin-left:6px}
 .gp-attr .gp-tier{margin-left:6px;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.gp-locked{padding:12px 14px;text-align:center;border-top:1px solid var(--line)}
+.gp-locked a{font-size:13px;color:var(--seal);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gp-locked a:hover{opacity:.8}
 .gp-cost{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .gp-cost-h{font-size:13px;font-weight:600;margin-bottom:4px}
 .gp-cost-row{flex-wrap:wrap;gap:8px 10px}
@@ -11900,7 +11903,8 @@ const CHANGELOG = [
     ['up','退出登录增加二次确认弹窗：取消保留登录态，确定后才退出'],
     ['up','登录密码校验改为区分大小写（后端需执行 membership_fix4.sql）'],
     ['fix','功牌属性净提升：占位符 /、- 视为 0 参与计算，修复仙河等占位段位被整行跳过的问题'],
-    ['up','功牌累计消耗拆分为神功牌、秘功牌两组，各自列出碎片、原价金币与九折优惠金币，补齐神功牌金币汇总']
+    ['up','功牌累计消耗拆分为神功牌、秘功牌两组，各自列出碎片、原价金币与九折优惠金币，补齐神功牌金币汇总'],
+    ['up','功牌五档属性：访客仅显示最大值挡位，底部提供「查看全部挡位属性」链接，点击弹出会员登录；会员 / 站长登录后可见全部挡位']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12916,11 +12920,10 @@ function gpAllTable(){
   return '<div class="tbl-wrap"><table class="tbl cols tbl-gp no-pick">'+cols+head+'<tbody>'+rows+'</tbody></table></div>';
 }
 function gpTierVals(a, li, attrName){
-  /* 严格下发：五档低档值只在有效身份（会员 / 站长）登录后由后端接口返回，缓存在 MB_TIERS；访客不可见 */
-  if(mbIsMember() || mbIsAdmin()){
-    const cached = MB_TIERS[GP.set] && MB_TIERS[GP.set][String(li)] && MB_TIERS[GP.set][String(li)][attrName];
-    if(Array.isArray(cached) && cached.length>=2) return cached;
-  }
+  /* 五档低档值仅对会员 / 站长开放；访客不读取内置 tiers，仅显示最大值挡位 */
+  if(!(mbIsMember() || mbIsAdmin())) return null;
+  const cached = MB_TIERS[GP.set] && MB_TIERS[GP.set][String(li)] && MB_TIERS[GP.set][String(li)][attrName];
+  if(Array.isArray(cached) && cached.length>=2) return cached;
   const t = a && a.tiers; if(!t) return null;
   const v = t[li];
   return (Array.isArray(v) && v.length>=2) ? v : null;
@@ -12931,6 +12934,7 @@ function gpRender(){
   const by = Object.fromEntries(s.attrs.map(a=>[a.name,a.vals]));
   const aMap = Object.fromEntries(s.attrs.map(a=>[a.name,a]));
   const groups = [['第一行',['命中']],['第二行',['生命','穿刺']],['第三行',['暴击','爆伤']]];
+  const authed = mbIsMember() || mbIsAdmin();
   const rows = groups.map(([lab,names])=>`<div class="gp-r"><span class="gp-rl">${lab}</span>${names.map(n=>{
     const tier=gpTierVals(aMap[n],li,n);
     const val=tier
@@ -12938,7 +12942,11 @@ function gpRender(){
       : `<b>${gpCell(by[n][li])}</b>`;
     return `<span class="gp-attr">${esc(n)}${val}</span>`;
   }).join('')}</div>`).join('');
-  document.getElementById('gpResult').innerHTML = rows;
+  let gpHtml=rows;
+  if(!authed){
+    gpHtml+='<div class="gp-locked"><a href="javascript:void(0)" data-gp-lock>查看全部挡位属性</a></div>';
+  }
+  document.getElementById('gpResult').innerHTML = gpHtml;
   const all=document.getElementById('gpAllBody'); if(all) all.innerHTML=gpAllTable();
   document.querySelectorAll('#gpSets button').forEach(b=>b.classList.toggle('on', b.dataset.set===GP.set));
   const lv=document.getElementById('gpLv'); if(lv) lv.value=GP.lv;
@@ -13035,6 +13043,10 @@ function gpBind(){
   const seg=document.getElementById('gpSets');
   seg.innerHTML = GP_SETS.map(n=>`<button type="button" data-set="${esc(n)}">${esc(n)}</button>`).join('');
   seg.addEventListener('click',e=>{ const b=e.target.closest('button[data-set]'); if(!b)return; GP.set=b.dataset.set; gpRender(); });
+  document.getElementById('gpResult').addEventListener('click',e=>{
+    const lk=e.target.closest && e.target.closest('[data-gp-lock]');
+    if(lk){ e.preventDefault(); mbOpen(true); }
+  });
   const lv=document.getElementById('gpLv');
   gpSetData().levels.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent='+'+n; lv.appendChild(o); });
   lv.addEventListener('change',()=>{ GP.lv=lv.value; gpRender(); });
