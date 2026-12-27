@@ -1738,7 +1738,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     <div class="gp-head"><span class="gp-en">ADMIN</span><div class="gp-title"><h3>会员管理</h3></div></div>
     <form id="mbAdminForm" class="mb-form mb-admin-form">
       <label class="mb-field"><span>账号</span><input id="mbAmUser" type="text" autocomplete="off" placeholder="会员账号"></label>
-      <label class="mb-field"><span>密码</span><input id="mbAmPw" type="password" autocomplete="off" placeholder="留空则不改密码"></label>
+      <label class="mb-field"><span>密码</span><input id="mbAmPw" type="text" autocomplete="off" placeholder="留空则不改密码"></label>
       <label class="mb-field"><span>备注</span><input id="mbAmNote" type="text" autocomplete="off" placeholder="选填，如玩家昵称"></label>
       <div class="faqm-bt">
         <button class="pri" type="submit" id="mbAmSave">保存会员</button>
@@ -11904,7 +11904,8 @@ const CHANGELOG = [
     ['up','登录密码校验改为区分大小写（后端需执行 membership_fix4.sql）'],
     ['fix','功牌属性净提升：占位符 /、- 视为 0 参与计算，修复仙河等占位段位被整行跳过的问题'],
     ['up','功牌累计消耗拆分为神功牌、秘功牌两组，各自列出碎片、原价金币与九折优惠金币，补齐神功牌金币汇总'],
-    ['up','功牌五档属性：访客仅显示最大值挡位，底部提供「查看全部挡位属性」链接，点击弹出会员登录；会员 / 站长登录后可见全部挡位']
+    ['up','功牌五档属性：访客仅显示最大值挡位，底部提供「查看全部挡位属性」链接，点击弹出会员登录；会员 / 站长登录后可见全部挡位'],
+    ['up','会员管理弹窗密码框默认明文显示，不再隐藏输入']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
