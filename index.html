@@ -924,6 +924,7 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-row:hover{background:var(--line)}
 .bg-skill{font-size:13px;font-weight:600;color:var(--ink);line-height:1.6}
 .bg-desc{font-size:13px;color:var(--ink2);line-height:1.7}
+.bg-row-img{max-width:320px;width:100%;border-radius:8px;border:1px solid var(--line);margin-top:6px;display:block}
 .bg-detail-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
 .bg-detail-side{position:sticky;top:74px;display:flex;flex-direction:column;gap:12px}
 .bg-detail-side .bg-detail-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
@@ -3110,7 +3111,8 @@ const CHANGELOG = [
     ['add','BOSS攻略详情页支持副本路线地图展示，分裂迷宫上层区已附房间路线图'],
     ['up','路线地图改为正文右上角浮动展示、文字环绕，窄屏改为居中不环绕'],
     ['data','英雄副本新增分裂迷宫·下层区歼灭者MK-Ⅱ攻略，按房间 1~7 流程与开凿型 09号 / 形态Ⅱ 三段机制整理'],
-    ['data','极限副本新增狂气雪人洞·暴走雪人攻略，按简单打法与 90/70/50% 血量阶段机制整理']
+    ['data','极限副本新增狂气雪人洞·暴走雪人攻略，按简单打法与 90/70/50% 血量阶段机制整理'],
+    ['data','英雄副本新增黑龙教地下监狱·扎汗攻略，按布卡 / 魔骨喀 / 扎汗三段 BOSS 机制整理，千疮百孔附技能截图']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3551,6 +3553,40 @@ const BOSS_GUIDE = [
     ]}
   ]},
   {key:'hero',    name:'英雄副本', en:'HERO',    items:[
+    {key:'zha-han', name:'黑龙教地下监狱 扎汗', boss:'扎汗', img:'assets/boss/zha-han.webp', intro:[
+      ['副本结构','三个 BOSS：布卡、魔骨喀、扎汗；普通阶段暂无真假凝视，更高难度后续开放再补充。'],
+      ['老一要点','三种控随机循环，转圈时出控点打断；浊气圈达到 10 个后 Boss 狂暴。'],
+      ['老三要点','注视时被注视者站最远、其余集中 Boss 脚下停手；千疮百孔站原地不动即可免受伤害。']
+    ], sections:[
+      {title:'简单打法', rows:[
+        ['掉落','普通模式掉落感人，保底出一张牌子'],
+        ['老一 布卡','控制能给对就给，给不对也无妨，可莽过，有猫就压'],
+        ['老二 魔骨喀','能控控，控完压猫'],
+        ['老三 扎汗','稳妥打法带个召唤 / 群保刺客，提示注视时后红圈给隐身，然后注视单位继续输出，其他单位停手，不要移动位置，千疮百孔时脚下会出现紫色区域，不受伤害']
+      ]},
+      {title:'BOSS 1 - 布卡', rows:[
+        ['普通攻击（固定顺序）','平 A / 下段斩 - 顶肚子（不可格挡）- 快速平 A - 原地二连 / 前移三连'],
+        ['颈部（晕眩双控）','字幕提示：布卡将魔功之力集中于颈部；手上抬（召唤部下）+ 转圈'],
+        ['肩部（虚弱双控）','字幕提示：布卡将魔功之力集中于肩部；爆气 + 转圈'],
+        ['腿部（击倒双控）','字幕提示：布卡将魔功之力集中于腿部；突进 + 转圈'],
+        ['浊气圈','约 40 秒会出现 1 个浊气圈，打断失败也会出现 1 个浊气圈（当浊气圈达到 10 个后 Boss 狂暴）'],
+        ['注意核心','控制给对！三种控随机循环一轮，转圈时出控点并打断；若没控成功，那么这个技能还会再出现一次']
+      ]},
+      {title:'BOSS 2 - 魔骨喀', rows:[
+        ['普攻阶段（100%~90%）','普通攻击（顺序随机）：平 A、转 3 圈、吐息、跳'],
+        ['召唤 2 小怪（90%）','Boss 跳中召唤 2 小怪（Boss 出现控点，打断后可压猫延长时间以便为队友击杀小怪争取时间）；左边为近战小怪，当喊话“守护魔骨卡大人！！”时会释放全屏晕，注意打断；右边为远程小怪，丢毒、仇恨目标太远会跳人，未即时击杀小怪 Boss 会全屏攻击 5 次（字幕提示：魔骨喀使用魔骨爆炸，剑士可开御剑）'],
+        ['全屏攻击循环','Boss 跳中 - 全屏攻击（可打断）- 冲撞（可格挡）；Boss 跳远 - 全屏攻击（可打断）- 冲撞（可格挡）；Boss 跳中 - 全屏攻击（可打断）- 冲撞（可格挡）'],
+        ['毒气珠','循环三次之后 Boss 跳中 - 丢毒气珠（花粉 / 罩子等），此阶段 Boss 冲撞是随机的，所有玩家可站于主 T 身后']
+      ]},
+      {title:'BOSS 3 - 扎汗', rows:[
+        ['普攻阶段（100%~90%）','拍地 1-3 次 + 随机技能（对主 T：左右挥；对主 T / 最远的人：翻滚、蓄力上挑、大范围剑气、拍地）'],
+        ['注视（90%）','字幕提示：扎汗对某个人进行注视，请确保扎汗只能看到注视者；距离 boss 最远单位为被注视者（拉到注视后身上会出现红圈并有凝视图标），此时所有单位集中站在 Boss 脚下'],
+        ['红圈隐身','接着 Boss 会有一个抬手的动作，然后释放一个红圈技能；当手抬到最高时放蒲公英或群体替身，除注视者外其他单位全部停手（别移动位置）；注视者连续攻击第一时间解除隐身'],
+        ['千疮百孔','之后 Boss 向注视者释放 4 次攻击，然后释放全屏攻击：千疮百孔；脚底生成紫色范围，站在原地不动即可免受伤害','assets/boss/zha-han-qcbk.webp'],
+        ['技能循环','注视 - 4 连球（主 T，可格挡 / 罩子 / 花粉等）- 红圈（此时放技能进隐身）- 千疮百孔 - 范围落雷（走位躲避）- 魔气狱（此时可控，拉到后所有人交 Tab 即可）- 抓人 - 注视'],
+        ['备注','目前普通阶段无真假凝视，后续开放更高难度后此页面再做补充']
+      ]}
+    ]},
     {key:'jianmie-zhe-mk2', name:'分裂迷宫下层区 歼灭者MK-Ⅱ', boss:'歼灭者MK-Ⅱ', img:'assets/boss/jianmie-zhe-mk2.webp', map:'assets/boss/jianmie-zhe-mk2-map.webp', intro:[
       ['副本结构','下层区按房间 1~7 推进，最终 BOSS 为开凿型 09号，形态Ⅱ 为歼灭者MK-Ⅱ。'],
       ['机制要点','房间 1 按颜色对应首领（蓝 / 绿 / 红 / 白）；房间 4 站红 / 蓝罩内可免疫；房间 5 开无敌应对沈贪贪。'],
@@ -3623,7 +3659,7 @@ function bgSections(it){
     <div class="bg-sec">
       <div class="bg-sec-t">${esc(s.title)}</div>
       <ul class="bg-rows">${s.rows.map(r=>`
-        <li class="bg-row"><span class="bg-skill">${esc(r[0])}</span>${r[1]?`<span class="bg-desc">${esc(r[1])}</span>`:''}</li>`).join('')}</ul>
+        <li class="bg-row"><span class="bg-skill">${esc(r[0])}</span>${r[1]?`<span class="bg-desc">${esc(r[1])}</span>`:''}${r[2]?`<img class="bg-row-img" src="${r[2]}" alt="${esc(r[0])} 技能截图">`:''}</li>`).join('')}</ul>
     </div>`).join('');
 }
 function bossGuidePage(){
