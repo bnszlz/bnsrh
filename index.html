@@ -1343,6 +1343,7 @@ footer li a:hover{color:var(--seal)}
 .gp-cv-cost{font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .gp-cv-cost b{font-family:var(--mono);color:var(--ink)}
 .gp-frag{white-space:nowrap}
+.gp-disc{font-style:normal;color:var(--seal);font-family:var(--mono);font-size:12px}
 .gp-cv-pct{flex:0 0 auto;text-align:center;font-family:var(--mono);font-size:19px;font-weight:700;margin-left:12px}
 .pct-ok{color:#2f9e6e}
 .pct-mid{color:#c9941f}
@@ -11848,7 +11849,9 @@ const CHANGELOG = [
     ['add','站长独立账号登录后进入会员管理：可新增、改密、续期（30 天）、删除会员账号，会员有效期自发放或续期当天重算'],
     ['add','右上角新增会员入口，仅会员视角、不显示站长登录；页脚会员入口保持不变'],
     ['up','站长登录即享最高等级会员权益，可查看全部已录入的功牌五档档位'],
-    ['up','会员与站长登录密码校验不区分大小写']
+    ['up','会员与站长登录密码校验不区分大小写'],
+    ['up','神/秘功牌升级消耗每行金币并列九折优惠价（10% 优惠），碎片不打折'],
+    ['up','升级消耗区补充释义：计算结果为最小花费，概率成功均按一次成功计算']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12897,6 +12900,8 @@ function gpRender(){
   gpCostRender();
 }
 function gpPctCls(pct){ const n=parseFloat(pct); if(n>=100) return 'pct-ok'; if(n>=80) return 'pct-mid'; return 'pct-low'; }
+/* 金币九折优惠价：原价 × 0.9，保留一位小数；碎片不打折 */
+function gpDisc(gold){ const n=parseFloat(gold); if(isNaN(n)) return esc(gold); return String(Math.round(n*0.9*10)/10); }
 function gpCostRender(){
   const box=document.getElementById('gpCostResult'); if(!box) return;
   const cs=GP.curSet, ts=GP.tgtSet;
@@ -12927,14 +12932,15 @@ function gpCostRender(){
     routes.forEach(r=>{
       html+=`<div class="gp-cv-r">
         <div class="gp-cv-costs">
-          <span class="gp-cv-cost">神功牌 <b>${esc(r.sg[0])}</b> 金币 · <span class="gp-frag">${esc(r.sg[1])}神功牌碎片 ×<b>${esc(r.sg[2])}</b></span></span>
-          <span class="gp-cv-cost">秘功牌 <b>${esc(r.mg[0])}</b> 金币 · <span class="gp-frag">秘功牌碎片 ×<b>${esc(r.mg[2])}</b></span></span>
+          <span class="gp-cv-cost">神功牌 <b>${esc(r.sg[0])}</b> 金币 <i class="gp-disc">优惠 ${gpDisc(r.sg[0])}</i> · <span class="gp-frag">${esc(r.sg[1])}神功牌碎片 ×<b>${esc(r.sg[2])}</b></span></span>
+          <span class="gp-cv-cost">秘功牌 <b>${esc(r.mg[0])}</b> 金币 <i class="gp-disc">优惠 ${gpDisc(r.mg[0])}</i> · <span class="gp-frag">秘功牌碎片 ×<b>${esc(r.mg[2])}</b></span></span>
         </div>
         <div class="gp-cv-pct ${gpPctCls(r.pct)}">${esc(r.pct)}</div>
       </div>`;
     });
     html+='</div>';
   });
+  html += '<p class="gp-cost-hint">计算结果为最小花费。概率成功均按一次成功计算；金币已按九折（10% 优惠）计列，碎片不打折。</p>';
   box.innerHTML=html;
 }
 function gpBind(){
