@@ -11939,7 +11939,7 @@ const CHANGELOG = [
     ['up','站长界面不再显示「会员权益」按钮，仅普通会员可见'],
     ['up','功牌累计消耗口径：仅神功牌碎片按档位分列种类数量，秘功牌碎片与金币合计；累计消耗标题居中加粗，移除九折/碎片不打折释义'],
     ['up','功牌累计消耗金币拆分神功牌、秘功牌两行，各自列原价与九折优惠，不再合并相加'],
-    ['fix','修正功牌累计神功牌碎片跨段种类名错误：按数据碎片种类名聚合，不再按起点档位归类'],
+    ['up','功牌累计神功牌碎片口径：跨段突破碎片按起点档归类，明细行碎片名仍按数据标注显示'],
     ['fix','登录请求加 8 秒超时与网络异常兜底，避免按钮一直禁用卡住；账号密码错误 / 网络超时给出明确提示，失败后清空密码并聚焦'],
     ['up','登录弹窗层叠上移避免被功牌 / 问答弹窗遮挡；登录成功后即时刷新功牌面板解锁已开放档位']
   ]},
@@ -13030,7 +13030,7 @@ function gpCostRender(){
   steps.forEach(st=>{
     const r=st.cost[0]; if(!r) return;
     sgG+=parseFloat(r.sg[0])||0;
-    const fn=r.sg[1]; sgFrag[fn]=(sgFrag[fn]||0)+(parseInt(r.sg[2],10)||0);
+    const fn=st.set; sgFrag[fn]=(sgFrag[fn]||0)+(parseInt(r.sg[2],10)||0);
     mgG+=parseFloat(r.mg[0])||0; mgF+=parseInt(r.mg[2],10)||0;
   });
   const sumMG=mgF, sumSGG=sgG, sumMGG=mgG;
@@ -13051,7 +13051,7 @@ function gpCostRender(){
   const r1=v=>Math.round(v*10)/10;
   const gS=r1(sumSGG), gM=r1(sumMGG);
   sumHtml+='<div class="gp-sum-row gp-sum-title"><span class="gp-sum-lab">累计消耗</span></div>';
-  /* 神功牌碎片按数据碎片种类名分列；秘功牌碎片合计；神功、秘功金币分行各列原价与九折优惠 */
+  /* 神功牌碎片按起点档位分列（跨段突破归起点档）；秘功牌碎片合计；神功、秘功金币分行各列原价与九折优惠 */
   const sgParts=sgOrder.map(n=>`${esc(n)} ×<b>${esc(sgFrag[n])}</b>`);
   sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">神功牌碎片</span><span class="gp-sum-items">${sgParts.join(' · ')}</span></div>`;
   sumHtml+=`<div class="gp-sum-row"><span class="gp-sum-lab">秘功牌碎片</span><span class="gp-sum-items">×<b>${esc(sumMG)}</b></span></div>`;
