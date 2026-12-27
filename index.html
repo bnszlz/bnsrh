@@ -1749,8 +1749,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     <button class="faqm-x" type="button" id="mbAdminClose" aria-label="关闭">×</button>
     <div class="gp-head"><span class="gp-en">ADMIN</span><div class="gp-title"><h3>会员管理</h3></div></div>
     <form id="mbAdminForm" class="mb-form mb-admin-form">
-      <label class="mb-field"><span>账号</span><input id="mbAmUser" type="text" autocomplete="off" placeholder="会员账号"></label>
-      <label class="mb-field"><span>密码</span><input id="mbAmPw" type="text" autocomplete="off" placeholder="留空则不改密码"></label>
+      <label class="mb-field"><span>账号</span><input id="mbAmUser" type="text" autocomplete="off" placeholder="字母 + 数字，至少3位"></label>
+      <label class="mb-field"><span>密码</span><input id="mbAmPw" type="text" autocomplete="off" placeholder="至少4位，留空则不改密码"></label>
       <label class="mb-field"><span>备注</span><input id="mbAmNote" type="text" autocomplete="off" placeholder="选填，如玩家昵称"></label>
       <label class="mb-field"><span>有效期</span><select id="mbAmTerm">
         <option value="5m">5 分钟</option>
@@ -11940,6 +11940,7 @@ const CHANGELOG = [
     ['up','功牌累计消耗口径：仅神功牌碎片按档位分列种类数量，秘功牌碎片与金币合计；累计消耗标题居中加粗，移除九折/碎片不打折释义'],
     ['up','功牌累计消耗金币拆分神功牌、秘功牌两行，各自列原价与九折优惠，不再合并相加'],
     ['up','功牌累计神功牌碎片口径：跨段突破碎片按起点档归类，明细行碎片名仍按数据标注显示'],
+    ['up','站长新建会员表单加格式校验：账号至少3位仅字母数字，密码至少4位；占位提示同步更新'],
     ['fix','登录请求加 8 秒超时与网络异常兜底，避免按钮一直禁用卡住；账号密码错误 / 网络超时给出明确提示，失败后清空密码并聚焦'],
     ['up','登录弹窗层叠上移避免被功牌 / 问答弹窗遮挡；登录成功后即时刷新功牌面板解锁已开放档位']
   ]},
@@ -13317,11 +13318,15 @@ function adminBind(){
     const note=(document.getElementById('mbAmNote').value||'').trim();
     const term=(document.getElementById('mbAmTerm').value||'1mon');
     if(!u){ mbAmErr('请输入会员账号'); return; }
+    if(!/^[A-Za-z0-9]{3,}$/.test(u)){ mbAmErr('账号至少3个字符，仅支持英文字母和数字组合'); return; }
     if(!MB_EDIT_ID && !pw){ mbAmErr('新会员需设置密码'); return; }
+    if(pw.length < 4){ mbAmErr('密码至少4个字符，支持英文字母、数字、标点符号'); return; }
     const save=document.getElementById('mbAmSave'); save.disabled=true;
     const j=await mbRpc('admin_save_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_term:term });
     save.disabled=false;
-    if(!j||j.ok!==true){ mbAmErr(j&&j.err==='dup'?'账号已存在':(j&&j.err==='auth'?'站长登录已失效':'保存失败，请重试')); return; }
+    if(!j||j.ok!==true){ mbAmErr(j&&j.err==='user'?'账号至少3个字符，仅支持英文字母和数字组合'
+      : j&&j.err==='pw'?'密码至少4个字符，支持英文字母、数字、标点符号'
+      : j&&j.err==='dup'?'账号已存在':(j&&j.err==='auth'?'站长登录已失效':'保存失败，请重试')); return; }
     toast(MB_EDIT_ID?'已更新':'已新增会员');
     mbAmResetForm(); adminRefreshList();
   });
