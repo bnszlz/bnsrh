@@ -906,6 +906,7 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;transition:.16s}
 .bg-tile:hover{border-color:var(--line2);transform:translateY(-2px)}
 .bg-avatar{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.bg-avatar-ph{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink3);background:var(--paper2);text-align:center}
 .bg-tile-name{padding:11px 12px;font-weight:600;font-size:14px;color:var(--ink);text-align:center}
 .bg-detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:10px}
 .bg-detail-top{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
@@ -924,7 +925,7 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-row:hover{background:var(--line)}
 .bg-skill{font-size:13px;font-weight:600;color:var(--ink);line-height:1.6}
 .bg-desc{font-size:13px;color:var(--ink2);line-height:1.7}
-.bg-row-img{max-width:320px;width:100%;border-radius:8px;border:1px solid var(--line);margin-top:6px;display:block}
+.bg-row-img{max-width:320px;width:auto;height:auto;align-self:flex-start;border-radius:8px;border:1px solid var(--line);margin-top:6px;display:block}
 .bg-detail-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
 .bg-detail-side{position:sticky;top:74px;display:flex;flex-direction:column;gap:12px}
 .bg-detail-side .bg-detail-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
@@ -3113,7 +3114,8 @@ const CHANGELOG = [
     ['data','英雄副本新增分裂迷宫·下层区歼灭者MK-Ⅱ攻略，按房间 1~7 流程与开凿型 09号 / 形态Ⅱ 三段机制整理'],
     ['data','极限副本新增狂气雪人洞·暴走雪人攻略，按简单打法与 90/70/50% 血量阶段机制整理'],
     ['data','英雄副本新增黑龙教地下监狱·扎汗攻略，按布卡 / 魔骨喀 / 扎汗三段 BOSS 机制整理，千疮百孔附技能截图'],
-    ['data','团体副本新增暗黑摩天楼四 BOSS：千毒龙、白泰星、矛将军盾将军、浊魔王，按毒 buff / 隔离分工 / 走格子 / 80%·30% 隔离机制整理']
+    ['data','团体副本新增暗黑摩天楼四 BOSS：千毒龙、白泰星、矛将军盾将军、浊魔王，按毒 buff / 隔离分工 / 走格子 / 80%·30% 隔离机制整理'],
+    ['data','极限副本新增黑龙教殿堂·震天魔王攻略，按邪尾蛇 / 艾兰 / 震天魔王三段机制整理，格挡球、抵制浮空 buff、飞燕剑场景附插图，头像待补']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
@@ -3480,7 +3482,46 @@ const BOSS_GUIDE = [
         ['双蛇卫减伤护盾','一左一右 2 只蛇卫，当其中一只血量降至 70%/40% 时会生成减伤护盾，直至另一侧血量同样降至 70%/40% 为止'],
         ['传送阵压血','每隔一段时间场地周围会生成通向另一个 boss 房间的传送阵，生成减伤护盾的一方可通过传送阵传送至另一 boss 房间，将其血量迅速压至两方 boss 相同']
       ]}
+    ]},
+    {key:'hei-long-jiao-tang', name:'黑龙教殿堂 震天魔王', boss:'震天魔王', img:'', intro:[
+      ['副本结构','三个 BOSS：大神官邪尾蛇、妖魔艾兰、震天魔王；掉落真破天 / 觉醒破天武器首饰、真破天 / 觉醒破天八卦等。'],
+      ['通用要点','老一血毒 / 炸弹 buff 拉好；老二全屏时 ss 远离，有花粉等远程抵抗技能就站其中输出；老三注意挡球与控制。']
+    ], sections:[
+      {title:'BOSS 1 - 大神官邪尾蛇', rows:[
+        ['普攻阶段（100%~70%）','攻击模式：尾巴砸地 - 方形喷毒 - 原地转圈 - 半圆形喷毒 - 方形喷毒 - 原地转圈 - 原地起跳（黄色攻击可格挡，红色攻击可抵抗）'],
+        ['进入机制（70%）','字幕提示：邪尾蛇注入血毒，请使用尖牙引爆血毒；此时 boss 会将最远单位大挪移拉至身前并给与血毒 buff，然后朝其吐 3 口血毒；被拉之人 ss 远离，将 3 口毒远离人群'],
+        ['炸弹 buff','接着 boss 给最远之人一个炸弹 buff（一个红色的圈）；这时带血毒 buff 和带炸弹 buff 的人需站在一起；boss 会跳向两人；其他队友不要靠近，队友可给冰花或群体蒲公英保护'],
+        ['团灭点','炸弹 buff 爆炸会延长血毒 buff 时间被 boss 吸收；若没被 boss 吸收血毒会爆炸并造成大量伤害'],
+        ['解毒控点','接着 boss 会进行解毒，此时控点，三种相同控制技能打断']
+      ]},
+      {title:'BOSS 2 - 妖魔艾兰', rows:[
+        ['打法要点','此 boss 没什么打法，只需注意一点：后滚翻 f 和 ss 不要乱交，等 boss 全屏吸人（红圈）后交后滚翻 / ss 出圈（全屏吸无法抵抗）；如果没有出圈，则会原地跳舞，然后开花粉等远程抵抗']
+      ]},
+      {title:'BOSS 3 - 震天魔王（前置说明）', rows:[
+        ['P1 狂暴','P1 血量低于 30% 不会狂暴机制已修复，需继续走机制'],
+        ['P2 机制','P2 新机制已添加，前期机制与 P1 一致，血量 55% 之后不同'],
+        ['隔离安排','指挥提前安排 3 人进入隔离及顺序，前三波可同一批人进入，第四波剩余三人进入；难点：隔离内获得抵制浮空 buff 给与 boss 三击倒'],
+        ['受控与击退','boss 受控之后（3 控）若不压猫会释放全屏击退技能，可自保或群保；当听到 boss 说“虫子一样的家伙，去死吧”时 boss 会释放全屏击退技能，听到时就可以给自保或群保']
+      ]},
+      {title:'BOSS 3 - 震天魔王：普攻阶段（100%~80%）', rows:[
+        ['攻击模式','黄色攻击可格挡，红色攻击可抵抗；扇形左右手扫击 - 前后方形攻击 - 方形攻击 - 半圈左右手扫击 - 更大范围左右手半圈扫击 - 大范围圆圈扫击']
+      ]},
+      {title:'BOSS 3 - 震天魔王：进入机制（80%~55%，P1）', rows:[
+        ['进隔离','字幕提示：震天魔王向某人施展灵魂隔离，必须在不同的空间内进行联合攻击；距离 boss 最远（3 人进站在最远且站在一起）'],
+        ['魔气弹字幕','字幕提示：不完整的魔气弹穿破空间，出现在眼前'],
+        ['隔离外格挡球','boss 会向 4 个队友丢球（走位即可），之后注意将 4 个方向依次出现的球格挡掉','assets/boss/hall-qiu.webp'],
+        ['隔离内','迅速击杀四个点位的小怪，小怪击杀后球掉落造成击倒，可跳跃躲避'],
+        ['全屏技能与打断','随后 boss 释放全屏技能（此时需要给 3 个相同的控制技能来打断，注意 boss 受控后击退技能）；猫不要压，不然队友不出隔离；随后 boss 释放 5 连击（剑士御剑等，P1 伤害不高，硬吃无妨），接着进入普攻阶段，一段时间后再次进入隔离模式']
+      ]},
+      {title:'BOSS 3 - 震天魔王：P2 添加机制（55%，含飞燕剑时机）', rows:[
+        ['隔离外丢球','boss 会向 4 个队友丢球（走位即可），之后注意将 4 个方向依次出现的球格挡掉'],
+        ['隔离轮换','第二波、第三波进隔离队员相同，第四波进入队员换另外 3 名队员'],
+        ['隔离内麻坎','3、6、9 点方位随机出现一个麻坎，可留一人 T 住麻坎或用猫 Q 住，其余人迅速击杀四个点位的小怪，最后合力击杀麻坎；击杀麻坎后隔离内队友会获得 30s 抵制浮空 buff（隔离 buff 剩余 30s 之内时再击杀麻坎）','assets/boss/hall-icon.webp'],
+        ['全屏浮空','随后 boss 释放全屏技能，隔离外队员会被强制浮空，隔离内队员给与 3 个倒地技能，然后出隔离'],
+        ['飞燕剑时机（隔离外无抵制浮空 buff）','提前 ss 或走位远离 boss，当 boss 释放完上图技能之后数 2s 然后立即放出飞燕剑即可（等飞燕剑飞到时可刚好出现控点）','assets/boss/hall-flyyan.webp']
+      ]}
     ]}
+
   ]},
   {key:'solo',    name:'个人副本', en:'SOLO',    items:[
     {key:'su-xiang-yang', name:'修行房间 苏向阳', boss:'苏向阳', img:'assets/boss/su-xiang-yang.webp', intro:[
@@ -3719,6 +3760,9 @@ const BOSS_GUIDE = [
     ]}
   ]}
 ];
+
+
+
 function bgSections(it){
   if(!it.sections || !it.sections.length) return it.tip ? `<div class="bg-tip">${esc(it.tip)}</div>` : '';
   return it.sections.map(s=>`
@@ -3734,7 +3778,7 @@ function bossGuidePage(){
     const cards = cat.items.length
       ? `<div class="bg-grid">${cat.items.map(it=>`
           <a class="bg-tile" href="#/bossguide/${it.key}">
-            <img class="bg-avatar" src="${it.img}" alt="${esc(it.name)}"${it.imgPos?` style="object-position:${it.imgPos}"`:''} loading="lazy">
+            ${it.img?`<img class="bg-avatar" src="${it.img}" alt="${esc(it.name)}"${it.imgPos?` style="object-position:${it.imgPos}"`:''} loading="lazy">`:`<div class="bg-avatar bg-avatar-ph">头像待补</div>`}
             <div class="bg-tile-name">${esc(it.name)}</div>
           </a>`).join('')}</div>`
       : `<div class="empty">该分类副本攻略整理中，后续补充。</div>`;
@@ -3755,7 +3799,7 @@ function bossGuideDetailPage(key){
     <div class="bg-detail">
       <div class="bg-detail-layout">
         <aside class="bg-detail-side">
-          <img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}">
+          ${it.img?`<img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}">`:`<div class="bg-detail-img bg-avatar-ph">头像待补</div>`}
           <div class="bg-side-meta">
             <div class="bg-side-name">${esc(it.name)}</div>
             <div class="bg-side-cat">${esc(cat.name)} · 首领：${esc(it.boss)}</div>
