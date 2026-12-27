@@ -11944,7 +11944,8 @@ const CHANGELOG = [
     ['fix','登录请求加 8 秒超时与网络异常兜底，避免按钮一直禁用卡住；账号密码错误 / 网络超时给出明确提示，失败后清空密码并聚焦'],
     ['up','登录弹窗层叠上移避免被功牌 / 问答弹窗遮挡；登录成功后即时刷新功牌面板解锁已开放档位'],
     ['fix','会员登录弹窗打开时不再自动带入浏览器记住的密码，账号、密码框默认清空，无需手动删除'],
-    ['up','功牌累计神功牌碎片按明细行写明的种类归类：跨赛季突破碎片计入目标档位，与明细行碎片名称一致']
+    ['up','功牌累计神功牌碎片按明细行写明的种类归类：跨赛季突破碎片计入目标档位，与明细行碎片名称一致'],
+    ['fix','修复从功牌面板「查看全部挡位属性」唤起会员登录弹窗时，× 关闭、登录提交与空白处点击无响应（弹窗事件未绑定）']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13184,6 +13185,7 @@ function mbRender(){
 }
 function mbOpen(forceMember, forceAdmin){
   const m=document.getElementById('mbModal'); if(!m)return;
+  mbBind();
   MB_HIDE_TAB = !!forceMember;
   MB_HIDE_MEMBER = !!forceAdmin;
   MB_ROLE = forceAdmin ? 'admin' : (forceMember ? 'member' : MB_ROLE);
