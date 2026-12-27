@@ -935,10 +935,10 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-cur-tag .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg-cur-desc{font-size:12.5px;color:var(--ink2);line-height:1.7;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 .bg-cur-desc:empty{display:none}
-.bg-detail-body{min-width:0}
-.bg-map-wrap{margin:0 0 16px}
-.bg-map{width:100%;max-width:280px;border-radius:10px;border:1px solid var(--line);display:block}
-@media(max-width:760px){.bg-detail-layout{grid-template-columns:1fr}.bg-detail-side{position:static}}
+.bg-detail-body{min-width:0;overflow:hidden}
+.bg-map-wrap{float:right;margin:2px 0 14px 18px}
+.bg-map{width:200px;max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+@media(max-width:760px){.bg-detail-layout{grid-template-columns:1fr}.bg-detail-side{position:static}.bg-map-wrap{float:none;margin:0 0 14px;text-align:center}.bg-map{width:220px;margin:0 auto}}
 
 /* ---------- 页脚 ---------- */
 footer{border-top:1px solid var(--line);background:var(--paper2);padding:44px 0 0}
@@ -3107,7 +3107,8 @@ const CHANGELOG = [
     ['up','个人副本条目名称调整：苏向阳改为修行房间、陆孙改为试炼房间'],
     ['up','英雄副本条目名称调整：修罗王改为雪域宫内城区'],
     ['up','分裂迷宫条目名称调整为分裂迷宫上层区 钢古铁'],
-    ['add','BOSS攻略详情页支持副本路线地图展示，分裂迷宫上层区已附房间路线图']
+    ['add','BOSS攻略详情页支持副本路线地图展示，分裂迷宫上层区已附房间路线图'],
+    ['up','路线地图改为正文右上角浮动展示、文字环绕，窄屏改为居中不环绕']
   ]},
   {d:'2026-12-26', w:'周六', items:[
     ['up','下载专区入口从右下角浮动按钮移至首页常用功能卡片区'],
