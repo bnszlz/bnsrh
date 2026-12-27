@@ -1312,6 +1312,27 @@ footer li a:hover{color:var(--seal)}
 .gp-rl{flex:0 0 56px;font-size:12px;color:var(--ink3)}
 .gp-attr{flex:1;font-size:13px;color:var(--ink2)}
 .gp-attr b{font-family:var(--mono);color:var(--ink);margin-left:6px}
+.gp-cost{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.gp-cost-h{font-size:13px;font-weight:600;margin-bottom:4px}
+.gp-cost-legend{font-size:11.5px;color:var(--ink3);margin:2px 0 10px}
+.gp-cost .gp-row{margin:10px 0}
+.gp-cost .gp-lab{flex:0 0 auto}
+.gp-cost-arrow{color:var(--ink3);font-size:15px}
+.gp-cost-result{margin-top:10px}
+.gp-cost-hint{font-size:12.5px;color:var(--ink3);padding:10px 2px}
+.gp-cv{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.gp-cv-head{padding:8px 12px;font-size:12.5px;color:var(--ink2);background:var(--paper);border-bottom:1px solid var(--line)}
+.gp-cv-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.gp-cv-r:last-child{border-bottom:0}
+.gp-cv-pct{flex:0 0 118px;font-family:var(--mono);font-size:12.5px;display:flex;align-items:center}
+.gp-cv-cost{flex:1;min-width:150px;font-size:12.5px;color:var(--ink2)}
+.gp-cv-cost b{font-family:var(--mono);color:var(--ink)}
+.gp-tag{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;font-size:11px;margin-right:6px}
+.tag-A{background:rgba(47,111,143,.14);color:var(--seal)}
+.tag-B{background:rgba(70,120,200,.16);color:#3b6fc4}
+.pct-ok{color:#2f9e6e}
+.pct-mid{color:#c9941f}
+.pct-low{color:#d2546a}
 .faqm-bt button{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
 .faqm-bt button.pri{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 .faqm-bt button:hover{filter:brightness(1.06)}
@@ -1577,6 +1598,18 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
         <span>全套成长一览</span><span class="gp-all-arrow" aria-hidden="true">▾</span>
       </button>
       <div class="gp-all-body" id="gpAllBody" hidden></div>
+    </div>
+    <div class="gp-cost">
+      <div class="gp-cost-h">升级消耗 · 成功率</div>
+      <p class="gp-cost-legend">A 为概率提升路线，B 为必然成功路线；消耗为对应路线下神功牌 / 秘功牌的金币与碎片。</p>
+      <div class="gp-row">
+        <span class="gp-lab">当前强化</span>
+        <select id="gpCur" aria-label="当前强化"></select>
+        <span class="gp-cost-arrow">→</span>
+        <span class="gp-lab">目标强化</span>
+        <select id="gpTgt" aria-label="目标强化"></select>
+      </div>
+      <div class="gp-cost-result" id="gpCostResult"></div>
     </div>
     <p class="zt-note gp-note"><span class="gp-note-line">仙河秘功牌强化+1时：随机获得命中、格挡、闪避其中一种属性；</span><span class="gp-note-line">仙河秘功牌强化+2时：随机获得恢复、生命、穿刺其中一种属性；</span><span class="gp-note-line">仙河秘功牌强化+3时：随机获得防御、暴击、爆伤其中一种属性。</span></p>
     <div class="faqm-bt"><button class="pri" type="button" id="gpOk">知道了</button></div>
@@ -3089,6 +3122,10 @@ function patchPage(){
 
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
+  {d:'2026-12-28', w:'周一', items:[
+    ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率，A 为概率提升、B 为必然成功'],
+    ['data','录入仙河、雪原、仙幻、江湖四档 0–10 段成功率与神功牌 / 秘功牌金币、碎片消耗']
+  ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
     ['add','常用功能新增 BOSS攻略入口，页面分极限 / 个人 / 英雄 / 团体副本四类，条目待补充'],
@@ -4088,7 +4125,7 @@ function faqCloseModal(){
 }
 
 /* 神/秘功牌弹窗查询 */
-const GP = {set:'江湖', lv:'5'};
+const GP = {set:'江湖', lv:'5', cur:'0', tgt:'5'};
 const GP_SETS = ['江湖','仙幻','雪原','仙河'];
 function gpSetData(){ return D.gongpai.sets.find(x=>x.name===GP.set) || D.gongpai.sets[0]; }
 function gpCell(v){ return (!v || v==='/') ? '—' : esc(v); }
@@ -4111,6 +4148,35 @@ function gpRender(){
   const all=document.getElementById('gpAllBody'); if(all) all.innerHTML=gpAllTable();
   document.querySelectorAll('#gpSets button').forEach(b=>b.classList.toggle('on', b.dataset.set===GP.set));
   const lv=document.getElementById('gpLv'); if(lv) lv.value=GP.lv;
+  const cur=document.getElementById('gpCur'), tgt=document.getElementById('gpTgt');
+  if(cur) cur.value=GP.cur; if(tgt) tgt.value=GP.tgt;
+  gpCostRender();
+}
+function gpPctCls(pct){ const n=parseFloat(pct); if(n>=100) return 'pct-ok'; if(n>=80) return 'pct-mid'; return 'pct-low'; }
+function gpCostRender(){
+  const s=gpSetData();
+  const box=document.getElementById('gpCostResult'); if(!box) return;
+  const cur=parseInt(GP.cur,10), tgt=parseInt(GP.tgt,10);
+  if(isNaN(cur)||isNaN(tgt)){ box.innerHTML=''; return; }
+  if(tgt<=cur){ box.innerHTML='<p class="gp-cost-hint">目标强化需高于当前强化</p>'; return; }
+  let html='';
+  for(let k=cur+1;k<=tgt;k++){
+    const routes=(s.costs||[])[k];
+    if(!routes||!routes.length){
+      html+=`<div class="gp-cv"><div class="gp-cv-head">+${k} 段</div><div class="gp-cost-hint">已满段，无后续消耗</div></div>`; continue;
+    }
+    html+=`<div class="gp-cv"><div class="gp-cv-head">+${k} 段</div>`;
+    routes.forEach(r=>{
+      const tag=r.tag?`<i class="gp-tag tag-${r.tag}">${r.tag}</i>`:'';
+      html+=`<div class="gp-cv-r">
+        <span class="gp-cv-pct ${gpPctCls(r.pct)}">${tag}${esc(r.pct)}</span>
+        <span class="gp-cv-cost">神功牌 <b>${esc(r.sg[0])}</b> 金币 · ${esc(r.sg[1])}×<b>${esc(r.sg[2])}</b></span>
+        <span class="gp-cv-cost">秘功牌 <b>${esc(r.mg[0])}</b> 金币 · ${esc(r.mg[1])}×<b>${esc(r.mg[2])}</b></span>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  box.innerHTML=html;
 }
 function gpBind(){
   const m=document.getElementById('gpModal'); if(!m||m.dataset.bound) return; m.dataset.bound='1';
@@ -4120,6 +4186,12 @@ function gpBind(){
   const lv=document.getElementById('gpLv');
   gpSetData().levels.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent='+'+n; lv.appendChild(o); });
   lv.addEventListener('change',()=>{ GP.lv=lv.value; gpRender(); });
+  const cur=document.getElementById('gpCur'), tgt=document.getElementById('gpTgt');
+  [cur,tgt].forEach(sel=>{
+    if(!sel) return;
+    gpSetData().levels.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent='+'+n; sel.appendChild(o); });
+    sel.addEventListener('change',()=>{ GP[sel.id==='gpCur'?'cur':'tgt']=sel.value; gpCostRender(); });
+  });
   const allt=document.getElementById('gpAllToggle'), allb=document.getElementById('gpAllBody');
   allt.addEventListener('click',()=>{ const open=allb.hidden; allb.hidden=!open; allt.setAttribute('aria-expanded',open); document.getElementById('gpAll').classList.toggle('open',open); });
   document.getElementById('gpClose').addEventListener('click',gpCloseModal);
