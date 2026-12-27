@@ -1705,6 +1705,18 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
   </div>
 </div>
 
+<div class="dlpop" id="mbLogoutConfirm" role="dialog" aria-modal="true" aria-label="退出登录">
+  <div class="dlpop-box">
+    <button class="dlpop-x" type="button" id="mbLogoutX" aria-label="关闭">×</button>
+    <span class="dlpop-k">退出登录</span>
+    <p class="dlpop-p">确定要退出当前账号吗？</p>
+    <div class="faqm-bt">
+      <button class="mb-out" type="button" id="mbLogoutCancel">取消</button>
+      <button class="pri" type="button" id="mbLogoutOk">确定退出</button>
+    </div>
+  </div>
+</div>
+
 <div class="pvet" id="mbPrivTip" role="dialog" aria-modal="true" aria-label="会员功能">
   <div class="pvet-box">
     <button class="pvet-x" type="button" id="mbPrivX" aria-label="关闭">×</button>
@@ -11884,7 +11896,8 @@ const CHANGELOG = [
     ['up','会员管理弹窗账号、密码、备注字段改为各自单独一行并居中'],
     ['add','会员登录框兼容站长账密：站长凭据可在会员入口登录，按最高等级会员识别（后端需执行 membership_fix3.sql）'],
     ['up','会员登录后身份框优先显示备注昵称（未填昵称则回退账号）'],
-    ['up','页脚「会员中心」入口仅保留站长登录，隐藏会员登录标签；顶栏入口仍为会员登录']
+    ['up','页脚「会员中心」入口仅保留站长登录，隐藏会员登录标签；顶栏入口仍为会员登录'],
+    ['up','退出登录增加二次确认弹窗：取消保留登录态，确定后才退出']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -13119,11 +13132,19 @@ function mbBind(){
     mbRender();
     toast(asAdmin?'站长已登录':'会员已登录');
   });
-  document.getElementById('mbLogout').addEventListener('click',()=>{
+  function mbDoLogout(){
     const member=mbMemberSession(), admin=mbAdminSession();
     if(admin && !member) mbLogoutAdmin(); else mbLogoutMember();
     mbRender(); toast('已退出登录');
-  });
+  }
+  const logoutBox=document.getElementById('mbLogoutConfirm');
+  const logoutOpen=()=>logoutBox.classList.add('on');
+  const logoutClose=()=>logoutBox.classList.remove('on');
+  document.getElementById('mbLogout').addEventListener('click',logoutOpen);
+  document.getElementById('mbLogoutOk').addEventListener('click',()=>{ logoutClose(); mbClose(); mbDoLogout(); });
+  document.getElementById('mbLogoutCancel').addEventListener('click',logoutClose);
+  document.getElementById('mbLogoutX').addEventListener('click',logoutClose);
+  logoutBox.addEventListener('click',e=>{ if(e.target===logoutBox) logoutClose(); });
   document.getElementById('mbAdminEntry').addEventListener('click',()=>{ mbClose(); adminOpen(); });
   const privTip=document.getElementById('mbPrivTip');
   const privOpen=()=>privTip.classList.add('on');
@@ -13134,6 +13155,7 @@ function mbBind(){
   privTip.addEventListener('click',e=>{ if(e.target===privTip) privClose(); });
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&privTip.classList.contains('on')){ privClose(); e.stopPropagation(); }
+    else if(e.key==='Escape'&&logoutBox.classList.contains('on')){ logoutClose(); e.stopPropagation(); }
     else if(e.key==='Escape'&&m.classList.contains('on')){ mbClose(); e.stopPropagation(); }
   },true);
 }
@@ -13142,8 +13164,7 @@ document.addEventListener('click',e=>{
   const foot=e.target.closest && e.target.closest('a[href^="#/member"]');
   if(top){ e.preventDefault(); mbBind();
     if(mbIsMember()||mbIsAdmin()){
-      if(mbAdminSession()&&!mbMemberSession()) mbLogoutAdmin(); else mbLogoutMember();
-      mbRender(); toast('已退出登录');
+      document.getElementById('mbLogoutConfirm').classList.add('on');
     }else{ mbOpen(true); }
   }
   else if(foot){ e.preventDefault(); mbBind(); mbOpen(false, true); }
