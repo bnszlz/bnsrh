@@ -11898,7 +11898,8 @@ const CHANGELOG = [
     ['up','会员登录后身份框优先显示备注昵称（未填昵称则回退账号）'],
     ['up','页脚「会员中心」入口仅保留站长登录，隐藏会员登录标签；顶栏入口仍为会员登录'],
     ['up','退出登录增加二次确认弹窗：取消保留登录态，确定后才退出'],
-    ['up','登录密码校验改为区分大小写（后端需执行 membership_fix4.sql）']
+    ['up','登录密码校验改为区分大小写（后端需执行 membership_fix4.sql）'],
+    ['fix','功牌属性净提升：占位符 /、- 视为 0 参与计算，修复仙河等占位段位被整行跳过的问题']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -12949,8 +12950,15 @@ function gpRender(){
 function gpPctCls(pct){ const n=parseFloat(pct); if(n>=100) return 'pct-ok'; if(n>=80) return 'pct-mid'; return 'pct-low'; }
 /* 金币九折优惠价：原价 × 0.9，保留一位小数；碎片不打折 */
 function gpDisc(gold){ const n=parseFloat(gold); if(isNaN(n)) return esc(gold); return String(Math.round(n*0.9*10)/10); }
-/* 取某档某属性在指定段的数值，缺失返回 NaN */
-function gpAttrVal(data, n, idx){ const a=(data.attrs||[]).find(x=>x.name===n); const v=a?parseInt(a.vals[idx],10):NaN; return v; }
+/* 取某档某属性在指定段的数值；占位符 /、- 视为 0，真正缺属性才返回 NaN */
+function gpAttrVal(data, n, idx){
+  const a=(data.attrs||[]).find(x=>x.name===n);
+  if(!a) return NaN;
+  const s=String(a.vals[idx]==null?'':a.vals[idx]).trim();
+  if(s===''||s==='/'||s==='-'||s==='—') return 0;
+  const v=parseInt(s,10);
+  return isNaN(v)?NaN:v;
+}
 function gpCostRender(){
   const box=document.getElementById('gpCostResult'); if(!box) return;
   const cs=GP.curSet, ts=GP.tgtSet;
