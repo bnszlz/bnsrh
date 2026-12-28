@@ -1393,6 +1393,11 @@ footer li a:hover{color:var(--seal)}
 .admin-op{display:flex;gap:8px;white-space:nowrap}
 .admin-op button{font:inherit;font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
 .admin-op .mb-del{color:#d2546a;border-color:rgba(210,84,106,.4)}
+.admin-search{margin-top:18px}
+.admin-search input{width:100%;max-width:420px;font:inherit;font-size:13px;padding:9px 13px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink)}
+.admin-tbl tr.expired td{color:#d2546a}
+.admin-tbl tr.expired td b{color:#d2546a}
+.admin-tbl .exp-tag{font-style:normal;font-size:11px;color:#d2546a;border:1px solid rgba(210,84,106,.4);border-radius:6px;padding:1px 6px;margin-left:6px}
 .faqm-bt button{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
 .faqm-bt button.pri{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 .faqm-bt button:hover{filter:brightness(1.06)}
@@ -13075,7 +13080,8 @@ const CHANGELOG = [
     ['data','录入仙河+9段命中 / 生命 / 穿刺 / 暴击 / 爆伤五档档位值'],
     ['data','录入仙河+4段命中 / 生命 / 穿刺 / 暴击 / 爆伤五档档位值'],
     ['up','洪门星级升星计算器纳入会员功能：计算器对访客可见，选择星级或填写经验时提示会员专属并唤起登录；会员 / 站长登录后可正常计算，明细表照常公开'],
-    ['up','站长后台改为独立页面（页脚「会员中心」进入）：页面内完成站长登录与会员管理；会员列表由卡片改为表格展示（账号 / 备注 / 有效期至 / 最近登录 / 操作）；会员登录弹窗移除站长标签']
+    ['up','站长后台改为独立页面（页脚「会员中心」进入）：页面内完成站长登录与会员管理；会员列表由卡片改为表格展示（账号 / 备注 / 有效期至 / 最近登录 / 操作）；会员登录弹窗移除站长标签'],
+    ['up','站长后台会员列表优化：有效期与最近登录精确到分展示；已过期会员整行标红并标注「已过期」；新增账号 / 备注模糊查询框，输入即时过滤表格']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -14260,6 +14266,8 @@ document.addEventListener('click',e=>{
 
 /* ===== 会员中心弹窗 ===== */
 function mbFmtExpire(at){ if(!at) return ''; const d=new Date(at); if(isNaN(d)) return ''; return d.toLocaleDateString('zh-CN'); }
+function mbPad2(n){ return n<10?'0'+n:''+n; }
+function mbFmtDT(at){ if(!at) return ''; const d=new Date(at); if(isNaN(d)) return ''; return d.getFullYear()+'/'+mbPad2(d.getMonth()+1)+'/'+mbPad2(d.getDate())+' '+mbPad2(d.getHours())+':'+mbPad2(d.getMinutes()); }
 /* 账号 / 昵称脱敏：仅保留前三个字符，其余以星号代替；不足三位原样显示 */
 function mbMask(name){ const s=String(name==null?'':name); return s.length>3 ? s.slice(0,3)+'*'.repeat(s.length-3) : s; }
 function mbRender(){
@@ -14399,23 +14407,26 @@ function adminPage(){
       </div>
       <p class="mb-err" id="mbAmErr" hidden></p>
     </form>
+    <div class="admin-search"><input id="mbAmSearch" type="text" autocomplete="off" placeholder="模糊查询账号 / 备注"></div>
     <div class="tbl-wrap"><table class="tbl admin-tbl">
       <thead><tr><th>账号</th><th>备注</th><th>有效期至</th><th>最近登录</th><th class="thcmp">操作</th></tr></thead>
       <tbody id="mbAdminList"></tbody>
     </table></div>
   </div>`;
 }
-async function adminRefreshList(){
-  const admin=mbAdminSession(); if(!admin) return;
+let adminMembers=[];
+function adminExpired(m){ const t=m.expire_at?new Date(m.expire_at).getTime():NaN; return !isNaN(t) && t < Date.now(); }
+function renderAdminRows(kw){
   const box=document.getElementById('mbAdminList'); if(!box) return;
-  const j=await mbRpc('admin_list_members', { p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'' });
-  if(!j || j.ok !== true){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">站长登录已失效，请重新登录</td></tr>'; return; }
-  const list=j.members||[];
-  if(!list.length){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">暂无会员账号</td></tr>'; return; }
+  kw=(kw||'').trim().toLowerCase();
+  const list=adminMembers.filter(m=>!kw || (m.username||'').toLowerCase().includes(kw) || (m.note||'').toLowerCase().includes(kw));
+  if(!adminMembers.length){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">暂无会员账号</td></tr>'; return; }
+  if(!list.length){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">未匹配到会员</td></tr>'; return; }
   box.innerHTML=list.map(m=>{
-    const exp=mbFmtExpire(m.expire_at), last=m.last_login?mbFmtExpire(m.last_login):'—';
-    return `<tr>
-      <td><b>${esc(m.username)}</b></td>
+    const exp=mbFmtDT(m.expire_at), last=m.last_login?mbFmtDT(m.last_login):'—';
+    const expired=adminExpired(m);
+    return `<tr class="${expired?'expired':''}">
+      <td><b>${esc(m.username)}</b>${expired?'<i class="exp-tag">已过期</i>':''}</td>
       <td>${esc(m.note||'')}</td>
       <td class="num">${exp}</td>
       <td class="num">${last}</td>
@@ -14424,6 +14435,15 @@ async function adminRefreshList(){
         <button type="button" class="mb-del" data-op="del" data-id="${m.id}">删除</button>
       </td></tr>`;
   }).join('');
+}
+async function adminRefreshList(){
+  const admin=mbAdminSession(); if(!admin) return;
+  const box=document.getElementById('mbAdminList'); if(!box) return;
+  const j=await mbRpc('admin_list_members', { p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'' });
+  if(!j || j.ok !== true){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">站长登录已失效，请重新登录</td></tr>'; return; }
+  adminMembers=j.members||[];
+  const kw=document.getElementById('mbAmSearch');
+  renderAdminRows(kw?kw.value:'');
 }
 function adminPageBind(){
   const loginForm=document.getElementById('adLoginForm');
@@ -14470,6 +14490,11 @@ function adminPageBind(){
         else mbAmErr('操作失败，请重试');
       }
     });
+  }
+  const search=document.getElementById('mbAmSearch');
+  if(search && !search.dataset.bound){
+    search.dataset.bound='1';
+    search.addEventListener('input',()=>renderAdminRows(search.value));
   }
   const form=document.getElementById('mbAdminForm');
   if(form && !form.dataset.bound){
