@@ -14631,7 +14631,9 @@ function adminPageBind(){
       if(!MB_EDIT_ID && !pw){ mbAmErr('新会员需设置密码'); return; }
       if(pw.length < 4){ mbAmErr('密码至少4个字符，支持英文字母、数字、标点符号'); return; }
       const save=document.getElementById('mbAmSave'); save.disabled=true;
-      const j=await mbRpc('admin_save_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_term:term, p_extra_days:days });
+      const body={ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_term:term };
+      if(days!=null) body.p_extra_days=days;
+      const j=await mbRpc('admin_save_member', body);
       save.disabled=false;
       if(!j||j.ok!==true){ mbAmErr(j&&j.err==='user'?'账号至少3个字符，仅支持英文字母和数字组合'
         : j&&j.err==='pw'?'密码至少4个字符，支持英文字母、数字、标点符号'
