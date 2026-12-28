@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
-<meta name="description" content="剑灵怀旧服资料站：45 页资料，含 10 职业 19 套 PVE 技能搭配、7 部位装备成长、八卦牌属性、神/秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。">
+<meta name="description" content="剑灵资料站怀旧服：45 页资料，含 10 职业 19 套 PVE 技能搭配、7 部位装备成长、八卦牌属性、神/秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。">
 <link rel="canonical" href="https://bnszlz.xyz/">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/font/chill.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/font/chill-bg.woff2">
@@ -14900,10 +14900,10 @@ function parseRoute(){
 /* 每页标题 / 描述：收藏、分享、多标签可区分 */
 function syncMeta(title, desc){
   const t = (title||'').replace(/\s+/g,' ').trim();
-  const full = t ? t + '｜剑灵怀旧服资料站' : '剑灵资料站怀旧服';
+  const full = t ? t + '｜剑灵资料站怀旧服' : '剑灵资料站怀旧服';
   if(document.title !== full) document.title = full;
   let d = (desc||'').replace(/\s+/g,' ').trim();
-  if(!d) d = (t ? t + '｜' : '') + '剑灵怀旧服资料站：10 职业 PVE 技能搭配、装备成长、八卦牌、神/秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。';
+  if(!d) d = (t ? t + '｜' : '') + '剑灵资料站怀旧服：10 职业 PVE 技能搭配、装备成长、八卦牌、神/秘功牌、任务收益、成就图鉴、探险搜集与世界 BOSS 刷新。';
   const m = document.querySelector('meta[name="description"]');
   if(m) m.setAttribute('content', d.slice(0,140));
   const od = document.querySelector('meta[property="og:description"]');
