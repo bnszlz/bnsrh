@@ -14421,7 +14421,8 @@ function renderAdminDetail(m, recent){
   const first=m.first_login_at||m.created_at;
   const firstFmt=first?mbFmtDT(first):'—';
   const expFmt=m.expire_at?mbFmtDT(m.expire_at):'—';
-  const expCell=(!m.first_login_at && !m.expire_at)?'—':`${firstFmt} ~ ${expFmt}`;
+  const loggedIn=!!m.first_login_at;
+  const expCell=loggedIn?`${firstFmt} ~ ${expFmt}`:'—';
   const rows=[
     ['账号', esc(m.username)],
     ['备注', m.note?esc(m.note):'—'],
@@ -14493,7 +14494,7 @@ function adminPage(){
   </div>`;
 }
 let adminMembers=[];
-function adminExpired(m){ const t=m.expire_at?new Date(m.expire_at).getTime():NaN; return !isNaN(t) && t < Date.now(); }
+function adminExpired(m){ if(!m.first_login_at) return false; const t=m.expire_at?new Date(m.expire_at).getTime():NaN; return !isNaN(t) && t < Date.now(); }
 function renderAdminRows(kw){
   const box=document.getElementById('mbAdminList'); if(!box) return;
   kw=(kw||'').trim().toLowerCase();
@@ -14505,7 +14506,8 @@ function renderAdminRows(kw){
     const first=m.first_login_at||m.created_at;
     const firstFmt=first?mbFmtDT(first):'';
     const exp=m.expire_at?mbFmtDT(m.expire_at):'';
-    const expCell=(!m.first_login_at && !m.expire_at)?'—':`${firstFmt||'—'} ~ ${exp||'—'}`;
+    const loggedIn=!!m.first_login_at;
+    const expCell=loggedIn?`${firstFmt||'—'} ~ ${exp||'—'}`:'—';
     const last=m.last_login?mbFmtDT(m.last_login):'—';
     return `<tr class="${expired?'expired':''}" data-id="${m.id}">
       <td><b>${esc(m.username)}</b>${expired?'<i class="exp-tag">已过期</i>':''}</td>
