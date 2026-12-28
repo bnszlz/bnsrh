@@ -1395,6 +1395,11 @@ footer li a:hover{color:var(--seal)}
 .admin-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .admin-card .mb-form{max-width:100%}
 .admin-card .tbl-wrap{max-width:100%}
+.admin-card .admin-login-form{max-width:420px;margin:0 auto;align-items:center}
+.admin-card .admin-login-form .mb-field{width:100%;flex-direction:row;align-items:center;gap:10px}
+.admin-card .admin-login-form .mb-field span{width:56px;flex:none}
+.admin-card .admin-login-form .mb-field input{flex:1}
+.admin-card .admin-login-form .mb-submit{width:100%}
 .admin-tbl{min-width:560px;margin-top:18px}
 .admin-op{display:flex;gap:8px;white-space:nowrap}
 .admin-op button{font:inherit;font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
@@ -13118,7 +13123,8 @@ const CHANGELOG = [
     ['up','站长后台会员列表优化：有效期与最近登录精确到分展示；已过期会员整行标红并标注「已过期」；新增账号 / 备注模糊查询框，输入即时过滤表格'],
     ['up','站长后台会员表单调整为两行双列：账号 / 密码同行、备注 / 有效期同行，标签与输入框同行；表单、搜索框与会员表格左右对齐'],
     ['up','站长后台会员详情：点击列表会员弹出详情（账号 / 备注 / 密码 / 有效期至 / 上次开通续期 / 最近登录 / 近 3 天登录记录）；编辑回填原密码，弹窗内可编辑、删除'],
-    ['up','站长后台表单按钮移至首行右侧，表单、搜索框与表格同宽对齐，窄屏自动折行']
+    ['up','站长后台表单按钮移至首行右侧，表单、搜索框与表格同宽对齐，窄屏自动折行'],
+    ['up','站长后台未登录登录表单在卡片内水平居中展示']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -14453,7 +14459,7 @@ function adminPage(){
   if(!admin){
     return pageHead('', '站长后台', '请以站长账号登录后管理会员账号。', 'ADMIN')
     + `<div class="admin-card">
-      <form id="adLoginForm" class="mb-form" autocomplete="off">
+      <form id="adLoginForm" class="mb-form admin-login-form" autocomplete="off">
         <label class="mb-field"><span>账号</span><input id="adLoginUser" type="text" autocomplete="off" placeholder="输入站长账号"></label>
         <label class="mb-field"><span>密码</span><input id="adLoginPw" type="password" autocomplete="new-password" placeholder="输入密码"></label>
         <button class="pri mb-submit" type="submit" id="adLoginBtn">登录</button>
