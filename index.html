@@ -13124,7 +13124,8 @@ const CHANGELOG = [
     ['up','站长后台会员表单调整为两行双列：账号 / 密码同行、备注 / 有效期同行，标签与输入框同行；表单、搜索框与会员表格左右对齐'],
     ['up','站长后台会员详情：点击列表会员弹出详情（账号 / 备注 / 密码 / 有效期至 / 上次开通续期 / 最近登录 / 近 3 天登录记录）；编辑回填原密码，弹窗内可编辑、删除'],
     ['up','站长后台表单按钮移至首行右侧，表单、搜索框与表格同宽对齐，窄屏自动折行'],
-    ['up','站长后台未登录登录表单在卡片内水平居中展示']
+    ['up','站长后台未登录登录表单在卡片内水平居中展示'],
+    ['up','会员续期改为在剩余时长上累加：未过期保留剩余时间再追加，已过期从当前时刻起算；表单新增「增加天数」自定义输入，填天数优先于档位（后端需执行 membership_fix7.sql）']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -14452,7 +14453,7 @@ async function adminOpenDetail(id){
   renderAdminDetail(j.member, j.recent||[]);
 }
 function mbAmErr(msg){ const el=document.getElementById('mbAmErr'); if(msg){ el.hidden=false; el.textContent=msg; } else el.hidden=true; }
-function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAmUser'); if(u) u.value=''; const p=document.getElementById('mbAmPw'); if(p) p.value=''; const n=document.getElementById('mbAmNote'); if(n) n.value=''; const t=document.getElementById('mbAmTerm'); if(t) t.value='1mon'; const c=document.getElementById('mbAmCancel'); if(c) c.hidden=true; const s=document.getElementById('mbAmSave'); if(s) s.textContent='保存会员'; mbAmErr(''); }
+function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAmUser'); if(u) u.value=''; const p=document.getElementById('mbAmPw'); if(p) p.value=''; const n=document.getElementById('mbAmNote'); if(n) n.value=''; const t=document.getElementById('mbAmTerm'); if(t) t.value='1mon'; const dy=document.getElementById('mbAmDays'); if(dy) dy.value=''; const c=document.getElementById('mbAmCancel'); if(c) c.hidden=true; const s=document.getElementById('mbAmSave'); if(s) s.textContent='保存会员'; mbAmErr(''); }
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 function adminPage(){
   const admin=mbAdminSession();
@@ -14482,6 +14483,7 @@ function adminPage(){
       <div class="mb-a-row">
         <label class="mb-field"><span>备注</span><input id="mbAmNote" type="text" autocomplete="off" placeholder="选填，如玩家昵称"></label>
         <label class="mb-field"><span>有效期</span><select id="mbAmTerm">${opts}</select></label>
+        <label class="mb-field"><span>增加天数</span><input id="mbAmDays" type="number" min="0" step="1" autocomplete="off" placeholder="留空按上方档位"></label>
       </div>
       <p class="mb-err" id="mbAmErr" hidden></p>
     </form>
@@ -14619,12 +14621,15 @@ function adminPageBind(){
       const pw=document.getElementById('mbAmPw').value||'';
       const note=(document.getElementById('mbAmNote').value||'').trim();
       const term=(document.getElementById('mbAmTerm').value||'1mon');
+      const daysRaw=(document.getElementById('mbAmDays').value||'').trim();
+      const days=daysRaw===''?null:Number(daysRaw);
+      if(daysRaw!=='' && (isNaN(days)||days<0)){ mbAmErr('增加天数需为不小于 0 的数字'); return; }
       if(!u){ mbAmErr('请输入会员账号'); return; }
       if(!/^[A-Za-z0-9]{3,}$/.test(u)){ mbAmErr('账号至少3个字符，仅支持英文字母和数字组合'); return; }
       if(!MB_EDIT_ID && !pw){ mbAmErr('新会员需设置密码'); return; }
       if(pw.length < 4){ mbAmErr('密码至少4个字符，支持英文字母、数字、标点符号'); return; }
       const save=document.getElementById('mbAmSave'); save.disabled=true;
-      const j=await mbRpc('admin_save_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_term:term });
+      const j=await mbRpc('admin_save_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:MB_EDIT_ID, p_username:u, p_pw:pw, p_note:note, p_term:term, p_extra_days:days });
       save.disabled=false;
       if(!j||j.ok!==true){ mbAmErr(j&&j.err==='user'?'账号至少3个字符，仅支持英文字母和数字组合'
         : j&&j.err==='pw'?'密码至少4个字符，支持英文字母、数字、标点符号'
