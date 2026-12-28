@@ -1296,6 +1296,8 @@ footer li a:hover{color:var(--seal)}
 .faqm-a .fa-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .faqm-a .fa-tag{border:1px solid var(--line2);background:var(--card);color:var(--ink2);font:inherit;font-size:12.5px;padding:6px 10px;border-radius:20px;cursor:pointer;transition:.15s}
 .faqm-a .fa-tag:hover{border-color:var(--seal);color:var(--seal)}
+.faqm-a .fa-xref{color:var(--seal);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.faqm-a .fa-xref:hover{font-weight:700}
 .faqm-bt{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 .gp-box{width:min(520px,94vw)}
 .gp-head{margin-bottom:6px;text-align:center}
@@ -11544,6 +11546,18 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       "q": "战令和会员需要开吗？",
       "a": "长时间玩需要开通会员与战令（战令可选择一个或两个）\n会员有经验加成及印章组合金币减免\n来自抖音：天才小熊猫r",
       "k": "萌新"
+    },
+    {
+      "q": "江湖装备真言珠如何摘下来？",
+      "k": "装备",
+      "a": "摘取【[[真言槽位初始化石板|真言槽位初始化石板如何获取？]]】+50金，真言珠返还。",
+      "u": ""
+    },
+    {
+      "q": "真言槽位初始化石板如何获取？",
+      "k": "装备",
+      "a": "获取方式1.游戏内ESC【鸿运专属宝物商城】有几率刷新，售价1000红石\n获取方式2.武神塔内【轮回塔兑换商人】姜志远可兑换，售价130【江湖】黑风修炼凭证\n获取方式3.游戏商城内礼包",
+      "u": ""
     }
   ]
 }</script>
@@ -13205,6 +13219,7 @@ const CHANGELOG = [
     ['fix','站内搜索补回问答类结果：命中题库条目此前因分组缺失被整组丢弃，只剩空白页'],
     ['add','职业技能搭配页每次打开弹出提示：本搭配为当前版本PVE推荐技能搭配方案'],
     ['up','职业页提示弹窗补充技能名配色说明：橙色为推荐技能、黑色可自由选择'],
+    ['data','问答题库新增「江湖装备真言珠如何摘下来」「真言槽位初始化石板如何获取」，答案内材料名可点击下划线跳转对应问答'],
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -14053,6 +14068,27 @@ function faqMissReport(q){
     }).catch(()=>{});
   }catch(e){}
 }
+/* 答案内联交叉引用：[[显示文本|目标问题]] 渲染为可点击下划线链接 */
+function faqInline(text){
+  const re=/\[\[([^\|]+)\|([^\]]+)\]\]/g;
+  let out='',last=0,m;
+  while((m=re.exec(text))){
+    out+=esc(text.slice(last,m.index));
+    out+='<a class="fa-xref" data-fql="'+esc(m[2])+'">'+esc(m[1])+'</a>';
+    last=m.index+m[0].length;
+  }
+  return out+esc(text.slice(last));
+}
+function bindFaqXref(scope){
+  (scope||document).querySelectorAll('[data-fql]').forEach(el=>{
+    el.onclick=()=>{
+      const t=el.dataset.fql;
+      const inp=document.getElementById('faqIn');
+      if(inp) inp.value=t;
+      faqFill(t);
+    };
+  });
+}
 /* 回答框：第一行是命中的问题，下面是答案，末行可跳转到对应页面 */
 function faqAnswer(item, q){
   const go = item && item.u ? `<a class="fa-go" href="${esc(item.u)}" data-go>点击前往 →</a>` : '';
@@ -14061,7 +14097,7 @@ function faqAnswer(item, q){
   const src = parts.filter(t=>t.indexOf('来自') === 0).pop() || '';
   const body = parts.filter(t=>t !== src);
   return `<p class="fa-q"><span class="fa-k">最匹配</span><span>${q ? faqHl(item.q, q) : esc(item.q)}</span></p>
-    ${body.map(t=>`<p class="fa-t">${esc(t)}</p>`).join('')}${img}${go}${src ? `<p class="fa-src">${esc(src)}</p>` : ''}`;
+    ${body.map(t=>`<p class="fa-t">${faqInline(t)}</p>`).join('')}${img}${go}${src ? `<p class="fa-src">${esc(src)}</p>` : ''}`;
 }
 function faqFill(q){
   const A = document.getElementById('faqA');
@@ -14096,9 +14132,11 @@ function faqFill(q){
       const box = document.getElementById('faqAns');
       if(!it || !box) return;
       box.innerHTML = faqAnswer(it, '');
+      bindFaqXref(box);
       el.remove();
     };
   });
+  bindFaqXref(A);
 }
 function faqOpenModal(q){
   const m = document.getElementById('faqModal');
