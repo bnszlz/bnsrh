@@ -1401,13 +1401,14 @@ footer li a:hover{color:var(--seal)}
 .admin-card .admin-login-form .mb-field input{flex:1}
 .admin-card .admin-login-form .mb-submit{width:100%}
 .admin-tbl{table-layout:fixed;min-width:560px;margin-top:18px}
-.admin-tbl .c-user{width:15%}
-.admin-tbl .c-note{width:34%}
-.admin-tbl .c-exp{width:23%}
+.admin-tbl .c-user{width:13%}
+.admin-tbl .c-note{width:26%}
+.admin-tbl .c-exp{width:33%}
 .admin-tbl .c-last{width:23%}
 .admin-tbl .c-op{width:15%}
 .admin-tbl td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.admin-tbl td:nth-child(2){white-space:normal}
+.admin-tbl td:nth-child(2),.admin-tbl td:nth-child(3){white-space:normal}
+.admin-tbl td.num{font-size:12px}
 .admin-op{display:flex;gap:8px;white-space:nowrap}
 .admin-op button{font:inherit;font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
 .admin-op .mb-del{color:#d2546a;border-color:rgba(210,84,106,.4)}
@@ -14417,11 +14418,16 @@ function closeAdminDetail(){ const d=document.getElementById('mbDetailModal'); i
 function renderAdminDetail(m, recent){
   const expired=m.expire_at && new Date(m.expire_at).getTime() < Date.now();
   const pw=m.pw_plain?esc(m.pw_plain):'<span class="md-muted">—（需重置密码）</span>';
+  const first=m.first_login_at||m.created_at;
+  const firstFmt=first?mbFmtDT(first):'—';
+  const expFmt=m.expire_at?mbFmtDT(m.expire_at):'—';
+  const expCell=(!m.first_login_at && !m.expire_at)?'—':`${firstFmt} ~ ${expFmt}`;
   const rows=[
     ['账号', esc(m.username)],
     ['备注', m.note?esc(m.note):'—'],
     ['密码', pw],
-    ['有效期至', `<span class="${expired?'md-exp':''}">${mbFmtDT(m.expire_at)||'—'}</span>${expired?' <i class="exp-tag">已过期</i>':''}`],
+    ['初次登录', m.first_login_at?firstFmt:'—'],
+    ['有效期', `<span class="${expired?'md-exp':''}">${expCell}</span>${expired?' <i class="exp-tag">已过期</i>':''}`],
     ['上次开通/续期', mbFmtDT(m.updated_at)||mbFmtDT(m.created_at)||'—'],
     ['最近登录', m.last_login?mbFmtDT(m.last_login):'—'],
   ];
@@ -14481,7 +14487,7 @@ function adminPage(){
     <div class="admin-search"><input id="mbAmSearch" type="text" autocomplete="off" placeholder="模糊查询账号 / 备注"></div>
     <div class="tbl-wrap"><table class="tbl admin-tbl">
       <colgroup><col class="c-user"><col class="c-note"><col class="c-exp"><col class="c-last"><col class="c-op"></colgroup>
-      <thead><tr><th>账号</th><th>备注</th><th class="num">有效期至</th><th class="num">最近登录</th><th class="thcmp">操作</th></tr></thead>
+      <thead><tr><th>账号</th><th>备注</th><th class="num">有效期（首登 ~ 结束）</th><th class="num">最近登录</th><th class="thcmp">操作</th></tr></thead>
       <tbody id="mbAdminList"></tbody>
     </table></div>
   </div>`;
@@ -14495,12 +14501,16 @@ function renderAdminRows(kw){
   if(!adminMembers.length){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">暂无会员账号</td></tr>'; return; }
   if(!list.length){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">未匹配到会员</td></tr>'; return; }
   box.innerHTML=list.map(m=>{
-    const exp=mbFmtDT(m.expire_at), last=m.last_login?mbFmtDT(m.last_login):'—';
     const expired=adminExpired(m);
+    const first=m.first_login_at||m.created_at;
+    const firstFmt=first?mbFmtDT(first):'';
+    const exp=m.expire_at?mbFmtDT(m.expire_at):'';
+    const expCell=(!m.first_login_at && !m.expire_at)?'—':`${firstFmt||'—'} ~ ${exp||'—'}`;
+    const last=m.last_login?mbFmtDT(m.last_login):'—';
     return `<tr class="${expired?'expired':''}" data-id="${m.id}">
       <td><b>${esc(m.username)}</b>${expired?'<i class="exp-tag">已过期</i>':''}</td>
       <td>${esc(m.note||'')}</td>
-      <td class="num">${exp}</td>
+      <td class="num">${expCell}</td>
       <td class="num">${last}</td>
       <td class="admin-op">
         <button type="button" data-op="edit" data-id="${m.id}" data-user="${esc(m.username)}" data-note="${esc(m.note||'')}">编辑</button>
