@@ -689,10 +689,6 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .sc-cell b{display:block;font-family:var(--mono);font-size:21px;color:var(--seal);font-weight:700;margin-top:5px;line-height:1.2;white-space:nowrap}
 .sc-cell b small{font-size:12px;font-family:var(--sans);margin-left:2px;color:var(--ink3);font-weight:400}
 .sc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:4px;white-space:nowrap}
-.sc-locked{flex-direction:column;align-items:center;gap:8px;text-align:center}
-.sc-locked a{font-size:14px;color:var(--seal);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.sc-locked a:hover{opacity:.8}
-.sc-lock-tx{font-size:12px;color:var(--ink3);line-height:1.7;max-width:520px}
 .grow-calc{border:1px solid var(--line);background:var(--card);display:flex;margin-bottom:24px}
 .gc-picks{padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:9px;flex:0 0 316px}
 .gc-row{display:flex;align-items:center;gap:10px}
@@ -1743,7 +1739,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     <p class="pvet-tx">会员功能</p>
     <ul class="pvet-ls">
       <li><span><b class="any">查看档位</b>：登录后可查看神/秘功牌五档中除最大值外的其余挡位数值；未登录访客仅显示最大值挡位。</span></li>
-      <li><span><b class="any">升星计算</b>：登录后可使用洪门星级升星计算器，按当前 / 目标星级计算所需经验与攻击、生命提升；未登录访客不可使用。</span></li>
+      <li><span><b class="any">升星计算</b>：洪门星级计算器对访客可见，选择星级或填写经验时需登录会员；登录后可按当前 / 目标星级计算所需经验与攻击、生命提升。</span></li>
     </ul>
     <button class="pvet-ok" type="button" id="mbPrivOk">知道了</button>
   </div>
@@ -12382,12 +12378,6 @@ function scResHtml(f, t, exp){
     + `<div class="sc-cell"><span>生命提升</span><b>+${r.h.toLocaleString()}</b></div>`;
 }
 function starCalcHtml(){
-  if(!(mbIsMember() || mbIsAdmin())){
-    return `<div class="star-calc sc-locked">
-      <a href="javascript:void(0)" data-sc-lock>登录后使用升星计算</a>
-      <p class="sc-lock-tx">该计算器为会员功能：登录后可按当前 / 目标星级计算所需经验与攻击、生命提升。</p>
-    </div>`;
-  }
   const N = starStages().length;
   const from = Array.from({length:N}, (_,i)=>`<option value="${i+1}">${i+1} 星</option>`).join('');
   const to = Array.from({length:N}, (_,i)=>`<option value="${i+2}"${i+2===10?' selected':''}>${i+2} 星</option>`).join('');
@@ -13095,7 +13085,7 @@ const CHANGELOG = [
     ['data','录入仙河+10段命中 / 生命 / 穿刺 / 暴击 / 爆伤五档档位值'],
     ['data','录入仙河+9段命中 / 生命 / 穿刺 / 暴击 / 爆伤五档档位值'],
     ['data','录入仙河+4段命中 / 生命 / 穿刺 / 暴击 / 爆伤五档档位值'],
-    ['up','洪门星级升星计算器纳入会员功能：未登录访客仅见登录引导，明细表照常公开；会员 / 站长登录后可使用星级区间经验与属性提升计算']
+    ['up','洪门星级升星计算器纳入会员功能：计算器对访客可见，选择星级或填写经验时提示会员专属并唤起登录；会员 / 站长登录后可正常计算，明细表照常公开']
   ]},
   {d:'2026-12-27', w:'周日', items:[
     ['up','直播推荐「直播中」标签与头像呼吸环由红改为冬蓝，公告条目强调红字同步冬蓝'],
@@ -14403,8 +14393,6 @@ function mbBind(){
   },true);
 }
 document.addEventListener('click',e=>{
-  const sc=e.target.closest && e.target.closest('[data-sc-lock]');
-  if(sc){ e.preventDefault(); mbBind(); mbOpen(true); return; }
   const top=e.target.closest && e.target.closest('[data-top-member]');
   const foot=e.target.closest && e.target.closest('a[href^="#/member"]');
   if(top){ e.preventDefault(); mbBind();
@@ -14850,6 +14838,7 @@ function bind(){
   });
   const scF = document.getElementById('scFrom'), scT = document.getElementById('scTo');
   if(scF && scT){
+    const authed = mbIsMember() || mbIsAdmin();
     const N = starStages().length;
     const fillSel = (sel, lo, hi) => {
       if(sel.dataset.lo === String(lo) && sel.dataset.hi === String(hi)) return;
@@ -14861,17 +14850,29 @@ function bind(){
     const scE = document.getElementById('scExp');
     const expVal = () => scE ? Math.max(0, +scE.value || 0) : 0;
     const paint = () => { document.getElementById('scRes').innerHTML = scResHtml(+scF.value, +scT.value, expVal()); };
+    /* 未登录访客：界面与默认结果照常显示，选择 / 输入时拦截，提示会员专属并唤起登录 */
+    let scFv = +scF.value, scTv = +scT.value;
+    const syncSel = () => { scF.value = String(scFv); fillSel(scT, scFv + 1, N + 1); scT.value = String(scTv); };
+    const guard = () => {
+      if(authed) return false;
+      toast('会员专属功能，登录后使用升星计算');
+      mbOpen(true);
+      syncSel();
+      if(scE) scE.value = '0';
+      return true;
+    };
     const upd = src => {
       let f = +scF.value, t = +scT.value;
       if(src === 'f'){ f = Math.min(Math.max(f, 1), N); scF.value = String(f); fillSel(scT, f + 1, N + 1); t = +scT.value; }
       else { t = Math.min(Math.max(t, 2), N + 1); scT.value = String(t); fillSel(scF, 1, t - 1); f = +scF.value; }
+      scFv = f; scTv = t;
       paint();
     };
-    scF.addEventListener('change', () => upd('f'));
-    scT.addEventListener('change', () => upd('t'));
+    scF.addEventListener('change', () => { if(guard()) return; upd('f'); });
+    scT.addEventListener('change', () => { if(guard()) return; upd('t'); });
     if(scE){
-      scE.addEventListener('input', () => { if(scE.value !== '' && +scE.value < 0) scE.value = '0'; paint(); });
-      scE.addEventListener('blur', () => { if(scE.value === '' || +scE.value < 0) { scE.value = '0'; paint(); } });
+      scE.addEventListener('input', () => { if(guard()) return; if(scE.value !== '' && +scE.value < 0) scE.value = '0'; paint(); });
+      scE.addEventListener('blur', () => { if(guard()) return; if(scE.value === '' || +scE.value < 0) { scE.value = '0'; paint(); } });
     }
     upd('f');
   }
