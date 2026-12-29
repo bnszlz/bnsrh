@@ -705,13 +705,13 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .es-box input:focus{border-color:var(--seal)}
 .gc-panel{display:flex}
 .gc-panel[hidden]{display:none}
-.gc-sum-panel{flex-direction:column}
-.gc-sum-tool{display:flex;align-items:center;gap:12px;padding:15px 20px 0}
+.gc-sum-panel{flex-direction:column;padding:0 20px}
+.gc-sum-tool{display:flex;align-items:center;gap:12px;padding:15px 0 0}
 .gc-sum-count{font-size:12px;color:var(--ink3)}
 #sumAll{font-family:inherit;font-size:12.5px;padding:7px 12px;background:var(--card);border:1px dashed var(--seal);border-radius:5px;color:var(--seal);cursor:pointer}
 #sumAll:hover{background:var(--seal);color:#fff;border-style:solid}
 #sumAll.on{background:var(--seal);border-color:var(--seal);border-style:solid;color:#fff}
-#sumRes{gap:14px}
+#sumRes{gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}
 .gc-sum-block{flex:1;min-width:0;border-left:1px solid var(--line);padding:2px 18px}
 .gc-sum-block:first-child{border-left:0}
 .gc-sum-block-h{font-size:12px;color:var(--ink3);letter-spacing:.08em;margin-bottom:7px}
@@ -721,6 +721,8 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-sum-line b{font-family:var(--mono);color:var(--seal);font-weight:700}
 .gc-sum-line b.gold{color:var(--ink2)}
 .gc-sum-line i{font-style:normal;font-size:11px;color:var(--ink3)}
+.gc-sum-line b em{font-style:normal;display:inline-block;margin-right:14px;white-space:nowrap}
+.gc-sum-line b em:last-child{margin-right:0}
 #sumGroup{display:flex;flex-direction:column;gap:14px}
 .gc-item-group{display:flex;flex-direction:column;gap:12px}
 .gc-item-group-h{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12px;color:var(--ink3);letter-spacing:.08em;padding:2px 0}
@@ -13358,6 +13360,7 @@ const CHANGELOG = [
     ['up','多件合计一键全选按钮在全部勾选时亮起为实心强调色，未全选保持幽灵风，随勾选状态实时切换'],
     ['up','材料估算缺口不再按绿 / 蓝 / 橙单色分列，统一按等价绿石折算后折成紫色强化石个数显示（缺 X 紫）；下一段材料足够时缺口显示 —'],
     ['up','会员信息弹窗移除内联权益清单，底部「会员权益」与「退出登录」并排，点击会员权益打开现有权益说明弹窗'],
+    ['up','多件合计页观感整理：汇总三栏强化石 / 金币补回间距；汇总条、全选按钮、明细分组统一左右缩进对齐；顶部小计包成浅色卡片与下方明细分层，弱化汇总与分组的重复感'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
