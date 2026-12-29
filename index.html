@@ -1471,6 +1471,8 @@ footer li a:hover{color:var(--seal)}
 .mb-field select:focus{border-color:var(--seal)}
 .mb-submit{margin-top:4px}
 .mb-err{margin:2px 0 0;font-size:12.5px;color:#d2546a}
+.mb-note{margin:2px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink2);border-left:2px solid var(--seal);padding-left:9px}
+.mb-note b{color:var(--seal-l);font-weight:600}
 .mb-who{margin:6px 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
 .mb-sub{margin:0 0 4px;font-size:12.5px;color:var(--ink3)}
 .mb-out{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
@@ -1842,6 +1844,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <label class="mb-field"><span>密码</span><input id="mbPw" name="mb_login_secret" type="password" autocomplete="new-password" placeholder="输入密码"></label>
       <button class="pri mb-submit" type="submit" id="mbSubmit">登录</button>
       <p class="mb-err" id="mbErr" hidden></p>
+      <p class="mb-note">会员资格获取请加入 Q 群联系群主或群管理：<b>天才小熊猫r</b>；也可右下角【护肝】添加站长微信。</p>
     </form>
     <div id="mbLoggedIn" hidden>
       <p class="mb-who" id="mbWho"></p>
@@ -13363,6 +13366,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['add','会员登录弹窗底部补充获取渠道释义：加入 Q 群联系群主 / 群管理天才小熊猫r，或右下角【护肝】添加站长微信'],
     ['data','问答「成长之路打不过怎么办？」答案重写：图画册搭配、江湖装备、技能搭配（内链直达技能搭配页）、跑主线分步指引，并去除原出处'],
     ['data','问答新增「冰库副本怎么打？」：任务领取、两 boss 疲劳、白色珠子激活与商人兑换要点'],
   ]},
