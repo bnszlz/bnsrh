@@ -692,6 +692,13 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .grow-calc{border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;margin-bottom:24px}
 .gc-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
 .gc-vip{font-family:var(--sans);font-size:10px;font-weight:400;margin-left:5px;padding:1px 5px;border:1px solid currentColor;border-radius:3px;opacity:.75;vertical-align:1px}
+.es-box{gap:8px}
+.es-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;align-self:center}
+.es-dot.g{background:#4a7a48}.es-dot.b{background:#3d6b9e}.es-dot.p{background:#7b5aa6}.es-dot.o{background:#b8762a}
+.es-box-name{flex:1;min-width:0;font-size:12px;color:var(--ink2);display:flex;align-items:baseline;gap:5px}
+.es-box-name em{font-style:normal;font-size:11px;color:var(--ink3);white-space:nowrap}
+.es-box input{flex:0 0 92px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none}
+.es-box input:focus{border-color:var(--seal)}
 .gc-panel{display:flex}
 .gc-panel[hidden]{display:none}
 .gc-sum{flex:0 0 316px;padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
@@ -12238,12 +12245,27 @@ function gcIsWeapon(g){ return g.key === 'weapon'; }
 function gcFind(key){ return D.growth.find(x=>x.key===key) || D.growth[0]; }
 /* 反向计算的两类代表部位：武器一套，戒指/耳环/项链/手镯/腰带/手套六件共用首饰一套 */
 const ES_G = { weapon: gcFind('weapon'), accessory: gcFind('ring') };
+/* 强化石折等价绿石：1 蓝=2 绿，1 紫=2 蓝=4 绿，1 橙=2 紫=8 绿 */
+const ES_STONE_RATE = { '绿':1, '蓝':2, '紫':4, '橙':8 };
+/* 可选箱子：颜色、名称、每箱产出的强化石数量 */
+const ES_BOXES = [
+  { id:'bl_g', c:'绿', name:'火炮兰强化石选择箱', out:1 },
+  { id:'bl_b', c:'蓝', name:'火炮兰强化石选择箱', out:1 },
+  { id:'ty_b', c:'蓝', name:'庭院强化石选择箱', out:1 },
+  { id:'ty_p', c:'紫', name:'庭院强化石选择箱', out:1 },
+  { id:'xf_p', c:'紫', name:'悬浮祭坛强化石选择箱', out:1 },
+  { id:'xf_o', c:'橙', name:'悬浮祭坛强化石选择箱', out:1 },
+  { id:'hf_o', c:'橙', name:'黑风魔女强化石选择箱', out:9 },
+];
 
-/* 反向：填持有强化石，按武器 / 首饰类型算从当前等级最多可升到几级、区间金币与缺口 */
-function esCalc(type, curLv, hold){
+/* 反向：填持有箱子数量，按武器 / 首饰类型折算等价强化石，算可升等级、区间金币与缺口 */
+function esCalc(type, curLv, boxes){
   const tbl = GC_TOTAL[type];
   const g = ES_G[type];
-  const total = (+hold['绿']||0) + (+hold['蓝']||0) + (+hold['紫']||0) + (+hold['橙']||0);
+  const hold = { '绿':0, '蓝':0, '紫':0, '橙':0 };
+  ES_BOXES.forEach(b=>{ hold[b.c] += (+boxes[b.id]||0) * b.out; });
+  const total = hold['绿']*ES_STONE_RATE['绿'] + hold['蓝']*ES_STONE_RATE['蓝']
+              + hold['紫']*ES_STONE_RATE['紫'] + hold['橙']*ES_STONE_RATE['橙'];
   const MAXL = 15;
   if(curLv >= MAXL) return { maxed:true, can:curLv, g1:0, g2:0, status:'当前装备已满级（+15）', lack:0 };
   let can = curLv;
@@ -12295,8 +12317,13 @@ function growCalcHtml(g){
   const topts = Array.from({length:m0-t0+1},(_,i)=>`<option value="${i+t0}"${i+t0===t0?' selected':''}>+${i+t0}</option>`).join('');
   const gopts = D.growth.map(x=>`<option value="${x.key}"${x.key===g.key?' selected':''}>${esc(x.name)}</option>`).join('');
   const esType0 = g.key==='weapon' ? 'weapon' : 'accessory';
-  const stoneOpts = ['绿','蓝','紫','橙'].map(c=>`
-    <div class="gc-row"><label>${c}石头</label><input class="es-stone" data-c="${c}" type="number" min="0" value="0" inputmode="numeric"></div>`).join('');
+  const TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
+  const boxOpts = ES_BOXES.map(b=>`
+    <div class="gc-row es-box">
+      <span class="es-dot tier ${TC[b.c]}"></span>
+      <span class="es-box-name">${esc(b.name)}<em>${b.c}${b.out!==1?` ×${b.out}`:''}</em></span>
+      <input class="es-box-input" data-id="${b.id}" type="number" min="0" value="0" inputmode="numeric">
+    </div>`).join('');
   return `<div class="grow-calc" data-key="${esc(g.key)}" data-max="${MAX.join(',')}">
     <div class="gc-tabs" id="gcTabs">
       <button data-m="single" aria-selected="true">单件强化</button>
@@ -12317,10 +12344,10 @@ function growCalcHtml(g){
           <option value="weapon"${esType0==='weapon'?' selected':''}>武器</option>
           <option value="accessory"${esType0==='accessory'?' selected':''}>首饰（戒指 / 耳环 / 项链 / 手镯 / 腰带 / 手套）</option>
         </select></div>
-        ${stoneOpts}
+        ${boxOpts}
         <div class="gc-row"><label>当前强化</label><select id="esLv">${Array.from({length:16},(_,i)=>`<option value="${i}">+${i}</option>`).join('')}</select></div>
       </div>
-      <div class="gc-out" id="esRes">${esResHtml(esCalc(esType0, 0, {'绿':0,'蓝':0,'紫':0,'橙':0}))}</div>
+      <div class="gc-out" id="esRes">${esResHtml(esCalc(esType0, 0, {}))}</div>
     </div>
     <div class="gc-panel" data-panel="summary" hidden>
       <div class="gc-sum">
@@ -13188,6 +13215,7 @@ const CHANGELOG = [
     ['up','装备成长档位选择标签与说明文案中的「版本」统一改称「系列」'],
     ['add','装备成长计算器拆为三个页签：单件强化（原有正向计算）、材料估算（分武器 / 首饰两类，填持有强化石反算可升等级、缺口与区间金币）、多件合计（多选装备汇总四色强化石、金币与攻击提升）'],
     ['up','材料估算、多件合计纳入会员专属：访客可见默认界面，填写或改动时提示并唤起登录弹窗，会员 / 站长登录后正常使用；单件强化保持公开'],
+    ['add','「材料估算」改为按选择箱数量录入：火炮兰 / 庭院 / 悬浮祭坛 / 黑风魔女共 7 种箱子，按绿 / 蓝 / 紫 / 橙颜色区分；强化石按 1 蓝=2 绿、1 紫=4 绿、1 橙=8 绿折算等价后，对照累计表反算可升等级、缺口与区间金币'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15348,11 +15376,11 @@ function bind(){
     /* ---- 材料估算（反向） ---- */
     const esType = document.getElementById('esType');
     const esLv = document.getElementById('esLv');
-    const esInputs = [...gcBox.querySelectorAll('.es-stone')];
+    const esInputs = [...gcBox.querySelectorAll('.es-box-input')];
     const updEs = () => {
-      const hold = {};
-      esInputs.forEach(i=>{ hold[i.dataset.c] = +i.value || 0; });
-      document.getElementById('esRes').innerHTML = esResHtml(esCalc(esType.value, +esLv.value, hold));
+      const boxes = {};
+      esInputs.forEach(i=>{ boxes[i.dataset.id] = +i.value || 0; });
+      document.getElementById('esRes').innerHTML = esResHtml(esCalc(esType.value, +esLv.value, boxes));
     };
     esType.addEventListener('change', ()=>{ if(guard()){ esType.value = esType.dataset.def; return; } updEs(); });
     esInputs.forEach(i=>i.addEventListener('input', ()=>{ if(guard()){ i.value='0'; return; } updEs(); }));
