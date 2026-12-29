@@ -691,7 +691,9 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .sc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:4px;white-space:nowrap}
 .grow-calc{border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;margin-bottom:24px}
 .gc-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
-.gc-vip{font-family:var(--sans);font-size:10px;font-weight:400;margin-left:5px;padding:1px 5px;border:1px solid currentColor;border-radius:3px;opacity:.75;vertical-align:1px}
+.gc-tabs button{font:inherit;font-size:13px;letter-spacing:.04em;padding:8px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.gc-tabs button:hover{border-color:var(--seal);color:var(--seal);background:rgba(47,111,143,.06)}
+.gc-tabs button[aria-selected="true"]{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 .es-box{gap:8px}
 #esBoxes{display:flex;flex-wrap:wrap;gap:9px 14px}
 .es-col{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;gap:9px}
@@ -12388,8 +12390,8 @@ function growCalcHtml(g){
   return `<div class="grow-calc" data-key="${esc(g.key)}" data-max="${MAX.join(',')}">
     <div class="gc-tabs" id="gcTabs">
       <button data-m="single" aria-selected="true">单件强化</button>
-      <button data-m="estimate" aria-selected="false">材料估算<small class="gc-vip">会员</small></button>
-      <button data-m="summary" aria-selected="false">多件合计<small class="gc-vip">会员</small></button>
+      <button data-m="estimate" aria-selected="false">材料估算</button>
+      <button data-m="summary" aria-selected="false">多件合计</button>
     </div>
     <div class="gc-panel" data-panel="single">
       <div class="gc-picks">
@@ -13283,6 +13285,7 @@ const CHANGELOG = [
     ['add','多件合计平铺全部 7 件装备：武器单列一行，戒指 / 耳环 / 项链、手镯 / 腰带 / 手套各一行；固定真·江湖、默认 +0→+10，单件单独列出强化石 / 攻击 / 金币，每件可勾选计入总数并支持一键全选，底部汇总所选装备总消耗'],
     ['up','右上角会员信息弹窗改为信息行展示：账号 / 昵称 / 密码 / 初次登录 / 有效期 / 最近登录；昵称、账号、密码行尾提供修改按钮，点开才展开编辑表单，取消即收起；站长账号只读、按钮置灰'],
     ['up','材料估算的选择箱改为按副本分组横向排列：同一副本的两个箱子上下叠在一列，列与列横向铺开；估算面板改为上下结构，类型 / 当前强化整行、箱子横排、结果区独立成行'],
+    ['up','成长计算器三个页签（单件强化 / 材料估算 / 多件合计）去掉「会员」小标，重设计为分段按钮：选中项冬蓝实心白字、未选中卡片底细边框灰字；非会员填写或改动时仍提示并唤起登录'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
