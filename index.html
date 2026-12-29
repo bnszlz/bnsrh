@@ -693,11 +693,13 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
 .gc-vip{font-family:var(--sans);font-size:10px;font-weight:400;margin-left:5px;padding:1px 5px;border:1px solid currentColor;border-radius:3px;opacity:.75;vertical-align:1px}
 .es-box{gap:8px}
+#esBoxes{display:flex;flex-wrap:wrap;gap:9px 14px}
+.es-col{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;gap:9px}
 .es-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;align-self:center}
 .es-dot.g{background:#4a7a48}.es-dot.b{background:#3d6b9e}.es-dot.p{background:#7b5aa6}.es-dot.o{background:#b8762a}
 .es-box-name{flex:1;min-width:0;font-size:12px;color:var(--ink2);display:flex;align-items:baseline;gap:5px}
 .es-box-name em{font-style:normal;font-size:11px;color:var(--ink3);white-space:nowrap}
-.es-box input{flex:0 0 92px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none}
+.es-box input{flex:0 0 76px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none}
 .es-box input:focus{border-color:var(--seal)}
 .gc-panel{display:flex}
 .gc-panel[hidden]{display:none}
@@ -720,6 +722,10 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-item-body{display:flex;flex-direction:column;gap:8px}
 .gc-item-body .gc-cell{border-left:0;padding:0;flex:1}
 .gc-picks{padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:9px;flex:0 0 316px}
+.picks-es{flex:1 1 auto;min-width:300px}
+.gc-panel[data-panel="estimate"]{flex-direction:column}
+.gc-panel[data-panel="estimate"] .gc-picks{flex:auto;border-right:0;border-bottom:1px solid var(--line)}
+.gc-panel[data-panel="estimate"] .gc-out{flex:auto}
 .gc-row{display:flex;align-items:center;gap:10px}
 .gc-row label{flex:0 0 60px;font-size:12px;color:var(--ink3);letter-spacing:.1em}
 .gc-row select{flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;cursor:pointer;outline:none}
@@ -12280,30 +12286,30 @@ const ES_STONE_RATE = { '绿':1, '蓝':2, '紫':4, '橙':8 };
 /* 各类型可选箱子：颜色、名称、每箱产出的强化石数量 */
 const ES_BOXES = {
   weapon: [
-    { id:'bl_g', c:'绿', name:'火炮兰强化石选择箱', out:1 },
-    { id:'bl_b', c:'蓝', name:'火炮兰强化石选择箱', out:1 },
-    { id:'ty_b', c:'蓝', name:'庭院强化石选择箱', out:1 },
-    { id:'ty_p', c:'紫', name:'庭院强化石选择箱', out:1 },
-    { id:'xf_p', c:'紫', name:'悬浮祭坛强化石选择箱', out:1 },
-    { id:'xf_o', c:'橙', name:'悬浮祭坛强化石选择箱', out:1 },
-    { id:'hf_o', c:'橙', name:'黑风魔女强化石选择箱', out:9 },
+    { id:'bl_g', c:'绿', grp:'火炮兰', name:'火炮兰强化石选择箱', out:1 },
+    { id:'bl_b', c:'蓝', grp:'火炮兰', name:'火炮兰强化石选择箱', out:1 },
+    { id:'ty_b', c:'蓝', grp:'庭院', name:'庭院强化石选择箱', out:1 },
+    { id:'ty_p', c:'紫', grp:'庭院', name:'庭院强化石选择箱', out:1 },
+    { id:'xf_p', c:'紫', grp:'悬浮祭坛', name:'悬浮祭坛强化石选择箱', out:1 },
+    { id:'xf_o', c:'橙', grp:'悬浮祭坛', name:'悬浮祭坛强化石选择箱', out:1 },
+    { id:'hf_o', c:'橙', grp:'黑风魔女', name:'黑风魔女强化石选择箱', out:9 },
   ],
   acc_neck: [
-    { id:'bl_g', c:'绿', name:'火炮兰强化石选择箱', out:1 },
-    { id:'bl_b', c:'蓝', name:'火炮兰强化石选择箱', out:1 },
-    { id:'ty_b', c:'蓝', name:'庭院强化石选择箱', out:1 },
-    { id:'ty_p', c:'紫', name:'庭院强化石选择箱', out:1 },
-    { id:'xf_p', c:'紫', name:'悬浮祭坛强化石选择箱', out:1 },
-    { id:'xf_o', c:'橙', name:'悬浮祭坛强化石选择箱', out:1 },
-    { id:'hf_o', c:'橙', name:'黑风魔女强化石选择箱', out:9 },
+    { id:'bl_g', c:'绿', grp:'火炮兰', name:'火炮兰强化石选择箱', out:1 },
+    { id:'bl_b', c:'蓝', grp:'火炮兰', name:'火炮兰强化石选择箱', out:1 },
+    { id:'ty_b', c:'蓝', grp:'庭院', name:'庭院强化石选择箱', out:1 },
+    { id:'ty_p', c:'紫', grp:'庭院', name:'庭院强化石选择箱', out:1 },
+    { id:'xf_p', c:'紫', grp:'悬浮祭坛', name:'悬浮祭坛强化石选择箱', out:1 },
+    { id:'xf_o', c:'橙', grp:'悬浮祭坛', name:'悬浮祭坛强化石选择箱', out:1 },
+    { id:'hf_o', c:'橙', grp:'黑风魔女', name:'黑风魔女强化石选择箱', out:9 },
   ],
   acc_brace: [
-    { id:'xy_g', c:'绿', name:'雪域宫内城强化石选择箱', out:1 },
-    { id:'xy_b', c:'蓝', name:'雪域宫内城强化石选择箱', out:1 },
-    { id:'yx_b', c:'蓝', name:'月下修炼场强化石选择箱', out:1 },
-    { id:'yx_p', c:'紫', name:'月下修炼场强化石选择箱', out:1 },
-    { id:'xf_p', c:'紫', name:'悬浮祭坛强化石选择箱', out:1 },
-    { id:'xf_o', c:'橙', name:'悬浮祭坛强化石选择箱', out:1 },
+    { id:'xy_g', c:'绿', grp:'雪域宫内城', name:'雪域宫内城强化石选择箱', out:1 },
+    { id:'xy_b', c:'蓝', grp:'雪域宫内城', name:'雪域宫内城强化石选择箱', out:1 },
+    { id:'yx_b', c:'蓝', grp:'月下修炼场', name:'月下修炼场强化石选择箱', out:1 },
+    { id:'yx_p', c:'紫', grp:'月下修炼场', name:'月下修炼场强化石选择箱', out:1 },
+    { id:'xf_p', c:'紫', grp:'悬浮祭坛', name:'悬浮祭坛强化石选择箱', out:1 },
+    { id:'xf_o', c:'橙', grp:'悬浮祭坛', name:'悬浮祭坛强化石选择箱', out:1 },
   ],
 };
 
@@ -12374,7 +12380,11 @@ function growCalcHtml(g){
       <span class="es-box-name">${esc(b.name)}<em>${b.c}${b.out!==1?` ×${b.out}`:''}</em></span>
       <input class="es-box-input" data-id="${b.id}" type="number" min="0" value="0" inputmode="numeric">
     </div>`;
-  const boxOpts = ES_BOXES[esType0].map(esBoxRow).join('');
+  const esCols = list => {
+    const g = {}; list.forEach(b=>{ (g[b.grp]=g[b.grp]||[]).push(b); });
+    return Object.values(g).map(col=>`<div class="es-col">${col.map(esBoxRow).join('')}</div>`).join('');
+  };
+  const boxOpts = esCols(ES_BOXES[esType0]);
   return `<div class="grow-calc" data-key="${esc(g.key)}" data-max="${MAX.join(',')}">
     <div class="gc-tabs" id="gcTabs">
       <button data-m="single" aria-selected="true">单件强化</button>
@@ -12390,7 +12400,7 @@ function growCalcHtml(g){
       <div class="gc-out" id="gcRes">${gcResHtml(gcCalc(g, j0, 0, t0))}</div>
     </div>
     <div class="gc-panel" data-panel="estimate" hidden>
-      <div class="gc-picks">
+      <div class="gc-picks picks-es">
         <div class="gc-row"><label>类型</label><select id="esType" data-def="${esType0}">
           <option value="weapon"${esType0==='weapon'?' selected':''}>武器</option>
           <option value="acc_neck"${esType0==='acc_neck'?' selected':''}>首饰 · 戒指 / 耳环 / 项链</option>
@@ -13272,6 +13282,7 @@ const CHANGELOG = [
     ['up','首饰材料估算再分两组：戒指 / 耳环 / 项链沿用火炮兰 / 庭院 / 悬浮祭坛 / 黑风魔女箱子，手镯 / 腰带 / 手套改用雪域宫内城 / 月下修炼场 / 悬浮祭坛箱子；类型下拉对应武器、戒耳颈、手手腰三档'],
     ['add','多件合计平铺全部 7 件装备：武器单列一行，戒指 / 耳环 / 项链、手镯 / 腰带 / 手套各一行；固定真·江湖、默认 +0→+10，单件单独列出强化石 / 攻击 / 金币，每件可勾选计入总数并支持一键全选，底部汇总所选装备总消耗'],
     ['up','右上角会员信息弹窗改为信息行展示：账号 / 昵称 / 密码 / 初次登录 / 有效期 / 最近登录；昵称、账号、密码行尾提供修改按钮，点开才展开编辑表单，取消即收起；站长账号只读、按钮置灰'],
+    ['up','材料估算的选择箱改为按副本分组横向排列：同一副本的两个箱子上下叠在一列，列与列横向铺开；估算面板改为上下结构，类型 / 当前强化整行、箱子横排、结果区独立成行'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15456,12 +15467,14 @@ function bind(){
     };
     const renderEsBoxes = () => {
       const TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
-      esBoxesEl.innerHTML = ES_BOXES[esType.value].map(b=>`
+      const row = b => `
         <div class="gc-row es-box">
           <span class="es-dot tier ${TC[b.c]}"></span>
           <span class="es-box-name">${esc(b.name)}<em>${b.c}${b.out!==1?` ×${b.out}`:''}</em></span>
           <input class="es-box-input" data-id="${b.id}" type="number" min="0" value="0" inputmode="numeric">
-        </div>`).join('');
+        </div>`;
+      const g = {}; ES_BOXES[esType.value].forEach(b=>{ (g[b.grp]=g[b.grp]||[]).push(b); });
+      esBoxesEl.innerHTML = Object.values(g).map(col=>`<div class="es-col">${col.map(row).join('')}</div>`).join('');
       esBoxesEl.querySelectorAll('.es-box-input').forEach(i=>{
         i.addEventListener('input', ()=>{ if(guard()){ i.value='0'; return; } updEs(); });
       });
