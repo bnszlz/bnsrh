@@ -717,6 +717,10 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-item{border:1px solid var(--line2);background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:10px}
 .gc-item.off{opacity:.55}
 .gc-item-head{display:flex;align-items:center;gap:10px}
+.gc-item-lv-row{display:flex;align-items:center;gap:8px}
+.gc-item-lv-row select{flex:1;min-width:0;font-family:inherit;font-size:12.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:5px 8px;cursor:pointer;outline:none}
+.gc-item-lv-row select:focus{border-color:var(--seal)}
+.gc-arrow{color:var(--ink3);flex:0 0 auto}
 .gc-item-name{font-weight:700;font-size:13px;color:var(--ink)}
 .gc-item-lv{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink3)}
 .gc-item-check{flex:0 0 auto;font-family:inherit;font-size:12px;padding:5px 10px;border:1px solid var(--line2);background:var(--card);color:var(--ink3);border-radius:5px;cursor:pointer}
@@ -744,6 +748,8 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-cell b small.tier.p{color:#7b5aa6}
 .gc-cell b small.tier.o{color:#b8762a}
 .gc-cell b.gold{font-size:17px;color:var(--ink2)}
+.gc-attr b{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--ink2);margin-top:5px;line-height:1.7}
+.attr-line{display:block;font-style:normal}
 .gc-cell b.gold small{font-size:12px}
 .gc-cell b em{font-style:normal;display:inline-block;margin-right:14px;white-space:nowrap}
 .gc-cell b em:last-child{margin-right:0}
@@ -12261,15 +12267,28 @@ function gcCalc(g, j, f, t){
   const num = v => { const m = String(v||'').match(/^-?[\d.]+$/); return m ? parseFloat(m[0]) : null; };
   const a1 = num((g.levels[f]||{}).vals ? g.levels[f].vals[j] : ''), a2 = num((g.levels[t]||{}).vals ? g.levels[t].vals[j] : '');
   const att = (a1 !== null && a2 !== null) ? Math.round((a2 - a1) * 100) / 100 : null;
-  return { g1, g2, st, att };
+  // 强化追加属性：截至目标强化 t 已生效的档位，按当前版本 j 取值列
+  const NV = g.versions.length, attrs = [];
+  (g.stats||[]).forEach(s=>{
+    const at = parseInt(String(s.at||'').replace('+',''), 10);
+    if(isNaN(at) || t < at) return;
+    const sv = (s.vals||[]).filter(v=>v && v!=='—');
+    const v = j<=2 ? sv[0] : j===NV-2 ? sv[1] : sv[2];
+    if(v && v!=='—') attrs.push({name:s.name, val:v});
+  });
+  return { g1, g2, st, att, attrs };
 }
 function gcResHtml(res){
   const order = ['绿','蓝','紫','橙'], TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
   const stones = order.filter(k=>res.st[k]).map(k=>`<em>${res.st[k]}<small class="tier ${TC[k]}">${k}</small></em>`).join('');
   const gold = res.g1 ? `<em>${res.g1}<small>金</small></em>` : '—';
+  const attrLines = res.attrs && res.attrs.length
+    ? res.attrs.map(a=>`<em class="attr-line">${esc(a.name)} ${esc(a.val)}</em>`).join('')
+    : '<em class="attr-line">—</em>';
   return `<div class="gc-cell"><span>所需强化石</span><b>${stones||'—'}</b></div>`
     + `<div class="gc-cell"><span>攻击力提升</span><b>${res.att===null?'—':'+' + res.att.toLocaleString()}</b><em class="gc-note">不含强化附加属性</em></div>`
-    + `<div class="gc-cell"><span>消耗金币</span><b class="gold">${gold}</b>${res.g1&&res.g2!==res.g1?`<i>优惠价 ${res.g2} 金</i>`:''}</div>`;
+    + `<div class="gc-cell"><span>消耗金币</span><b class="gold">${gold}</b>${res.g1&&res.g2!==res.g1?`<i>优惠价 ${res.g2} 金</i>`:''}</div>`
+    + `<div class="gc-cell gc-attr"><span>强化追加属性</span><b>${attrLines}</b></div>`;
 }
 /* 反向材料估算：各部位累计所需强化石（索引=等级），武器 / 首饰两张表 */
 const GC_TOTAL = {
@@ -12414,12 +12433,12 @@ function growCalcHtml(g){
       <div class="gc-out" id="esRes">${esResHtml(esCalc(esType0, 0, {}))}</div>
     </div>
     <div class="gc-panel gc-sum-panel" data-panel="summary" hidden>
+      <div class="gc-out" id="sumRes"></div>
       <div class="gc-sum-tool">
         <button id="sumAll" type="button">一键全选</button>
         <span class="gc-sum-count" id="sumCount"></span>
       </div>
       <div class="gc-item-group" id="sumGroup"></div>
-      <div class="gc-out" id="sumRes"></div>
     </div>
   </div>`;
 }
@@ -13286,6 +13305,8 @@ const CHANGELOG = [
     ['up','右上角会员信息弹窗改为信息行展示：账号 / 昵称 / 密码 / 初次登录 / 有效期 / 最近登录；昵称、账号、密码行尾提供修改按钮，点开才展开编辑表单，取消即收起；站长账号只读、按钮置灰'],
     ['up','材料估算的选择箱改为按副本分组横向排列：同一副本的两个箱子上下叠在一列，列与列横向铺开；估算面板改为上下结构，类型 / 当前强化整行、箱子横排、结果区独立成行'],
     ['up','成长计算器三个页签（单件强化 / 材料估算 / 多件合计）去掉「会员」小标，重设计为分段按钮：选中项冬蓝实心白字、未选中卡片底细边框灰字；非会员填写或改动时仍提示并唤起登录'],
+    ['add','单件强化结果新增「强化追加属性」一栏：截至目标强化已生效的穿刺 / 攻击 / 暴击 / 爆伤等附加属性按所选系列列出；多件合计的汇总条不追加此项'],
+    ['up','多件合计每件装备的强化段改为可选：当前 / 目标强化各用下拉选择（不再固定 +0→+10），改动后单件明细与顶部汇总即时重算；汇总条移到面板最上方'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15495,16 +15516,30 @@ function bind(){
     ];
     const SUM_J = Math.max(0, D.growth[0].versions.indexOf('真·江湖'));
     const sumGroup = document.getElementById('sumGroup');
+    const lvOpts = (mx, cur, from1) => Array.from({length: mx + 1}, (_, i)=>{
+      if(from1 && i===0) return '';
+      return `<option value="${i}"${i===cur?' selected':''}>+${i}</option>`;
+    }).join('');
     const cardHtml = g => {
-      const r = gcCalc(g, SUM_J, 0, 10);
-      return `<div class="gc-item" data-gk="${g.key}" data-on="1">
+      const mx = gcMaxIdx(g, SUM_J);
+      const f = 0, t = Math.min(10, mx);
+      return `<div class="gc-item" data-gk="${g.key}" data-f="${f}" data-t="${t}" data-on="1">
         <div class="gc-item-head">
           <button class="gc-item-check on" type="button">计入总数</button>
           <span class="gc-item-name">${esc(g.name)}</span>
-          <span class="gc-item-lv">+0 → +10</span>
         </div>
-        <div class="gc-item-body">${gcResHtml(r)}</div>
+        <div class="gc-item-lv-row">
+          <select class="gc-item-f" aria-label="当前强化">${lvOpts(mx, f, false)}</select>
+          <span class="gc-arrow">→</span>
+          <select class="gc-item-t" aria-label="目标强化">${lvOpts(mx, t, true)}</select>
+        </div>
+        <div class="gc-item-body">${gcResHtml(gcCalc(g, SUM_J, f, t))}</div>
       </div>`;
+    };
+    const renderItem = el => {
+      const g = gcFind(el.dataset.gk);
+      const r = gcCalc(g, SUM_J, +el.dataset.f, +el.dataset.t);
+      el.querySelector('.gc-item-body').innerHTML = gcResHtml(r);
     };
     sumGroup.innerHTML = SUM_GROUPS.map(grp=>`
       <div class="gc-item-group-h">${grp.title}</div>
@@ -15514,7 +15549,8 @@ function bind(){
       const on = items.filter(x=>x.dataset.on==='1');
       const agg = { g1:0, g2:0, st:{}, att:0, count:0, hasAtt:false };
       on.forEach(el=>{
-        const r = gcCalc(gcFind(el.dataset.gk), SUM_J, 0, 10);
+        const g = gcFind(el.dataset.gk);
+        const r = gcCalc(g, SUM_J, +el.dataset.f, +el.dataset.t);
         agg.g1 += r.g1; agg.g2 += r.g2;
         Object.keys(r.st).forEach(k=>{ agg.st[k] = (agg.st[k]||0) + r.st[k]; });
         if(r.att !== null){ agg.att += r.att; agg.hasAtt = true; }
@@ -15527,12 +15563,28 @@ function bind(){
     };
     sumGroup.addEventListener('click', e=>{
       const btn = e.target.closest('.gc-item-check'); if(!btn) return;
-      const item = btn.closest('.gc-item');
       if(guard()) return;
+      const item = btn.closest('.gc-item');
       const next = item.dataset.on==='1' ? '0' : '1';
       item.dataset.on = next;
       item.classList.toggle('off', next==='0');
       btn.classList.toggle('on', next==='1');
+      refreshSum();
+    });
+    sumGroup.addEventListener('change', e=>{
+      const sel = e.target.closest('.gc-item-f, .gc-item-t'); if(!sel) return;
+      const item = sel.closest('.gc-item');
+      const mx = gcMaxIdx(gcFind(item.dataset.gk), SUM_J);
+      const isF = sel.classList.contains('gc-item-f');
+      let f = +item.dataset.f, t = +item.dataset.t;
+      if(isF) f = +sel.value; else t = +sel.value;
+      if(guard()){ sel.value = String(isF ? f : t); return; }
+      f = Math.min(Math.max(f, 0), mx - 1); t = Math.min(Math.max(t, 1), mx);
+      if(t <= f){ if(isF) t = Math.min(f + 1, mx); else f = Math.max(t - 1, 0); }
+      item.dataset.f = f; item.dataset.t = t;
+      item.querySelector('.gc-item-f').value = String(f);
+      item.querySelector('.gc-item-t').value = String(t);
+      renderItem(item);
       refreshSum();
     });
     document.getElementById('sumAll').addEventListener('click', ()=>{
