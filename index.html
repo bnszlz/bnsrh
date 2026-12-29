@@ -720,8 +720,15 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-sum-line b{font-family:var(--mono);color:var(--seal);font-weight:700}
 .gc-sum-line b.gold{color:var(--ink2)}
 .gc-sum-line i{font-style:normal;font-size:11px;color:var(--ink3)}
-.gc-item-group{padding:15px 20px;display:flex;flex-direction:column;gap:12px}
-.gc-item-group-h{font-size:12px;color:var(--ink3);letter-spacing:.08em}
+#sumGroup{display:flex;flex-direction:column;gap:14px}
+.gc-item-group{display:flex;flex-direction:column;gap:12px}
+.gc-item-group-h{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12px;color:var(--ink3);letter-spacing:.08em;padding:2px 0}
+.gc-group-arrow{flex:none;font-size:11px;color:var(--ink3);transition:transform .15s}
+.gc-item-group:not(.collapsed) .gc-group-arrow{transform:rotate(90deg)}
+.gc-group-title{flex:1}
+.gc-group-toggle{flex:none;font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line2);background:var(--card);color:var(--seal);border-radius:5px;cursor:pointer}
+.gc-group-toggle:hover{background:var(--seal);color:#fff}
+.gc-item-group.collapsed .gc-item-row{display:none}
 .gc-item-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .gc-item-row.row-one{grid-template-columns:1fr}
 .gc-item{border:1px solid var(--line2);background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -12476,7 +12483,7 @@ function growCalcHtml(g){
         <button id="sumAll" type="button">一键全选</button>
         <span class="gc-sum-count" id="sumCount"></span>
       </div>
-      <div class="gc-item-group" id="sumGroup"></div>
+      <div id="sumGroup"></div>
     </div>
   </div>`;
 }
@@ -13349,6 +13356,7 @@ const CHANGELOG = [
     ['up','材料估算：材料不足时「可强化至」显示「不足」而非当前等级；状态缺口改为按绿 / 蓝 / 紫 / 橙分色写明缺多少个，不再只给等价强化石总数'],
     ['up','会员功能弹窗补充成长计算器说明：单件强化对访客公开，材料估算、多件合计为会员功能，登录后可反算材料缺口、汇总多件装备的强化石 / 攻击 / 金币消耗'],
     ['up','会员信息弹窗内联展示会员权益清单（功牌档位 / 升星计算 / 成长计算器），位于账号信息与退出登录之间，与权益说明弹窗一致'],
+    ['up','多件合计武器 / 上三 / 下三三个分组默认折叠收起装备卡片，标题条右侧提供展开 / 收起按钮，点开才展开对应卡片；折叠不影响勾选与顶部汇总'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15584,8 +15592,14 @@ function bind(){
       el.querySelector('.gc-item-body').innerHTML = gcResHtml(r);
     };
     sumGroup.innerHTML = SUM_GROUPS.map(grp=>`
-      <div class="gc-item-group-h">${grp.title}</div>
-      <div class="gc-item-row${grp.keys.length===1?' row-one':''}">${grp.keys.map(k=>cardHtml(gcFind(k))).join('')}</div>`).join('');
+      <div class="gc-item-group collapsed">
+        <div class="gc-item-group-h" role="button" tabindex="0" aria-expanded="false">
+          <span class="gc-group-arrow">▸</span>
+          <span class="gc-group-title">${grp.title}</span>
+          <button class="gc-group-toggle" type="button" aria-expanded="false">展开</button>
+        </div>
+        <div class="gc-item-row${grp.keys.length===1?' row-one':''}">${grp.keys.map(k=>cardHtml(gcFind(k))).join('')}</div>
+      </div>`).join('');
     const refreshSum = () => {
       const items = [...sumGroup.querySelectorAll('.gc-item')];
       const on = items.filter(x=>x.dataset.on==='1');
@@ -15604,7 +15618,18 @@ function bind(){
       document.getElementById('sumRes').innerHTML = sumResHtml(blocks);
       document.getElementById('sumCount').textContent = `已选 ${on.length} / ${items.length} 件`;
     };
+    const toggleGroup = h => {
+      const grp = h.closest('.gc-item-group');
+      const collapsed = grp.classList.toggle('collapsed');
+      const exp = String(!collapsed);
+      h.setAttribute('aria-expanded', exp);
+      const t = h.querySelector('.gc-group-toggle');
+      t.textContent = collapsed ? '展开' : '收起';
+      t.setAttribute('aria-expanded', exp);
+    };
     sumGroup.addEventListener('click', e=>{
+      const h = e.target.closest('.gc-item-group-h');
+      if(h){ toggleGroup(h); return; }
       const btn = e.target.closest('.gc-item-check'); if(!btn) return;
       if(guard()) return;
       const item = btn.closest('.gc-item');
@@ -15613,6 +15638,10 @@ function bind(){
       item.classList.toggle('off', next==='0');
       btn.classList.toggle('on', next==='1');
       refreshSum();
+    });
+    sumGroup.addEventListener('keydown', e=>{
+      const h = e.target.closest('.gc-item-group-h');
+      if(h && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); toggleGroup(h); }
     });
     sumGroup.addEventListener('change', e=>{
       const sel = e.target.closest('.gc-item-f, .gc-item-t'); if(!sel) return;
