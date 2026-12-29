@@ -11441,7 +11441,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     {
       "q": "网站上的装备强化数值怎么查？",
       "k": "站内使用",
-      "a": "打开「资料库 → 装备成长」，选部位后即可看到五个版本 +0 到 +15 的攻击值与金币、强化石消耗。真·江湖在表内单独列出暴击与爆伤。",
+      "a": "打开「资料库 → 装备成长」，选部位后即可看到五个系列 +0 到 +15 的攻击值与金币、强化石消耗。真·江湖在表内单独列出暴击与爆伤。",
       "u": "#/grow/weapon"
     },
     {
@@ -11862,7 +11862,7 @@ function home(){
   const _one = bossGroups.filter(g => g.t.indexOf(_pick) === 0);
   const showGroups = _one.length ? _one : bossGroups;
   const guideCards = [
-    {href:'#/grow/weapon', icon:'sword', name:'装备成长', desc:'7 个部位 × 5 个版本，+0 到 +15 的数值与材料'},
+    {href:'#/grow/weapon', icon:'sword', name:'装备成长', desc:'7 个部位 × 5 个系列，+0 到 +15 的数值与材料'},
     {href:'#/data/bagua', icon:'shield', name:'八卦牌属性', desc:'太平 / 飞凤 / 鬼灵墓 / 修罗王 / 妙然逐位对比'},
     {href:'#/data/gongpai', icon:'badge', name:'神/秘功牌', desc:'仙河、雪原、仙幻、江湖功牌强化全表'},
     {href:'#/task/daily', icon:'scroll', name:'任务中心', desc:'每日 / 每周收益、三套跑法与外传章节'},
@@ -12173,16 +12173,16 @@ function growPage(ekey){
     </thead>`;
 
   return pageHead('资料库 / 装备成长 / ' + g.name, '装备成长 · ' + g.name,
-    `五个版本的${g.name}从 +0 强化到 +15 的数值、金币与强化石消耗。真·江湖单列展示${g.realCrit?'攻击、暴击与爆伤':'攻击与爆伤'}，红色行为强化追加属性：前三个版本共用一档，真·仙幻 / 真·破天 各自单列。`,
+    `五个系列的${g.name}从 +0 强化到 +15 的数值、金币与强化石消耗。真·江湖单列展示${g.realCrit?'攻击、暴击与爆伤':'攻击与爆伤'}，红色行为强化追加属性：前三个系列共用一档，真·仙幻 / 真·破天 各自单列。`,
     'GEAR · ' + g.name)
   + sw('部位', D.growth.map(x=>({key:x.key, href:'#/grow/'+x.key, label:x.name})), g.key)
-  + `<div class="block-title">强化计算 <small>选版本与强化等级</small></div>`
+  + `<div class="block-title">强化计算 <small>选系列与强化等级</small></div>`
   + growCalcHtml(g)
   + `<div class="tbl-wrap"><table class="tbl tbl-k no-pick">
       ${head}
       <tbody>${body.join('')}</tbody>
     </table></div>`
-  + `<p class="tbl-note">「—」表示该版本在该强化等级不可强化。强化石颜色（绿 / 蓝 / 紫 / 橙）对应不同档位材料；金币栏「10/9」形式为「普通 / 优惠」两种价格。真·江湖的${g.realCrit?'暴击、爆伤':'爆伤'}为该品级独有，随强化等级提升。</p>`;
+  + `<p class="tbl-note">「—」表示该系列在该强化等级不可强化。强化石颜色（绿 / 蓝 / 紫 / 橙）对应不同档位材料；金币栏「10/9」形式为「普通 / 优惠」两种价格。真·江湖的${g.realCrit?'暴击、爆伤':'爆伤'}为该品级独有，随强化等级提升。</p>`;
 }
 
 function gcMaxIdx(g, j){
@@ -12222,7 +12222,7 @@ function growCalcHtml(g){
   const topts = Array.from({length:m0-t0+1},(_,i)=>`<option value="${i+t0}"${i+t0===t0?' selected':''}>+${i+t0}</option>`).join('');
   return `<div class="grow-calc" data-key="${esc(g.key)}" data-max="${MAX.join(',')}">
     <div class="gc-picks">
-      <div class="gc-row"><label>版本</label><select id="gcVer">${vopts}</select></div>
+      <div class="gc-row"><label>系列</label><select id="gcVer">${vopts}</select></div>
       <div class="gc-row"><label>当前强化</label><select id="gcFrom">${fopts}</select></div>
       <div class="gc-row"><label>目标强化</label><select id="gcTo">${topts}</select></div>
     </div>
@@ -13083,6 +13083,7 @@ const CHANGELOG = [
     ['data','修正浏览器标签页标题与全站默认描述中的站名顺序，统一为「剑灵资料站怀旧服」'],
     ['add','右上角登录后显示昵称前两位 + …，点击进入会员信息弹窗，可查看昵称、账号、有效期与最近登录；会员可自助修改昵称、账号与密码（改密码需验证旧密码），站长账号只读'],
     ['fix','修复会员信息弹窗「退出登录」按钮点击无响应、退出后弹窗未关闭的问题'],
+    ['up','装备成长档位选择标签与说明文案中的「版本」统一改称「系列」'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
