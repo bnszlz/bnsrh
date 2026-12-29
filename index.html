@@ -701,18 +701,24 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .es-box input:focus{border-color:var(--seal)}
 .gc-panel{display:flex}
 .gc-panel[hidden]{display:none}
-.gc-sum{flex:0 0 316px;padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.gc-sum-list{display:flex;flex-direction:column;gap:10px}
-.gc-sum-row{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--line2);background:var(--paper)}
-.gc-sum-row .gc-row{gap:8px}
-.gc-sum-row .gc-row label{flex:0 0 52px}
-.gc-sum-row .gc-row select{flex:1}
-.gc-sum-row-top{display:flex;align-items:center;gap:8px}
-.gc-sum-row-top .gc-row{flex:1}
-.gc-sum-del{flex:0 0 26px;height:26px;border:1px solid var(--line2);background:var(--card);color:var(--ink3);cursor:pointer;border-radius:4px;font-size:14px;line-height:1}
-.gc-sum-del:hover{color:#ff6b6b;border-color:#ff6b6b}
-#sumAdd{font-family:inherit;font-size:12.5px;padding:7px 12px;background:var(--card);border:1px dashed var(--seal);border-radius:5px;color:var(--seal);cursor:pointer}
-#sumAdd:hover{background:var(--seal);color:#fff;border-style:solid}
+.gc-sum-panel{flex-direction:column}
+.gc-sum-tool{display:flex;align-items:center;gap:12px;padding:15px 20px 0}
+.gc-sum-count{font-size:12px;color:var(--ink3)}
+#sumAll{font-family:inherit;font-size:12.5px;padding:7px 12px;background:var(--card);border:1px dashed var(--seal);border-radius:5px;color:var(--seal);cursor:pointer}
+#sumAll:hover{background:var(--seal);color:#fff;border-style:solid}
+.gc-item-group{padding:15px 20px;display:flex;flex-direction:column;gap:12px}
+.gc-item-group-h{font-size:12px;color:var(--ink3);letter-spacing:.08em}
+.gc-item-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gc-item-row.row-one{grid-template-columns:1fr}
+.gc-item{border:1px solid var(--line2);background:var(--paper);padding:12px;display:flex;flex-direction:column;gap:10px}
+.gc-item.off{opacity:.55}
+.gc-item-head{display:flex;align-items:center;gap:10px}
+.gc-item-name{font-weight:700;font-size:13px;color:var(--ink)}
+.gc-item-lv{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.gc-item-check{flex:0 0 auto;font-family:inherit;font-size:12px;padding:5px 10px;border:1px solid var(--line2);background:var(--card);color:var(--ink3);border-radius:5px;cursor:pointer}
+.gc-item-check.on{background:var(--seal);border-color:var(--seal);color:#fff}
+.gc-item-body{display:flex;flex-direction:column;gap:8px}
+.gc-item-body .gc-cell{border-left:0;padding:0;flex:1}
 .gc-picks{padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:9px;flex:0 0 316px}
 .gc-row{display:flex;align-items:center;gap:10px}
 .gc-row label{flex:0 0 60px;font-size:12px;color:var(--ink3);letter-spacing:.1em}
@@ -12374,11 +12380,12 @@ function growCalcHtml(g){
       </div>
       <div class="gc-out" id="esRes">${esResHtml(esCalc(esType0, 0, {}))}</div>
     </div>
-    <div class="gc-panel" data-panel="summary" hidden>
-      <div class="gc-sum">
-        <div class="gc-sum-list" id="sumList"></div>
-        <button id="sumAdd" type="button">+ 添加装备</button>
+    <div class="gc-panel gc-sum-panel" data-panel="summary" hidden>
+      <div class="gc-sum-tool">
+        <button id="sumAll" type="button">一键全选</button>
+        <span class="gc-sum-count" id="sumCount"></span>
       </div>
+      <div class="gc-item-group" id="sumGroup"></div>
       <div class="gc-out" id="sumRes"></div>
     </div>
   </div>`;
@@ -13242,6 +13249,7 @@ const CHANGELOG = [
     ['up','材料估算、多件合计纳入会员专属：访客可见默认界面，填写或改动时提示并唤起登录弹窗，会员 / 站长登录后正常使用；单件强化保持公开'],
     ['add','「材料估算」改为按选择箱数量录入：火炮兰 / 庭院 / 悬浮祭坛 / 黑风魔女共 7 种箱子，按绿 / 蓝 / 紫 / 橙颜色区分；强化石按 1 蓝=2 绿、1 紫=4 绿、1 橙=8 绿折算等价后，对照累计表反算可升等级、缺口与区间金币'],
     ['up','首饰材料估算再分两组：戒指 / 耳环 / 项链沿用火炮兰 / 庭院 / 悬浮祭坛 / 黑风魔女箱子，手镯 / 腰带 / 手套改用雪域宫内城 / 月下修炼场 / 悬浮祭坛箱子；类型下拉对应武器、戒耳颈、手手腰三档'],
+    ['add','多件合计平铺全部 7 件装备：武器单列一行，戒指 / 耳环 / 项链、手镯 / 腰带 / 手套各一行；固定真·江湖、默认 +0→+10，单件单独列出强化石 / 攻击 / 金币，每件可勾选计入总数并支持一键全选，底部汇总所选装备总消耗'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15428,78 +15436,66 @@ function bind(){
     renderEsBoxes();
     updEs();
 
-    /* ---- 多件合计 ---- */
-    const sumList = document.getElementById('sumList');
-    const levelOpts = (lo, hi) => Array.from({length:Math.max(0,hi-lo+1)},(_,i)=>`<option value="${lo+i}">+${lo+i}</option>`).join('');
-    const maxOf = g => g.versions.map((_,j)=>gcMaxIdx(g,j));
+    /* ---- 多件合计：平铺全部装备，固定真·江湖，0→+10，勾选计入总数 ---- */
+    const SUM_GROUPS = [
+      { title:'武器', keys:['weapon'] },
+      { title:'上三 · 戒指 / 耳环 / 项链', keys:['ring','earring','necklace'] },
+      { title:'下三 · 手镯 / 腰带 / 手套', keys:['bracelet','belt','glove'] },
+    ];
+    const SUM_J = Math.max(0, D.growth[0].versions.indexOf('真·江湖'));
+    const sumGroup = document.getElementById('sumGroup');
+    const cardHtml = g => {
+      const r = gcCalc(g, SUM_J, 0, 10);
+      return `<div class="gc-item" data-gk="${g.key}" data-on="1">
+        <div class="gc-item-head">
+          <button class="gc-item-check on" type="button">计入总数</button>
+          <span class="gc-item-name">${esc(g.name)}</span>
+          <span class="gc-item-lv">+0 → +10</span>
+        </div>
+        <div class="gc-item-body">${gcResHtml(r)}</div>
+      </div>`;
+    };
+    sumGroup.innerHTML = SUM_GROUPS.map(grp=>`
+      <div class="gc-item-group-h">${grp.title}</div>
+      <div class="gc-item-row${grp.keys.length===1?' row-one':''}">${grp.keys.map(k=>cardHtml(gcFind(k))).join('')}</div>`).join('');
     const refreshSum = () => {
-      const rows = [...gcBox.querySelectorAll('.gc-sum-row')];
+      const items = [...sumGroup.querySelectorAll('.gc-item')];
+      const on = items.filter(x=>x.dataset.on==='1');
       const agg = { g1:0, g2:0, st:{}, att:0, count:0, hasAtt:false };
-      rows.forEach(row=>{
-        const g = gcFind(row.dataset.gk);
-        const MAX = maxOf(g), j = Math.min(+row.dataset.j||0, g.versions.length-1), mx = MAX[j]||0;
-        let f = Math.min(Math.max(+row.dataset.f||0, 0), Math.max(0,mx-1));
-        let t = Math.min(Math.max(+row.dataset.t||(f+1), f+1), mx);
-        const r = gcCalc(g, j, f, t);
+      on.forEach(el=>{
+        const r = gcCalc(gcFind(el.dataset.gk), SUM_J, 0, 10);
         agg.g1 += r.g1; agg.g2 += r.g2;
         Object.keys(r.st).forEach(k=>{ agg.st[k] = (agg.st[k]||0) + r.st[k]; });
         if(r.att !== null){ agg.att += r.att; agg.hasAtt = true; }
         agg.count++;
       });
-      document.getElementById('sumRes').innerHTML = rows.length
+      document.getElementById('sumRes').innerHTML = agg.count
         ? sumResHtml({ g1:agg.g1, g2:agg.g2, st:agg.st, att:agg.hasAtt ? agg.att : null, count:agg.count })
         : '<div class="gc-cell"><span>合计</span><b>—</b></div>';
+      document.getElementById('sumCount').textContent = `已选 ${agg.count} / ${items.length} 件`;
     };
-    const fillFt = row => {
-      const g = gcFind(row.dataset.gk), MAX = maxOf(g), j=+row.dataset.j, mx=MAX[j]||0;
-      const sf = row.querySelector('.sr-f'), st = row.querySelector('.sr-t');
-      let f = Math.min(Math.max(+row.dataset.f||0, 0), Math.max(0, mx-1));
-      let t = Math.min(Math.max(+row.dataset.t||(f+1), f+1), mx);
-      sf.innerHTML = levelOpts(0, Math.max(0,mx-1)); sf.value = String(f);
-      st.innerHTML = levelOpts(f+1, mx); st.value = String(t);
-      row.dataset.f = f; row.dataset.t = t;
-    };
-    const rowHtml = (gk, j, f, t) => {
-      const g = gcFind(gk), MAX = maxOf(g);
-      const gj = Math.min(j, g.versions.length-1), mx = MAX[gj]||0;
-      f = Math.min(Math.max(f||0,0), Math.max(0,mx-1)); t = Math.min(Math.max(t||f+1,f+1),mx);
-      const gopts = D.growth.map(x=>`<option value="${x.key}"${x.key===gk?' selected':''}>${esc(x.name)}</option>`).join('');
-      const jopts = g.versions.map((v,ii)=>`<option value="${ii}"${ii===gj?' selected':''}>${esc(v)}</option>`).join('');
-      return `<div class="gc-sum-row" data-gk="${gk}" data-j="${gj}" data-f="${f}" data-t="${t}">
-        <div class="gc-sum-row-top">
-          <div class="gc-row" style="flex:1"><label>部位</label><select class="sr-gk">${gopts}</select></div>
-          <button class="gc-sum-del" type="button" title="删除本条">✕</button>
-        </div>
-        <div class="gc-row"><label>系列</label><select class="sr-j">${jopts}</select></div>
-        <div class="gc-row"><label>当前</label><select class="sr-f"></select></div>
-        <div class="gc-row"><label>目标</label><select class="sr-t"></select></div>
-      </div>`;
-    };
-    const bindRow = row => {
-      const sk = row.querySelector('.sr-gk'), sj = row.querySelector('.sr-j'),
-            sf = row.querySelector('.sr-f'), st = row.querySelector('.sr-t'),
-            del = row.querySelector('.gc-sum-del');
-      const restore = () => { sk.value = row.dataset.gk; sj.value = row.dataset.j; sf.value = row.dataset.f; st.value = row.dataset.t; };
-      sk.addEventListener('change', ()=>{
-        if(guard()){ restore(); return; }
-        row.dataset.gk = sk.value;
-        const g = gcFind(sk.value);
-        sj.innerHTML = g.versions.map((v,ii)=>`<option value="${ii}">${esc(v)}</option>`).join('');
-        sj.value = '0'; row.dataset.j = '0'; row.dataset.f = '0'; row.dataset.t = '1';
-        fillFt(row); refreshSum();
+    sumGroup.addEventListener('click', e=>{
+      const btn = e.target.closest('.gc-item-check'); if(!btn) return;
+      const item = btn.closest('.gc-item');
+      if(guard()) return;
+      const next = item.dataset.on==='1' ? '0' : '1';
+      item.dataset.on = next;
+      item.classList.toggle('off', next==='0');
+      btn.classList.toggle('on', next==='1');
+      refreshSum();
+    });
+    document.getElementById('sumAll').addEventListener('click', ()=>{
+      if(guard()) return;
+      const items = [...sumGroup.querySelectorAll('.gc-item')];
+      const next = items.every(x=>x.dataset.on==='1') ? '0' : '1';
+      items.forEach(x=>{
+        x.dataset.on = next;
+        x.classList.toggle('off', next==='0');
+        x.querySelector('.gc-item-check').classList.toggle('on', next==='1');
       });
-      sj.addEventListener('change', ()=>{ if(guard()){ restore(); return; } row.dataset.j = sj.value; row.dataset.t = +row.dataset.f + 1; fillFt(row); refreshSum(); });
-      sf.addEventListener('change', ()=>{ if(guard()){ restore(); return; } row.dataset.f = sf.value; row.dataset.t = Math.max(+row.dataset.t, +sf.value+1); fillFt(row); refreshSum(); });
-      st.addEventListener('change', ()=>{ if(guard()){ restore(); return; } row.dataset.t = st.value; refreshSum(); });
-      del.addEventListener('click', ()=>{ if(guard()) return; row.remove(); refreshSum(); });
-    };
-    const addRow = (gk, j, f, t) => {
-      sumList.insertAdjacentHTML('beforeend', rowHtml(gk, j, f, t));
-      const row = sumList.lastElementChild;
-      fillFt(row); bindRow(row); refreshSum();
-    };
-    document.getElementById('sumAdd').addEventListener('click', ()=>{ if(guard()) return; addRow(G.key, +gv.value, 0, Math.min(10, MAX[+gv.value]||0)); });
-    addRow(G.key, +gv.value, 0, Math.min(10, MAX[+gv.value]||0));
+      refreshSum();
+    });
+    refreshSum();
   }
   const hd = document.getElementById('hidTabs');
   if(hd){
