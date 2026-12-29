@@ -695,7 +695,7 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-tabs button:hover{border-color:var(--seal);color:var(--seal);background:rgba(47,111,143,.06)}
 .gc-tabs button[aria-selected="true"]{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 /* 强化计算页签行右侧：计算器客户端下载入口（幽灵风描边，与页签按钮区分） */
-.gc-tabs .gc-dl{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border-style:dashed;color:var(--ink3);letter-spacing:.02em}
+.gc-tabs .gc-dl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:4px 11px;border-radius:6px;border-style:dashed;color:var(--ink3);letter-spacing:.02em}
 .gc-tabs .gc-dl:hover{border-style:solid;border-color:var(--seal);color:var(--seal);background:rgba(47,111,143,.06)}
 html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .dlpop-act{margin-top:14px;text-align:center}
@@ -12283,14 +12283,7 @@ function growPage(ekey){
   + sw('部位', D.growth.map(x=>({key:x.key, href:'#/grow/'+x.key, label:x.name})), g.key)
   + `<div class="block-title">强化计算 <small>选系列与强化等级</small></div>`
   + growCalcHtml(g)
-  + `<div class="dlpop" id="calcDlPop" role="dialog" aria-modal="true" aria-label="计算器客户端下载">
-      <div class="dlpop-box">
-        <button class="dlpop-x" type="button" aria-label="关闭">×</button>
-        <span class="dlpop-k">计算器客户端</span>
-        <p class="dlpop-p">剑灵怀旧服资料站 · 计算器工具箱<br>装备成长 / 洪门星级 / 卡组计算器 <span class="hl">三合一</span><br>会员功能需登录后使用，启动自动检查更新</p>
-        <div class="dlpop-act" id="calcDlAct"><span class="dlpop-wait">正在检查下载地址…</span></div>
-      </div>
-    </div>`
+  + calcDlPopHtml()
   + `<div class="tbl-wrap"><table class="tbl tbl-k no-pick">
       ${head}
       <tbody>${body.join('')}</tbody>
@@ -13552,6 +13545,7 @@ const CHANGELOG = [
     ['data','问答题库新增「江湖装备真言珠如何摘下来」「真言槽位初始化石板如何获取」，答案内材料名可点击下划线跳转对应问答'],
     ['add','石板兑换商人「轮回塔兑换商人」姜志远名可点击，弹出武神塔1层位置地图（白色箭头标注）'],
     ['add','强化计算页签行右侧新增「下载计算器」入口：弹窗说明三合一客户端（装备成长 / 洪门星级 / 卡组），文件就绪后可直接下载'],
+    ['up','下载计算器入口按钮收小（字号 11.5px、内边距压缩、垂直居中）；下载专区工具列表首位新增「剑灵计算器工具箱」入口'],
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -13749,6 +13743,7 @@ function changelogPage(){
 const DL_SITE_NOTE = '小助手官网 <a href="http://www.bnszs.com" target="_blank" rel="noopener">www.bnszs.com</a>';
 const DL_MACRO_NOTE = '卡刀请加 Q 群，群文件里下载';
 const DL_TOOLS = [
+  ['剑灵计算器工具箱', '', '', '三合一', '装备成长 / 洪门星级 / 卡组计算器，会员功能需登录后使用', 'calc'],
   ['剑灵小助手', 'http://www.bnszs.com?up=latest', '', '', DL_SITE_NOTE],
   ['kk剑灵卡刀宏 v19.6', '', '', '', DL_MACRO_NOTE, 'qq'],
   ['12月取色宏', '', '', '', DL_MACRO_NOTE, 'qq']
@@ -13770,6 +13765,8 @@ function downloadPage(){
     <span class="dlx-t"><b>${esc(name)}</b>${note?`<span class="dlx-note">${note}</span>`:''}</span>
     <span class="dlx-act">${act==='qq'
       ? `<button class="dlx-i qq" type="button" data-qq>加入Q群</button>`
+      : act==='calc'
+      ? `<button class="dlx-i" type="button" data-calc-dl>下载</button>`
       : `<a class="dlx-i" href="${url}" target="_blank" rel="noopener">下载1</a>${alt?`<a class="dlx-i" href="${alt}" target="_blank" rel="noopener">下载2</a>`:''}`}</span></div>`;
   return pageHead('', '下载专区', '工具与捏脸数据，点击任意一项即可下载。', 'DOWNLOAD', '', '<button class="h1-q" id="dlHelp" type="button" aria-label="下载提示">?</button>')
   + `<div class="block-title">工具下载 <small>TOOLS</small></div>
@@ -13787,6 +13784,7 @@ function downloadPage(){
         <p class="dlpop-p">卡刀相关下载<span class="hl">暂时</span>关闭<span class="hl">直链入口</span><br>如有需求请前往<span class="nw hl">Q群-群文件</span>下载</p>
       </div>
     </div>`
+  + calcDlPopHtml()
   + `<div class="dlpop" id="pathPop" role="dialog" aria-modal="true" aria-label="捏脸导入路径">
       <div class="dlpop-box">
         <button class="dlpop-x" type="button" aria-label="关闭">×</button>
@@ -14294,8 +14292,18 @@ function dlPopBind(){
   setTimeout(()=>{ if(document.body.contains(pop)) dlPopShow(); }, 120);
 }
 
-/* ---- 计算器客户端下载：强化计算页签行右上入口 ---- */
+/* ---- 计算器客户端下载：强化计算页签行右侧 & 下载专区共用 ---- */
 const CALC_DL_FILE = 'dl/bns-calc-client.exe';
+function calcDlPopHtml(){
+  return `<div class="dlpop" id="calcDlPop" role="dialog" aria-modal="true" aria-label="计算器客户端下载">
+      <div class="dlpop-box">
+        <button class="dlpop-x" type="button" aria-label="关闭">×</button>
+        <span class="dlpop-k">计算器客户端</span>
+        <p class="dlpop-p">剑灵怀旧服资料站 · 计算器工具箱<br>装备成长 / 洪门星级 / 卡组计算器 <span class="hl">三合一</span><br>会员功能需登录后使用，启动自动检查更新</p>
+        <div class="dlpop-act" id="calcDlAct"><span class="dlpop-wait">正在检查下载地址…</span></div>
+      </div>
+    </div>`;
+}
 function calcDlOpen(){
   const pop = document.getElementById('calcDlPop');
   if(!pop) return;
