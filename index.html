@@ -1459,6 +1459,11 @@ footer li a:hover{color:var(--seal)}
 .md-v{flex:1;font-size:14px;color:var(--ink);word-break:break-all}
 .md-exp{color:#d2546a}
 .md-muted{color:var(--ink3);font-size:12.5px}
+.md-edit{flex:none;font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line2);background:var(--card);color:var(--seal);border-radius:5px;cursor:pointer}
+.md-edit:hover{background:var(--seal);color:#fff}
+.md-edit.readonly{opacity:.4;cursor:default}
+.md-edit.readonly:hover{background:var(--card);color:var(--seal)}
+#msForm[hidden]{display:none}
 .md-recent-box{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
 .md-recent{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .md-recent li{font-size:13px;color:var(--ink2)}
@@ -1794,17 +1799,33 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
   <div class="faqm-box mb-box mb-detail-box">
     <button class="faqm-x" type="button" id="msClose" aria-label="关闭">×</button>
     <div class="gp-head"><span class="gp-en">MEMBER</span><div class="gp-title"><h3>会员信息</h3></div></div>
-    <div class="md-grid">
+    <div class="md-grid" id="msGrid">
+      <div class="md-row">
+        <span class="md-k">账号</span><span class="md-v" id="msUserV">—</span>
+        <button class="md-edit" type="button" id="msEditUser">修改</button>
+      </div>
+      <div class="md-row">
+        <span class="md-k">昵称</span><span class="md-v" id="msNoteV">—</span>
+        <button class="md-edit" type="button" id="msEditNote">修改</button>
+      </div>
+      <div class="md-row">
+        <span class="md-k">密码</span><span class="md-v" id="msPwV">••••••</span>
+        <button class="md-edit" type="button" id="msEditPw">修改</button>
+      </div>
+      <div class="md-row"><span class="md-k">初次登录</span><span class="md-v" id="msFirst">—</span></div>
       <div class="md-row"><span class="md-k">有效期</span><span class="md-v" id="msExpire">—</span></div>
       <div class="md-row"><span class="md-k">最近登录</span><span class="md-v" id="msLast">—</span></div>
     </div>
-    <form id="msForm" class="mb-form" autocomplete="off">
+    <form id="msForm" class="mb-form" autocomplete="off" hidden>
       <label class="mb-field"><span>昵称</span><input id="msNote" type="text" autocomplete="off" maxlength="20" placeholder="选填，不填显示账号"></label>
       <label class="mb-field"><span>账号</span><input id="msUser" type="text" autocomplete="off" placeholder="字母 + 数字，至少 3 位"></label>
       <label class="mb-field"><span>新密码</span><input id="msPw" type="password" autocomplete="new-password" placeholder="留空则不修改"></label>
       <label class="mb-field" id="msOldPwRow" hidden><span>旧密码</span><input id="msOldPw" type="password" autocomplete="new-password" placeholder="修改密码需验证旧密码"></label>
       <p class="mb-err" id="msErr" hidden></p>
-      <button class="pri mb-submit" type="submit" id="msSave">保存修改</button>
+      <div class="faqm-bt">
+        <button class="mb-out" type="button" id="msCancel">取消</button>
+        <button class="pri mb-submit" type="submit" id="msSave">保存修改</button>
+      </div>
     </form>
     <div class="faqm-bt">
       <button class="mb-out" type="button" id="msLogout">退出登录</button>
@@ -13250,6 +13271,7 @@ const CHANGELOG = [
     ['add','「材料估算」改为按选择箱数量录入：火炮兰 / 庭院 / 悬浮祭坛 / 黑风魔女共 7 种箱子，按绿 / 蓝 / 紫 / 橙颜色区分；强化石按 1 蓝=2 绿、1 紫=4 绿、1 橙=8 绿折算等价后，对照累计表反算可升等级、缺口与区间金币'],
     ['up','首饰材料估算再分两组：戒指 / 耳环 / 项链沿用火炮兰 / 庭院 / 悬浮祭坛 / 黑风魔女箱子，手镯 / 腰带 / 手套改用雪域宫内城 / 月下修炼场 / 悬浮祭坛箱子；类型下拉对应武器、戒耳颈、手手腰三档'],
     ['add','多件合计平铺全部 7 件装备：武器单列一行，戒指 / 耳环 / 项链、手镯 / 腰带 / 手套各一行；固定真·江湖、默认 +0→+10，单件单独列出强化石 / 攻击 / 金币，每件可勾选计入总数并支持一键全选，底部汇总所选装备总消耗'],
+    ['up','右上角会员信息弹窗改为信息行展示：账号 / 昵称 / 密码 / 初次登录 / 有效期 / 最近登录；昵称、账号、密码行尾提供修改按钮，点开才展开编辑表单，取消即收起；站长账号只读、按钮置灰'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -14592,15 +14614,22 @@ function mbClose(){ const m=document.getElementById('mbModal'); if(!m)return; m.
 let MS_DATA=null;
 function mbSelfFill(j){
   const isAdmin=j.role==='admin';
-  const ex=document.getElementById('msExpire'), last=document.getElementById('msLast');
-  ex.textContent = j.expire_at ? mbFmtDT(j.expire_at) : (isAdmin?'—（站长）':'—');
-  last.textContent = j.last_login ? mbFmtDT(j.last_login) : (isAdmin?'—（站长）':'—');
+  const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+  set('msUserV', j.username||'—');
+  set('msNoteV', j.note==null||j.note==='' ? '—' : String(j.note));
+  set('msFirst', j.first_login_at?mbFmtDT(j.first_login_at):(isAdmin?'—（站长）':'—'));
+  set('msExpire', j.expire_at?mbFmtDT(j.expire_at):(isAdmin?'—（站长）':'—'));
+  set('msLast', j.last_login?mbFmtDT(j.last_login):(isAdmin?'—（站长）':'—'));
   document.getElementById('msNote').value=(j.note==null?'':String(j.note));
   document.getElementById('msUser').value=j.username||'';
   document.getElementById('msPw').value='';
   document.getElementById('msOldPw').value='';
   document.getElementById('msOldPwRow').hidden=true;
   ['msNote','msUser','msPw','msOldPw'].forEach(id=>{ document.getElementById(id).disabled=isAdmin; });
+  ['msEditUser','msEditNote','msEditPw'].forEach(id=>{
+    const b=document.getElementById(id); if(!b) return;
+    b.disabled=isAdmin; b.classList.toggle('readonly', isAdmin);
+  });
   document.getElementById('msSave').hidden=isAdmin;
   const err=document.getElementById('msErr'); err.hidden=true; err.textContent='';
 }
@@ -14654,6 +14683,12 @@ function mbBind(){
   document.getElementById('msPw').addEventListener('input',()=>{
     document.getElementById('msOldPwRow').hidden = !document.getElementById('msPw').value;
   });
+  const msForm=document.getElementById('msForm');
+  const openEdit = fid=>{ msForm.hidden=false; document.getElementById(fid).focus(); };
+  document.getElementById('msEditUser').addEventListener('click',()=>openEdit('msUser'));
+  document.getElementById('msEditNote').addEventListener('click',()=>openEdit('msNote'));
+  document.getElementById('msEditPw').addEventListener('click',()=>openEdit('msPw'));
+  document.getElementById('msCancel').addEventListener('click',()=>{ msForm.hidden=true; });
   document.getElementById('msLogout').addEventListener('click',logoutOpen);
   document.getElementById('msForm').addEventListener('submit',async e=>{
     e.preventDefault();
@@ -14686,7 +14721,7 @@ function mbBind(){
       stSet(MB_LKEY.member, JSON.stringify(sess));
     }
     if(npw) stSet(MB_LKEY.memberPw, npw);
-    MS_DATA=j; mbSelfFill(j); mbRender(); toast('已保存');
+    MS_DATA=j; mbSelfFill(j); mbRender(); msForm.hidden=true; toast('已保存');
   });
   function mbDoLogout(){
     const member=mbMemberSession(), admin=mbAdminSession();
