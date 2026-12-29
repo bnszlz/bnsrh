@@ -742,8 +742,13 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-item-lv{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink3)}
 .gc-item-check{flex:0 0 auto;font-family:inherit;font-size:12px;padding:5px 10px;border:1px solid var(--line2);background:var(--card);color:var(--ink3);border-radius:5px;cursor:pointer}
 .gc-item-check.on{background:var(--seal);border-color:var(--seal);color:#fff}
-.gc-item-body{display:flex;flex-direction:column;gap:8px}
-.gc-item-body .gc-cell{border-left:0;padding:0;flex:1}
+.gc-item-body{display:flex;flex-direction:column;gap:7px}
+.gc-item-body .gc-cell{display:flex;align-items:baseline;gap:8px;border-left:0;padding:0;flex:none;min-width:0}
+.gc-item-body .gc-cell>span{flex:0 0 84px;font-size:12px;color:var(--ink3)}
+.gc-item-body .gc-cell b{display:inline;font-size:14px;margin-top:0}
+.gc-item-body .gc-cell b.gold{font-size:14px}
+.gc-item-body .gc-cell i{font-size:11px}
+.gc-item-body .gc-attr b{margin-top:0}
 .gc-picks{padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:9px;flex:0 0 316px}
 .picks-es{flex:1 1 auto;min-width:300px}
 .gc-panel[data-panel="estimate"]{flex-direction:column}
@@ -12315,7 +12320,7 @@ function gcResHtml(res){
     ? res.attrs.map(a=>`<em class="attr-line">${esc(a.name)} ${esc(a.val)}</em>`).join('')
     : '<em class="attr-line">—</em>';
   return `<div class="gc-cell"><span>所需强化石</span><b>${stones||'—'}</b></div>`
-    + `<div class="gc-cell"><span>攻击力提升</span><b>${res.att===null?'—':'+' + res.att.toLocaleString()}</b><em class="gc-note">不含强化附加属性</em></div>`
+    + `<div class="gc-cell"><span>攻击力提升</span><b>${res.att===null?'—':'+' + res.att.toLocaleString()}</b></div>`
     + `<div class="gc-cell"><span>消耗金币</span><b class="gold">${gold}</b>${res.g1&&res.g2!==res.g1?`<i>优惠价 ${res.g2} 金</i>`:''}</div>`
     + `<div class="gc-cell gc-attr"><span>强化追加属性</span><b>${attrLines}</b></div>`;
 }
@@ -13357,6 +13362,7 @@ const CHANGELOG = [
     ['up','会员功能弹窗补充成长计算器说明：单件强化对访客公开，材料估算、多件合计为会员功能，登录后可反算材料缺口、汇总多件装备的强化石 / 攻击 / 金币消耗'],
     ['up','会员信息弹窗内联展示会员权益清单（功牌档位 / 升星计算 / 成长计算器），位于账号信息与退出登录之间，与权益说明弹窗一致'],
     ['up','多件合计武器 / 上三 / 下三三个分组默认折叠收起装备卡片，标题条右侧提供展开 / 收起按钮，点开才展开对应卡片；折叠不影响勾选与顶部汇总'],
+    ['up','多件合计卡片结果精简：去掉「不含强化附加属性」注记，卡片内标签与数值同行横排（金币与优惠价同行），卡片高度降低；单件强化页大结果格布局保持不变'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
