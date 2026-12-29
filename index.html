@@ -690,8 +690,8 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .sc-cell b small{font-size:12px;font-family:var(--sans);margin-left:2px;color:var(--ink3);font-weight:400}
 .sc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:4px;white-space:nowrap}
 .grow-calc{border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;margin-bottom:24px}
-.gc-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
-.gc-tabs button{font:inherit;font-size:13px;letter-spacing:.04em;padding:8px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.gc-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+.gc-tabs button{font:inherit;font-size:13px;letter-spacing:.04em;padding:6px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
 .gc-tabs button:hover{border-color:var(--seal);color:var(--seal);background:rgba(47,111,143,.06)}
 .gc-tabs button[aria-selected="true"]{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 .es-box{gap:8px}
@@ -13357,6 +13357,7 @@ const CHANGELOG = [
     ['up','会员信息弹窗移除内联权益清单，底部「会员权益」与「退出登录」并排，点击会员权益打开现有权益说明弹窗'],
     ['up','多件合计页观感整理：汇总三栏强化石 / 金币补回间距；汇总条、全选按钮、明细分组统一左右缩进对齐；顶部小计包成浅色卡片与下方明细分层，弱化汇总与分组的重复感'],
     ['fix','修复材料估算缺口误按单级石头折算减持有总量，导致继续升一级的缺额显示为「—」；改为按累计强化表差额计算缺口并统一折紫色强化石'],
+    ['up','计算器页签（单件强化 / 材料估算 / 多件合计）按钮纵向内边距与上方间距收窄，压缩页签行高度'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
