@@ -710,6 +710,16 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-sum-count{font-size:12px;color:var(--ink3)}
 #sumAll{font-family:inherit;font-size:12.5px;padding:7px 12px;background:var(--card);border:1px dashed var(--seal);border-radius:5px;color:var(--seal);cursor:pointer}
 #sumAll:hover{background:var(--seal);color:#fff;border-style:solid}
+#sumRes{gap:14px}
+.gc-sum-block{flex:1;min-width:0;border-left:1px solid var(--line);padding:2px 18px}
+.gc-sum-block:first-child{border-left:0;padding-left:0}
+.gc-sum-block-h{font-size:12px;color:var(--ink3);letter-spacing:.08em;margin-bottom:7px}
+.gc-sum-block-h em{font-style:normal;color:var(--ink3);margin-left:4px}
+.gc-sum-line{display:flex;align-items:baseline;gap:10px;font-size:13px;margin-top:4px}
+.gc-sum-line span{color:var(--ink3);font-size:12px;flex:0 0 42px}
+.gc-sum-line b{font-family:var(--mono);color:var(--seal);font-weight:700}
+.gc-sum-line b.gold{color:var(--ink2)}
+.gc-sum-line i{font-style:normal;font-size:11px;color:var(--ink3)}
 .gc-item-group{padding:15px 20px;display:flex;flex-direction:column;gap:12px}
 .gc-item-group-h{font-size:12px;color:var(--ink3);letter-spacing:.08em}
 .gc-item-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -12374,14 +12384,20 @@ function esResHtml(res){
     + `<div class="gc-cell"><span>消耗金币</span><b class="gold">${gold}</b>${res.g1&&res.g2!==res.g1?`<i>优惠价 ${res.g2} 金</i>`:''}</div>`
     + `<div class="gc-cell"><span>状态</span><b style="font-size:15px">${esc(res.status)}</b></div>`;
 }
-function sumResHtml(a){
+function sumResHtml(blocks){
   const order = ['绿','蓝','紫','橙'], TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
-  const stones = order.filter(k=>a.st[k]).map(k=>`<em>${a.st[k]}<small class="tier ${TC[k]}">${k}</small></em>`).join('');
-  const gold = a.g1 ? `<em>${a.g1}<small>金</small></em>` : '—';
-  const att = a.att===null ? '—' : '+' + (Math.round(a.att*100)/100).toLocaleString();
-  return `<div class="gc-cell"><span>合计强化石（${a.count} 件）</span><b>${stones||'—'}</b></div>`
-    + `<div class="gc-cell"><span>攻击力提升合计</span><b>${att}</b></div>`
-    + `<div class="gc-cell"><span>合计金币</span><b class="gold">${gold}</b>${a.g1&&a.g2!==a.g1?`<i>优惠价 ${a.g2} 金</i>`:''}</div>`;
+  const blockHtml = a => {
+    const stones = order.filter(k=>a.st[k]).map(k=>`<em>${a.st[k]}<small class="tier ${TC[k]}">${k}</small></em>`).join('');
+    const gold = a.g1 ? `<em>${a.g1}<small>金</small></em>` : '—';
+    const att = a.att===null ? '—' : '+' + (Math.round(a.att*100)/100).toLocaleString();
+    return `<div class="gc-sum-block">
+      <div class="gc-sum-block-h">${esc(a.title)}${a.count?`<em> ${a.count} 件</em>`:''}</div>
+      <div class="gc-sum-line"><span>强化石</span><b>${stones||'—'}</b></div>
+      <div class="gc-sum-line"><span>攻击</span><b>${att}</b></div>
+      <div class="gc-sum-line"><span>金币</span><b class="gold">${gold}</b>${a.g1&&a.g2!==a.g1?`<i>优惠 ${a.g2} 金</i>`:''}</div>
+    </div>`;
+  };
+  return blocks.map(blockHtml).join('');
 }
 
 function growCalcHtml(g){
@@ -13307,6 +13323,7 @@ const CHANGELOG = [
     ['up','成长计算器三个页签（单件强化 / 材料估算 / 多件合计）去掉「会员」小标，重设计为分段按钮：选中项冬蓝实心白字、未选中卡片底细边框灰字；非会员填写或改动时仍提示并唤起登录'],
     ['add','单件强化结果新增「强化追加属性」一栏：截至目标强化已生效的穿刺 / 攻击 / 暴击 / 爆伤等附加属性按所选系列列出；多件合计的汇总条不追加此项'],
     ['up','多件合计每件装备的强化段改为可选：当前 / 目标强化各用下拉选择（不再固定 +0→+10），改动后单件明细与顶部汇总即时重算；汇总条移到面板最上方'],
+    ['up','多件合计顶部汇总由 7 件混算改为按武器 / 上三 / 下三三组各自小计：分别列出本组强化石、攻击提升与金币，取消勾选某件后对应分组即时更新'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15510,9 +15527,9 @@ function bind(){
 
     /* ---- 多件合计：平铺全部装备，固定真·江湖，0→+10，勾选计入总数 ---- */
     const SUM_GROUPS = [
-      { title:'武器', keys:['weapon'] },
-      { title:'上三 · 戒指 / 耳环 / 项链', keys:['ring','earring','necklace'] },
-      { title:'下三 · 手镯 / 腰带 / 手套', keys:['bracelet','belt','glove'] },
+      { title:'武器', short:'武器', keys:['weapon'] },
+      { title:'上三 · 戒指 / 耳环 / 项链', short:'上三', keys:['ring','earring','necklace'] },
+      { title:'下三 · 手镯 / 腰带 / 手套', short:'下三', keys:['bracelet','belt','glove'] },
     ];
     const SUM_J = Math.max(0, D.growth[0].versions.indexOf('真·江湖'));
     const sumGroup = document.getElementById('sumGroup');
@@ -15547,19 +15564,20 @@ function bind(){
     const refreshSum = () => {
       const items = [...sumGroup.querySelectorAll('.gc-item')];
       const on = items.filter(x=>x.dataset.on==='1');
-      const agg = { g1:0, g2:0, st:{}, att:0, count:0, hasAtt:false };
-      on.forEach(el=>{
-        const g = gcFind(el.dataset.gk);
-        const r = gcCalc(g, SUM_J, +el.dataset.f, +el.dataset.t);
-        agg.g1 += r.g1; agg.g2 += r.g2;
-        Object.keys(r.st).forEach(k=>{ agg.st[k] = (agg.st[k]||0) + r.st[k]; });
-        if(r.att !== null){ agg.att += r.att; agg.hasAtt = true; }
-        agg.count++;
+      const blocks = SUM_GROUPS.map(grp=>{
+        const agg = { g1:0, g2:0, st:{}, att:0, count:0, hasAtt:false, title:grp.short };
+        on.filter(el=>grp.keys.includes(el.dataset.gk)).forEach(el=>{
+          const g = gcFind(el.dataset.gk);
+          const r = gcCalc(g, SUM_J, +el.dataset.f, +el.dataset.t);
+          agg.g1 += r.g1; agg.g2 += r.g2;
+          Object.keys(r.st).forEach(k=>{ agg.st[k] = (agg.st[k]||0) + r.st[k]; });
+          if(r.att !== null){ agg.att += r.att; agg.hasAtt = true; }
+          agg.count++;
+        });
+        return agg;
       });
-      document.getElementById('sumRes').innerHTML = agg.count
-        ? sumResHtml({ g1:agg.g1, g2:agg.g2, st:agg.st, att:agg.hasAtt ? agg.att : null, count:agg.count })
-        : '<div class="gc-cell"><span>合计</span><b>—</b></div>';
-      document.getElementById('sumCount').textContent = `已选 ${agg.count} / ${items.length} 件`;
+      document.getElementById('sumRes').innerHTML = sumResHtml(blocks);
+      document.getElementById('sumCount').textContent = `已选 ${on.length} / ${items.length} 件`;
     };
     sumGroup.addEventListener('click', e=>{
       const btn = e.target.closest('.gc-item-check'); if(!btn) return;
