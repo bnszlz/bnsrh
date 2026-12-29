@@ -703,6 +703,9 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .es-box-name em{font-style:normal;font-size:11px;color:var(--ink3);white-space:nowrap}
 .es-box input{flex:0 0 76px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none;-moz-appearance:textfield}
 .es-box input::-webkit-outer-spin-button,.es-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.es-target{flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;cursor:pointer;outline:none}
+.es-target:focus{border-color:var(--seal)}
+.es-lack{font-size:15px;margin-top:4px}
 .es-box input:focus{border-color:var(--seal)}
 .gc-panel{display:flex}
 .gc-panel[hidden]{display:none}
@@ -12363,49 +12366,52 @@ const ES_BOXES = {
 };
 
 /* 反向：填持有箱子数量，按类型折算等价强化石，算可升等级、区间金币与缺口 */
-function esCalc(type, curLv, boxes){
+function esCalc(type, curLv, boxes, target){
   const isAcc = type !== 'weapon';
   const tbl = isAcc ? GC_TOTAL.accessory : GC_TOTAL.weapon;
   const g = isAcc ? ES_G.accessory : ES_G.weapon;
   const hold = { '绿':0, '蓝':0, '紫':0, '橙':0 };
   ES_BOXES[type].forEach(b=>{ hold[b.c] += (+boxes[b.id]||0) * b.out; });
-  const total = hold['绿']*ES_STONE_RATE['绿'] + hold['蓝']*ES_STONE_RATE['蓝']
-              + hold['紫']*ES_STONE_RATE['紫'] + hold['橙']*ES_STONE_RATE['橙'];
+  const total = Object.entries(hold).reduce((s,[k,v])=>s + v*ES_STONE_RATE[k], 0);
   const MAXL = 15;
-  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, g1:0, g2:0, status:'当前装备已满级（+15）', lack:0, lackPurple:0 };
+  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, total, start:MAXL+1, maxLv:MAXL, target:MAXL, g1:0, g2:0, lackEq:0, lackPurple:0 };
   let can = curLv;
   for(let lv = curLv + 1; lv <= MAXL; lv++){
     if(total >= tbl[lv] - tbl[curLv]) can = lv; else break;
   }
+  const start = can + 1;
+  let t = (target != null && target > curLv) ? Math.min(target, MAXL) : start;
+  if(t < start) t = start;
+  // 所选目标段（curLv → t）累计金币
   let g1 = 0, g2 = 0;
-  for(let i = curLv + 1; i <= can; i++){
+  for(let i = curLv + 1; i <= t; i++){
     const l = g.levels[i]; if(!l) continue;
     const gm = String(l.gold||'').match(/(\d+)\s*\/\s*(\d+)/);
     if(gm){ g1 += +gm[1]; g2 += +gm[2]; }
   }
-  // 缺口：升到下一级所需累计绿当量（累计表差额），再统一折成紫色强化石个数（1 紫 = 4 绿当量）
-  const nextLv = can === curLv ? curLv + 1 : can + 1;
-  const needEq = tbl[nextLv] - tbl[curLv];
+  // 缺口：到所选目标的累计绿当量减持有量，再统一折成紫色强化石（1 紫 = 4 绿当量）
+  const needEq = tbl[t] - tbl[curLv];
   const lackEq = Math.max(0, needEq - total);
   const lackPurple = Math.ceil(lackEq / ES_STONE_RATE['紫']);
-  const desc = lackPurple > 0 ? `${lackPurple} 紫` : '—';
-  let status;
-  if(can === curLv){
-    status = '材料不足，缺 ' + desc;
-  } else if(can < MAXL){
-    status = '可升到 +' + can + '，继续到 +' + (can+1) + ' 缺 ' + desc;
-  } else {
-    status = '材料足够拉满到 +15';
-  }
-  return { maxed:false, can, curLv, g1, g2, status, lack:lackEq, lackPurple };
+  return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, lackEq, lackPurple };
 }
 function esResHtml(res){
   const insufficient = !res.maxed && res.can === res.curLv;
   const lv = res.maxed ? '已满级' : insufficient ? '不足' : '+' + res.can;
-  const gold = res.g1 ? `<em>${res.g1}<small>金</small></em>` : '—';
+  const noTarget = res.start > res.maxLv;
+  let targetCell;
+  if(noTarget){
+    targetCell = `<div class="gc-cell"><span>继续强化至</span><b>—</b></div>`;
+  } else {
+    const opts = [];
+    for(let i=res.start;i<=res.maxLv;i++) opts.push(`<option value="${i}"${i===res.target?' selected':''}>+${i}</option>`);
+    targetCell = `<div class="gc-cell"><span>继续强化至</span><select id="esTarget" class="es-target">${opts.join('')}</select></div>`;
+  }
+  const lack = res.lackPurple > 0 ? `缺 ${res.lackPurple} 紫` : '材料足够';
+  const gold = res.g1 ? `${res.g1} 金 · 优惠 ${res.g2} 金` : '—';
   return `<div class="gc-cell"><span>可强化至</span><b>${lv}</b></div>`
-    + `<div class="gc-cell"><span>消耗金币</span><b class="gold">${gold}</b>${res.g1&&res.g2!==res.g1?`<i>优惠价 ${res.g2} 金</i>`:''}</div>`
-    + `<div class="gc-cell"><span>状态</span><b style="font-size:15px">${esc(res.status)}</b></div>`;
+    + targetCell
+    + `<div class="gc-cell"><span>缺口材料</span><b class="es-lack">${lack}</b><i>${gold}</i></div>`;
 }
 function sumResHtml(blocks){
   const order = ['绿','蓝','紫','橙'], TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
@@ -13360,6 +13366,7 @@ const CHANGELOG = [
     ['fix','修复材料估算缺口误按单级石头折算减持有总量，导致继续升一级的缺额显示为「—」；改为按累计强化表差额计算缺口并统一折紫色强化石'],
     ['up','计算器页签（单件强化 / 材料估算 / 多件合计）按钮纵向内边距与上方间距收窄，压缩页签行高度'],
     ['up','材料估算箱子数量输入框去掉右侧原生 +/- 步进箭头（过小且无用），保留键盘录入'],
+    ['add','材料估算结果区去掉重复的状态格，新增「继续强化至」下拉（选项从当前可强化等级 +1 起），按所选目标等级显示缺口紫色强化石与该段金币 / 优惠金币'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15541,8 +15548,18 @@ function bind(){
       esBoxesEl.querySelectorAll('.es-box-input').forEach(i=>{ boxes[i.dataset.id] = +i.value || 0; });
       return boxes;
     };
+    let esTargetVal = null;
     const updEs = () => {
-      document.getElementById('esRes').innerHTML = esResHtml(esCalc(esType.value, +esLv.value, readEsBoxes()));
+      const res = esCalc(esType.value, +esLv.value, readEsBoxes(), esTargetVal);
+      document.getElementById('esRes').innerHTML = esResHtml(res);
+      const sel = document.getElementById('esTarget');
+      if(sel){
+        sel.addEventListener('change', () => {
+          if(guard()){ sel.value = String(res.target); return; }
+          esTargetVal = +sel.value;
+          updEs();
+        });
+      }
     };
     const renderEsBoxes = () => {
       const TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
