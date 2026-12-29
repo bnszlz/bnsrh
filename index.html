@@ -1498,12 +1498,18 @@ footer li a:hover{color:var(--seal)}
 .admin-op{display:flex;gap:8px;white-space:nowrap}
 .admin-op button{font:inherit;font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
 .admin-op .mb-del{color:#d2546a;border-color:rgba(210,84,106,.4)}
+.admin-op .mb-pause{color:#c9a24b;border-color:rgba(201,162,75,.4)}
+.admin-op .mb-resume{color:#5aa9e6;border-color:rgba(90,169,230,.4)}
+.admin-op button:disabled{opacity:.4;cursor:not-allowed}
 .admin-search{margin-top:18px}
 .admin-search input{width:100%;max-width:100%;font:inherit;font-size:13px;padding:9px 13px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink)}
 .mb-admin-form .mb-field{flex:1 1 0;min-width:0}
 .admin-tbl tr.expired td{color:#d2546a}
 .admin-tbl tr.expired td b{color:#d2546a}
+.admin-tbl tr.paused td{color:#b8a878}
+.admin-tbl tr.paused td b{color:#c9a24b}
 .admin-tbl .exp-tag{font-style:normal;font-size:11px;color:#d2546a;border:1px solid rgba(210,84,106,.4);border-radius:6px;padding:1px 6px;margin-left:6px}
+.admin-tbl .paused-tag{font-style:normal;font-size:11px;color:#c9a24b;border:1px solid rgba(201,162,75,.4);border-radius:6px;padding:1px 6px;margin-left:6px}
 .mb-detail-box{max-width:440px}
 .md-grid{display:flex;flex-direction:column;gap:12px;margin:14px 0}
 .md-row{display:flex;align-items:center;gap:12px}
@@ -14806,6 +14812,7 @@ function mbBind(){
     if(!res.ok){
       err.hidden=false;
       err.textContent = res.err==='expired' ? '会员已过期，请联系站长'
+        : res.err==='paused' ? '账号已被暂停，请联系站长'
         : res.__net ? '网络异常或请求超时，请稍后重试'
         : '账号或密码不正确';
       document.getElementById('mbPw').value=''; document.getElementById('mbPw').focus();
@@ -14912,18 +14919,23 @@ let MD_ID = null, MD_MEMBER = null;
 function closeAdminDetail(){ const d=document.getElementById('mbDetailModal'); if(d) d.classList.remove('on'); document.body.style.overflow=''; }
 function renderAdminDetail(m, recent){
   const expired=m.expire_at && new Date(m.expire_at).getTime() < Date.now();
+  const paused=!!m.paused;
   const pw=m.pw_plain?esc(m.pw_plain):'<span class="md-muted">—（需重置密码）</span>';
   const first=m.first_login_at||m.created_at;
   const firstFmt=first?mbFmtDT(first):'—';
   const expFmt=m.expire_at?mbFmtDT(m.expire_at):'—';
   const loggedIn=!!m.first_login_at;
   const expCell=loggedIn?`${firstFmt} ~ ${expFmt}`:'—';
+  const statusCell=paused
+    ? '<span class="paused-tag">已暂停 · 冻结中</span>'
+    : (expired?'已过期':'正常');
   const rows=[
     ['账号', esc(m.username)],
     ['备注', m.note?esc(m.note):'—'],
     ['密码', pw],
+    ['状态', statusCell],
     ['初次登录', m.first_login_at?firstFmt:'—'],
-    ['有效期', `<span class="${expired?'md-exp':''}">${expCell}</span>${expired?' <i class="exp-tag">已过期</i>':''}`],
+    ['有效期', `<span class="${expired?'md-exp':''}">${expCell}</span>${expired?' <i class="exp-tag">已过期</i>':''}${paused?' <i class="paused-tag">已暂停</i>':''}`],
     ['上次开通/续期', mbFmtDT(m.updated_at)||mbFmtDT(m.created_at)||'—'],
     ['最近登录', m.last_login?mbFmtDT(m.last_login):'—'],
   ];
@@ -14998,18 +15010,25 @@ function renderAdminRows(kw){
   if(!list.length){ box.innerHTML='<tr><td colspan="5" class="mb-list-empty">未匹配到会员</td></tr>'; return; }
   box.innerHTML=list.map(m=>{
     const expired=adminExpired(m);
+    const paused=!!m.paused;
     const first=m.first_login_at||m.created_at;
     const firstFmt=first?mbFmtDT(first):'';
     const exp=m.expire_at?mbFmtDT(m.expire_at):'';
     const loggedIn=!!m.first_login_at;
     const expCell=loggedIn?`${firstFmt||'—'} ~ ${exp||'—'}`:'—';
     const last=m.last_login?mbFmtDT(m.last_login):'—';
-    return `<tr class="${expired?'expired':''}" data-id="${m.id}">
-      <td><b>${esc(m.username)}</b>${expired?'<i class="exp-tag">已过期</i>':''}</td>
+    const pauseBtn=paused
+      ? `<button type="button" class="mb-resume" data-op="pause" data-id="${m.id}">恢复</button>`
+      : loggedIn
+        ? `<button type="button" class="mb-pause" data-op="pause" data-id="${m.id}">暂停</button>`
+        : `<button type="button" class="mb-pause" data-op="pause" data-id="${m.id}" disabled title="尚未起算，无需暂停">暂停</button>`;
+    return `<tr class="${expired?'expired':''} ${paused?'paused':''}" data-id="${m.id}">
+      <td><b>${esc(m.username)}</b>${expired?'<i class="exp-tag">已过期</i>':''}${paused?'<i class="paused-tag">已暂停</i>':''}</td>
       <td>${esc(m.note||'')}</td>
-      <td class="num">${expCell}</td>
+      <td class="num">${paused?'已暂停 · 冻结中':expCell}</td>
       <td class="num">${last}</td>
       <td class="admin-op">
+        ${pauseBtn}
         <button type="button" data-op="edit" data-id="${m.id}" data-user="${esc(m.username)}" data-note="${esc(m.note||'')}">编辑</button>
         <button type="button" class="mb-del" data-op="del" data-id="${m.id}">删除</button>
       </td></tr>`;
@@ -15072,6 +15091,14 @@ function adminPageBind(){
         const admin=mbAdminSession();
         const j=await mbRpc('admin_delete_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:id });
         if(j&&j.ok===true){ toast('已删除'); mbAmResetForm(); adminRefreshList(); }
+        else mbAmErr('操作失败，请重试');
+      }else if(b.dataset.op==='pause'){
+        if(b.disabled) return;
+        const admin=mbAdminSession();
+        const j=await mbRpc('admin_toggle_pause_member',{ p_admin_user:admin.username, p_admin_pw:stGet(MB_LKEY.adminPw)||'', p_id:id });
+        if(j&&j.ok===true){ toast(j.paused?'已暂停，权益冻结':'已恢复，剩余时长延续'); mbAmResetForm(); adminRefreshList(); }
+        else if(j&&j.err==='pending'){ mbAmErr('该会员尚未起算，无需暂停'); }
+        else if(j&&j.err==='auth'){ mbAmErr('站长登录已失效'); }
         else mbAmErr('操作失败，请重试');
       }
     });
