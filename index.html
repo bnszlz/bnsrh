@@ -12354,7 +12354,7 @@ function esCalc(type, curLv, boxes){
   const total = hold['绿']*ES_STONE_RATE['绿'] + hold['蓝']*ES_STONE_RATE['蓝']
               + hold['紫']*ES_STONE_RATE['紫'] + hold['橙']*ES_STONE_RATE['橙'];
   const MAXL = 15;
-  if(curLv >= MAXL) return { maxed:true, can:curLv, g1:0, g2:0, status:'当前装备已满级（+15）', lack:0 };
+  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, g1:0, g2:0, status:'当前装备已满级（+15）', lack:0, lackByColor:null };
   let can = curLv;
   for(let lv = curLv + 1; lv <= MAXL; lv++){
     if(total >= tbl[lv] - tbl[curLv]) can = lv; else break;
@@ -12365,20 +12365,30 @@ function esCalc(type, curLv, boxes){
     const gm = String(l.gold||'').match(/(\d+)\s*\/\s*(\d+)/);
     if(gm){ g1 += +gm[1]; g2 += +gm[2]; }
   }
-  let status, lack = 0;
+  // 分色缺口：按下一步要冲的那段（不足=当前+1，可升=目标+1）所需石头颜色计算
+  const nextLv = can === curLv ? curLv + 1 : can + 1;
+  const nextStone = g.levels[nextLv] ? String(g.levels[nextLv].stone||'') : '';
+  const sm = nextStone.match(/(\d+)([绿蓝紫橙])/);
+  const lackByColor = { 绿:0, 蓝:0, 紫:0, 橙:0 };
+  let lack = 0;
+  if(sm){ lackByColor[sm[2]] = Math.max(0, +sm[1] - hold[sm[2]]); lack = Math.max(0, +sm[1] - hold[sm[2]]); }
+  const colorDesc = () => {
+    const parts = Object.keys(lackByColor).filter(k=>lackByColor[k]>0).map(k=>`${lackByColor[k]} ${k}`);
+    return parts.length ? parts.join('、') : '—';
+  };
+  let status;
   if(can === curLv){
-    lack = Math.max(0, tbl[curLv+1] - tbl[curLv] - total);
-    status = '材料不足，还差 ' + lack + ' 个强化石';
+    status = '材料不足，缺 ' + colorDesc();
   } else if(can < MAXL){
-    lack = Math.max(0, tbl[can+1] - tbl[curLv] - total);
-    status = '可升到 +' + can + '，继续到 +' + (can+1) + ' 还差 ' + lack + ' 个强化石';
+    status = '可升到 +' + can + '，继续到 +' + (can+1) + ' 缺 ' + colorDesc();
   } else {
     status = '材料足够拉满到 +15';
   }
-  return { maxed:false, can, g1, g2, status, lack };
+  return { maxed:false, can, curLv, g1, g2, status, lack, lackByColor };
 }
 function esResHtml(res){
-  const lv = res.maxed ? '已满级' : '+' + res.can;
+  const insufficient = !res.maxed && res.can === res.curLv;
+  const lv = res.maxed ? '已满级' : insufficient ? '不足' : '+' + res.can;
   const gold = res.g1 ? `<em>${res.g1}<small>金</small></em>` : '—';
   return `<div class="gc-cell"><span>可强化至</span><b>${lv}</b></div>`
     + `<div class="gc-cell"><span>消耗金币</span><b class="gold">${gold}</b>${res.g1&&res.g2!==res.g1?`<i>优惠价 ${res.g2} 金</i>`:''}</div>`
@@ -13324,6 +13334,7 @@ const CHANGELOG = [
     ['add','单件强化结果新增「强化追加属性」一栏：截至目标强化已生效的穿刺 / 攻击 / 暴击 / 爆伤等附加属性按所选系列列出；多件合计的汇总条不追加此项'],
     ['up','多件合计每件装备的强化段改为可选：当前 / 目标强化各用下拉选择（不再固定 +0→+10），改动后单件明细与顶部汇总即时重算；汇总条移到面板最上方'],
     ['up','多件合计顶部汇总由 7 件混算改为按武器 / 上三 / 下三三组各自小计：分别列出本组强化石、攻击提升与金币，取消勾选某件后对应分组即时更新'],
+    ['up','材料估算：材料不足时「可强化至」显示「不足」而非当前等级；状态缺口改为按绿 / 蓝 / 紫 / 橙分色写明缺多少个，不再只给等价强化石总数'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
