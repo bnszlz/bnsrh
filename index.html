@@ -1373,6 +1373,7 @@ footer li a:hover{color:var(--seal)}
 .faqm-a .fa-k{font-size:11px;font-weight:400;letter-spacing:.06em;color:var(--seal);border:1px solid rgba(47,111,143,.45);border-radius:4px;padding:1px 5px;white-space:nowrap;flex:none}
 .faqm-a .fa-k.miss{color:#8a6a2f;border-color:rgba(138,106,47,.45)}
 .faqm-a .fa-t{margin:8px 0 0;font-size:14.5px;line-height:1.9;color:var(--ink2)}
+.faqm-a .fa-warn{color:#d2546a;font-weight:700}
 .faqm-a mark{background:rgba(47,111,143,.13);color:var(--seal);padding:0 1px}
 .faqm-a .fa-empty{margin:0;font-size:13.5px;color:var(--ink3);line-height:1.85}
 .faqm-a .fa-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -11613,7 +11614,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     {
       "q": "装备如何继承？",
       "k": "装备",
-      "a": "强化 +2 及以上的装备才可以继承\n可以继承（绿框）：精气类词条（如精锐拳的精气）、攻击 / 暴击 / 暴击伤害 / 防御 / 命中等数值，新装备不用再打\n不可继承（红框）：暴击伤害 283、马蜂攻血武功强化 +2 等，新装备为最终结算\n武功技能按新装备算，老装备技能扣掉\n江湖装备目前需拆真言珠",
+      "a": "强化 +2 及以上的装备才可以继承\n可以继承（绿框）：精气类词条（如精锐拳的精气）、攻击 / 暴击 / 暴击伤害 / 防御 / 命中等数值，新装备不用再打\n不可继承（红框）：暴击伤害 283、马蜂攻血武功强化 +2 等，新装备为最终结算\n武功技能按新装备算，老装备技能扣掉\n江湖装备目前需拆真言珠\n{{新装备不要做任何操作！（打精气、真言珠等）}}",
       "img": "assets/faq/jicheng.webp"
     },
     {
@@ -13387,6 +13388,7 @@ const CHANGELOG = [
     ['add','材料估算结果区去掉重复的状态格，新增「继续强化至」下拉（选项从当前可强化等级 +1 起），按所选目标等级显示缺口紫色强化石与该段金币 / 优惠金币'],
     ['up','材料估算缺口文案「缺 X 紫」补全为「缺 X 紫色强化石」'],
     ['data','神/秘功牌强化说明补充升级顺序：仙河 → 雪原 → 仙幻 → 江湖'],
+    ['data','装备继承问答补充红色重点提醒：继承前新装备不要做任何操作（打精气、真言珠等）'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -14437,15 +14439,19 @@ function faqMissReport(q){
 }
 /* 答案内联交叉引用：[[显示文本|目标问题]] 跳问答；[[显示文本|img:图片路径]] 弹位置大图 */
 function faqInline(text){
-  const re=/\[\[([^\|]+)\|([^\]]+)\]\]/g;
+  const re=/\[\[([^\|]+)\|([^\]]+)\]\]|\{\{([^}]+)\}\}/g;
   let out='',last=0,m;
   while((m=re.exec(text))){
     out+=esc(text.slice(last,m.index));
-    const target=m[2], label=esc(m[1]);
-    if(target.indexOf('img:')===0){
-      out+='<a class="fa-xref" data-full="'+esc(target.slice(4))+'">'+label+'</a>';
+    if(m[1]!==undefined){
+      const target=m[2], label=esc(m[1]);
+      if(target.indexOf('img:')===0){
+        out+='<a class="fa-xref" data-full="'+esc(target.slice(4))+'">'+label+'</a>';
+      }else{
+        out+='<a class="fa-xref" data-fql="'+esc(target)+'">'+label+'</a>';
+      }
     }else{
-      out+='<a class="fa-xref" data-fql="'+esc(target)+'">'+label+'</a>';
+      out+='<span class="fa-warn">'+esc(m[3])+'</span>';
     }
     last=m.index+m[0].length;
   }
