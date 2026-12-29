@@ -710,6 +710,7 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-sum-count{font-size:12px;color:var(--ink3)}
 #sumAll{font-family:inherit;font-size:12.5px;padding:7px 12px;background:var(--card);border:1px dashed var(--seal);border-radius:5px;color:var(--seal);cursor:pointer}
 #sumAll:hover{background:var(--seal);color:#fff;border-style:solid}
+#sumAll.on{background:var(--seal);border-color:var(--seal);border-style:solid;color:#fff}
 #sumRes{gap:14px}
 .gc-sum-block{flex:1;min-width:0;border-left:1px solid var(--line);padding:2px 18px}
 .gc-sum-block:first-child{border-left:0}
@@ -13364,6 +13365,7 @@ const CHANGELOG = [
     ['up','多件合计武器 / 上三 / 下三三个分组默认折叠收起装备卡片，标题条右侧提供展开 / 收起按钮，点开才展开对应卡片；折叠不影响勾选与顶部汇总'],
     ['up','多件合计卡片结果精简：去掉「不含强化附加属性」注记，卡片内标签与数值同行横排（金币与优惠价同行），卡片高度降低；单件强化页大结果格布局保持不变'],
     ['up','多件合计顶部汇总条三栏统一左缩进，武器栏不再贴左；汇总标签与下方卡片统一为所需强化石 / 攻击力提升 / 消耗金币，优惠价文案一致'],
+    ['up','多件合计一键全选按钮在全部勾选时亮起为实心强调色，未全选保持幽灵风，随勾选状态实时切换'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15624,6 +15626,7 @@ function bind(){
       });
       document.getElementById('sumRes').innerHTML = sumResHtml(blocks);
       document.getElementById('sumCount').textContent = `已选 ${on.length} / ${items.length} 件`;
+      document.getElementById('sumAll').classList.toggle('on', items.length>0 && on.length===items.length);
     };
     const toggleGroup = h => {
       const grp = h.closest('.gc-item-group');
