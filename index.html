@@ -694,6 +694,15 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .gc-tabs button{font:inherit;font-size:13px;letter-spacing:.04em;padding:6px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
 .gc-tabs button:hover{border-color:var(--seal);color:var(--seal);background:rgba(47,111,143,.06)}
 .gc-tabs button[aria-selected="true"]{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
+/* 强化计算页签行右侧：计算器客户端下载入口（幽灵风描边，与页签按钮区分） */
+.gc-tabs .gc-dl{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border-style:dashed;color:var(--ink3);letter-spacing:.02em}
+.gc-tabs .gc-dl:hover{border-style:solid;border-color:var(--seal);color:var(--seal);background:rgba(47,111,143,.06)}
+html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
+.dlpop-act{margin-top:14px;text-align:center}
+.dlpop-act .dlx-i{display:inline-flex;align-items:center;justify-content:center;min-width:168px;height:38px;padding:0 22px;border-radius:8px;background:var(--seal);color:#fff;font-size:13.5px;font-weight:600;letter-spacing:.06em;text-decoration:none;transition:.15s}
+.dlpop-act .dlx-i:hover{filter:brightness(1.08)}
+.dlpop-act .dlpop-wait{font-size:12.5px;color:var(--ink3);letter-spacing:.04em}
+@media(max-width:680px){.gc-tabs .gc-dl{margin-left:0;flex:0 0 100%;justify-content:center}}
 .es-box{gap:8px}
 #esBoxes{display:flex;flex-wrap:wrap;gap:9px 14px}
 .es-col{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;gap:9px}
@@ -12274,6 +12283,14 @@ function growPage(ekey){
   + sw('部位', D.growth.map(x=>({key:x.key, href:'#/grow/'+x.key, label:x.name})), g.key)
   + `<div class="block-title">强化计算 <small>选系列与强化等级</small></div>`
   + growCalcHtml(g)
+  + `<div class="dlpop" id="calcDlPop" role="dialog" aria-modal="true" aria-label="计算器客户端下载">
+      <div class="dlpop-box">
+        <button class="dlpop-x" type="button" aria-label="关闭">×</button>
+        <span class="dlpop-k">计算器客户端</span>
+        <p class="dlpop-p">剑灵怀旧服资料站 · 计算器工具箱<br>装备成长 / 洪门星级 / 卡组计算器 <span class="hl">三合一</span><br>会员功能需登录后使用，启动自动检查更新</p>
+        <div class="dlpop-act" id="calcDlAct"><span class="dlpop-wait">正在检查下载地址…</span></div>
+      </div>
+    </div>`
   + `<div class="tbl-wrap"><table class="tbl tbl-k no-pick">
       ${head}
       <tbody>${body.join('')}</tbody>
@@ -12456,6 +12473,7 @@ function growCalcHtml(g){
       <button data-m="single" aria-selected="true">单件强化</button>
       <button data-m="estimate" aria-selected="false">材料估算</button>
       <button data-m="summary" aria-selected="false">多件合计</button>
+      <button type="button" class="gc-dl" data-calc-dl>↓ 下载计算器</button>
     </div>
     <div class="gc-panel" data-panel="single">
       <div class="gc-picks">
@@ -13533,6 +13551,7 @@ const CHANGELOG = [
     ['up','职业页提示弹窗补充技能名配色说明：橙色为推荐技能、黑色可自由选择'],
     ['data','问答题库新增「江湖装备真言珠如何摘下来」「真言槽位初始化石板如何获取」，答案内材料名可点击下划线跳转对应问答'],
     ['add','石板兑换商人「轮回塔兑换商人」姜志远名可点击，弹出武神塔1层位置地图（白色箭头标注）'],
+    ['add','强化计算页签行右侧新增「下载计算器」入口：弹窗说明三合一客户端（装备成长 / 洪门星级 / 卡组），文件就绪后可直接下载'],
   ]},
 
   { d:'2026-12-20', w:'周日', items:[
@@ -14274,6 +14293,25 @@ function dlPopBind(){
   if(help) help.addEventListener('click', e=>{ e.preventDefault(); dlPopShow(); });
   setTimeout(()=>{ if(document.body.contains(pop)) dlPopShow(); }, 120);
 }
+
+/* ---- 计算器客户端下载：强化计算页签行右上入口 ---- */
+const CALC_DL_FILE = 'dl/bns-calc-client.exe';
+function calcDlOpen(){
+  const pop = document.getElementById('calcDlPop');
+  if(!pop) return;
+  const act = document.getElementById('calcDlAct');
+  if(act) act.innerHTML = '<span class="dlpop-wait">正在检查下载地址…</span>';
+  pop.classList.add('on');
+  const ready = ()=>{ if(act) act.innerHTML = `<a class="dlx-i" href="${CALC_DL_FILE}" download>开始下载（Windows）</a>`; };
+  const pending = ()=>{ if(act) act.innerHTML = '<span class="dlpop-wait">客户端正在打包中，稍后开放下载</span>'; };
+  fetch(CALC_DL_FILE, {method:'HEAD', cache:'no-store'}).then(r=>{ r.ok ? ready() : pending(); }).catch(pending);
+}
+document.addEventListener('click', e=>{
+  const t = e.target;
+  if(t.closest('[data-calc-dl]')){ e.preventDefault(); calcDlOpen(); return; }
+  const pop = document.getElementById('calcDlPop');
+  if(pop && pop.classList.contains('on') && (t === pop || t.closest('.dlpop-x'))) pop.classList.remove('on');
+});
 
 function pathPopBind(){
   const pop = document.getElementById('pathPop');
@@ -15527,7 +15565,7 @@ function bind(){
     /* ---- 页签切换 ---- */
     const gcTabs = document.getElementById('gcTabs');
     gcTabs.addEventListener('click', e=>{
-      const b = e.target.closest('button'); if(!b) return;
+      const b = e.target.closest('button'); if(!b || !b.dataset.m) return;
       [...gcTabs.children].forEach(x=>x.setAttribute('aria-selected', x===b ? 'true' : 'false'));
       gcBox.querySelectorAll('.gc-panel').forEach(p=>{ p.hidden = p.dataset.panel !== b.dataset.m; });
     });
