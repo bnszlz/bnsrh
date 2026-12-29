@@ -12382,16 +12382,11 @@ function esCalc(type, curLv, boxes){
     const gm = String(l.gold||'').match(/(\d+)\s*\/\s*(\d+)/);
     if(gm){ g1 += +gm[1]; g2 += +gm[2]; }
   }
-  // 缺口：下一段所需按等价绿石折算，再统一折成紫色强化石个数（1 紫 = 4 绿当量）
+  // 缺口：升到下一级所需累计绿当量（累计表差额），再统一折成紫色强化石个数（1 紫 = 4 绿当量）
   const nextLv = can === curLv ? curLv + 1 : can + 1;
-  const nextStone = g.levels[nextLv] ? String(g.levels[nextLv].stone||'') : '';
-  const sm = nextStone.match(/(\d+)([绿蓝紫橙])/);
-  let lackEq = 0, lackPurple = 0;
-  if(sm){
-    const needEq = +sm[1] * ES_STONE_RATE[sm[2]];
-    lackEq = Math.max(0, needEq - total);
-    lackPurple = Math.ceil(lackEq / ES_STONE_RATE['紫']);
-  }
+  const needEq = tbl[nextLv] - tbl[curLv];
+  const lackEq = Math.max(0, needEq - total);
+  const lackPurple = Math.ceil(lackEq / ES_STONE_RATE['紫']);
   const desc = lackPurple > 0 ? `${lackPurple} 紫` : '—';
   let status;
   if(can === curLv){
@@ -13361,6 +13356,7 @@ const CHANGELOG = [
     ['up','材料估算缺口不再按绿 / 蓝 / 橙单色分列，统一按等价绿石折算后折成紫色强化石个数显示（缺 X 紫）；下一段材料足够时缺口显示 —'],
     ['up','会员信息弹窗移除内联权益清单，底部「会员权益」与「退出登录」并排，点击会员权益打开现有权益说明弹窗'],
     ['up','多件合计页观感整理：汇总三栏强化石 / 金币补回间距；汇总条、全选按钮、明细分组统一左右缩进对齐；顶部小计包成浅色卡片与下方明细分层，弱化汇总与分组的重复感'],
+    ['fix','修复材料估算缺口误按单级石头折算减持有总量，导致继续升一级的缺额显示为「—」；改为按累计强化表差额计算缺口并统一折紫色强化石'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
