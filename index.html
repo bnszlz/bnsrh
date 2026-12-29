@@ -1492,6 +1492,9 @@ footer li a:hover{color:var(--seal)}
 .md-recent{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .md-recent li{font-size:13px;color:var(--ink2)}
 .md-recent-box .md-k{display:block;margin-bottom:2px}
+.ms-priv{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);text-align:left}
+.ms-priv-h{font-size:12px;color:var(--ink3);letter-spacing:.12em;margin-bottom:8px}
+.ms-priv-ls{margin:0;padding:0;border-top:0}
 .faqm-bt button{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
 .faqm-bt button.pri{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 .faqm-bt button:hover{filter:brightness(1.06)}
@@ -1839,6 +1842,14 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <div class="md-row"><span class="md-k">初次登录</span><span class="md-v" id="msFirst">—</span></div>
       <div class="md-row"><span class="md-k">有效期</span><span class="md-v" id="msExpire">—</span></div>
       <div class="md-row"><span class="md-k">最近登录</span><span class="md-v" id="msLast">—</span></div>
+    </div>
+    <div class="ms-priv">
+      <div class="ms-priv-h">会员权益</div>
+      <ul class="pvet-ls ms-priv-ls">
+        <li><span><b class="any">查看档位</b>：登录后可查看神/秘功牌五档中除最大值外的其余挡位数值；未登录访客仅显示最大值挡位。</span></li>
+        <li><span><b class="any">升星计算</b>：洪门星级计算器对访客可见，选择星级或填写经验时需登录会员；登录后可按当前 / 目标星级计算所需经验与攻击、生命提升。</span></li>
+        <li><span><b class="any">成长计算器</b>：单件强化对访客公开；材料估算、多件合计为会员功能，访客可见界面，填写或改动时提示登录；登录后可反算材料缺口、汇总多件装备的强化石、攻击与金币消耗。</span></li>
+      </ul>
     </div>
     <form id="msForm" class="mb-form" autocomplete="off" hidden>
       <label class="mb-field"><span>昵称</span><input id="msNote" type="text" autocomplete="off" maxlength="20" placeholder="选填，不填显示账号"></label>
@@ -13337,6 +13348,7 @@ const CHANGELOG = [
     ['up','多件合计顶部汇总由 7 件混算改为按武器 / 上三 / 下三三组各自小计：分别列出本组强化石、攻击提升与金币，取消勾选某件后对应分组即时更新'],
     ['up','材料估算：材料不足时「可强化至」显示「不足」而非当前等级；状态缺口改为按绿 / 蓝 / 紫 / 橙分色写明缺多少个，不再只给等价强化石总数'],
     ['up','会员功能弹窗补充成长计算器说明：单件强化对访客公开，材料估算、多件合计为会员功能，登录后可反算材料缺口、汇总多件装备的强化石 / 攻击 / 金币消耗'],
+    ['up','会员信息弹窗内联展示会员权益清单（功牌档位 / 升星计算 / 成长计算器），位于账号信息与退出登录之间，与权益说明弹窗一致'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
