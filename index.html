@@ -701,7 +701,8 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .es-dot.g{background:#4a7a48}.es-dot.b{background:#3d6b9e}.es-dot.p{background:#7b5aa6}.es-dot.o{background:#b8762a}
 .es-box-name{flex:1;min-width:0;font-size:12px;color:var(--ink2);display:flex;align-items:baseline;gap:5px}
 .es-box-name em{font-style:normal;font-size:11px;color:var(--ink3);white-space:nowrap}
-.es-box input{flex:0 0 76px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none}
+.es-box input{flex:0 0 76px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none;-moz-appearance:textfield}
+.es-box input::-webkit-outer-spin-button,.es-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .es-box input:focus{border-color:var(--seal)}
 .gc-panel{display:flex}
 .gc-panel[hidden]{display:none}
@@ -13358,6 +13359,7 @@ const CHANGELOG = [
     ['up','多件合计页观感整理：汇总三栏强化石 / 金币补回间距；汇总条、全选按钮、明细分组统一左右缩进对齐；顶部小计包成浅色卡片与下方明细分层，弱化汇总与分组的重复感'],
     ['fix','修复材料估算缺口误按单级石头折算减持有总量，导致继续升一级的缺额显示为「—」；改为按累计强化表差额计算缺口并统一折紫色强化石'],
     ['up','计算器页签（单件强化 / 材料估算 / 多件合计）按钮纵向内边距与上方间距收窄，压缩页签行高度'],
+    ['up','材料估算箱子数量输入框去掉右侧原生 +/- 步进箭头（过小且无用），保留键盘录入'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
