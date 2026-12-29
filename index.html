@@ -1063,7 +1063,7 @@ footer li a:hover{color:var(--seal)}
 }
 .fab-btn .lbl{font-size:12px;font-weight:600;letter-spacing:.02em;line-height:1.15}
 .qr-modal{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:26px;background:rgba(26,22,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.qr-modal.on{display:grid;z-index:400}
+.qr-modal.on{display:grid;z-index:1310}
 .qr-box{position:relative;background:var(--paper);border:1px solid var(--line2);border-radius:4px;padding:15px 15px 13px;box-shadow:0 26px 60px -22px rgba(0,0,0,.6);text-align:center;max-width:94vw}
 .qr-img{display:block;width:min(300px,74vw);height:auto;border-radius:2px}
 .qr-tip{margin:10px 2px 1px;font-family:var(--serif);font-size:12.5px;color:var(--ink2);line-height:1.75;letter-spacing:.03em}
@@ -1473,6 +1473,8 @@ footer li a:hover{color:var(--seal)}
 .mb-err{margin:2px 0 0;font-size:12.5px;color:#d2546a}
 .mb-note{margin:2px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink2);border-left:2px solid var(--seal);padding-left:9px}
 .mb-note b{color:var(--seal-l);font-weight:600}
+.mb-qq{color:var(--seal-l);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mb-qq:hover{filter:brightness(1.12)}
 .mb-who{margin:6px 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
 .mb-sub{margin:0 0 4px;font-size:12.5px;color:var(--ink3)}
 .mb-out{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer}
@@ -1844,7 +1846,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <label class="mb-field"><span>密码</span><input id="mbPw" name="mb_login_secret" type="password" autocomplete="new-password" placeholder="输入密码"></label>
       <button class="pri mb-submit" type="submit" id="mbSubmit">登录</button>
       <p class="mb-err" id="mbErr" hidden></p>
-      <p class="mb-note">会员资格获取请加入 Q 群联系群主或群管理：<b>天才小熊猫r</b>；也可右下角【护肝】添加站长微信。</p>
+      <p class="mb-note">会员资格获取请<span class="mb-qq" data-qq>加入 Q 群</span>联系<b>群主</b>或群管理：<b>天才小熊猫r</b>；也可右下角【护肝】添加站长微信。</p>
     </form>
     <div id="mbLoggedIn" hidden>
       <p class="mb-who" id="mbWho"></p>
@@ -13366,6 +13368,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['up','会员登录弹窗释义条：「加入 Q 群」下划线可点击弹出加群卡片，「群主」与联系人加粗着色；群 / 微信弹窗层级置顶避免被登录弹窗遮挡'],
     ['add','会员登录弹窗底部补充获取渠道释义：加入 Q 群联系群主 / 群管理天才小熊猫r，或右下角【护肝】添加站长微信'],
     ['data','问答「成长之路打不过怎么办？」答案重写：图画册搭配、江湖装备、技能搭配（内链直达技能搭配页）、跑主线分步指引，并去除原出处'],
     ['data','问答新增「冰库副本怎么打？」：任务领取、两 boss 疲劳、白色珠子激活与商人兑换要点'],
