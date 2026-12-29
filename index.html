@@ -1505,9 +1505,6 @@ footer li a:hover{color:var(--seal)}
 .md-recent{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .md-recent li{font-size:13px;color:var(--ink2)}
 .md-recent-box .md-k{display:block;margin-bottom:2px}
-.ms-priv{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);text-align:left}
-.ms-priv-h{font-size:12px;color:var(--ink3);letter-spacing:.12em;margin-bottom:8px}
-.ms-priv-ls{margin:0;padding:0;border-top:0}
 .faqm-bt button{font:inherit;font-size:13px;padding:9px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
 .faqm-bt button.pri{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
 .faqm-bt button:hover{filter:brightness(1.06)}
@@ -1856,14 +1853,6 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <div class="md-row"><span class="md-k">有效期</span><span class="md-v" id="msExpire">—</span></div>
       <div class="md-row"><span class="md-k">最近登录</span><span class="md-v" id="msLast">—</span></div>
     </div>
-    <div class="ms-priv">
-      <div class="ms-priv-h">会员权益</div>
-      <ul class="pvet-ls ms-priv-ls">
-        <li><span><b class="any">查看档位</b>：登录后可查看神/秘功牌五档中除最大值外的其余挡位数值；未登录访客仅显示最大值挡位。</span></li>
-        <li><span><b class="any">升星计算</b>：洪门星级计算器对访客可见，选择星级或填写经验时需登录会员；登录后可按当前 / 目标星级计算所需经验与攻击、生命提升。</span></li>
-        <li><span><b class="any">成长计算器</b>：单件强化对访客公开；材料估算、多件合计为会员功能，访客可见界面，填写或改动时提示登录；登录后可反算材料缺口、汇总多件装备的强化石、攻击与金币消耗。</span></li>
-      </ul>
-    </div>
     <form id="msForm" class="mb-form" autocomplete="off" hidden>
       <label class="mb-field"><span>昵称</span><input id="msNote" type="text" autocomplete="off" maxlength="20" placeholder="选填，不填显示账号"></label>
       <label class="mb-field"><span>账号</span><input id="msUser" type="text" autocomplete="off" placeholder="字母 + 数字，至少 3 位"></label>
@@ -1876,6 +1865,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       </div>
     </form>
     <div class="faqm-bt">
+      <button class="mb-out" type="button" id="msPrivBtn">会员权益</button>
       <button class="mb-out" type="button" id="msLogout">退出登录</button>
     </div>
   </div>
@@ -13367,6 +13357,7 @@ const CHANGELOG = [
     ['up','多件合计顶部汇总条三栏统一左缩进，武器栏不再贴左；汇总标签与下方卡片统一为所需强化石 / 攻击力提升 / 消耗金币，优惠价文案一致'],
     ['up','多件合计一键全选按钮在全部勾选时亮起为实心强调色，未全选保持幽灵风，随勾选状态实时切换'],
     ['up','材料估算缺口不再按绿 / 蓝 / 橙单色分列，统一按等价绿石折算后折成紫色强化石个数显示（缺 X 紫）；下一段材料足够时缺口显示 —'],
+    ['up','会员信息弹窗移除内联权益清单，底部「会员权益」与「退出登录」并排，点击会员权益打开现有权益说明弹窗'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -14835,6 +14826,8 @@ function mbBind(){
   const privOpen=()=>privTip.classList.add('on');
   const privClose=()=>privTip.classList.remove('on');
   document.getElementById('mbPrivBtn').addEventListener('click',privOpen);
+  const msPrivBtn=document.getElementById('msPrivBtn');
+  if(msPrivBtn) msPrivBtn.addEventListener('click',privOpen);
   document.getElementById('mbPrivX').addEventListener('click',privClose);
   document.getElementById('mbPrivOk').addEventListener('click',privClose);
   privTip.addEventListener('click',e=>{ if(e.target===privTip) privClose(); });
