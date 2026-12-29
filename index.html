@@ -1668,7 +1668,8 @@ html[data-theme="dark"] .faqbar{box-shadow:0 2px 12px -8px rgba(0,0,0,.6)}
 
 /* 活动直达：滚动时避开顶部固定栏 */
 #events{scroll-margin-top:80px}
-@media(max-width:680px){ #events{scroll-margin-top:70px} }
+#classes{scroll-margin-top:80px}
+@media(max-width:680px){ #events{scroll-margin-top:70px}; #classes{scroll-margin-top:70px} }
 .q-empty{padding:26px 0;font-size:13px;color:var(--ink3);letter-spacing:.06em}
 /* 搜索页 */
 .q-box{margin:0 0 12px}
@@ -11639,7 +11640,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
     },
     {
       "q": "成长之路打不过怎么办？",
-      "a": "怀旧服打本需要技能的搭配，一套正确的技能才能更好打过主线\n建议搭配一套当前版本的装备和正确的技能（30RMB左右）\n来自抖音：天才小熊猫r",
+      "a": "1.搭配好图画册（CTRL+B，暴击为主），新号掠过此条\n2.可购买一套【江湖】装备，普通、耀眼均可（除冷门职业外，5R之内可以搞定）\n3.技能搭配正确（尤其是回内+主输出技能），[[点击此处|link:#classes]]（前往技能搭配页面）\n4.跑主线（右侧任务栏黄色箭头）掠过副本关卡\n附：最后一关【黑龙教藏身处可摇人】",
       "k": "萌新"
     },
     {
@@ -12079,7 +12080,7 @@ function home(){
     </div>
   </section>
 
-  <section class="section alt">
+  <section class="section alt" id="classes">
     <div class="wrap">
       <div class="sec-head"><h2>技能搭配</h2><span class="en">Classes</span></div>
       <div class="grid-prof">
@@ -13362,6 +13363,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['data','问答「成长之路打不过怎么办？」答案重写：图画册搭配、江湖装备、技能搭配（内链直达技能搭配页）、跑主线分步指引，并去除原出处'],
     ['data','问答新增「冰库副本怎么打？」：任务领取、两 boss 疲劳、白色珠子激活与商人兑换要点'],
   ]},
   {d:'2026-12-29', w:'周二', items:[
@@ -14374,9 +14376,9 @@ function faqTokens(q){
 }
 /* 活动直达：搜索或问答里提到「活动」时，回首页并滚到当前活动区 */
 const EV_KW = /^(官方活动|当前活动|活动|活动链接|活动地址|活动页|活动页面|活动入口|活动网址|活动在哪|活动在哪看|活动链接在哪|活动链接在哪看)$/;
-function goEvents(){
+function scrollToSection(id){
   const jump = ()=>{
-    const el = document.getElementById('events');
+    const el = document.getElementById(id);
     if(!el) return false;
     el.scrollIntoView({behavior:'smooth', block:'start'});
     return true;
@@ -14386,6 +14388,8 @@ function goEvents(){
   let n = 0;
   const t = setInterval(()=>{ if(jump() || ++n > 80) clearInterval(t); }, 60);
 }
+function goEvents(){ scrollToSection('events'); }
+function goClasses(){ scrollToSection('classes'); }
 function faqScore(item, T, toks){
   const Q = faqNorm(item.q), K = faqNorm(item.k||''), A = faqNorm(item.a||'');
   if(!T) return 1;
@@ -14445,7 +14449,7 @@ function faqMissReport(q){
     }).catch(()=>{});
   }catch(e){}
 }
-/* 答案内联交叉引用：[[显示文本|目标问题]] 跳问答；[[显示文本|img:图片路径]] 弹位置大图 */
+/* 答案内联交叉引用：[[显示文本|目标问题]] 跳问答；[[显示文本|img:图片路径]] 弹位置大图；[[显示文本|link:页面路由/锚点]] 跳站内页面 */
 function faqInline(text){
   const re=/\[\[([^\|]+)\|([^\]]+)\]\]|\{\{([^}]+)\}\}/g;
   let out='',last=0,m;
@@ -14455,6 +14459,8 @@ function faqInline(text){
       const target=m[2], label=esc(m[1]);
       if(target.indexOf('img:')===0){
         out+='<a class="fa-xref" data-full="'+esc(target.slice(4))+'">'+label+'</a>';
+      }else if(target.indexOf('link:')===0){
+        out+='<a class="fa-xref" href="'+esc(target.slice(5))+'" data-go>'+label+'</a>';
       }else{
         out+='<a class="fa-xref" data-fql="'+esc(target)+'">'+label+'</a>';
       }
@@ -15216,6 +15222,7 @@ function faqBind(){
     const href = g.getAttribute('href') || '';
     faqCloseModal();
     if(href === '#events'){ e.preventDefault(); goEvents(); }
+    if(href === '#classes'){ e.preventDefault(); goClasses(); }
   });
   document.addEventListener('click', e=>{
     const b = e.target.closest('[data-faq]');
