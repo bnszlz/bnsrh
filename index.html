@@ -691,6 +691,7 @@ html[data-theme="dark"] .tbl.tbl-k .stat-row td{background:rgba(95,168,201,.14)}
 .sc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:4px;white-space:nowrap}
 .grow-calc{border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;margin-bottom:24px}
 .gc-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 0}
+.gc-vip{font-family:var(--sans);font-size:10px;font-weight:400;margin-left:5px;padding:1px 5px;border:1px solid currentColor;border-radius:3px;opacity:.75;vertical-align:1px}
 .gc-panel{display:flex}
 .gc-panel[hidden]{display:none}
 .gc-sum{flex:0 0 316px;padding:15px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
@@ -12295,8 +12296,8 @@ function growCalcHtml(g){
   return `<div class="grow-calc" data-key="${esc(g.key)}" data-max="${MAX.join(',')}">
     <div class="gc-tabs" id="gcTabs">
       <button data-m="single" aria-selected="true">单件强化</button>
-      <button data-m="estimate" aria-selected="false">材料估算</button>
-      <button data-m="summary" aria-selected="false">多件合计</button>
+      <button data-m="estimate" aria-selected="false">材料估算<small class="gc-vip">会员</small></button>
+      <button data-m="summary" aria-selected="false">多件合计<small class="gc-vip">会员</small></button>
     </div>
     <div class="gc-panel" data-panel="single">
       <div class="gc-picks">
@@ -13178,6 +13179,7 @@ const CHANGELOG = [
     ['fix','修复会员信息弹窗「退出登录」按钮点击无响应、退出后弹窗未关闭的问题'],
     ['up','装备成长档位选择标签与说明文案中的「版本」统一改称「系列」'],
     ['add','装备成长计算器拆为三个页签：单件强化（原有正向计算）、材料估算（填持有强化石反算可升等级、缺口与区间金币）、多件合计（多选装备汇总四色强化石、金币与攻击提升）'],
+    ['up','材料估算、多件合计纳入会员专属：访客可见默认界面，填写或改动时提示并唤起登录弹窗，会员 / 站长登录后正常使用；单件强化保持公开'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
@@ -15327,6 +15329,14 @@ function bind(){
       gcBox.querySelectorAll('.gc-panel').forEach(p=>{ p.hidden = p.dataset.panel !== b.dataset.m; });
     });
 
+    /* ---- 会员门控：材料估算 / 多件合计为会员功能，单件强化公开 ---- */
+    const guard = () => {
+      if(mbIsMember() || mbIsAdmin()) return false;
+      toast('会员专属功能，登录后使用');
+      mbOpen(true);
+      return true;
+    };
+
     /* ---- 材料估算（反向） ---- */
     const esLv = document.getElementById('esLv');
     const esInputs = [...gcBox.querySelectorAll('.es-stone')];
@@ -15335,8 +15345,8 @@ function bind(){
       esInputs.forEach(i=>{ hold[i.dataset.c] = +i.value || 0; });
       document.getElementById('esRes').innerHTML = esResHtml(esCalc(G, +esLv.value, hold));
     };
-    esInputs.forEach(i=>i.addEventListener('input', updEs));
-    esLv.addEventListener('change', updEs);
+    esInputs.forEach(i=>i.addEventListener('input', ()=>{ if(guard()){ i.value='0'; return; } updEs(); }));
+    esLv.addEventListener('change', ()=>{ if(guard()){ esLv.value='0'; return; } updEs(); });
     updEs();
 
     /* ---- 多件合计 ---- */
@@ -15390,24 +15400,26 @@ function bind(){
       const sk = row.querySelector('.sr-gk'), sj = row.querySelector('.sr-j'),
             sf = row.querySelector('.sr-f'), st = row.querySelector('.sr-t'),
             del = row.querySelector('.gc-sum-del');
+      const restore = () => { sk.value = row.dataset.gk; sj.value = row.dataset.j; sf.value = row.dataset.f; st.value = row.dataset.t; };
       sk.addEventListener('change', ()=>{
+        if(guard()){ restore(); return; }
         row.dataset.gk = sk.value;
         const g = gcFind(sk.value);
         sj.innerHTML = g.versions.map((v,ii)=>`<option value="${ii}">${esc(v)}</option>`).join('');
         sj.value = '0'; row.dataset.j = '0'; row.dataset.f = '0'; row.dataset.t = '1';
         fillFt(row); refreshSum();
       });
-      sj.addEventListener('change', ()=>{ row.dataset.j = sj.value; row.dataset.t = +row.dataset.f + 1; fillFt(row); refreshSum(); });
-      sf.addEventListener('change', ()=>{ row.dataset.f = sf.value; row.dataset.t = Math.max(+row.dataset.t, +sf.value+1); fillFt(row); refreshSum(); });
-      st.addEventListener('change', ()=>{ row.dataset.t = st.value; refreshSum(); });
-      del.addEventListener('click', ()=>{ row.remove(); refreshSum(); });
+      sj.addEventListener('change', ()=>{ if(guard()){ restore(); return; } row.dataset.j = sj.value; row.dataset.t = +row.dataset.f + 1; fillFt(row); refreshSum(); });
+      sf.addEventListener('change', ()=>{ if(guard()){ restore(); return; } row.dataset.f = sf.value; row.dataset.t = Math.max(+row.dataset.t, +sf.value+1); fillFt(row); refreshSum(); });
+      st.addEventListener('change', ()=>{ if(guard()){ restore(); return; } row.dataset.t = st.value; refreshSum(); });
+      del.addEventListener('click', ()=>{ if(guard()) return; row.remove(); refreshSum(); });
     };
     const addRow = (gk, j, f, t) => {
       sumList.insertAdjacentHTML('beforeend', rowHtml(gk, j, f, t));
       const row = sumList.lastElementChild;
       fillFt(row); bindRow(row); refreshSum();
     };
-    document.getElementById('sumAdd').addEventListener('click', ()=>addRow(G.key, +gv.value, 0, Math.min(10, MAX[+gv.value]||0)));
+    document.getElementById('sumAdd').addEventListener('click', ()=>{ if(guard()) return; addRow(G.key, +gv.value, 0, Math.min(10, MAX[+gv.value]||0)); });
     addRow(G.key, +gv.value, 0, Math.min(10, MAX[+gv.value]||0));
   }
   const hd = document.getElementById('hidTabs');
