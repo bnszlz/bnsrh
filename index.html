@@ -12407,7 +12407,7 @@ function esResHtml(res){
     for(let i=res.start;i<=res.maxLv;i++) opts.push(`<option value="${i}"${i===res.target?' selected':''}>+${i}</option>`);
     targetCell = `<div class="gc-cell"><span>继续强化至</span><select id="esTarget" class="es-target">${opts.join('')}</select></div>`;
   }
-  const lack = res.lackPurple > 0 ? `缺 ${res.lackPurple} 紫` : '材料足够';
+  const lack = res.lackPurple > 0 ? `缺 ${res.lackPurple} 紫色强化石` : '材料足够';
   const gold = res.g1 ? `${res.g1} 金 · 优惠 ${res.g2} 金` : '—';
   return `<div class="gc-cell"><span>可强化至</span><b>${lv}</b></div>`
     + targetCell
@@ -13367,6 +13367,7 @@ const CHANGELOG = [
     ['up','计算器页签（单件强化 / 材料估算 / 多件合计）按钮纵向内边距与上方间距收窄，压缩页签行高度'],
     ['up','材料估算箱子数量输入框去掉右侧原生 +/- 步进箭头（过小且无用），保留键盘录入'],
     ['add','材料估算结果区去掉重复的状态格，新增「继续强化至」下拉（选项从当前可强化等级 +1 起），按所选目标等级显示缺口紫色强化石与该段金币 / 优惠金币'],
+    ['up','材料估算缺口文案「缺 X 紫」补全为「缺 X 紫色强化石」'],
   ]},
   {d:'2026-12-28', w:'周一', items:[
     ['add','神/秘功牌弹窗新增升级消耗与成功率查询：选种类、当前强化与目标强化，逐段展示神功牌 / 秘功牌消耗与成功率'],
