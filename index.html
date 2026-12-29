@@ -1760,7 +1760,29 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
   </div>
 </div>
 
-<div class="faqm" id="mbDetailModal" role="dialog" aria-modal="true" aria-label="会员详情">
+<div class="faqm" id="mbSelfModal" role="dialog" aria-modal="true" aria-label="会员信息">
+  <div class="faqm-box mb-box mb-detail-box">
+    <button class="faqm-x" type="button" id="msClose" aria-label="关闭">×</button>
+    <div class="gp-head"><span class="gp-en">MEMBER</span><div class="gp-title"><h3>会员信息</h3></div></div>
+    <div class="md-grid">
+      <div class="md-row"><span class="md-k">有效期</span><span class="md-v" id="msExpire">—</span></div>
+      <div class="md-row"><span class="md-k">最近登录</span><span class="md-v" id="msLast">—</span></div>
+    </div>
+    <form id="msForm" class="mb-form" autocomplete="off">
+      <label class="mb-field"><span>昵称</span><input id="msNote" type="text" autocomplete="off" maxlength="20" placeholder="选填，不填显示账号"></label>
+      <label class="mb-field"><span>账号</span><input id="msUser" type="text" autocomplete="off" placeholder="字母 + 数字，至少 3 位"></label>
+      <label class="mb-field"><span>新密码</span><input id="msPw" type="password" autocomplete="new-password" placeholder="留空则不修改"></label>
+      <label class="mb-field" id="msOldPwRow" hidden><span>旧密码</span><input id="msOldPw" type="password" autocomplete="new-password" placeholder="修改密码需验证旧密码"></label>
+      <p class="mb-err" id="msErr" hidden></p>
+      <button class="pri mb-submit" type="submit" id="msSave">保存修改</button>
+    </form>
+    <div class="faqm-bt">
+      <button class="mb-out" type="button" id="msLogout">退出登录</button>
+    </div>
+  </div>
+</div>
+
+  <div class="faqm" id="mbDetailModal" role="dialog" aria-modal="true" aria-label="会员详情">
   <div class="faqm-box mb-box mb-detail-box">
     <button class="faqm-x" type="button" id="mdClose" aria-label="关闭">×</button>
     <div class="gp-head"><span class="gp-en">MEMBER</span><div class="gp-title"><h3>会员详情</h3></div></div>
@@ -14381,7 +14403,10 @@ function mbRender(){
   }
   const topBtn=document.getElementById('topMember');
   if(topBtn){
-    topBtn.textContent = logged ? '退出' : '登录';
+    let dn='';
+    if(isMember){ const n=(member.note&&String(member.note).trim()); dn=n||member.username; }
+    else if(isAdmin){ dn=admin.username; }
+    topBtn.textContent = logged ? dn.slice(0,2)+'…' : '登录';
     topBtn.classList.toggle('on', logged);
     topBtn.title = logged ? (isAdmin?'已登录 · 站长':'已登录 · 会员') : '会员登录';
   }
@@ -14393,6 +14418,36 @@ function mbOpen(forceMember){
   setTimeout(()=>{ const u=document.getElementById('mbUser'), p=document.getElementById('mbPw'); if(u) u.value=''; if(p) p.value=''; },60);
 }
 function mbClose(){ const m=document.getElementById('mbModal'); if(!m)return; m.classList.remove('on'); const pt=document.getElementById('mbPrivTip'); if(pt) pt.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
+
+/* ===== 会员信息（自助查看 / 修改） ===== */
+let MS_DATA=null;
+function mbSelfFill(j){
+  const isAdmin=j.role==='admin';
+  const ex=document.getElementById('msExpire'), last=document.getElementById('msLast');
+  ex.textContent = j.expire_at ? mbFmtDT(j.expire_at) : (isAdmin?'—（站长）':'—');
+  last.textContent = j.last_login ? mbFmtDT(j.last_login) : (isAdmin?'—（站长）':'—');
+  document.getElementById('msNote').value=(j.note==null?'':String(j.note));
+  document.getElementById('msUser').value=j.username||'';
+  document.getElementById('msPw').value='';
+  document.getElementById('msOldPw').value='';
+  document.getElementById('msOldPwRow').hidden=true;
+  ['msNote','msUser','msPw','msOldPw'].forEach(id=>{ document.getElementById(id).disabled=isAdmin; });
+  document.getElementById('msSave').hidden=isAdmin;
+  const err=document.getElementById('msErr'); err.hidden=true; err.textContent='';
+}
+function mbCloseSelf(){ const s=document.getElementById('mbSelfModal'); if(s)s.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
+async function mbOpenSelf(){
+  mbBind();
+  const m=mbMemberSession(), a=mbAdminSession();
+  const u=m?m.username:(a?a.username:'');
+  const pw=stGet(MB_LKEY.memberPw)||stGet(MB_LKEY.adminPw)||'';
+  mbSelfFill({role:m?'member':'admin', username:u, note:m?m.note:'', expire_at:m?m.expire_at:null, last_login:(m&&m.last_login)||null});
+  const self=document.getElementById('mbSelfModal');
+  self.classList.add('on'); document.body.style.overflow='hidden';
+  const j=await mbRpc('member_self_info',{p_username:u,p_pw:pw});
+  if(j&&j.ok){ MS_DATA=j; mbSelfFill(j); }
+  else{ toast('登录状态已失效，请重新登录'); mbCloseSelf(); }
+}
 function mbBind(){
   const m=document.getElementById('mbModal'); if(!m||m.dataset.bound) return; m.dataset.bound='1';
   document.getElementById('mbClose').addEventListener('click',mbClose);
@@ -14419,6 +14474,47 @@ function mbBind(){
     const _r = parseRoute();
     if(_r.kind==='data' && _r.args[0]==='star') render();
     toast('会员已登录');
+  });
+  /* 会员信息弹窗 */
+  const selfBox=document.getElementById('mbSelfModal');
+  document.getElementById('msClose').addEventListener('click',mbCloseSelf);
+  selfBox.addEventListener('click',e=>{ if(e.target===selfBox) mbCloseSelf(); });
+  document.getElementById('msPw').addEventListener('input',()=>{
+    document.getElementById('msOldPwRow').hidden = !document.getElementById('msPw').value;
+  });
+  document.getElementById('msLogout').addEventListener('click',logoutOpen);
+  document.getElementById('msForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const m=mbMemberSession(), a=mbAdminSession();
+    const u=m?m.username:(a?a.username:'');
+    const pw=stGet(MB_LKEY.memberPw)||stGet(MB_LKEY.adminPw)||'';
+    const note=document.getElementById('msNote').value.trim();
+    const nu=document.getElementById('msUser').value.trim();
+    const npw=document.getElementById('msPw').value;
+    const opw=document.getElementById('msOldPw').value;
+    const err=document.getElementById('msErr'); err.hidden=true;
+    const save=document.getElementById('msSave'); save.disabled=true; save.textContent='保存中…';
+    const j=await mbRpc('member_self_update',{p_username:u,p_pw:pw,p_note:note,p_new_username:nu,p_new_pw:npw,p_old_pw:opw});
+    save.disabled=false; save.textContent='保存修改';
+    if(!j||j.ok!==true){
+      err.hidden=false;
+      err.textContent = j&&j.err==='auth'?'登录状态已失效，请重新登录'
+        : j&&j.err==='user'?'账号需为字母+数字且至少 3 位'
+        : j&&j.err==='dup'?'该账号已被占用'
+        : j&&j.err==='pw'?'新密码至少 4 位'
+        : j&&j.err==='oldpw'?'旧密码不正确'
+        : j&&j.err==='note'?'昵称不超过 20 字'
+        : j&&j.err==='readonly'?'站长账号不支持自助修改'
+        : (j&&j.__net)?'网络异常或超时，请稍后重试':'保存失败，请重试';
+      return;
+    }
+    const sess=mbMemberSession();
+    if(sess){
+      sess.username=j.username; sess.note=j.note; sess.expire_at=j.expire_at; sess.last_login=j.last_login;
+      stSet(MB_LKEY.member, JSON.stringify(sess));
+    }
+    if(npw) stSet(MB_LKEY.memberPw, npw);
+    MS_DATA=j; mbSelfFill(j); mbRender(); toast('已保存');
   });
   function mbDoLogout(){
     const member=mbMemberSession(), admin=mbAdminSession();
@@ -14447,15 +14543,15 @@ function mbBind(){
     if(e.key==='Escape'&&privTip.classList.contains('on')){ privClose(); e.stopPropagation(); }
     else if(e.key==='Escape'&&logoutBox.classList.contains('on')){ logoutClose(); e.stopPropagation(); }
     else if(e.key==='Escape'&&m.classList.contains('on')){ mbClose(); e.stopPropagation(); }
+    else if(e.key==='Escape'&&selfBox.classList.contains('on')){ mbCloseSelf(); e.stopPropagation(); }
   },true);
 }
 document.addEventListener('click',e=>{
   const top=e.target.closest && e.target.closest('[data-top-member]');
   const foot=e.target.closest && e.target.closest('a[href^="#/admin"]');
   if(top){ e.preventDefault(); mbBind();
-    if(mbIsMember()||mbIsAdmin()){
-      document.getElementById('mbLogoutConfirm').classList.add('on');
-    }else{ mbOpen(true); }
+    if(mbIsMember()||mbIsAdmin()){ mbOpenSelf(); }
+    else{ mbOpen(true); }
   }
   else if(foot){ e.preventDefault(); if(location.hash!=='#/admin'){ location.hash='#/admin'; } render(); }
 });
