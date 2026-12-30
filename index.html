@@ -708,7 +708,7 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .es-col{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;gap:9px}
 .es-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;align-self:center}
 .es-dot.g{background:#4a7a48}.es-dot.b{background:#3d6b9e}.es-dot.p{background:#7b5aa6}.es-dot.o{background:#b8762a}
-.es-box-name{flex:0 1 auto;min-width:0;font-size:12px;color:var(--ink2);display:flex;align-items:baseline;gap:5px}
+.es-box-name{flex:1 1 0;min-width:0;font-size:12px;color:var(--ink2);display:flex;align-items:baseline;gap:5px}
 .es-box-name em{font-style:normal;font-size:11px;color:var(--ink3);white-space:nowrap}
 .es-box input{flex:0 0 76px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none;-moz-appearance:textfield}
 .es-box input::-webkit-outer-spin-button,.es-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -13444,6 +13444,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['up','材料估算同列箱子输入框上下对齐：名称区占满列宽、输入框固定靠右对齐，不再随名字长短左右漂移'],
     ['up','材料估算结果区：可强化至格补充材料足够段（当前→可强化至）的消耗金币与门派优惠价；去掉兑换手续费下方的费率释义；兑换手续费与继续强化至之间的组间竖线拉长至整行高'],
     ['up','材料估算箱子名称后不再标注每箱产出数量（×9 / ×25 / ×8），箱内折算个数仍按原口径计入'],
     ['add','材料估算新增两个江湖试炼强化箱：白青试炼强化箱=25 个绿色强化石、耀眼白青试炼强化箱=8 个蓝色强化石，武器、戒指/耳环/项链、手镯/腰带/手套三类均已加入清单'],
