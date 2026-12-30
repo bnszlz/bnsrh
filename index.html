@@ -776,6 +776,11 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .gc-panel[data-panel="estimate"] .es-cell-fee{flex:1}
 .gc-panel[data-panel="estimate"] .es-cell-target{flex:1}
 .gc-panel[data-panel="estimate"] .es-cell-gap{flex:1.35}
+/* 分组：可强化至+手续费为一组、继续强化至+缺口材料为一组；组内分隔线缩短，组间保留完整竖线 */
+.gc-panel[data-panel="estimate"] .es-cell-fee,
+.gc-panel[data-panel="estimate"] .es-cell-gap{position:relative;border-left:0}
+.gc-panel[data-panel="estimate"] .es-cell-fee::before,
+.gc-panel[data-panel="estimate"] .es-cell-gap::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:56%;background:var(--line)}
 .gc-row{display:flex;align-items:center;gap:10px}
 .gc-row label{flex:0 0 60px;font-size:12px;color:var(--ink3);letter-spacing:.1em}
 .gc-row select{flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;cursor:pointer;outline:none}
@@ -1310,6 +1315,8 @@ footer li a:hover{color:var(--seal)}
   .gc-out{flex-direction:column;align-items:stretch}
   .gc-cell{border-left:0;padding:13px 16px;border-top:1px solid var(--line)}
   .gc-cell:first-child{border-top:0}
+  .gc-panel[data-panel="estimate"] .es-cell-fee::before,
+  .gc-panel[data-panel="estimate"] .es-cell-gap::before{display:none}
   .gc-cell b{font-size:18px;margin-top:4px}
   .tbl th{padding:8px 9px;font-size:12px;letter-spacing:.04em}
   .tbl td{padding:7px 9px}
@@ -13424,6 +13431,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['up','材料估算结果区分组分隔线：可强化至+手续费为一组、继续强化至+缺口材料为一组，组内竖线缩短居中、组间保留完整竖线'],
     ['fix','材料估算转化手续费补回绿→蓝层级并打通三档链式：缺蓝可用绿换蓝（2绿=1蓝 10 银），紫/橙缺口在低阶不足时也可由绿逐级向上折算补足'],
     ['fix','材料估算转化手续费改为只熔炼补足缺口所必需的数量、富余原料保留：缺 70 紫持 160 蓝只取 140 蓝炼 70 紫（21 金），不再把富余蓝紫全部熔炼；橙缺口不足时支持蓝→紫→橙链式补足'],
     ['up','材料估算结果区宽度重排：可强化至格收窄、缺口材料格加宽避免文字挤压；多件合计页在一键全选上方补充「未计算材料转化手续费」释义'],
