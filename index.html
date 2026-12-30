@@ -12439,10 +12439,25 @@ function esCalc(type, curLv, boxes, target){
   const avail = Object.assign({}, hold);
   const need = Object.assign({}, needSt);
   ['绿','蓝','紫','橙'].forEach(k=>{ const u = Math.min(avail[k], need[k]); avail[k]-=u; need[k]-=u; });
-  // 富余逐级熔炼：蓝→紫（30 银/紫），紫→橙（80 银/橙）；绿为最低阶不熔炼、不计费
+  // 只熔炼补足缺口所必需的量，富余原料保留；绿为最低阶不熔炼、不计费
   let feeSilver = 0;
-  const cB2P = Math.floor(avail['蓝']/2); feeSilver += cB2P * 30; avail['紫'] += cB2P; avail['蓝'] %= 2;
-  const cP2O = Math.floor(avail['紫']/2); feeSilver += cP2O * 80; avail['橙'] += cP2O; avail['紫'] %= 2;
+  // 补橙缺口：先用紫富余换橙；紫不足时用蓝换紫再换橙（4 蓝 = 1 橙，含蓝→紫、紫→橙两段费）
+  if(need['橙'] > 0){
+    let dO = need['橙'];
+    const c1 = Math.min(Math.floor(avail['紫']/2), dO);
+    feeSilver += c1*80; avail['紫'] -= c1*2; avail['橙'] += c1; dO -= c1;
+    if(dO > 0){
+      const c2 = Math.min(Math.floor(avail['蓝']/4), dO);
+      feeSilver += c2*80;        // 紫→橙段
+      feeSilver += c2*2*30;      // 蓝→紫段（炼出 2*c2 个紫）
+      avail['蓝'] -= c2*4; avail['橙'] += c2; dO -= c2;
+    }
+  }
+  // 补紫缺口：用蓝换紫（2 蓝 = 1 紫，30 银/紫）
+  if(need['紫'] > 0){
+    const cP = Math.min(Math.floor(avail['蓝']/2), need['紫']);
+    feeSilver += cP*30; avail['蓝'] -= cP*2; avail['紫'] += cP; need['紫'] -= cP;
+  }
   const hasGap = t > can;
   return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, lackEq, lackPurple, feeSilver, hasGap };
 }
@@ -13397,6 +13412,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['fix','材料估算转化手续费改为只熔炼补足缺口所必需的数量、富余原料保留：缺 70 紫持 160 蓝只取 140 蓝炼 70 紫（21 金），不再把富余蓝紫全部熔炼；橙缺口不足时支持蓝→紫→橙链式补足'],
     ['up','材料估算结果区宽度重排：可强化至格收窄、缺口材料格加宽避免文字挤压；多件合计页在一键全选上方补充「未计算材料转化手续费」释义'],
     ['add','材料估算新增强化石转化手续费：仅按材料足够段（当前→可强化至）把富余蓝→紫、紫→橙逐级熔炼估算（2蓝→1紫 30银、2紫→1橙 80银，1金=100银）；绿石不熔炼不计费；存在材料缺口的段位不计转化费并标注「未计算材料转化手续费」'],
     ['up','会员登录弹窗释义条：「加入 Q 群」下划线可点击弹出加群卡片，「群主」与联系人加粗着色；群 / 微信弹窗层级置顶避免被登录弹窗遮挡'],
