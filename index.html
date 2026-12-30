@@ -13431,6 +13431,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['fix','站务日志当日条目排序修正：去掉渲染多余的翻转，最新改动置顶（此前被翻转到当日末尾，最新不在最上）'],
     ['data','FAQ「成长之路打不过怎么办」答案中技能搭配链接后的说明文字去掉括号，链接后空格直接接「前往技能搭配页面」'],
     ['up','材料估算结果区分组分隔线：可强化至+手续费为一组、继续强化至+缺口材料为一组，组内竖线缩短居中、组间保留完整竖线'],
     ['fix','材料估算转化手续费补回绿→蓝层级并打通三档链式：缺蓝可用绿换蓝（2绿=1蓝 10 银），紫/橙缺口在低阶不足时也可由绿逐级向上折算补足'],
@@ -13830,7 +13831,7 @@ function changelogPage(){
   + rows.map(d=>`
     <div class="cl-day">
       <div class="cl-d"><b>${d.d.slice(5)}</b><span>${d.d.slice(0,4)} · ${d.w}</span></div>
-      <ul class="cl-list">${[...d.items].reverse().map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
+      <ul class="cl-list">${[...d.items].map(it=>`<li><span class="cl-tag ${it[0]}">${({add:'新增',up:'优化',fix:'修复',data:'数据'})[it[0]]||'改动'}</span><span>${esc(it[1])}</span></li>`).join('')}</ul>
     </div>`).join('')
   + `<p class="tbl-note">以上为最近 5 个开发日的改动记录。</p>`;
 }
