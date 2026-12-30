@@ -12422,7 +12422,7 @@ function esCalc(type, curLv, boxes, target){
   ES_BOXES[type].forEach(b=>{ hold[b.c] += (+boxes[b.id]||0) * b.out; });
   const total = Object.entries(hold).reduce((s,[k,v])=>s + v*ES_STONE_RATE[k], 0);
   const MAXL = 15;
-  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, total, start:MAXL+1, maxLv:MAXL, target:MAXL, g1:0, g2:0, gCan1:0, gCan2:0, lackEq:0, lackPurple:0, feeSilver:0, hasGap:false };
+  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, total, start:MAXL+1, maxLv:MAXL, target:MAXL, g1:0, g2:0, gCan1:0, gCan2:0, lackEq:0, lackPurple:0, feeSilver:0, hasGap:false, att:null };
   let can = curLv;
   for(let lv = curLv + 1; lv <= MAXL; lv++){
     if(total >= tbl[lv] - tbl[curLv]) can = lv; else break;
@@ -12491,7 +12491,10 @@ function esCalc(type, curLv, boxes, target){
     feeSilver += cB*10; avail['绿'] -= cB*2; avail['蓝'] += cB;
   }
   const hasGap = t > can;
-  return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, gCan1, gCan2, lackEq, lackPurple, feeSilver, hasGap };
+  // 材料足够段（curLv → can）真·江湖攻击净提升；不足段无提升置空
+  const vj = g.versions.indexOf('真·江湖');
+  const att = can === curLv ? null : gcCalc(g, vj >= 0 ? vj : 0, curLv, can).att;
+  return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, gCan1, gCan2, lackEq, lackPurple, feeSilver, hasGap, att };
 }
 function esResHtml(res){
   const insufficient = !res.maxed && res.can === res.curLv;
@@ -12513,8 +12516,9 @@ function esResHtml(res){
     return jin>0 ? `${jin} 金 ${yin} 银` : `${yin} 银`;
   })() : '—';
   const gapNote = res.hasGap ? '（未计算材料转化手续费）' : '';
+  const attTxt = res.att===null ? '—' : '+' + (Math.round(res.att*100)/100).toLocaleString();
   return `<div class="gc-cell es-cell-can"><span>可强化至</span><b>${lv}</b><i>${canGold}</i></div>`
-    + `<div class="gc-cell es-cell-fee"><span>兑换手续费</span><b class="gold">${feeTxt}</b></div>`
+    + `<div class="gc-cell es-cell-fee"><span>兑换手续费</span><b class="gold">${feeTxt}</b><i>攻击力提升 ${attTxt}</i></div>`
     + targetCell
     + `<div class="gc-cell es-cell-gap"><span>缺口材料${gapNote}</span><b class="es-lack">${lack}</b><i>${gold}</i></div>`;
 }
@@ -13445,6 +13449,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['add','材料估算兑换手续费格下方补充材料足够段（当前→可强化至）的攻击力提升，口径同单件强化（真·江湖攻击差值）；材料不足或满级时显示 —'],
     ['up','材料估算结果区各格内容在框内上下居中；「未计算材料转化手续费」改为括号形式跟随缺口材料标题后'],
     ['up','材料估算同列箱子输入框上下对齐：名称区占满列宽、输入框固定靠右对齐，不再随名字长短左右漂移'],
     ['up','材料估算结果区：可强化至格补充材料足够段（当前→可强化至）的消耗金币与门派优惠价；去掉兑换手续费下方的费率释义；兑换手续费与继续强化至之间的组间竖线拉长至整行高'],
