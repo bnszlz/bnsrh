@@ -12403,7 +12403,7 @@ function esCalc(type, curLv, boxes, target){
   ES_BOXES[type].forEach(b=>{ hold[b.c] += (+boxes[b.id]||0) * b.out; });
   const total = Object.entries(hold).reduce((s,[k,v])=>s + v*ES_STONE_RATE[k], 0);
   const MAXL = 15;
-  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, total, start:MAXL+1, maxLv:MAXL, target:MAXL, g1:0, g2:0, lackEq:0, lackPurple:0 };
+  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, total, start:MAXL+1, maxLv:MAXL, target:MAXL, g1:0, g2:0, lackEq:0, lackPurple:0, gap:null, feeSilver:0 };
   let can = curLv;
   for(let lv = curLv + 1; lv <= MAXL; lv++){
     if(total >= tbl[lv] - tbl[curLv]) can = lv; else break;
@@ -12422,7 +12422,20 @@ function esCalc(type, curLv, boxes, target){
   const needEq = tbl[t] - tbl[curLv];
   const lackEq = Math.max(0, needEq - total);
   const lackPurple = Math.ceil(lackEq / ES_STONE_RATE['紫']);
-  return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, lackEq, lackPurple };
+  // 分颜色需求与缺口：同色持有先抵扣，缺口高阶石头用于估算低阶兑换手续费
+  const needSt = { '绿':0, '蓝':0, '紫':0, '橙':0 };
+  for(let i = curLv + 1; i <= t; i++){
+    const l = g.levels[i]; if(!l) continue;
+    const sm = String(l.stone||'').match(/(\d+)\s*([绿蓝紫橙])/);
+    if(sm) needSt[sm[2]] += +sm[1];
+  }
+  const gap = {};
+  ['绿','蓝','紫','橙'].forEach(k=> gap[k] = Math.max(0, needSt[k] - hold[k]));
+  // 兑换单价（银/个）：2绿→1蓝 10银，2蓝→1紫 30银，2紫→1橙 80银；绿不可兑换
+  const FEE_SILVER = { '蓝':10, '紫':30, '橙':80 };
+  let feeSilver = 0;
+  ['蓝','紫','橙'].forEach(k=> feeSilver += gap[k] * (FEE_SILVER[k] || 0));
+  return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, lackEq, lackPurple, gap, feeSilver };
 }
 function esResHtml(res){
   const insufficient = !res.maxed && res.can === res.curLv;
@@ -12438,9 +12451,14 @@ function esResHtml(res){
   }
   const lack = res.lackPurple > 0 ? `缺 ${res.lackPurple} 紫色强化石` : '材料足够';
   const gold = res.g1 ? `${res.g1} 金 · 优惠 ${res.g2} 金` : '—';
+  const feeTxt = res.feeSilver > 0 ? (()=>{
+    const jin = Math.floor(res.feeSilver/100), yin = res.feeSilver%100;
+    return jin>0 ? `${jin} 金 ${yin} 银` : `${yin} 银`;
+  })() : '—';
   return `<div class="gc-cell"><span>可强化至</span><b>${lv}</b></div>`
     + targetCell
-    + `<div class="gc-cell"><span>缺口材料</span><b class="es-lack">${lack}</b><i>${gold}</i></div>`;
+    + `<div class="gc-cell"><span>缺口材料</span><b class="es-lack">${lack}</b><i>${gold}</i></div>`
+    + `<div class="gc-cell"><span>兑换手续费</span><b class="gold">${feeTxt}</b><span class="gc-note">2绿→1蓝 10银 · 2蓝→1紫 30银 · 2紫→1橙 80银</span></div>`;
 }
 function sumResHtml(blocks){
   const order = ['绿','蓝','紫','橙'], TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
@@ -13368,6 +13386,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['add','材料估算新增强化石兑换手续费统计：低阶合成高阶按 2绿→1蓝 10银、2蓝→1紫 30银、2紫→1橙 80银 估算（1金=100银），与升级金币分栏展示'],
     ['up','会员登录弹窗释义条：「加入 Q 群」下划线可点击弹出加群卡片，「群主」与联系人加粗着色；群 / 微信弹窗层级置顶避免被登录弹窗遮挡'],
     ['add','会员登录弹窗底部补充获取渠道释义：加入 Q 群联系群主 / 群管理天才小熊猫r，或右下角【护肝】添加站长微信'],
     ['data','问答「成长之路打不过怎么办？」答案重写：图画册搭配、江湖装备、技能搭配（内链直达技能搭配页）、跑主线分步指引，并去除原出处'],
