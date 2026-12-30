@@ -708,7 +708,7 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .es-col{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;gap:9px}
 .es-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;align-self:center}
 .es-dot.g{background:#4a7a48}.es-dot.b{background:#3d6b9e}.es-dot.p{background:#7b5aa6}.es-dot.o{background:#b8762a}
-.es-box-name{flex:1;min-width:0;font-size:12px;color:var(--ink2);display:flex;align-items:baseline;gap:5px}
+.es-box-name{flex:0 1 auto;min-width:0;font-size:12px;color:var(--ink2);display:flex;align-items:baseline;gap:5px}
 .es-box-name em{font-style:normal;font-size:11px;color:var(--ink3);white-space:nowrap}
 .es-box input{flex:0 0 76px;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;outline:none;-moz-appearance:textfield}
 .es-box input::-webkit-outer-spin-button,.es-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -13430,6 +13430,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['up','材料估算箱子输入框紧贴箱子名：箱子名不再 flex 占满把输入框推到单元最右，输入框随名称内容紧随其后'],
     ['data','下三首饰（手镯/手套/腰带）不出橙色强化石箱：材料估算下三清单去掉悬浮祭坛橙箱，FAQ「江湖装备强化石如何获取」补注悬浮祭坛橙箱无下三材料'],
     ['fix','站务日志当日条目排序修正：去掉渲染多余的翻转，最新改动置顶（此前被翻转到当日末尾，最新不在最上）'],
     ['data','FAQ「成长之路打不过怎么办」答案中技能搭配链接后的说明文字去掉括号，链接后空格直接接「前往技能搭配页面」'],
