@@ -804,6 +804,7 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .gc-cell b em{font-style:normal;display:inline-block;margin-right:14px;white-space:nowrap}
 .gc-cell b em:last-child{margin-right:0}
 .gc-cell i{display:block;font-style:normal;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--seal);margin-top:6px}
+.gc-cell i .es-att-j{font-size:12px;color:var(--ink3);font-weight:400;font-family:inherit}
 .gc-cell .gc-note{display:block;font-style:normal;font-size:12px;color:var(--ink3);margin-top:5px;letter-spacing:.02em}
 .tbl-note{font-size:12px;color:var(--ink3);line-height:1.75;margin:10px 0 0;padding-left:10px;border-left:2px solid var(--line)}
 .zt th:first-child{width:172px}
@@ -12518,7 +12519,7 @@ function esResHtml(res){
   const gapNote = res.hasGap ? '（未计算材料转化手续费）' : '';
   const attTxt = res.att===null ? '—' : '+' + (Math.round(res.att*100)/100).toLocaleString();
   return `<div class="gc-cell es-cell-can"><span>可强化至</span><b>${lv}</b><i>${canGold}</i></div>`
-    + `<div class="gc-cell es-cell-fee"><span>兑换手续费</span><b class="gold">${feeTxt}</b><i>攻击力提升 ${attTxt}</i></div>`
+    + `<div class="gc-cell es-cell-fee"><span>兑换手续费</span><b class="gold">${feeTxt}</b><i>攻击力提升<span class="es-att-j">（真江湖）</span> ${attTxt}</i></div>`
     + targetCell
     + `<div class="gc-cell es-cell-gap"><span>缺口材料${gapNote}</span><b class="es-lack">${lack}</b><i>${gold}</i></div>`;
 }
@@ -13449,7 +13450,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
-    ['add','材料估算兑换手续费格下方补充材料足够段（当前→可强化至）的攻击力提升，口径同单件强化（真·江湖攻击差值）；材料不足或满级时显示 —'],
+    ['add','材料估算兑换手续费格下方补充材料足够段（当前→可强化至）的攻击力提升，后附（真江湖）浅灰小字标注，口径同单件强化（真·江湖攻击差值）；材料不足或满级时显示 —'],
     ['up','材料估算结果区各格内容在框内上下居中；「未计算材料转化手续费」改为括号形式跟随缺口材料标题后'],
     ['up','材料估算同列箱子输入框上下对齐：名称区占满列宽、输入框固定靠右对齐，不再随名字长短左右漂移'],
     ['up','材料估算结果区：可强化至格补充材料足够段（当前→可强化至）的消耗金币与门派优惠价；去掉兑换手续费下方的费率释义；兑换手续费与继续强化至之间的组间竖线拉长至整行高'],
