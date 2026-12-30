@@ -12539,7 +12539,7 @@ function growCalcHtml(g){
   const esBoxRow = b => `
     <div class="gc-row es-box">
       <span class="es-dot tier ${TC[b.c]}"></span>
-      <span class="es-box-name">${esc(b.name)}<em>${b.c}${b.out!==1?` ×${b.out}`:''}</em></span>
+      <span class="es-box-name">${esc(b.name)}<em>${b.c}</em></span>
       <input class="es-box-input" data-id="${b.id}" type="number" min="0" value="0" inputmode="numeric">
     </div>`;
   const esCols = list => {
@@ -13436,6 +13436,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['up','材料估算箱子名称后不再标注每箱产出数量（×9 / ×25 / ×8），箱内折算个数仍按原口径计入'],
     ['add','材料估算新增两个江湖试炼强化箱：白青试炼强化箱=25 个绿色强化石、耀眼白青试炼强化箱=8 个蓝色强化石，武器、戒指/耳环/项链、手镯/腰带/手套三类均已加入清单'],
     ['up','材料估算箱子输入框紧贴箱子名：箱子名不再 flex 占满把输入框推到单元最右，输入框随名称内容紧随其后'],
     ['data','下三首饰（手镯/手套/腰带）不出橙色强化石箱：材料估算下三清单去掉悬浮祭坛橙箱，FAQ「江湖装备强化石如何获取」补注悬浮祭坛橙箱无下三材料'],
@@ -15748,7 +15749,7 @@ function bind(){
       const row = b => `
         <div class="gc-row es-box">
           <span class="es-dot tier ${TC[b.c]}"></span>
-          <span class="es-box-name">${esc(b.name)}<em>${b.c}${b.out!==1?` ×${b.out}`:''}</em></span>
+          <span class="es-box-name">${esc(b.name)}<em>${b.c}</em></span>
           <input class="es-box-input" data-id="${b.id}" type="number" min="0" value="0" inputmode="numeric">
         </div>`;
       const g = {}; ES_BOXES[esType.value].forEach(b=>{ (g[b.grp]=g[b.grp]||[]).push(b); });
