@@ -720,6 +720,7 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .gc-panel[hidden]{display:none}
 .gc-sum-panel{flex-direction:column;padding:0 20px}
 .gc-sum-tool{display:flex;align-items:center;gap:12px;padding:15px 0 0}
+.gc-sum-note{font-size:12px;color:var(--ink3);letter-spacing:.02em;padding:10px 0 0}
 .gc-sum-count{font-size:12px;color:var(--ink3)}
 #sumAll{font-family:inherit;font-size:12.5px;padding:7px 12px;background:var(--card);border:1px dashed var(--seal);border-radius:5px;color:var(--seal);cursor:pointer}
 #sumAll:hover{background:var(--seal);color:#fff;border-style:solid}
@@ -770,6 +771,11 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .gc-panel[data-panel="estimate"]{flex-direction:column}
 .gc-panel[data-panel="estimate"] .gc-picks{flex:auto;border-right:0;border-bottom:1px solid var(--line)}
 .gc-panel[data-panel="estimate"] .gc-out{flex:auto}
+.gc-panel[data-panel="estimate"] .gc-cell:first-child{flex:1}
+.gc-panel[data-panel="estimate"] .es-cell-can{flex:0.85}
+.gc-panel[data-panel="estimate"] .es-cell-fee{flex:1}
+.gc-panel[data-panel="estimate"] .es-cell-target{flex:1}
+.gc-panel[data-panel="estimate"] .es-cell-gap{flex:1.35}
 .gc-row{display:flex;align-items:center;gap:10px}
 .gc-row label{flex:0 0 60px;font-size:12px;color:var(--ink3);letter-spacing:.1em}
 .gc-row select{flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);padding:6px 10px;cursor:pointer;outline:none}
@@ -12446,11 +12452,11 @@ function esResHtml(res){
   const noTarget = res.start > res.maxLv;
   let targetCell;
   if(noTarget){
-    targetCell = `<div class="gc-cell"><span>继续强化至</span><b>—</b></div>`;
+    targetCell = `<div class="gc-cell es-cell-target"><span>继续强化至</span><b>—</b></div>`;
   } else {
     const opts = [];
     for(let i=res.start;i<=res.maxLv;i++) opts.push(`<option value="${i}"${i===res.target?' selected':''}>+${i}</option>`);
-    targetCell = `<div class="gc-cell"><span>继续强化至</span><select id="esTarget" class="es-target">${opts.join('')}</select></div>`;
+    targetCell = `<div class="gc-cell es-cell-target"><span>继续强化至</span><select id="esTarget" class="es-target">${opts.join('')}</select></div>`;
   }
   const lack = res.lackPurple > 0 ? `缺 ${res.lackPurple} 紫色强化石` : '材料足够';
   const gold = res.g1 ? `${res.g1} 金 · 优惠 ${res.g2} 金` : '—';
@@ -12459,10 +12465,10 @@ function esResHtml(res){
     return jin>0 ? `${jin} 金 ${yin} 银` : `${yin} 银`;
   })() : '—';
   const gapNote = res.hasGap ? `<span class="gc-note">未计算材料转化手续费</span>` : '';
-  return `<div class="gc-cell"><span>可强化至</span><b>${lv}</b></div>`
-    + `<div class="gc-cell"><span>兑换手续费</span><b class="gold">${feeTxt}</b><span class="gc-note">2蓝→1紫 30银 · 2紫→1橙 80银</span></div>`
+  return `<div class="gc-cell es-cell-can"><span>可强化至</span><b>${lv}</b></div>`
+    + `<div class="gc-cell es-cell-fee"><span>兑换手续费</span><b class="gold">${feeTxt}</b><span class="gc-note">2蓝→1紫 30银 · 2紫→1橙 80银</span></div>`
     + targetCell
-    + `<div class="gc-cell"><span>缺口材料</span><b class="es-lack">${lack}</b><i>${gold}</i>${gapNote}</div>`;
+    + `<div class="gc-cell es-cell-gap"><span>缺口材料</span><b class="es-lack">${lack}</b><i>${gold}</i>${gapNote}</div>`;
 }
 function sumResHtml(blocks){
   const order = ['绿','蓝','紫','橙'], TC = {'绿':'g','蓝':'b','紫':'p','橙':'o'};
@@ -12531,6 +12537,7 @@ function growCalcHtml(g){
     </div>
     <div class="gc-panel gc-sum-panel" data-panel="summary" hidden>
       <div class="gc-out" id="sumRes"></div>
+      <div class="gc-sum-note">未计算材料转化手续费</div>
       <div class="gc-sum-tool">
         <button id="sumAll" type="button">一键全选</button>
         <span class="gc-sum-count" id="sumCount"></span>
@@ -13390,6 +13397,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['up','材料估算结果区宽度重排：可强化至格收窄、缺口材料格加宽避免文字挤压；多件合计页在一键全选上方补充「未计算材料转化手续费」释义'],
     ['add','材料估算新增强化石转化手续费：仅按材料足够段（当前→可强化至）把富余蓝→紫、紫→橙逐级熔炼估算（2蓝→1紫 30银、2紫→1橙 80银，1金=100银）；绿石不熔炼不计费；存在材料缺口的段位不计转化费并标注「未计算材料转化手续费」'],
     ['up','会员登录弹窗释义条：「加入 Q 群」下划线可点击弹出加群卡片，「群主」与联系人加粗着色；群 / 微信弹窗层级置顶避免被登录弹窗遮挡'],
     ['add','会员登录弹窗底部补充获取渠道释义：加入 Q 群联系群主 / 群管理天才小熊猫r，或右下角【护肝】添加站长微信'],
