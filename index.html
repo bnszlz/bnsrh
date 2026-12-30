@@ -770,7 +770,7 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 .picks-es{flex:1 1 auto;min-width:300px}
 .gc-panel[data-panel="estimate"]{flex-direction:column}
 .gc-panel[data-panel="estimate"] .gc-picks{flex:auto;border-right:0;border-bottom:1px solid var(--line)}
-.gc-panel[data-panel="estimate"] .gc-out{flex:auto}
+.gc-panel[data-panel="estimate"] .gc-out{flex:auto;align-items:stretch}
 .gc-panel[data-panel="estimate"] .gc-cell:first-child{flex:1}
 .gc-panel[data-panel="estimate"] .es-cell-can{flex:0.85}
 .gc-panel[data-panel="estimate"] .es-cell-fee{flex:1}
@@ -12421,7 +12421,7 @@ function esCalc(type, curLv, boxes, target){
   ES_BOXES[type].forEach(b=>{ hold[b.c] += (+boxes[b.id]||0) * b.out; });
   const total = Object.entries(hold).reduce((s,[k,v])=>s + v*ES_STONE_RATE[k], 0);
   const MAXL = 15;
-  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, total, start:MAXL+1, maxLv:MAXL, target:MAXL, g1:0, g2:0, lackEq:0, lackPurple:0, feeSilver:0, hasGap:false };
+  if(curLv >= MAXL) return { maxed:true, can:curLv, curLv, total, start:MAXL+1, maxLv:MAXL, target:MAXL, g1:0, g2:0, gCan1:0, gCan2:0, lackEq:0, lackPurple:0, feeSilver:0, hasGap:false };
   let can = curLv;
   for(let lv = curLv + 1; lv <= MAXL; lv++){
     if(total >= tbl[lv] - tbl[curLv]) can = lv; else break;
@@ -12435,6 +12435,13 @@ function esCalc(type, curLv, boxes, target){
     const l = g.levels[i]; if(!l) continue;
     const gm = String(l.gold||'').match(/(\d+)\s*\/\s*(\d+)/);
     if(gm){ g1 += +gm[1]; g2 += +gm[2]; }
+  }
+  // 材料足够段（curLv → can）累计金币，供「可强化至」格展示
+  let gCan1 = 0, gCan2 = 0;
+  for(let i = curLv + 1; i <= can; i++){
+    const l = g.levels[i]; if(!l) continue;
+    const gm = String(l.gold||'').match(/(\d+)\s*\/\s*(\d+)/);
+    if(gm){ gCan1 += +gm[1]; gCan2 += +gm[2]; }
   }
   // 缺口：到所选目标的累计绿当量减持有量，再统一折成紫色强化石（1 紫 = 4 绿当量）
   const needEq = tbl[t] - tbl[curLv];
@@ -12483,7 +12490,7 @@ function esCalc(type, curLv, boxes, target){
     feeSilver += cB*10; avail['绿'] -= cB*2; avail['蓝'] += cB;
   }
   const hasGap = t > can;
-  return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, lackEq, lackPurple, feeSilver, hasGap };
+  return { maxed:false, can, curLv, total, start, maxLv:MAXL, target:t, g1, g2, gCan1, gCan2, lackEq, lackPurple, feeSilver, hasGap };
 }
 function esResHtml(res){
   const insufficient = !res.maxed && res.can === res.curLv;
@@ -12499,13 +12506,14 @@ function esResHtml(res){
   }
   const lack = res.lackPurple > 0 ? `缺 ${res.lackPurple} 紫色强化石` : '材料足够';
   const gold = res.g1 ? `${res.g1} 金 · 优惠 ${res.g2} 金` : '—';
+  const canGold = res.gCan1 ? `${res.gCan1} 金 · 优惠 ${res.gCan2} 金` : '—';
   const feeTxt = res.feeSilver > 0 ? (()=>{
     const jin = Math.floor(res.feeSilver/100), yin = res.feeSilver%100;
     return jin>0 ? `${jin} 金 ${yin} 银` : `${yin} 银`;
   })() : '—';
   const gapNote = res.hasGap ? `<span class="gc-note">未计算材料转化手续费</span>` : '';
-  return `<div class="gc-cell es-cell-can"><span>可强化至</span><b>${lv}</b></div>`
-    + `<div class="gc-cell es-cell-fee"><span>兑换手续费</span><b class="gold">${feeTxt}</b><span class="gc-note">2绿→1蓝 10银 · 2蓝→1紫 30银 · 2紫→1橙 80银</span></div>`
+  return `<div class="gc-cell es-cell-can"><span>可强化至</span><b>${lv}</b><i>${canGold}</i></div>`
+    + `<div class="gc-cell es-cell-fee"><span>兑换手续费</span><b class="gold">${feeTxt}</b></div>`
     + targetCell
     + `<div class="gc-cell es-cell-gap"><span>缺口材料</span><b class="es-lack">${lack}</b><i>${gold}</i>${gapNote}</div>`;
 }
@@ -13436,6 +13444,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-30', w:'周三', items:[
+    ['up','材料估算结果区：可强化至格补充材料足够段（当前→可强化至）的消耗金币与门派优惠价；去掉兑换手续费下方的费率释义；兑换手续费与继续强化至之间的组间竖线拉长至整行高'],
     ['up','材料估算箱子名称后不再标注每箱产出数量（×9 / ×25 / ×8），箱内折算个数仍按原口径计入'],
     ['add','材料估算新增两个江湖试炼强化箱：白青试炼强化箱=25 个绿色强化石、耀眼白青试炼强化箱=8 个蓝色强化石，武器、戒指/耳环/项链、手镯/腰带/手套三类均已加入清单'],
     ['up','材料估算箱子输入框紧贴箱子名：箱子名不再 flex 占满把输入框推到单元最右，输入框随名称内容紧随其后'],
