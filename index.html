@@ -1596,6 +1596,16 @@ footer li a:hover{color:var(--seal)}
 }
 .faqm-a .fa-go{display:inline-flex;align-items:center;gap:5px;margin-top:13px;font-size:13px;color:var(--seal);border:1px solid rgba(47,111,143,.35);border-radius:20px;padding:5px 13px;text-decoration:none;transition:.15s}
 .faqm-a .fa-go:hover{background:rgba(47,111,143,.07);border-color:var(--seal)}
+.fa-price{margin-top:12px}
+.fa-price-loading{color:var(--ink3)}
+.fa-price-best{background:var(--paper);border:1px solid var(--line2);border-radius:10px;padding:12px 14px}
+.fa-pb-main{font-size:16px;font-weight:700;color:var(--ink)}
+.fa-pb-main b{color:var(--seal);font-size:19px}
+.fa-pb-sub{font-size:12.5px;color:var(--ink3);font-weight:400}
+.fa-pb-meta{margin-top:6px;font-size:12.5px;color:var(--ink3)}
+.fa-price-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.fa-price-row{font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fa-pv{color:var(--seal)}
 html[data-theme="dark"]{
   --ink:#e6eef1;--ink2:#b9c8cf;--ink3:#8498a1;
   --paper:#10171c;--paper2:#162127;--card:#1c282f;
@@ -11766,6 +11776,13 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
   },
   "faq": [
     {
+      "q": "现在神石（游戏币）比例是多少？",
+      "k": "交易行情",
+      "a": "这里实时读取 DD373 在售神石（游戏币）的报价与单价比例，仅供参考，实际成交以对方平台为准。",
+      "dynamic": "price",
+      "u": "https://www.dd373.com/s-d5gqt8.html"
+    },
+    {
       "q": "网站上的装备强化数值怎么查？",
       "k": "站内使用",
       "a": "打开「资料库 → 装备成长」，选部位后即可看到五个系列 +0 到 +15 的攻击值与金币、强化石消耗。真·江湖在表内单独列出暴击与爆伤。",
@@ -13643,6 +13660,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-31', w:'周四', items:[
+    ['add','问答新增「当前神石比例」：命中该问题时经本站边缘函数实时读取 DD373 在售神石最优报价与单价比例，附区服规格与来源外链；取不到行情时给出兜底入口，60 秒内复用本次结果'],
     ['data','补齐雪原功牌 +7 段五档属性：命中、生命、穿刺、暴击、爆伤五档数值录入，登录会员/站长可见全挡位，访客仍仅显示最大值'],
     ['data','补齐雪原功牌 +1 段五档属性：命中、生命、穿刺、暴击、爆伤五档数值录入，登录会员/站长可见全挡位，访客仍仅显示最大值'],
     ['data','补齐雪原功牌 +3 段五档属性：命中、生命、穿刺、暴击、爆伤五档数值录入，登录会员/站长可见全挡位，访客仍仅显示最大值'],
@@ -14794,13 +14812,43 @@ function bindFaqXref(scope){
 }
 /* 回答框：第一行是命中的问题，下面是答案，末行可跳转到对应页面 */
 function faqAnswer(item, q){
-  const go = item && item.u ? `<a class="fa-go" href="${esc(item.u)}" data-go>点击前往 →</a>` : '';
+  const go = item && item.u && item.dynamic !== 'price' ? `<a class="fa-go" href="${esc(item.u)}" data-go>点击前往 →</a>` : '';
   const img = item && item.img ? `<a class="fa-img" href="${esc(item.img)}" target="_blank" rel="noopener"><img src="${esc(item.img)}" alt="装备规则示意"></a>` : '';
   const parts = String(item.a||'').split('\n').map(t=>t.trim()).filter(Boolean);
   const src = parts.filter(t=>t.indexOf('来自') === 0).pop() || '';
   const body = parts.filter(t=>t !== src);
+  const priceSlot = item && item.dynamic === 'price' ? '<div class="fa-price" data-price></div>' : '';
   return `<p class="fa-q"><span class="fa-k">最匹配</span><span>${q ? faqHl(item.q, q) : esc(item.q)}</span></p>
-    ${body.map(t=>`<p class="fa-t">${faqInline(t)}</p>`).join('')}${img}${go}${src ? `<p class="fa-src">${esc(src)}</p>` : ''}`;
+    ${body.map(t=>`<p class="fa-t">${faqInline(t)}</p>`).join('')}${img}${priceSlot}${go}${src ? `<p class="fa-src">${esc(src)}</p>` : ''}`;
+}
+/* 神石行情：命中该问答时按需拉取本站边缘函数 /api/price，60 秒内复用缓存；失败走兜底外链 */
+let PRICE_CACHE = { data: null, ts: 0 };
+async function fillPriceQuote(box){
+  if(!box) return;
+  box.innerHTML = '<p class="fa-t fa-price-loading">正在查询当前神石比例…</p>';
+  let data = PRICE_CACHE.data;
+  if(!data || Date.now() - PRICE_CACHE.ts > 60000){
+    try{
+      const r = await fetch('/api/price?t=' + Date.now(), { cache:'no-store' });
+      const j = await r.json();
+      if(j && j.ok){ data = j; PRICE_CACHE = { data, ts: Date.now() }; } else { data = null; }
+    }catch(e){ data = null; }
+  }
+  if(!data || !data.best){
+    box.innerHTML = '<p class="fa-t fa-warn">暂时取不到当前行情，可前往 DD373 查看在售报价。</p>'
+      + '<p class="fa-t"><a class="fa-xref" href="https://www.dd373.com/s-d5gqt8.html" target="_blank" rel="noopener">前往 DD373 神石列表 →</a></p>';
+    return;
+  }
+  const b = data.best;
+  const rows = (data.items||[]).slice(1,5).map(x=>
+    `<div class="fa-price-row">${esc(x.region||'—')} · ${esc(x.qty)}神石=${esc(x.price)}元 <span class="fa-pv">1元≈${esc(x.perYuan)}神石</span></div>`).join('');
+  box.innerHTML =
+    `<div class="fa-price-best">
+       <div class="fa-pb-main">1 元 ≈ <b>${esc(b.perYuan)}</b> 神石<span class="fa-pb-sub">（1 神石 ≈ ${esc(b.perStone||'—')} 元）</span></div>
+       <div class="fa-pb-meta">${esc(b.region||'—')} · ${esc(b.qty)}神石=${esc(b.price)}元 · 来源 DD373</div>
+     </div>`
+    + (rows ? `<div class="fa-price-list">${rows}</div>` : '')
+    + `<p class="fa-t"><a class="fa-xref" href="${esc(b.url||'https://www.dd373.com/s-d5gqt8.html')}" target="_blank" rel="noopener">查看在售报价 →</a></p>`;
 }
 function faqFill(q){
   const A = document.getElementById('faqA');
@@ -14829,6 +14877,7 @@ function faqFill(q){
   const top = res[0], other = res.slice(1);
   A.innerHTML = `<div id="faqAns">${faqAnswer(top, T)}</div>` +
     (other.length ? `<div class="fa-tags">${other.map((x,i)=>`<button type="button" class="fa-tag" data-i="${i}">${esc(x.q)}</button>`).join('')}</div>` : '');
+  if(top.dynamic === 'price') fillPriceQuote(A.querySelector('[data-price]'));
   A.querySelectorAll('[data-i]').forEach(el=>{
     el.onclick = ()=>{
       const it = other[+el.dataset.i];
@@ -14836,6 +14885,7 @@ function faqFill(q){
       if(!it || !box) return;
       box.innerHTML = faqAnswer(it, '');
       bindFaqXref(box);
+      if(it.dynamic === 'price') fillPriceQuote(box.querySelector('[data-price]'));
       el.remove();
     };
   });
