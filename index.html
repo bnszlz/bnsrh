@@ -727,9 +727,9 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 #sumRes{gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}
 #sumTotal{display:flex;gap:14px;background:var(--card);border:1px solid var(--seal);border-radius:8px;padding:14px 16px;margin-top:14px}
 .gc-range{display:flex;flex-direction:column;gap:7px;margin-top:2px}
-.gc-range-row{display:flex;align-items:baseline;gap:10px;font-size:13px}
-.gc-range-row span{color:var(--ink3);font-size:12px;flex:0 0 96px;line-height:1.4}
-.gc-range-row b{font-family:var(--mono);color:var(--seal);font-weight:700;font-size:13px;white-space:normal}
+.gc-range-row{display:flex;align-items:baseline;gap:12px;font-size:13px}
+.gc-range-row span{color:var(--ink3);font-size:12px;flex:0 0 auto;line-height:1.4;white-space:nowrap}
+.gc-range-row b{font-family:var(--mono);color:var(--seal);font-weight:700;font-size:13px;white-space:nowrap}
 .gc-sum-block{flex:1;min-width:0;border-left:1px solid var(--line);padding:2px 18px}
 .gc-sum-block:first-child{border-left:0}
 .gc-sum-block-h{font-size:12px;color:var(--ink3);letter-spacing:.08em;margin-bottom:7px}
@@ -12764,7 +12764,6 @@ function sumResHtml(blocks){
 function sumTotalHtml(a, blocks){
   const purple = stoneEqPurple(a.st);
   const gold = a.g1 ? `<em>${a.g1}<small>金</small></em>` : '—';
-  const att = a.att===null ? '—' : '+' + (Math.round(a.att*100)/100).toLocaleString();
   const rangeRows = (blocks||[]).map(b=>{
     const rs = b.ranges; let seg;
     if(!rs.length){ seg = '—'; }
@@ -12773,16 +12772,9 @@ function sumTotalHtml(a, blocks){
     return `<div class="gc-range-row"><span>${esc(b.label||b.title)}</span><b>${seg}</b></div>`;
   }).join('');
   return `<div class="gc-sum-block">
-      <div class="gc-sum-block-h">紫色强化石</div>
-      <div class="gc-sum-line"><b>${purple?`<em>${purple}<small class="tier p">紫</small></em>`:'—'}</b></div>
-    </div>
-    <div class="gc-sum-block">
-      <div class="gc-sum-block-h">攻击力提升</div>
-      <div class="gc-sum-line"><b>${att}</b></div>
-    </div>
-    <div class="gc-sum-block">
-      <div class="gc-sum-block-h">消耗金币</div>
-      <div class="gc-sum-line"><b class="gold">${gold}</b>${a.g1&&a.g2!==a.g1?`<i>优惠价 ${a.g2} 金</i>`:''}</div>
+      <div class="gc-sum-block-h">消耗汇总</div>
+      <div class="gc-sum-line"><span>紫色强化石</span><b>${purple?`<em>${purple}<small class="tier p">紫</small></em>`:'—'}</b></div>
+      <div class="gc-sum-line"><span>消耗金币</span><b class="gold">${gold}</b>${a.g1&&a.g2!==a.g1?`<i>优惠价 ${a.g2} 金</i>`:''}</div>
     </div>
     <div class="gc-sum-block">
       <div class="gc-sum-block-h">强化区间</div>
@@ -13821,6 +13813,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-31', w:'周四', items:[
+    ['up','多件合计总汇总调整：强化石与金币合并为「消耗汇总」一栏（上强化石、下金币及优惠价），去掉攻击力提升栏；强化区间部位名一行显示不再折行'],
     ['up','多件合计总汇总新增「强化区间」栏：按武器、戒指/耳环/项链、手镯/腰带/手套三组显示各自当前→目标强化段，随勾选与等级选择即时更新'],
     ['add','新增「27年1~2月职业平衡（二）」资讯页：整理剑士 / 咒术师 / 刺客 / 炎帝职改说明与第 7 组极武功，首页热门新闻置顶'],
     ['up','多件合计：强化石统一折算为紫色强化石（按绿当量 1 紫=4 向上取整）；武器分组上方新增全部已选总汇总，并列紫色强化石、攻击力提升、原价金币与优惠金币'],
