@@ -1113,7 +1113,10 @@ footer li a:hover{color:var(--seal)}
 /* 直播播放器弹窗（居中，可拖动 / 缩放 / 全屏） */
 .lp-modal{position:fixed;inset:0;z-index:1320;display:none;place-items:center;padding:24px;background:rgba(26,22,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .lp-modal.on{display:grid}
-.lp-box{position:relative;width:min(860px,92vw);background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 30px 70px -24px rgba(0,0,0,.7);overflow:hidden;display:flex;flex-direction:column;user-select:none}
+.lp-modal.pinned{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;pointer-events:none}
+.lp-modal.pinned .lp-box{pointer-events:auto}
+.lp-box{position:relative;width:min(720px,92vw);background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 30px 70px -24px rgba(0,0,0,.7);overflow:hidden;display:flex;flex-direction:column;user-select:none}
+.lp-box.pinned .lp-se{display:none}
 .lp-box.fs{width:100vw;height:100vh;max-width:100vw;border-radius:0;border:0}
 .lp-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:grab;flex:0 0 auto;touch-action:none}
 .lp-bar:active{cursor:grabbing}
@@ -2046,6 +2049,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <span class="lp-title" id="lpTitle">直播</span>
       <span class="lp-state" id="lpState"></span>
       <span class="lp-acts">
+        <button type="button" id="lpLock" title="锁定位置与大小" aria-label="锁定">🔓</button>
         <button type="button" id="lpFs" title="全屏" aria-label="全屏">⛶</button>
         <button type="button" id="lpClose" title="关闭" aria-label="关闭">×</button>
       </span>
@@ -13490,6 +13494,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-31', w:'周四', items:[
+    ['add','直播播放器标题栏新增锁定按钮（全屏按钮左侧）：锁定后固定播放器当前位置与大小、禁用拖动与右下角缩放，播放器以小窗悬浮且不遮挡、不拦截网页浏览，可继续滚动浏览；再次点击解锁恢复弹窗'],
+    ['up','直播播放器默认宽度由 860px 收窄至 720px，画面不再过宽'],
     ['add','B站主播开播时，内嵌播放器弹窗底部新增「进入直播间」按钮，单击新标签页打开对应 B站直播间；未开播不显示该按钮'],
     ['up','首页直播推荐两张卡片之间的分隔横线去掉，卡片背景与容器同为深色、不再显示按钮默认边框'],
     ['add','直播推荐点击主播卡片弹出内嵌播放器弹窗：B站直播间在弹窗内直接内嵌官方播放器观看，弹窗支持标题栏拖动、右下角拖拽缩放、全屏与关闭；抖音直播间受平台限制无法网页内嵌，弹窗内给出提示并提供跳转按钮前往抖音观看'],
@@ -16110,7 +16116,23 @@ const QQ_GROUP = '43979815';
   const lpBody=document.getElementById('lpBody');
   const lpTitle=document.getElementById('lpTitle');
   const lpState=document.getElementById('lpState');
+  const lockBtn=document.getElementById('lpLock');
   function resetBoxPos(){ box.style.left=''; box.style.top=''; box.style.width=''; box.style.height=''; }
+  let pinned=false;
+  function enterPin(){
+    const r=box.getBoundingClientRect();
+    box.style.position='absolute';
+    box.style.left=r.left+'px'; box.style.top=r.top+'px';
+    box.classList.add('pinned'); pop.classList.add('pinned');
+    pinned=true; lockBtn.textContent='🔒'; lockBtn.title='解锁，恢复弹窗';
+    document.body.style.overflow='';
+  }
+  function exitPin(){
+    box.classList.remove('pinned'); pop.classList.remove('pinned');
+    pinned=false; lockBtn.textContent='🔓'; lockBtn.title='锁定位置与大小';
+    resetBoxPos();
+    if(!document.getElementById('liveModal').classList.contains('on')) document.body.style.overflow='hidden';
+  }
   function openPlay(card){
     if(!pop) return;
     const host=card.getAttribute('data-live-host');
@@ -16136,7 +16158,7 @@ const QQ_GROUP = '43979815';
     pop.classList.remove('on');
     lpBody.innerHTML='';
     box.classList.remove('fs');
-    resetBoxPos();
+    if(pinned) exitPin(); else resetBoxPos();
     if(!document.getElementById('liveModal').classList.contains('on')) document.body.style.overflow='';
   }
   document.addEventListener('click', e=>{
@@ -16150,7 +16172,7 @@ const QQ_GROUP = '43979815';
   const bar=document.getElementById('lpBar');
   let drag=null;
   bar.addEventListener('mousedown', e=>{
-    if(e.target.closest('.lp-acts')) return;
+    if(e.target.closest('.lp-acts') || pinned) return;
     const r=box.getBoundingClientRect();
     box.style.position='absolute';
     box.style.left=r.left+'px'; box.style.top=r.top+'px';
@@ -16161,6 +16183,7 @@ const QQ_GROUP = '43979815';
   let rsZ=null;
   const rs=document.getElementById('lpResize');
   rs.addEventListener('mousedown', e=>{
+    if(pinned) return;
     const r=box.getBoundingClientRect();
     rsZ={sx:e.clientX, sy:e.clientY, w:r.width, h:r.height};
     e.preventDefault(); e.stopPropagation();
@@ -16179,9 +16202,14 @@ const QQ_GROUP = '43979815';
     }
   });
   document.addEventListener('mouseup', ()=>{ drag=null; rsZ=null; });
+  if(lockBtn) lockBtn.addEventListener('click', e=>{
+    e.stopPropagation();
+    if(pinned) exitPin(); else enterPin();
+  });
   const fs=document.getElementById('lpFs');
   if(fs) fs.addEventListener('click', e=>{
     e.stopPropagation();
+    if(pinned) exitPin();
     box.classList.toggle('fs');
     if(box.classList.contains('fs')) resetBoxPos();
   });
