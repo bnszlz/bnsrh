@@ -1111,23 +1111,29 @@ footer li a:hover{color:var(--seal)}
 .lv-tx span{display:block;font-size:12px;color:var(--ink3);margin-top:3px;letter-spacing:.04em}
 .lv-go{color:var(--seal);font-size:14px;flex:0 0 auto;opacity:.65}
 .lv-card:hover .lv-go{opacity:1}
-/* 画中画式主播详情浮窗 */
-.live-pop{position:fixed;right:12px;bottom:118px;z-index:1320;width:266px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 26px 60px -20px rgba(0,0,0,.62);padding:15px 15px 13px;display:none;flex-direction:column;gap:12px;text-align:left}
-.live-pop.on{display:flex;animation:popin .18s ease}
-@keyframes popin{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
-.lp-x{position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--ink3);font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;transition:.16s}
-.lp-x:hover{color:var(--seal);border-color:var(--seal)}
-.lp-main{display:flex;align-items:center;gap:12px;min-width:0}
-.lp-ava{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 1px rgba(47,111,143,.2)}
-.lp-tx{min-width:0;display:flex;flex-direction:column;gap:6px}
-.lp-tx b{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.02em;line-height:1.3;word-break:break-word}
-.lp-meta{display:flex;align-items:center;gap:6px;min-width:0}
-.lp-pl{align-self:flex-start;font-size:12px;letter-spacing:.12em;padding:2px 6px;border-radius:2px;line-height:1.5;color:var(--seal);border:1px solid rgba(47,111,143,.35);white-space:nowrap}
-.lp-sub{font-size:12px;color:var(--ink3);letter-spacing:.04em;line-height:1.5}
-.lp-go{display:block;text-align:center;padding:10px 12px;border-radius:8px;background:var(--seal);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;letter-spacing:.06em;transition:.16s}
-.lp-go:hover{background:var(--seal-l,#4f97ba)}
+/* 直播播放器弹窗（居中，可拖动 / 缩放 / 全屏） */
+.lp-modal{position:fixed;inset:0;z-index:1320;display:none;place-items:center;padding:24px;background:rgba(26,22,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.lp-modal.on{display:grid}
+.lp-box{position:relative;width:min(860px,92vw);background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 30px 70px -24px rgba(0,0,0,.7);overflow:hidden;display:flex;flex-direction:column;user-select:none}
+.lp-box.fs{width:100vw;height:100vh;max-width:100vw;border-radius:0;border:0}
+.lp-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:grab;flex:0 0 auto;touch-action:none}
+.lp-bar:active{cursor:grabbing}
+.lp-title{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-state{margin-left:2px;display:inline-flex;align-items:center}
+.lp-acts{margin-left:auto;display:flex;align-items:center;gap:6px}
+.lp-acts button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--ink3);font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;transition:.16s;flex:0 0 auto}
+.lp-acts button:hover{color:var(--seal);border-color:var(--seal)}
+.lp-body{position:relative;background:#0b0f12;flex:1;min-height:300px;display:flex;flex-direction:column}
+.lp-frame{width:100%;height:100%;min-height:320px;border:0;flex:1;background:#0b0f12}
+.lp-se{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,rgba(255,255,255,.22) 55%)}
+.lp-tip{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:34px 22px;text-align:center}
+.lp-tip p{font-size:12.5px;color:var(--ink3);line-height:1.7;max-width:300px;margin:0}
+.lp-go{display:inline-block;padding:10px 22px;border-radius:8px;background:var(--seal);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;letter-spacing:.06em;transition:.16s}
+.lp-go:hover{background:var(--seal-l)}
 @media(max-width:680px){
-  .live-pop{right:12px;bottom:108px;width:248px}
+  .lp-modal{padding:12px}
+  .lp-box{width:94vw}
+  .lp-frame{min-height:220px}
 }
 .qr-x{position:absolute;top:-13px;right:-13px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 5px 14px -7px rgba(0,0,0,.55);padding:0}
 .qr-x:hover{color:var(--seal)}
@@ -2034,17 +2040,19 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
   </div>
 </div>
 
-<div class="live-pop" id="livePop" role="dialog" aria-label="主播详情">
-  <button class="lp-x" type="button" id="lpClose" aria-label="关闭">×</button>
-  <div class="lp-main">
-    <img class="lp-ava" id="lpAva" src="" alt="">
-    <div class="lp-tx">
-      <b id="lpName"></b>
-      <span class="lp-meta"><span class="lp-pl" id="lpPl"></span><em class="live-tag" id="lpTag">直播中</em><em class="live-off" id="lpOff">暂未开播</em></span>
-      <span class="lp-sub" id="lpSub"></span>
+<div class="lp-modal" id="livePlay" role="dialog" aria-modal="true" aria-label="直播">
+  <div class="lp-box" id="lpBox">
+    <div class="lp-bar" id="lpBar">
+      <span class="lp-title" id="lpTitle">直播</span>
+      <span class="lp-state" id="lpState"></span>
+      <span class="lp-acts">
+        <button type="button" id="lpFs" title="全屏" aria-label="全屏">⛶</button>
+        <button type="button" id="lpClose" title="关闭" aria-label="关闭">×</button>
+      </span>
     </div>
+    <div class="lp-body" id="lpBody"></div>
+    <div class="lp-se" id="lpResize" title="拖拽缩放" aria-hidden="true"></div>
   </div>
-  <a class="lp-go" id="lpGo" href="#" target="_blank" rel="noopener">进入直播间</a>
 </div>
 
 <script id="site-data" type="application/json">{
@@ -13482,7 +13490,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-31', w:'周四', items:[
-    ['add','直播推荐卡片（首页右侧列表与直播弹窗内）点击不再直接打开新页：改为弹出右下角画中画式主播详情小窗（头像、昵称、平台、开播状态），底部「进入直播间 / 前往主播主页」按钮点击才在新页打开；B站开播跳直播间、未开播跳个人空间的分流与开播呼吸标保持不变'],
+    ['up','直播卡片点击改为弹出居中播放器弹窗：B站卡片弹窗内直接内嵌官方直播播放器（未开播显示闲置封面，开播自动出流），标题栏可拖动、右下角可拖拽缩放、右上角可切全屏，关闭后卸载播放器；抖音受平台限制无法网页内嵌，弹窗内提示并提供「进入抖音观看」按钮跳转；开播状态标与跳直播间/主页分流保持不变'],
   ]},
   {d:'2026-12-30', w:'周三', items:[
     ['data','咒术师武器由「灵剑」更正为「短刀」（灵剑为灵剑士武器）'],
@@ -16094,32 +16102,85 @@ const QQ_GROUP = '43979815';
     if(!t) return;
     e.preventDefault(); open();
   });
-  /* 画中画主播详情浮窗 */
-  const pop=document.getElementById('livePop');
-  const setTxt=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
-  function openPop(card){
+  /* 直播播放器弹窗 */
+  const pop=document.getElementById('livePlay');
+  const box=document.getElementById('lpBox');
+  const lpBody=document.getElementById('lpBody');
+  const lpTitle=document.getElementById('lpTitle');
+  const lpState=document.getElementById('lpState');
+  function resetBoxPos(){ box.style.left=''; box.style.top=''; box.style.width=''; box.style.height=''; }
+  function openPlay(card){
     if(!pop) return;
-    const av=card.querySelector('img');
-    const ava=document.getElementById('lpAva');
-    if(ava){ ava.src=av?av.src:''; ava.alt=card.dataset.name||''; }
-    setTxt('lpName', card.dataset.name||'');
-    setTxt('lpPl', card.dataset.pl||'');
-    setTxt('lpSub', card.dataset.sub||'');
-    const go=document.getElementById('lpGo');
-    if(go) go.href=card.dataset.goHref||'#';
+    const host=card.getAttribute('data-live-host');
+    const name=card.dataset.name||'';
     const live=card.classList.contains('is-live');
-    const isBili=card.getAttribute('data-live-host')==='bili';
-    pop.classList.toggle('is-live', live);
-    setTxt('lpGo', (live||!isBili)?'进入直播间':'前往主播主页');
+    const isBili=host==='bili';
+    lpTitle.textContent=name;
+    lpState.className='lp-state';
+    lpState.innerHTML = live ? '<em class="live-tag">直播中</em>' : '<em class="live-off">暂未开播</em>';
+    if(isBili){
+      const room=LIVE_ROOM||'24054931';
+      lpBody.innerHTML='<iframe class="lp-frame" src="https://www.bilibili.com/blackboard/live/live-activity-player.html?cid='+encodeURIComponent(room)+'&sendpanel=0&entrance=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+    }else{
+      lpBody.innerHTML='<div class="lp-tip"><p>抖音直播间暂不支持在本站网页内嵌播放，请点击下方按钮前往抖音观看。</p><a class="lp-go" href="'+(card.dataset.goHref||'#')+'" target="_blank" rel="noopener">进入抖音观看</a></div>';
+    }
     pop.classList.add('on');
+    document.body.style.overflow='hidden';
   }
-  function closePop(){ if(pop) pop.classList.remove('on'); }
+  function closePop(){
+    if(!pop) return;
+    pop.classList.remove('on');
+    lpBody.innerHTML='';
+    box.classList.remove('fs');
+    resetBoxPos();
+    if(!document.getElementById('liveModal').classList.contains('on')) document.body.style.overflow='';
+  }
   document.addEventListener('click', e=>{
     const card=e.target.closest('[data-live-host]');
-    if(card){ e.preventDefault(); openPop(card); return; }
-    if(pop && pop.classList.contains('on') && !e.target.closest('#livePop')) closePop();
+    if(card){ e.preventDefault(); openPlay(card); return; }
+    if(pop && pop.classList.contains('on') && !e.target.closest('#livePlay .lp-box')) closePop();
   });
+  if(pop) pop.addEventListener('click', e=>{ if(e.target===pop) closePop(); });
   const lpx=document.getElementById('lpClose'); if(lpx) lpx.addEventListener('click', closePop);
+  /* 标题栏拖动 */
+  const bar=document.getElementById('lpBar');
+  let drag=null;
+  bar.addEventListener('mousedown', e=>{
+    if(e.target.closest('.lp-acts')) return;
+    const r=box.getBoundingClientRect();
+    box.style.position='absolute';
+    box.style.left=r.left+'px'; box.style.top=r.top+'px';
+    drag={sx:e.clientX, sy:e.clientY, left:r.left, top:r.top, w:r.width};
+    e.preventDefault();
+  });
+  /* 右下角拖拽缩放 */
+  let rsZ=null;
+  const rs=document.getElementById('lpResize');
+  rs.addEventListener('mousedown', e=>{
+    const r=box.getBoundingClientRect();
+    rsZ={sx:e.clientX, sy:e.clientY, w:r.width, h:r.height};
+    e.preventDefault(); e.stopPropagation();
+  });
+  document.addEventListener('mousemove', e=>{
+    if(drag){
+      let nl=drag.left+(e.clientX-drag.sx), nt=drag.top+(e.clientY-drag.sy);
+      nl=Math.max(-drag.w+80, Math.min(nl, window.innerWidth-80));
+      nt=Math.max(0, Math.min(nt, window.innerHeight-40));
+      box.style.left=nl+'px'; box.style.top=nt+'px';
+    }
+    if(rsZ){
+      const w=Math.max(320, Math.min(rsZ.w+(e.clientX-rsZ.sx), window.innerWidth*0.94));
+      const h=Math.max(220, Math.min(rsZ.h+(e.clientY-rsZ.sy), window.innerHeight*0.86));
+      box.style.width=w+'px'; box.style.height=h+'px';
+    }
+  });
+  document.addEventListener('mouseup', ()=>{ drag=null; rsZ=null; });
+  const fs=document.getElementById('lpFs');
+  if(fs) fs.addEventListener('click', e=>{
+    e.stopPropagation();
+    box.classList.toggle('fs');
+    if(box.classList.contains('fs')) resetBoxPos();
+  });
   const wx=document.getElementById('wxCopy');
   if(wx){
     const cp=()=>{
