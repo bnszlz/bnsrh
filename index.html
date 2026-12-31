@@ -726,6 +726,10 @@ html[data-theme="dark"] .gc-tabs .gc-dl:hover{background:rgba(95,168,201,.12)}
 #sumAll.on{background:var(--seal);border-color:var(--seal);border-style:solid;color:#fff}
 #sumRes{gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}
 #sumTotal{display:flex;gap:14px;background:var(--card);border:1px solid var(--seal);border-radius:8px;padding:14px 16px;margin-top:14px}
+.gc-range{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.gc-range-row{display:flex;align-items:baseline;gap:10px;font-size:13px}
+.gc-range-row span{color:var(--ink3);font-size:12px;flex:0 0 96px;line-height:1.4}
+.gc-range-row b{font-family:var(--mono);color:var(--seal);font-weight:700;font-size:13px;white-space:normal}
 .gc-sum-block{flex:1;min-width:0;border-left:1px solid var(--line);padding:2px 18px}
 .gc-sum-block:first-child{border-left:0}
 .gc-sum-block-h{font-size:12px;color:var(--ink3);letter-spacing:.08em;margin-bottom:7px}
@@ -12756,11 +12760,18 @@ function sumResHtml(blocks){
   };
   return blocks.map(blockHtml).join('');
 }
-/* 全部已选装备总汇总：紫色强化石、攻击力提升、原价金币与优惠金币 */
-function sumTotalHtml(a){
+/* 全部已选装备总汇总：紫色强化石、攻击力提升、原价金币与优惠金币、强化区间 */
+function sumTotalHtml(a, blocks){
   const purple = stoneEqPurple(a.st);
   const gold = a.g1 ? `<em>${a.g1}<small>金</small></em>` : '—';
   const att = a.att===null ? '—' : '+' + (Math.round(a.att*100)/100).toLocaleString();
+  const rangeRows = (blocks||[]).map(b=>{
+    const rs = b.ranges; let seg;
+    if(!rs.length){ seg = '—'; }
+    else if(rs.every(r=>r.f===rs[0].f && r.t===rs[0].t)){ seg = `+${rs[0].f}→+${rs[0].t}`; }
+    else { seg = rs.map(r=>`${esc(r.nm)} +${r.f}→+${r.t}`).join(' · '); }
+    return `<div class="gc-range-row"><span>${esc(b.label||b.title)}</span><b>${seg}</b></div>`;
+  }).join('');
   return `<div class="gc-sum-block">
       <div class="gc-sum-block-h">紫色强化石</div>
       <div class="gc-sum-line"><b>${purple?`<em>${purple}<small class="tier p">紫</small></em>`:'—'}</b></div>
@@ -12772,6 +12783,10 @@ function sumTotalHtml(a){
     <div class="gc-sum-block">
       <div class="gc-sum-block-h">消耗金币</div>
       <div class="gc-sum-line"><b class="gold">${gold}</b>${a.g1&&a.g2!==a.g1?`<i>优惠价 ${a.g2} 金</i>`:''}</div>
+    </div>
+    <div class="gc-sum-block">
+      <div class="gc-sum-block-h">强化区间</div>
+      <div class="gc-range">${rangeRows}</div>
     </div>`;
 }
 
@@ -13806,6 +13821,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-31', w:'周四', items:[
+    ['up','多件合计总汇总新增「强化区间」栏：按武器、戒指/耳环/项链、手镯/腰带/手套三组显示各自当前→目标强化段，随勾选与等级选择即时更新'],
     ['add','新增「27年1~2月职业平衡（二）」资讯页：整理剑士 / 咒术师 / 刺客 / 炎帝职改说明与第 7 组极武功，首页热门新闻置顶'],
     ['up','多件合计：强化石统一折算为紫色强化石（按绿当量 1 紫=4 向上取整）；武器分组上方新增全部已选总汇总，并列紫色强化石、攻击力提升、原价金币与优惠金币'],
     ['add','问答新增「当前神石比例」：命中该问题时经本站边缘函数实时读取 DD373 在售神石最优报价与单价比例，附区服规格与来源外链；取不到行情时给出兜底入口，60 秒内复用本次结果'],
@@ -16188,9 +16204,9 @@ function bind(){
 
     /* ---- 多件合计：平铺全部装备，固定真·江湖，0→+10，勾选计入总数 ---- */
     const SUM_GROUPS = [
-      { title:'武器', short:'武器', keys:['weapon'] },
-      { title:'上三 · 戒指 / 耳环 / 项链', short:'上三', keys:['ring','earring','necklace'] },
-      { title:'下三 · 手镯 / 腰带 / 手套', short:'下三', keys:['bracelet','belt','glove'] },
+      { title:'武器', short:'武器', label:'武器', keys:['weapon'] },
+      { title:'上三 · 戒指 / 耳环 / 项链', short:'上三', label:'戒指 / 耳环 / 项链', keys:['ring','earring','necklace'] },
+      { title:'下三 · 手镯 / 腰带 / 手套', short:'下三', label:'手镯 / 腰带 / 手套', keys:['bracelet','belt','glove'] },
     ];
     const SUM_J = Math.max(0, D.growth[0].versions.indexOf('真·江湖'));
     const sumGroup = document.getElementById('sumGroup');
@@ -16233,14 +16249,16 @@ function bind(){
       const on = items.filter(x=>x.dataset.on==='1');
       const total = { g1:0, g2:0, st:{}, att:0, count:0, hasAtt:false };
       const blocks = SUM_GROUPS.map(grp=>{
-        const agg = { g1:0, g2:0, st:{}, att:0, count:0, hasAtt:false, title:grp.short };
+        const agg = { g1:0, g2:0, st:{}, att:0, count:0, hasAtt:false, title:grp.short, label:grp.label, ranges:[] };
         on.filter(el=>grp.keys.includes(el.dataset.gk)).forEach(el=>{
           const g = gcFind(el.dataset.gk);
-          const r = gcCalc(g, SUM_J, +el.dataset.f, +el.dataset.t);
+          const f = +el.dataset.f, t = +el.dataset.t;
+          const r = gcCalc(g, SUM_J, f, t);
           agg.g1 += r.g1; agg.g2 += r.g2;
           Object.keys(r.st).forEach(k=>{ agg.st[k] = (agg.st[k]||0) + r.st[k]; });
           if(r.att !== null){ agg.att += r.att; agg.hasAtt = true; }
           agg.count++;
+  agg.ranges.push({ nm:g.name, f, t });
           total.g1 += r.g1; total.g2 += r.g2;
           Object.keys(r.st).forEach(k=>{ total.st[k] = (total.st[k]||0) + r.st[k]; });
           if(r.att !== null){ total.att += r.att; total.hasAtt = true; }
@@ -16248,7 +16266,7 @@ function bind(){
         });
         return agg;
       });
-      document.getElementById('sumTotal').innerHTML = sumTotalHtml(total);
+      document.getElementById('sumTotal').innerHTML = sumTotalHtml(total, blocks);
       document.getElementById('sumRes').innerHTML = sumResHtml(blocks);
       document.getElementById('sumCount').textContent = `已选 ${on.length} / ${items.length} 件`;
       document.getElementById('sumAll').classList.toggle('on', items.length>0 && on.length===items.length);
