@@ -12767,8 +12767,8 @@ function sumTotalHtml(a, blocks){
   const rangeRows = (blocks||[]).map(b=>{
     const rs = b.ranges; let seg;
     if(!rs.length){ seg = '—'; }
-    else if(rs.every(r=>r.f===rs[0].f && r.t===rs[0].t)){ seg = `+${rs[0].f}→+${rs[0].t}`; }
-    else { seg = rs.map(r=>`${esc(r.nm)} +${r.f}→+${r.t}`).join(' · '); }
+    else if(rs.every(r=>r.f===rs[0].f && r.t===rs[0].t)){ seg = `${rs[0].f}→${rs[0].t}`; }
+    else { seg = rs.map(r=>`${esc(r.nm)} ${r.f}→${r.t}`).join(' · '); }
     return `<div class="gc-range-row"><span>${esc(b.label||b.title)}</span><b>${seg}</b></div>`;
   }).join('');
   return `<div class="gc-sum-block">
@@ -13813,6 +13813,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-31', w:'周四', items:[
+    ['up','多件合计总汇总「强化区间」去掉强化等级前的 + 号，区间按 当前→目标 显示（如 0→10）'],
     ['up','多件合计总汇总调整：强化石与金币合并为「消耗汇总」一栏（上强化石、下金币及优惠价），去掉攻击力提升栏；强化区间部位名一行显示不再折行'],
     ['up','多件合计总汇总新增「强化区间」栏：按武器、戒指/耳环/项链、手镯/腰带/手套三组显示各自当前→目标强化段，随勾选与等级选择即时更新'],
     ['add','新增「27年1~2月职业平衡（二）」资讯页：整理剑士 / 咒术师 / 刺客 / 炎帝职改说明与第 7 组极武功，首页热门新闻置顶'],
