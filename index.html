@@ -8788,7 +8788,13 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              null,
+              [
+                "200",
+                "137",
+                "95",
+                "65",
+                "45"
+              ],
               null,
               [
                 "218",
@@ -8835,7 +8841,13 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              null,
+              [
+                "1857",
+                "1280",
+                "883",
+                "609",
+                "420"
+              ],
               null,
               [
                 "2078",
@@ -8882,7 +8894,13 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              null,
+              [
+                "297",
+                "204",
+                "141",
+                "97",
+                "67"
+              ],
               null,
               [
                 "327",
@@ -8929,7 +8947,13 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              null,
+              [
+                "232",
+                "160",
+                "110",
+                "76",
+                "52"
+              ],
               null,
               [
                 "255",
@@ -8976,7 +9000,13 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
               null,
               null,
               null,
-              null,
+              [
+                "250",
+                "172",
+                "118",
+                "82",
+                "56"
+              ],
               null,
               [
                 "272",
@@ -11764,8 +11794,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       "u": ""
     }
   ]
-}
-</script>
+}</script>
 <script>
 const D = JSON.parse(document.getElementById('site-data').textContent);
 
@@ -13494,6 +13523,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2026-12-31', w:'周四', items:[
+    ['data','补齐雪原功牌 +4 段五档属性：命中、生命、穿刺、暴击、爆伤五档数值录入，登录会员/站长可见全挡位，访客仍仅显示最大值'],
     ['add','直播播放器标题栏新增锁定按钮（全屏按钮左侧）：锁定后固定播放器当前位置与大小、禁用拖动与右下角缩放，播放器以小窗悬浮且不遮挡、不拦截网页浏览，可继续滚动浏览；再次点击解锁恢复弹窗'],
     ['up','直播播放器默认宽度由 860px 收窄至 720px，画面不再过宽'],
     ['add','B站主播开播时，内嵌播放器弹窗底部新增「进入直播间」按钮，单击新标签页打开对应 B站直播间；未开播不显示该按钮'],
