@@ -14032,6 +14032,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','修复队伍图片弹窗「复制图片 / 下载 PNG」无反应：无团队密码时导出校验被误判为取消而拦截，现已放行；有密码团队仍先确认是否标注密码'],
     ['up','会员功能清单按当前站点权益重写为四条：功牌档位、升星计算、成长计算器、组队团队'],
     ['fix','创建团队需会员弹窗去掉顶部说明文字（会员资格开通说明仍保留在底部）'],
     ['up','创建团队密码明确标注为必填（至少 4 位），空密码无法创建；团队密码不能被保存流程清空'],
@@ -16033,7 +16034,7 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
   m.querySelector('.pwm-x').onclick=close;
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
   async function ensurePwChoice(it){
-    if(!hasPw) return;
+    if(!hasPw) return true;
     const c=await askPwChoice();
     if(c===null) return false;
     const show=(c==='show');
