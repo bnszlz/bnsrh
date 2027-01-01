@@ -12305,8 +12305,7 @@ function home(){
     {href:'#/explore/0', icon:'compass', name:'探险搜集', desc:'五个区域的地图点位与关联成就'},
     {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'},
     {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'},
-    {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'},
-    {href:'#/team', icon:'flag', name:'组队分配', desc:'会员专属：录入角色面板，按点位与战力自动分组'}
+    {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'}
   ];
   return `
   <section class="section home-first boss-sec" id="today-boss">
@@ -16245,7 +16244,6 @@ function parseRoute(){
   if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
   if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
   if(p[0]==='admin') return R({id:'admin', kind:'admin', args:[]});
-  if(p[0]==='team') return R({id:'team', kind:'team', args:[]});
   if(p[0]==='bossguide'){
     if(p[1]) return R({id:'bossdetail:'+p[1], kind:'bossdetail', args:[p[1]]});
     return R({id:'bossguide', kind:'bossguide', args:[]});
@@ -16315,7 +16313,6 @@ function render(){
   else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='admin') inner = adminPage();
-  else if(r.kind==='team') inner = teamPage();
   else if(r.kind==='bossguide') inner = bossGuidePage();
   else if(r.kind==='bossdetail') inner = bossGuideDetailPage(r.args[0]);
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
@@ -16341,7 +16338,6 @@ function render(){
   else { const _pv = document.getElementById('pveTip'); if(_pv && _pv.classList.contains('on')) pveTipClose(); }
   if(r.kind === 'data' && r.args[0]==='gongpai'){ gpOpenModal(); }
   if(r.kind === 'admin'){ adminPageBind(); }
-  if(r.kind === 'team'){ teamPageBind(); }
   if(r.kind === 'bossdetail'){ initBgDetail(); }
   else if(window._bgDetailOnScroll){ window.removeEventListener('scroll',window._bgDetailOnScroll,{passive:true}); window._bgDetailOnScroll=null; }
 
