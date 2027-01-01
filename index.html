@@ -1818,6 +1818,11 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-res-meta{font-size:12.5px;color:var(--ink3);margin-top:4px}
 .tm-res-empty{font-size:13px;color:var(--ink3);padding:18px 0;text-align:center}
 .tm-img-box{max-width:760px;max-height:80vh;display:flex;flex-direction:column}
+.tm-img-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tm-img-head h3{margin:0}
+.tm-theme-switch{display:flex;gap:6px;border:1px solid var(--line2);border-radius:9px;padding:3px}
+.tm-th-btn{font:inherit;font-size:12.5px;padding:6px 14px;border-radius:7px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
+.tm-th-btn.on{background:var(--seal);color:#fff}
 .tm-img-list{overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding-right:4px}
 .tm-img-item{border:1px solid var(--line2);border-radius:12px;padding:14px;background:var(--paper)}
 .tm-img-name{font-size:13.5px;font-weight:600;color:var(--seal);margin-bottom:10px}
@@ -14010,6 +14015,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','队伍信息图弹窗新增深色/浅色背景切换，可即时预览，复制与下载跟随当前所选背景'],
     ['up','「生成所有队伍图片」按钮移到团队详情右上区域：只读态放在团队说明/团体目的信息行右侧，编辑态放在头部右侧；切到成员信息页签自动隐藏'],
     ['fix','队伍信息图改为 2× 高清倍率绘制，导出 PNG 文字更清晰、不再发虚'],
     ['up','队伍信息图版式调整：标题居中显示为「队伍名-团队名」，左上角加资料站灵字 logo 与「剑灵资料站怀旧服」站名，底部页脚标注图片生成来源；图内 30%小怪组成员字号放大、用强调色标注'],
@@ -15833,10 +15839,7 @@ function tmOpenResultModal(title, items, onPick){
     const i=+el.dataset.i; close(); if(onPick) onPick(items[i]);
   }));
 }
-function tmThemeColor(name){
-  const v=getComputedStyle(document.body).getPropertyValue(name).trim();
-  return v||'#888';
-}
+
 function tmTruncate(ctx, text, maxW){
   text=String(text||'');
   if(ctx.measureText(text).width<=maxW) return text;
@@ -15856,7 +15859,11 @@ function tmLoadLogo(){
   });
   return tmLogoPromise;
 }
-async function tmDrawTeamCanvas(g, mem, teamName){
+const TM_PAL={
+  dark:{card:'#1c282f',paper:'#10171c',ink:'#e6eef1',ink3:'#8498a1',line:'#2c3a42',seal:'#5fa8c9',bg2:'#1c282f'},
+  light:{card:'#fbfdfe',paper:'#eef3f6',ink:'#162027',ink3:'#667984',line:'#d3dfe6',seal:'#2f6f8f',bg2:'#eef3f6'}
+};
+async function tmDrawTeamCanvas(g, mem, teamName, theme){
   const rows=(g.slots||[]).filter(s=>s.mid!==''&&s.mid!=null).map(s=>{
     const m=mem.find(x=>String(x.id)===String(s.mid));
     return {player:m&&m.player?m.player:'—', role:m&&m.role?m.role:'—', duty:s.duty||'—', point:s.point||'—'};
@@ -15869,9 +15876,9 @@ async function tmDrawTeamCanvas(g, mem, teamName){
   const dpr=2;
   cv.width=W*dpr; cv.height=H*dpr;
   const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
-  const bg=tmThemeColor('--card'), paper=tmThemeColor('--paper'), ink=tmThemeColor('--ink'),
-    ink3=tmThemeColor('--ink3'), line=tmThemeColor('--line'), seal=tmThemeColor('--seal'), bg2=tmThemeColor('--bg2');
-  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const dark=(theme==null)?document.documentElement.getAttribute('data-theme')==='dark':theme==='dark';
+  const p=TM_PAL[dark?'dark':'light'];
+  const bg=p.card, paper=p.paper, ink=p.ink, ink3=p.ink3, line=p.line, seal=p.seal, bg2=p.bg2;
   const ptBg=dark?{'pt-1':'#2f5166','pt-2':'#423a5f','pt-3':'#2a5540'}
                  :{'pt-1':'#a6d3ec','pt-2':'#d4c7ef','pt-3':'#9fdbab'};
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
@@ -15911,12 +15918,20 @@ async function tmDrawTeamCanvas(g, mem, teamName){
   ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
   return cv;
 }
-function tmOpenImageModal(title, items){
+function tmOpenImageModal(title, groups, mem, teamName){
+  const state={theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'};
+  const items=groups.map((g,gi)=>({g, name:g.title||('队伍'+(gi+1)), cv:null}));
   const m=document.createElement('div');
   m.className='pwm';
   m.innerHTML=`<div class="pwm-box tm-img-box">
     <button class="pwm-x" type="button" aria-label="关闭">×</button>
-    <h3>${esc(title)}</h3>
+    <div class="tm-img-head">
+      <h3>${esc(title)}</h3>
+      <div class="tm-theme-switch" role="group" aria-label="图片背景深浅">
+        <button type="button" class="tm-th-btn" data-th="dark">深色</button>
+        <button type="button" class="tm-th-btn" data-th="light">浅色</button>
+      </div>
+    </div>
     <div class="tm-img-list">`+items.map((it,i)=>`
       <div class="tm-img-item">
         <div class="tm-img-name">${esc(it.name)}</div>
@@ -15927,12 +15942,24 @@ function tmOpenImageModal(title, items){
         </div>
       </div>`).join('')+`</div></div>`;
   document.body.appendChild(m);
-  items.forEach((it,i)=>{ m.querySelectorAll('.tm-img-pic')[i].src=it.cv.toDataURL('image/png'); });
+  const pics=[...m.querySelectorAll('.tm-img-pic')];
+  async function drawAll(){
+    await Promise.all(items.map(async(it,i)=>{
+      it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme);
+      pics[i].src=it.cv.toDataURL('image/png');
+    }));
+  }
+  function syncSwitch(){ m.querySelectorAll('.tm-th-btn').forEach(b=>b.classList.toggle('on',b.dataset.th===state.theme)); }
+  m.querySelectorAll('.tm-th-btn').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.th===state.theme) return;
+    state.theme=b.dataset.th; syncSwitch(); drawAll();
+  }));
+  syncSwitch(); drawAll();
   const close=()=>m.remove();
   m.querySelector('.pwm-x').onclick=close;
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
   m.querySelectorAll('.tm-img-copy').forEach(b=>b.addEventListener('click',()=>{
-    const it=items[+b.dataset.i];
+    const it=items[+b.dataset.i]; if(!it.cv) return;
     it.cv.toBlob(blob=>{
       if(blob&&navigator.clipboard&&window.ClipboardItem){
         navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>toast('图片已复制')).catch(()=>toast('复制失败，请下载后保存'));
@@ -15940,7 +15967,7 @@ function tmOpenImageModal(title, items){
     });
   }));
   m.querySelectorAll('.tm-img-dl').forEach(b=>b.addEventListener('click',()=>{
-    const it=items[+b.dataset.i];
+    const it=items[+b.dataset.i]; if(!it.cv) return;
     const a=document.createElement('a');
     a.href=it.cv.toDataURL('image/png'); a.download=(it.name||'队伍')+'.png'; a.click();
   }));
@@ -16477,15 +16504,13 @@ function teamPageBind(){
   const curGroups=tmNormGroups(curObj.groups);
   const curTeamName=(TM_STATE.current||{}).name||'';
   const genAll=document.getElementById('tmGenAllBtn');
-  if(genAll) genAll.addEventListener('click',async()=>{
+  if(genAll) genAll.addEventListener('click',()=>{
     if(!curGroups.length){ toast('暂未安排分组'); return; }
-    const items=await Promise.all(curGroups.map(async(g,gi)=>({cv:await tmDrawTeamCanvas(g,curMem,curTeamName), name:g.title||('队伍'+(gi+1))})));
-    tmOpenImageModal('全部队伍图片',items);
+    tmOpenImageModal('全部队伍图片',curGroups,curMem,curTeamName);
   });
-  document.querySelectorAll('[data-img-gi]').forEach(b=>b.addEventListener('click',async()=>{
+  document.querySelectorAll('[data-img-gi]').forEach(b=>b.addEventListener('click',()=>{
     const gi=+b.dataset.imgGi; const g=curGroups[gi]; if(!g) return;
-    const cv=await tmDrawTeamCanvas(g,curMem,curTeamName);
-    tmOpenImageModal(g.title||'队伍',[{cv,name:g.title||('队伍'+(gi+1))}]);
+    tmOpenImageModal(g.title||'队伍',[g],curMem,curTeamName);
   }));
   const mSearch=document.getElementById('tmMemberSearch');
   if(mSearch){
