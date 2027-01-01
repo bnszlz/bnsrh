@@ -13915,6 +13915,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','退出登录后全站即时回到未登录状态，不再停留会员视图（会员与站长退出均生效）'],
     ['fix','保存修改的团队名称后，页面顶部标题与卡片名称即时更新，无需重新进入'],
     ['up','本次会话内进入过的团队，返回列表后再次进入无需重复输入团队密码；未进入过的团队仍需密码'],
     ['up','进入团队详情后，页面顶部标题显示当前团队名称（返回列表后恢复为团队列表）'],
@@ -15546,10 +15547,8 @@ function mbBind(){
   function mbDoLogout(){
     const member=mbMemberSession(), admin=mbAdminSession();
     if(admin && !member) mbLogoutAdmin(); else mbLogoutMember();
-    mbRender();
-    const _r = parseRoute();
-    if(_r.kind==='data' && _r.args[0]==='star') render();
-    toast('已退出登录');
+    try{ sessionStorage.setItem('bns_logout_msg','1'); }catch(e){}
+    location.reload();
   }
   document.getElementById('mbLogout').addEventListener('click',logoutOpen);
   document.getElementById('mbLogoutOk').addEventListener('click',()=>{ logoutClose(); mbClose(); mbCloseSelf(); mbDoLogout(); });
@@ -16017,7 +16016,7 @@ function adminPageBind(){
   const logout=document.getElementById('adLogout');
   if(logout && !logout.dataset.bound){
     logout.dataset.bound='1';
-    logout.addEventListener('click',()=>{ mbLogoutAdmin(); toast('已退出登录'); render(); });
+    logout.addEventListener('click',()=>{ mbLogoutAdmin(); try{ sessionStorage.setItem('bns_logout_msg','1'); }catch(e){} location.reload(); });
   }
   const cancel=document.getElementById('mbAmCancel');
   if(cancel && !cancel.dataset.bound){ cancel.dataset.bound='1'; cancel.addEventListener('click',mbAmResetForm); }
@@ -17114,7 +17113,10 @@ document.addEventListener('click', e=>{
 addEventListener('hashchange', render);
 render();
 liveFetch();
-function mbInit(){ if(mbIsMember() || mbIsAdmin()) mbLoadTiers(); mbRender(); }
+function mbInit(){
+  if(mbIsMember() || mbIsAdmin()) mbLoadTiers(); mbRender();
+  try{ if(sessionStorage.getItem('bns_logout_msg')==='1'){ sessionStorage.removeItem('bns_logout_msg'); toast('已退出登录'); } }catch(e){}
+}
 mbInit();
 
 /* 外观：浅色 / 深色 */
