@@ -1930,6 +1930,8 @@ html:not([data-theme="dark"]) .tm-slot-table tr.pt-3 td{background:#9fdbab}
 .tm-slot-player{display:inline-flex;align-items:center;gap:6px}
 .tm-force{flex:none;height:30px;padding:0 10px;font:inherit;font-size:12px;border:1px solid var(--seal-l);border-radius:6px;background:var(--card);color:var(--seal-l);cursor:pointer}
 .tm-force:hover{background:var(--seal);color:#fff}
+.tm-undo{flex:none;height:30px;padding:0 10px;font:inherit;font-size:12px;border:1px solid var(--line2);border-radius:6px;background:var(--paper);color:var(--ink2);cursor:pointer}
+.tm-undo:hover{border-color:var(--seal-l);color:var(--seal-l)}
 .tm-conflict{color:#e87878!important;font-weight:600}
 .tm-conf{display:block;font-size:11px;color:#e87878;font-weight:400;margin-top:2px;white-space:nowrap}
 .tm-slot-table tr.tm-conflict-row td{box-shadow:inset 0 0 0 1px rgba(232,120,120,.55)}
@@ -14035,6 +14037,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['add','强加替换玩家后，该槽位出现「撤回」按钮，可一键把被替换的原玩家填回；退出团队、换团队或取消编辑后撤回快照清空'],
+    ['fix','修复凭团队密码进入的非创建者点「强加」无反应：编辑控件绑定门禁误限创建者已放开；并修正强加回调误把选中项对象当索引取值、导致替换不生效的问题'],
     ['fix','队伍图片弹窗复制 / 下载后成功提示被弹窗层级遮挡：toast 层级提升至最上层，复制显示「图片已复制」、下载显示「已开始下载 PNG」'],
     ['up','会员权益清单「组队团队」条目文案更新：游客仅可浏览公开团队、修改信息需团队密码；未公开团队无团队密码不可查看和修改'],
     ['data','补录「绿明村」团队密码明文，供创建者 / 站长导出队伍图时标注密码（普通成员与路人不可见）'],
@@ -15834,7 +15838,7 @@ function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAm
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 
 /* ================= 组队分配（新模块） ================= */
-let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, collapsed:{}, pw:'' };
+let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, collapsed:{}, pw:'', undo:null };
 
 function tmCred(){
   const m=mbMemberSession(), a=mbAdminSession();
@@ -16388,7 +16392,7 @@ function tmGroupsHtml(obj, owner, isOwner){
       const pointOpts=TM_POINT_OPTS.map(p=>`<option value="${p}" ${p===s.point?'selected':''}>${p}</option>`).join('');
       return `<tr class="${tmPointCls(s.point)}${conf?' tm-conflict-row':''}">
         <td class="tm-idx">${si+1}</td>
-        <td class="${conf?'tm-conflict':''}"><div class="tm-slot-player"><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select><button type="button" class="tm-force" data-force-gi="${gi}" data-force-si="${si}" title="把其他队伍已安排的角色强制加入本队，原队伍不变">强加</button></div>${confTag}</td>
+        <td class="${conf?'tm-conflict':''}"><div class="tm-slot-player"><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select><button type="button" class="tm-force" data-force-gi="${gi}" data-force-si="${si}" title="把其他队伍已安排的角色强制加入本队，原队伍不变">强加</button>${TM_STATE.undo&&TM_STATE.undo.gi===gi&&TM_STATE.undo.si===si?`<button type="button" class="tm-undo" data-undo-gi="${gi}" data-undo-si="${si}" title="撤回上一步，把被替换的玩家填回">撤回</button>`:''}</div>${confTag}</td>
         <td class="${conf?'tm-conflict':''}">${selMem?esc(selMem.role||'—'):'—'}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="point"><option value="">点位信息</option>${pointOpts}</select></td>
@@ -16470,7 +16474,7 @@ function tmViewHtml(){
 async function tmOpenTeam(id){
   const cached=TM_STATE.unlocked[id];
   if(cached){
-    TM_STATE.current=cached.data; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; TM_STATE.pw=''; render();
+    TM_STATE.current=cached.data; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; TM_STATE.pw=''; TM_STATE.undo=null; render();
     const cred=tmCred();
     mbRpc('team_open',{p_id:id,p_team_pw:'',p_user:cred?cred.u:null,p_pw:cred?cred.pw:null}).then(j=>{
       if(j&&j.ok===true){
@@ -16489,7 +16493,7 @@ async function tmOpenTeam(id){
   }
   if(j&&j.ok===true){
     TM_STATE.unlocked[id]={data:j};
-    TM_STATE.current=j; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; TM_STATE.pw=''; render();
+    TM_STATE.current=j; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; TM_STATE.pw=''; TM_STATE.undo=null; render();
   } else if(j&&j.err==='pw'){ toast('团队密码不正确'); }
   else toast('团队不存在或已失效');
 }
@@ -16651,7 +16655,7 @@ function teamPageBind(){
     document.querySelectorAll('#tmEditVis .tm-th-btn').forEach(x=>x.classList.toggle('on',x===b));
   }));
   const exit=document.getElementById('tmExitBtn');
-  const doExit=()=>{ TM_STATE.view='list'; TM_STATE.current=null; TM_STATE.pw=''; render(); };
+  const doExit=()=>{ TM_STATE.view='list'; TM_STATE.current=null; TM_STATE.pw=''; TM_STATE.undo=null; render(); };
   if(exit) exit.addEventListener('click',doExit);
   const exitTop=document.getElementById('tmExitBtnTop');
   if(exitTop) exitTop.addEventListener('click',doExit);
@@ -16671,7 +16675,7 @@ function teamPageBind(){
   if(editTop) editTop.addEventListener('click',enterEdit);
   document.querySelectorAll('.tm-edit-group').forEach(b=>b.addEventListener('click',enterEdit));
   const editCancel=document.getElementById('tmEditCancel');
-  if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; render(); });
+  if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; TM_STATE.undo=null; render(); });
   const changePw=document.getElementById('tmChangePwBtn');
   if(changePw) changePw.addEventListener('click',tmChangePw);
   const curObj=tmObj((TM_STATE.current||{}).content);
@@ -16829,7 +16833,7 @@ function tmBindDetail(){
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     btn.addEventListener('click',()=>{ TM_STATE.tab=btn.dataset.tab; render(true); });
   });
-  if(!(_isOwner&&TM_STATE.edit)||!obj) return;
+  if(!TM_STATE.edit||!obj) return;
   const mem=obj.members;
   document.querySelectorAll('.tm-mem-edit [data-f]').forEach(el=>{
     el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
@@ -16866,7 +16870,7 @@ function tmBindGroups(){
   const t=TM_STATE.current||{}, obj=t.content;
   const _cred=tmCred();
   const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
-  if(!(_isOwner&&TM_STATE.edit)||!obj) return;
+  if(!TM_STATE.edit||!obj) return;
   const groups=obj.groups;
   const mem=tmNormMembers(obj.members);
   document.querySelectorAll('.tm-g-title').forEach(inp=>{
@@ -16902,13 +16906,24 @@ function tmBindGroups(){
       });
     });
     if(!items.length){ toast('其他队伍暂无可强加的角色'); return; }
-    tmOpenResultModal('强加角色（来自其他队伍）', items, idx=>{
-      const it=items[idx]; if(!it) return;
+    tmOpenResultModal('强加角色（来自其他队伍）', items, it=>{
+      if(!it) return;
       const old=curSlot.mid;
+      const oldInAdds=cur.adds.includes(old);
+      TM_STATE.undo={gi, si, oldMid:old, oldInAdds};
       curSlot.mid=it.mid;
       if(old!==''&&curSlot.mid!==old) cur.adds=cur.adds.filter(x=>x!==old);
       render(true);
     }, true);
+  }));
+  document.querySelectorAll('.tm-undo').forEach(b=>b.addEventListener('click',()=>{
+    const u=TM_STATE.undo; if(!u) return;
+    const g=groups[u.gi]; const s=g&&g.slots[u.si]; if(!s) return;
+    s.mid=u.oldMid;
+    if(u.oldInAdds&&u.oldMid!==''&&!g.adds.includes(u.oldMid)) g.adds.push(u.oldMid);
+    TM_STATE.undo=null;
+    render(true);
+    toast('已撤回，原玩家已填回');
   }));
   document.querySelectorAll('.tm-group-del').forEach(b=>b.addEventListener('click',()=>{
     groups.splice(+b.dataset.gi,1); render(true);
