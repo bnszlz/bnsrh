@@ -1863,9 +1863,9 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-group-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:5px 10px;cursor:pointer}
 .tm-group-del:hover{color:#e06c6c;border-color:#e06c6c}
 .tm-slot-table{border-collapse:collapse;width:100%;font-size:12.5px;margin-bottom:8px}
-.tm-slot-table th,.tm-slot-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+.tm-slot-table th,.tm-slot-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tm-slot-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
-.tm-slot-table select,.tm-slot-table input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px}
+.tm-slot-table select,.tm-slot-table input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px;text-align:center}
 .tm-slot-table select option,.tm-mem-edit option,.tm-mem-edit datalist option{background:var(--bg2);color:var(--ink1)}
 .tm-slot-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-slot-del:hover{color:#e06c6c;border-color:#e06c6c}
@@ -13965,7 +13965,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
-    ['up','分组页签槽位表拆为「玩家名称」「角色名称」两列（编辑/只读/已打过状态一致）；下拉选项仍显示玩家名+角色名；已在其他队伍的角色不在本队下拉出现'],
+    ['up','分组角色下拉选项去掉玩家名、只显示角色名（玩家名已在独立玩家列）；分组表各列内容水平居中显示'],
+    ['up','分组页签槽位表拆为「玩家名称」「角色名称」两列（编辑/只读/已打过状态一致）；已在其他队伍的角色不在本队下拉出现'],
     ['fix','修复成员表/分组内点加号、增删成员或队伍、分配角色、标记打过等操作后页面跳回顶部的问题，操作后保持当前滚动位置'],
     ['fix','成员表合并的玩家名格在跨行内垂直居中显示（原先贴到格顶）；编辑态玩家名与加号横向排列保持不变'],
     ['fix','修复分组槽位重新选人时，当前玩家名下替代角色被误排除、下拉只剩当前成员无法换人的问题'],
@@ -15970,7 +15971,7 @@ function tmGroupsHtml(obj, owner){
         const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
         const usedByDone=doneIds.has(String(m.id));
         if(usedById||usedBySamePlayer||usedByDone) return '';
-        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemFull(m))}</option>`;
+        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
       const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
