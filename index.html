@@ -1870,7 +1870,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-adds-line{font-size:12.5px;color:var(--ink2);margin-top:6px}
 .tm-content{display:flex;flex-direction:column;gap:8px}
 .tm-content-item{background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:13.5px}
-.tm-form textarea{font:inherit;font-size:14px;min-height:120px;padding:10px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none;width:100%;resize:vertical}
+.tm-form textarea{font:inherit;font-size:14px;height:46px;min-height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none;width:100%;resize:vertical}
 .tm-form textarea:focus{border-color:var(--seal)}
 .tm-new{border:1px dashed var(--line2);border-radius:10px;padding:14px;margin-bottom:14px}
 </style>
@@ -13955,6 +13955,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队说明输入框高度调整为与团体目的一致（单行高度）'],
     ['up','团队详情创建者信息移到团队名同一行，「创作者」更名为「团队创建者」'],
     ['up','成员表「职能信息」列更名为极/增益；攻击力、DPS 输入框隐藏原生上下步进箭头'],
     ['fix','修复团队列表在内容升级为结构化数据后无法加载、团队不显示的问题'],
@@ -15899,7 +15900,7 @@ function tmViewHtml(){
   const basic=canEdit
     ? `<div class="mb-form tm-form">
         <label class="mb-field">团队名称<input id="tmName" type="text" autocomplete="off" value="${esc(t.name)}"></label>
-        <label class="mb-field">团队说明<textarea id="tmDesc" rows="2" autocomplete="off" placeholder="未填写显示为无">${esc(obj.desc)}</textarea></label>
+        <label class="mb-field">团队说明<textarea id="tmDesc" rows="1" autocomplete="off" placeholder="未填写显示为无">${esc(obj.desc)}</textarea></label>
         <label class="mb-field">团体目的<input id="tmPurpose" type="text" autocomplete="off" placeholder="未填写显示为无" value="${esc(obj.purpose)}"></label>
       </div>`
     : `<div class="tm-info-row"><span class="tm-info-k">团队说明</span><span class="tm-info-v">${obj.desc?esc(obj.desc):'无'}</span></div>
