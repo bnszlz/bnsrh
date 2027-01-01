@@ -1865,7 +1865,7 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .tm-group-head-l{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .tm-group-head-r{display:inline-flex;align-items:center;gap:10px}
-.tm-group-fold{flex:none;width:26px;height:26px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);cursor:pointer;font-size:12px;line-height:1;padding:0}
+.tm-group-fold{flex:none;width:32px;height:32px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);cursor:pointer;font-size:17px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .tm-group-fold:hover{color:var(--seal);border-color:var(--seal)}
 .tm-group.is-collapsed .tm-table-wrap,.tm-group.is-collapsed .tm-adds,.tm-group.is-collapsed .tm-adds-line{display:none}
 .tm-group-title{font-weight:600;font-size:13.5px}
@@ -1890,6 +1890,7 @@ html[data-theme="light"] .tm-slot-table tr.pt-3 td{background:#dcefe4}
 .tm-adds-empty{color:var(--ink3)}
 .tm-adds-line{font-size:12.5px;color:var(--ink2);margin-top:6px}
 .tm-done-tag,.tm-used-tag{font-size:12px;color:#c9a24b;border:1px solid rgba(201,162,75,.4);background:rgba(201,162,75,.1);border-radius:6px;padding:3px 9px;white-space:nowrap}
+.tm-mem-point{display:inline-block;margin-left:6px;font-size:12px;color:var(--seal-l);white-space:nowrap}
 .tm-group.is-done{border-color:rgba(201,162,75,.35);opacity:.92}
 .tm-content{display:flex;flex-direction:column;gap:8px}
 .tm-content-item{background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:13.5px}
@@ -1897,6 +1898,7 @@ html[data-theme="light"] .tm-slot-table tr.pt-3 td{background:#dcefe4}
 .tm-form textarea:focus{border-color:var(--seal)}
 .tm-new{border:1px dashed var(--line2);border-radius:10px;padding:14px;margin-bottom:14px}
 </style>
+<script src="assets/pinyin-pro.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
@@ -13978,6 +13980,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员搜索支持拼音全拼/首字母与不分大小写（输入拼音 yi、首字母或中文「一」均可命中），命中行直接显示所属队伍与个人点位，方便快速定位查看'],
+    ['up','队伍折叠箭头移到队伍名称右侧并放大，更易点击收起或展开'],
     ['up','标记「已打过」的队伍自动折叠，取消标记后自动展开；手动仍可点箭头收起或展开'],
     ['up','团队分组每个队伍支持折叠/展开，点队伍标题左侧箭头收起该队成员列表与小怪勾选，再次点击展开'],
     ['fix','修成员信息表搜索框输入关键字后定位不到成员行的问题（编辑态表单单元格的值读不到），现可按玩家名、职业、攻击力等关键字定位并高亮'],
@@ -15770,6 +15774,13 @@ function tmMemberTeam(groups, mid){
   }
   return '';
 }
+function tmMemberSlot(groups, mid){
+  for(let gi=0;groups&&gi<groups.length;gi++){
+    const slot=groups[gi].slots.find(s=>String(s.mid)===String(mid));
+    if(slot) return {gi, title:groups[gi].title||('队伍'+(gi+1)), point:slot.point||''};
+  }
+  return null;
+}
 function tmLastWed6(ts){
   const d=new Date(ts); d.setHours(6,0,0,0);
   const diff=(d.getDay()-3+7)%7; d.setDate(d.getDate()-diff);
@@ -15937,8 +15948,9 @@ function tmMembersHtml(obj, owner){
         }
         return `<td>${m[c]?esc(String(m[c])):'—'}</td>`;
       }).join('');
-      const cg=tmMemberTeam(obj.groups,m.id);
-      const teamName=tmDoneIds(obj.groups).has(String(m.id))?'已用过':(cg===''?'未分配':esc(obj.groups[cg].title||('队伍'+(cg+1))));
+      const slot=tmMemberSlot(obj.groups,m.id);
+      const used=tmDoneIds(obj.groups).has(String(m.id));
+      const teamName=used?'已用过':(!slot?'未分配':(slot.point?`${esc(slot.title)} · ${esc(slot.point)}`:esc(slot.title)));
       return `<tr class="${grp[i]%2?'mem-alt':''}">${cells}<td>${teamName}</td></tr>`;
     }).join('');
     return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -15961,7 +15973,9 @@ function tmMembersHtml(obj, owner){
     const cg=tmMemberTeam(obj.groups,m.id);
     const assignOpts=[`<option value="">未分配</option>`].concat(obj.groups.map((g,gi)=>`<option value="${gi}" ${cg===gi?'selected':''}>${esc(g.title||('队伍'+(gi+1)))}</option>`)).join('');
     const used=tmDoneIds(obj.groups).has(String(m.id));
-    const assignCell=used?`<td><span class="tm-used-tag">已用过</span></td>`:`<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select></td>`;
+    const slot=tmMemberSlot(obj.groups,m.id);
+    const pointTag=slot&&slot.point?`<span class="tm-mem-point">${esc(slot.point)}</span>`:'';
+    const assignCell=used?`<td><span class="tm-used-tag">已用过</span></td>`:`<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select>${pointTag}</td>`;
     return `<tr class="${grp[i]%2?'mem-alt':''}">${cells}${assignCell}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
   }).join('');
   return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th><th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
@@ -15982,7 +15996,8 @@ function tmGroupsHtml(obj, owner){
       const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
       return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}">
         <div class="tm-group-head">
-          <span class="tm-group-head-l">${foldBtn(g,gi)}<span class="tm-group-title">${esc(g.title)}</span></span>
+          <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
+          <span class="tm-group-head-r">${foldBtn(g,gi)}</span>
         </div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
@@ -16000,8 +16015,8 @@ function tmGroupsHtml(obj, owner){
     if(locked){
       return `<div class="tm-group is-done${isCollapsed(g,gi)?' is-collapsed':''}">
         <div class="tm-group-head">
-          <span class="tm-group-head-l">${foldBtn(g,gi)}<span class="tm-group-title">${esc(g.title)}</span></span>
-          <span class="tm-group-head-r"><span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></span>
+          <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
+          <span class="tm-group-head-r">${foldBtn(g,gi)}<span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></span>
         </div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
@@ -16033,8 +16048,8 @@ function tmGroupsHtml(obj, owner){
     }).join('');
     return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}">
       <div class="tm-group-head">
-        <span class="tm-group-head-l">${foldBtn(g,gi)}<input class="tm-g-title" data-gi="${gi}" value="${esc(g.title)}" placeholder="队伍名称" autocomplete="off"></span>
-        <span class="tm-group-head-r"><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button><button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button></span>
+        <span class="tm-group-head-l"><input class="tm-g-title" data-gi="${gi}" value="${esc(g.title)}" placeholder="队伍名称" autocomplete="off"></span>
+        <span class="tm-group-head-r">${foldBtn(g,gi)}<button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button><button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button></span>
       </div>
       <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${slotRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
       <div class="tm-adds"><span class="tm-adds-k">30%小怪组成员</span><div class="tm-adds-opts">${addOpts||'<span class="tm-adds-empty">本队暂无可选成员</span>'}</div></div>
@@ -16280,6 +16295,15 @@ function teamPageBind(){
   if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; render(); });
   const mSearch=document.getElementById('tmMemberSearch');
   if(mSearch){
+    const pinyinOf=s=>{
+      try{
+        const PP=window.pinyinPro;
+        if(!PP||!PP.pinyin) return '';
+        const full=PP.pinyin(s,{toneType:'none',type:'string'}).replace(/\s+/g,'');
+        const first=(PP.pinyin(s,{toneType:'none',pattern:'first',type:'array'})||[]).join('');
+        return (full+' '+first).toLowerCase();
+      }catch(e){ return ''; }
+    };
     const locate=()=>{
       const q=mSearch.value.trim().toLowerCase();
       document.querySelectorAll('.tm-mem-table tbody tr.tm-hl').forEach(tr=>tr.classList.remove('tm-hl'));
@@ -16290,7 +16314,25 @@ function teamPageBind(){
         return parts.join(' ').toLowerCase();
       };
       const trs=[...document.querySelectorAll('.tm-mem-table tbody tr')];
-      const hit=trs.find(tr=>rowText(tr).includes(q));
+      const zhQ=/[^\x00-\x7f]/.test(q);
+      const nameOf=tr=>{
+        const pf=tr.querySelector('[data-f="player"]');
+        const rf=tr.querySelector('[data-f="role"]');
+        let pn=pf?pf.value.trim():'';
+        if(!pn){const pc=tr.querySelector('.tm-player-cell');pn=pc?pc.innerText.trim():'';}
+        let rn=rf?rf.value.trim():'';
+        if(!rn){const tds=tr.querySelectorAll('td');rn=tds[1]?tds[1].innerText.trim():'';}
+        return (pn+rn).toLowerCase();
+      };
+      const hit=trs.find(tr=>{
+        const t=rowText(tr);
+        const hay=[t];
+        if(!zhQ){
+          const pr=nameOf(tr);
+          if(pr) hay.push(pinyinOf(pr));
+        }
+        return hay.some(h=>h.includes(q));
+      });
       if(hit){ hit.classList.add('tm-hl'); hit.scrollIntoView({block:'center',behavior:'smooth'}); }
     };
     mSearch.addEventListener('input',locate);
