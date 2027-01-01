@@ -13953,6 +13953,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员信息「职能信息」改为下拉选择（极 / 增益）；同一角色选入某支队伍后，其他队伍不可再选该角色'],
     ['up','同一玩家名下多个角色不可同时选进同一支队伍：同队下拉自动排除该玩家其他角色（不同队伍之间不受限）'],
     ['up','分组站位职能改为下拉选择（主T/内场/QE猫/保护/输出/摇摆）；成员表玩家名称录入时自动提示已填过的玩家名，同一玩家多个角色无需重复手打'],
     ['fix','分组与成员下拉选项在深色主题下文字、背景对比修正，选项清晰可见'],
@@ -15795,6 +15796,7 @@ function tmUnlockHtml(){
 
 const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','职能信息'],['other','其他信息'],['note','备注']];
 const TM_DUTY_OPTS=['主T','内场','QE猫','保护','输出','摇摆'];
+const TM_MEM_DUTY_OPTS=['极','增益'];
 function tmMembersHtml(obj, owner){
   const mem=tmNormMembers(obj.members);
   const heads=TM_MEM_COLS.map(c=>c[1]);
@@ -15808,6 +15810,10 @@ function tmMembersHtml(obj, owner){
   const inp=(i,c,num)=>{
     const base=`data-mi="${i}" data-f="${c}" type="${num?'number':'text'}" min="0" inputmode="numeric" autocomplete="off" value="${esc(String(mem[i][c]??''))}"`;
     if(c==='player') return `<td><input list="tmPlayerList" ${base}></td>`;
+    if(c==='duty'){
+      const opts=[''].concat(TM_MEM_DUTY_OPTS).map(v=>`<option value="${esc(v)}" ${String(mem[i].duty)===v?'selected':''}>${v||'选择职能'}</option>`).join('');
+      return `<td><select data-mi="${i}" data-f="duty">${opts}</select></td>`;
+    }
     return `<td><input ${base}></td>`;
   };
   return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th class="tm-op-col"></th></tr></thead><tbody>`+
@@ -16108,10 +16114,10 @@ function tmBindDetail(){
   });
   if(!(t.is_owner&&TM_STATE.edit)||!obj) return;
   const mem=obj.members;
-  document.querySelectorAll('.tm-mem-edit input[data-f]').forEach(inp=>{
-    inp.addEventListener('input',()=>{
-      const i=+inp.dataset.mi, f=inp.dataset.f;
-      if(mem[i]) mem[i][f]=inp.value;
+  document.querySelectorAll('.tm-mem-edit [data-f]').forEach(el=>{
+    el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+      const i=+el.dataset.mi, f=el.dataset.f;
+      if(mem[i]) mem[i][f]=el.value;
     });
   });
   document.querySelectorAll('.tm-row-del').forEach(btn=>{
