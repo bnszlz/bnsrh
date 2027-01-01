@@ -1817,6 +1817,16 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-res-main b{font-weight:600}
 .tm-res-meta{font-size:12.5px;color:var(--ink3);margin-top:4px}
 .tm-res-empty{font-size:13px;color:var(--ink3);padding:18px 0;text-align:center}
+.tm-img-box{max-width:760px;max-height:80vh;display:flex;flex-direction:column}
+.tm-img-list{overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding-right:4px}
+.tm-img-item{border:1px solid var(--line2);border-radius:12px;padding:14px;background:var(--paper)}
+.tm-img-name{font-size:13.5px;font-weight:600;color:var(--seal);margin-bottom:10px}
+.tm-img-pic{width:100%;height:auto;border-radius:8px;display:block}
+.tm-img-ops{display:flex;gap:10px;margin-top:12px}
+.tm-img-ops button{height:38px;padding:0 16px;font:inherit;font-size:13px}
+.tm-group-img{flex:none;width:32px;height:32px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);cursor:pointer;font-size:15px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.tm-group-img:hover{color:var(--seal);border-color:var(--seal)}
+.tm-gen-bar{margin-top:12px}
 .tm-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .tm-tip{color:var(--ink3);font-size:13px}
 .tm-list{display:flex;flex-direction:column;gap:12px}
@@ -13998,6 +14008,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队分组支持生成队伍信息图：每队折叠按钮前可单独生成本队图片，操作栏下方可一键生成全部队伍图片；弹窗内逐队预览，支持复制图片与下载 PNG'],
     ['up','团队分组查询改为点「查询」按钮（或回车）弹出结果窗口：列出命中成员所在队伍、玩家、角色、职能与点位，点对应条目可定位到该槽位；支持中文单字、拼音全拼/首字母、不分大小写'],
     ['up','团队恢复密码机制：创建团队须设至少 4 位密码；创建者本人免密码修改，其他人（含匿名）凭正确团队密码可保存整团内容，仅创建者可修改团队密码'],
     ['up','团队删除改为保留 7 天：删除后仅创建者/站长可在列表看到并恢复，超 7 天彻底删除'],
@@ -15811,6 +15822,97 @@ function tmOpenResultModal(title, items, onPick){
     const i=+el.dataset.i; close(); if(onPick) onPick(items[i]);
   }));
 }
+function tmThemeColor(name){
+  const v=getComputedStyle(document.body).getPropertyValue(name).trim();
+  return v||'#888';
+}
+function tmTruncate(ctx, text, maxW){
+  text=String(text||'');
+  if(ctx.measureText(text).width<=maxW) return text;
+  let t=text;
+  while(t.length>1 && ctx.measureText(t+'…').width>maxW) t=t.slice(0,-1);
+  return t+'…';
+}
+function tmDrawTeamCanvas(g, mem, teamName){
+  const rows=(g.slots||[]).filter(s=>s.mid!==''&&s.mid!=null).map(s=>{
+    const m=mem.find(x=>String(x.id)===String(s.mid));
+    return {player:m&&m.player?m.player:'—', role:m&&m.role?m.role:'—', duty:s.duty||'—', point:s.point||'—'};
+  });
+  const adds=(g.adds||[]).map(id=>{const m=mem.find(x=>String(x.id)===String(id)); return m?tmMemFull(m):'';}).filter(Boolean);
+  const W=680, pad=24, titleH=66, headH=46, rowH=42;
+  const cols=[190,160,150,136];
+  const addsH=adds.length?34:0;
+  const H=titleH+headH+rows.length*rowH+addsH+pad+16;
+  const cv=document.createElement('canvas');
+  const dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const bg=tmThemeColor('--card'), paper=tmThemeColor('--paper'), ink=tmThemeColor('--ink'),
+    ink3=tmThemeColor('--ink3'), line=tmThemeColor('--line'), seal=tmThemeColor('--seal'), bg2=tmThemeColor('--bg2');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.textBaseline='middle';
+  ctx.fillStyle=seal; ctx.font='600 22px sans-serif'; ctx.textAlign='left';
+  ctx.fillText(tmTruncate(ctx,g.title||'队伍',W-2*pad), pad, titleH/2-6);
+  if(teamName){ ctx.fillStyle=ink3; ctx.font='13px sans-serif'; ctx.fillText(teamName, pad, titleH/2+18); }
+  const y0=titleH, heads=['玩家名称','角色名称','职能','点位信息'];
+  ctx.fillStyle=bg2; ctx.fillRect(pad,y0,W-2*pad,headH);
+  let x=pad;
+  ctx.textAlign='center';
+  cols.forEach((w,i)=>{ ctx.fillStyle=ink3; ctx.font='600 13px sans-serif'; ctx.fillText(heads[i], x+w/2, y0+headH/2); x+=w; });
+  rows.forEach((r,ri)=>{
+    const y=y0+headH+ri*rowH;
+    if(ri%2){ ctx.fillStyle=paper; ctx.fillRect(pad,y,W-2*pad,rowH); }
+    x=pad;
+    [r.player,r.role,r.duty,r.point].forEach((val,ci)=>{
+      ctx.fillStyle=ink; ctx.font='14px sans-serif';
+      ctx.fillText(tmTruncate(ctx,val,cols[ci]-16), x+cols[ci]/2, y+rowH/2); x+=cols[ci];
+    });
+  });
+  ctx.strokeStyle=line; ctx.lineWidth=1;
+  const bodyH=headH+rows.length*rowH;
+  ctx.strokeRect(pad,y0,W-2*pad,bodyH);
+  x=pad; cols.forEach(w=>{ x+=w; ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+bodyH); ctx.stroke(); });
+  if(adds.length){
+    const ay=y0+bodyH+18;
+    ctx.fillStyle=ink3; ctx.font='12.5px sans-serif'; ctx.textAlign='left';
+    ctx.fillText('30%小怪组成员：'+adds.join('、'), pad, ay);
+  }
+  return cv;
+}
+function tmOpenImageModal(title, items){
+  const m=document.createElement('div');
+  m.className='pwm';
+  m.innerHTML=`<div class="pwm-box tm-img-box">
+    <button class="pwm-x" type="button" aria-label="关闭">×</button>
+    <h3>${esc(title)}</h3>
+    <div class="tm-img-list">`+items.map((it,i)=>`
+      <div class="tm-img-item">
+        <div class="tm-img-name">${esc(it.name)}</div>
+        <img class="tm-img-pic" alt="">
+        <div class="tm-img-ops">
+          <button type="button" class="mb-out tm-img-copy" data-i="${i}">复制图片</button>
+          <button type="button" class="mb-out tm-img-dl" data-i="${i}">下载 PNG</button>
+        </div>
+      </div>`).join('')+`</div></div>`;
+  document.body.appendChild(m);
+  items.forEach((it,i)=>{ m.querySelectorAll('.tm-img-pic')[i].src=it.cv.toDataURL('image/png'); });
+  const close=()=>m.remove();
+  m.querySelector('.pwm-x').onclick=close;
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  m.querySelectorAll('.tm-img-copy').forEach(b=>b.addEventListener('click',()=>{
+    const it=items[+b.dataset.i];
+    it.cv.toBlob(blob=>{
+      if(blob&&navigator.clipboard&&window.ClipboardItem){
+        navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>toast('图片已复制')).catch(()=>toast('复制失败，请下载后保存'));
+      } else toast('当前浏览器不支持复制，请下载保存');
+    });
+  }));
+  m.querySelectorAll('.tm-img-dl').forEach(b=>b.addEventListener('click',()=>{
+    const it=items[+b.dataset.i];
+    const a=document.createElement('a');
+    a.href=it.cv.toDataURL('image/png'); a.download=(it.name||'队伍')+'.png'; a.click();
+  }));
+}
 function tmObj(content){
   if(Array.isArray(content)) return {desc:'',purpose:'',members:content.slice(),groups:[]};
   return Object.assign({desc:'',purpose:'',members:[],groups:[]}, content||{});
@@ -16040,6 +16142,7 @@ function tmGroupsHtml(obj, owner){
   const mem=obj.members, groups=obj.groups;
   const isCollapsed=(g,gi)=>TM_STATE.collapsed[gi]!==undefined?!!TM_STATE.collapsed[gi]:tmDoneActive(g);
   const foldBtn=(g,gi)=>`<button type="button" class="tm-group-fold" data-gi="${gi}" title="折叠/展开">${isCollapsed(g,gi)?'▸':'▾'}</button>`;
+  const imgBtn=gi=>`<button type="button" class="tm-group-img" data-img-gi="${gi}" title="生成本队图片">图</button>`;
   if(!owner){
     if(!groups.length) return '<div class="empty">暂未安排分组。</div>';
     return `<div class="tm-groups">`+groups.map((g,gi)=>{
@@ -16051,7 +16154,7 @@ function tmGroupsHtml(obj, owner){
       return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}">
         <div class="tm-group-head">
           <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
-          <span class="tm-group-head-r">${foldBtn(g,gi)}</span>
+          <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}</span>
         </div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
@@ -16070,7 +16173,7 @@ function tmGroupsHtml(obj, owner){
       return `<div class="tm-group is-done${isCollapsed(g,gi)?' is-collapsed':''}">
         <div class="tm-group-head">
           <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
-          <span class="tm-group-head-r">${foldBtn(g,gi)}<span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></span>
+          <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></span>
         </div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
@@ -16103,7 +16206,7 @@ function tmGroupsHtml(obj, owner){
     return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}">
       <div class="tm-group-head">
         <span class="tm-group-head-l"><input class="tm-g-title" data-gi="${gi}" value="${esc(g.title)}" placeholder="队伍名称" autocomplete="off"></span>
-        <span class="tm-group-head-r">${foldBtn(g,gi)}<button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button><button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button></span>
+        <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button><button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button></span>
       </div>
       <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${slotRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
       <div class="tm-adds"><span class="tm-adds-k">30%小怪组成员</span><div class="tm-adds-opts">${addOpts||'<span class="tm-adds-empty">本队暂无可选成员</span>'}</div></div>
@@ -16152,7 +16255,8 @@ function tmViewHtml(){
       </div>`;
   }
   const topEditBtn=(!canEdit)?`<button class="pri" type="button" id="tmEditBtnTop">修改</button>`:'';
-  const body=`${basic}${tabs}${groupPanel}${memberPanel}${bar}`;
+  const genBar=`<div class="tm-bar tm-gen-bar" ${tab==='group'?'':'hidden'}><button class="mb-out" type="button" id="tmGenAllBtn">生成所有队伍图片</button></div>`;
+  const body=`${basic}${tabs}${groupPanel}${memberPanel}${bar}${genBar}`;
   return `<div class="admin-card">
     <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span><span class="tm-card-nick">团队创建者：${nick}</span><span style="margin-left:auto;display:flex;align-items:center;gap:10px">${topEditBtn}<button class="mb-out" type="button" id="tmExitBtnTop">返回列表</button></span></div>
     ${body}
@@ -16333,6 +16437,20 @@ function teamPageBind(){
   if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; render(); });
   const changePw=document.getElementById('tmChangePwBtn');
   if(changePw) changePw.addEventListener('click',tmChangePw);
+  const curObj=tmObj((TM_STATE.current||{}).content);
+  const curMem=tmNormMembers(curObj.members);
+  const curGroups=tmNormGroups(curObj.groups);
+  const curTeamName=(TM_STATE.current||{}).name||'';
+  const genAll=document.getElementById('tmGenAllBtn');
+  if(genAll) genAll.addEventListener('click',()=>{
+    if(!curGroups.length){ toast('暂未安排分组'); return; }
+    const items=curGroups.map((g,gi)=>({cv:tmDrawTeamCanvas(g,curMem,curTeamName), name:g.title||('队伍'+(gi+1))}));
+    tmOpenImageModal('全部队伍图片',items);
+  });
+  document.querySelectorAll('[data-img-gi]').forEach(b=>b.addEventListener('click',()=>{
+    const gi=+b.dataset.imgGi; const g=curGroups[gi]; if(!g) return;
+    tmOpenImageModal(g.title||'队伍',[{cv:tmDrawTeamCanvas(g,curMem,curTeamName),name:g.title||('队伍'+(gi+1))}]);
+  }));
   const mSearch=document.getElementById('tmMemberSearch');
   if(mSearch){
     const pinyinOf=s=>{
