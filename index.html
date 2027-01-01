@@ -1908,9 +1908,9 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-slot-table tr.pt-1 td{background:#21313b}
 .tm-slot-table tr.pt-2 td{background:#262838}
 .tm-slot-table tr.pt-3 td{background:#1d2e29}
-html[data-theme="light"] .tm-slot-table tr.pt-1 td{background:#dbe9f0}
-html[data-theme="light"] .tm-slot-table tr.pt-2 td{background:#e6e2f0}
-html[data-theme="light"] .tm-slot-table tr.pt-3 td{background:#dcefe4}
+html:not([data-theme="dark"]) .tm-slot-table tr.pt-1 td{background:#dbe9f0}
+html:not([data-theme="dark"]) .tm-slot-table tr.pt-2 td{background:#e6e2f0}
+html:not([data-theme="dark"]) .tm-slot-table tr.pt-3 td{background:#dcefe4}
 .tm-adds{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink2)}
 .tm-adds-k{flex:none;color:var(--ink3);padding-top:5px}
 .tm-adds-opts{display:flex;flex-wrap:wrap;gap:10px}
@@ -14008,6 +14008,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','浅色外观下分组表按点位着色的行底色误残留深色、深字看不清，已改为跟随浅色主题的浅蓝/浅紫/浅绿底色'],
     ['up','团队分组支持生成队伍信息图：每队折叠按钮前可单独生成本队图片，操作栏下方可一键生成全部队伍图片；弹窗内逐队预览，支持复制图片与下载 PNG'],
     ['up','团队分组查询改为点「查询」按钮（或回车）弹出结果窗口：列出命中成员所在队伍、玩家、角色、职能与点位，点对应条目可定位到该槽位；支持中文单字、拼音全拼/首字母、不分大小写'],
     ['up','团队恢复密码机制：创建团队须设至少 4 位密码；创建者本人免密码修改，其他人（含匿名）凭正确团队密码可保存整团内容，仅创建者可修改团队密码'],
