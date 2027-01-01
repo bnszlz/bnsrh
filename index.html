@@ -1847,8 +1847,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-op-col{width:52px}
 .tm-row-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-row-del:hover{color:#e06c6c;border-color:#e06c6c}
-.tm-player-cell{text-align:center;vertical-align:middle}
-.tm-player-cell input{width:96px;text-align:center}
+.tm-player-cell{display:flex;align-items:center;justify-content:center;gap:6px;vertical-align:middle}
+.tm-player-cell input{width:80px;text-align:center}
 .tm-role-cell{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tm-role-cell input{width:80px}
 .tm-role-add{flex:none;width:26px;height:28px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:15px;line-height:1;cursor:pointer;padding:0}
@@ -13964,6 +13964,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员表追加角色的加号移到玩家名后（合并格内），每个玩家仅一个加号，职业列不再重复加号'],
     ['up','团队分组新增「已打过」标记：打过队伍的角色与小怪成员锁定不可再选、队伍只读，每周三6点自动重置；成员表可直接分配角色进队伍；分组下拉悬停显示成员详情；修复下拉选项白底看不清'],
     ['up','成员表同一玩家多行合并玩家名并居中；职业列旁加号可为该玩家追加角色；修正成员表控件错位导致的顶部乱码行'],
     ['up','团队说明输入框高度调整为与团体目的一致（单行高度）'],
@@ -15911,9 +15912,9 @@ function tmMembersHtml(obj, owner){
         const p=(m.player||'').trim();
         if(!p) return `<td>${inp(i,'player')}</td>`;
         if(!isFirst(i)) return '';
-        return `<td class="tm-player-cell" rowspan="${spans[i]}">${inp(i,'player')}</td>`;
+        return `<td class="tm-player-cell" rowspan="${spans[i]}">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></td>`;
       }
-      if(c==='role') return `<td class="tm-role-cell">${inp(i,'role')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></td>`;
+      if(c==='role') return `<td>${inp(i,'role')}</td>`;
       return `<td>${inp(i,c,c==='atk'||c==='dps')}</td>`;
     }).join('');
     const cg=tmMemberTeam(obj.groups,m.id);
