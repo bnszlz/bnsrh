@@ -1780,6 +1780,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .pwm-box input{flex:1;min-width:0;height:42px;padding:0 12px;font-size:15px;font-family:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:2px;outline:none}
 .pwm-box input:focus{border-color:var(--seal)}
 .pwm-box button[type=submit]{height:42px;padding:0 18px;font-size:14px;font-family:inherit;color:#fff6f0;background:var(--seal);border:1px solid var(--seal);border-radius:2px;cursor:pointer;flex:none}
+.tm-pw-login{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--ink3)}
 .pwm-x{position:absolute;top:8px;right:10px;width:26px;height:26px;font-size:18px;line-height:1;color:var(--ink3);background:none;border:0;cursor:pointer}
 
 /* 职业搭配页 PVE 提示弹窗 */
@@ -14050,6 +14051,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['add','修改团队密码弹窗下方新增「登录会员账号进入」入口：可不输团队密码，点入口关闭密码框并打开会员登录，登录成功自动接续进入编辑态；取消登录则不进入'],
     ['add','团队进入编辑态且有未保存修改时，点返回列表或站内导航离开会弹出确认：保存并离开 / 放弃修改 / 取消留在本页；浏览器刷新关闭同样提示；未做改动不拦截'],
     ['fix','修复强加（跨队冲突）的成员在队伍玩家下拉不显示名称：被他队占用的成员选项被过滤，已对当前槽位自身豁免过滤'],
     ['up','队伍队头「修改」按钮收紧外框：高度与「图」「折叠」按钮齐平（32px）、窄内边距，不再宽大突兀'],
@@ -15671,7 +15673,7 @@ function mbOpen(forceMember, intent){
   mbRender(); m.classList.add('on'); document.body.style.overflow='hidden';
   setTimeout(()=>{ const u=document.getElementById('mbUser'), p=document.getElementById('mbPw'); if(u) u.value=''; if(p) p.value=''; },60);
 }
-function mbClose(){ mbCdStop(); const m=document.getElementById('mbModal'); if(!m)return; m.classList.remove('on'); const pt=document.getElementById('mbPrivTip'); if(pt) pt.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
+function mbClose(){ mbCdStop(); TM_STATE.pendingEdit=false; const m=document.getElementById('mbModal'); if(!m)return; m.classList.remove('on'); const pt=document.getElementById('mbPrivTip'); if(pt) pt.classList.remove('on'); document.body.style.overflow=document.querySelector('.faqm.on, .qr-modal.on, .pvet.on')?'hidden':''; }
 
 /* ===== 会员信息（自助查看 / 修改） ===== */
 let MS_DATA=null;
@@ -15734,6 +15736,12 @@ function mbBind(){
     mbIntent=null;
     mbRender();
     mbCdStart();
+    if(TM_STATE.pendingEdit){
+      TM_STATE.pendingEdit=false;
+      const t=TM_STATE.current, cred=tmCred();
+      const isOwner=!!(t&&(t.is_owner||(cred&&t.owner===cred.u)));
+      if(isOwner||mbMemberSession()||mbAdminSession()){ TM_STATE.edit=true; render(); tmMarkSaved(); }
+    }
     if(document.getElementById('gpModal').classList.contains('on')) gpRender();
     const _r = parseRoute();
     if(_r.kind==='data' && _r.args[0]==='star') render();
@@ -15875,7 +15883,7 @@ function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAm
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 
 /* ================= 组队分配（新模块） ================= */
-let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, collapsed:{}, pw:'', undo:null, snapshot:null };
+let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, collapsed:{}, pw:'', undo:null, snapshot:null, pendingEdit:false };
 
 function tmCred(){
   const m=mbMemberSession(), a=mbAdminSession();
@@ -15883,7 +15891,7 @@ function tmCred(){
   if(!u) return null;
   return { u, pw:stGet(MB_LKEY.memberPw)||stGet(MB_LKEY.adminPw)||'' };
 }
-function tmAskPw(title, placeholder, hint){
+function tmAskPw(title, placeholder, hint, memberEntry){
   return new Promise(res=>{
     const m=document.createElement('div');
     m.className='pwm';
@@ -15892,6 +15900,7 @@ function tmAskPw(title, placeholder, hint){
       <h3>${esc(title)}</h3>
       <p>${esc(hint||'')}</p>
       <form><input type="password" name="tm_team_pw" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" placeholder="${esc(placeholder)}"><button type="submit">确定</button></form>
+      ${memberEntry?`<div class="tm-pw-login"><span>也可</span><button type="button" class="mb-out" data-login>登录会员账号进入</button></div>`:''}
     </div>`;
     document.body.appendChild(m);
     const close=v=>{ m.remove(); res(v); };
@@ -15903,6 +15912,8 @@ function tmAskPw(title, placeholder, hint){
       if(!v) return;
       close(v);
     });
+    const loginBtn=m.querySelector('[data-login]');
+    if(loginBtn) loginBtn.addEventListener('click',()=>close('__member__'));
     setTimeout(()=>{const i=m.querySelector('input'); if(i)i.focus();},60);
   });
 }
@@ -16751,8 +16762,9 @@ function teamPageBind(){
     const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
     const open=()=>{ TM_STATE.edit=true; render(); tmMarkSaved(); };
     if(_isOwner || TM_STATE.pw){ open(); return; }
-    const pw=await tmAskPw('修改团队','输入团队密码','非创建者需输入团队密码才能修改；取消则不进入编辑');
+    const pw=await tmAskPw('修改团队','输入团队密码','非创建者需输入团队密码才能修改；也可登录会员账号进入；取消则不进入编辑', true);
     if(pw===null) return;
+    if(pw==='__member__'){ TM_STATE.pendingEdit=true; mbOpen(true); return; }
     TM_STATE.pw=pw;
     open();
   }
