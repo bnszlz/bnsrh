@@ -1878,9 +1878,6 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 html[data-theme="light"] .tm-slot-table tr.pt-1 td{background:#dbe9f0}
 html[data-theme="light"] .tm-slot-table tr.pt-2 td{background:#e6e2f0}
 html[data-theme="light"] .tm-slot-table tr.pt-3 td{background:#dcefe4}
-.tm-slot-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
-.tm-slot-del:hover{color:#e06c6c;border-color:#e06c6c}
-.tm-slot-add{margin-bottom:10px}
 .tm-adds{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink2)}
 .tm-adds-k{flex:none;color:var(--ink3);padding-top:5px}
 .tm-adds-opts{display:flex;flex-wrap:wrap;gap:10px}
@@ -13976,6 +13973,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队分组每队固定 12 个位置，去掉「+添加位置」和行内删除；玩家名称列下拉直接选择成员（显示玩家名+角色名），角色列展示对应职业'],
     ['up','团队详情头部去掉「我创建的」标识，右侧提供「修改/返回列表」入口；成员信息表上方加成员搜索框，按玩家名或职业关键字单字即可定位到对应成员行并高亮'],
     ['up','团队分组点位信息改为「12/2、8/10、4/6」三选一下拉；同一站位的队员用同一种底色区分，三个站位深浅不同，查看与修改一致'],
     ['fix','成员信息表相邻玩家交替底色加深：深色、浅色主题下都能清楚区分同一玩家的多行与相邻不同玩家（查看/修改界面一致）'],
@@ -15744,10 +15742,11 @@ function tmNormMembers(list){
 function tmNormGroups(list){
   const arr=Array.isArray(list)?list:[];
   return arr.map((g,i)=>{
-    const slots=Array.isArray(g.slots)?g.slots:[];
+    const slots=(Array.isArray(g.slots)?g.slots:[]).slice(0,TM_SLOT_COUNT)
+      .map(s=>({mid:(s.mid??'')===''?'':Number(s.mid),duty:s.duty||'',point:s.point||''}));
+    while(slots.length<TM_SLOT_COUNT) slots.push({mid:'',duty:'',point:''});
     return {id:g.id||i+1, title:g.title||('队伍'+(i+1)), doneAt:g.doneAt||'',
-      slots:slots.map(s=>({mid:(s.mid??'')===''?'':Number(s.mid),duty:s.duty||'',point:s.point||''})),
-      adds:Array.isArray(g.adds)?g.adds.map(Number):[]};
+      slots:slots, adds:Array.isArray(g.adds)?g.adds.map(Number):[]};
   });
 }
 function tmMemLabel(m){ return m.role||m.player||('成员#'+m.id); }
@@ -15894,6 +15893,7 @@ function tmUnlockHtml(){
 const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','极/增益'],['other','其他信息'],['note','备注']];
 const TM_DUTY_OPTS=['主T','内场','QE猫','保护','输出','摇摆'];
 const TM_POINT_OPTS=['12/2','8/10','4/6'];
+const TM_SLOT_COUNT=12;
 function tmPointCls(p){return p==='12/2'?'pt-1':p==='8/10'?'pt-2':p==='4/6'?'pt-3':'';}
 function tmMembersHtml(obj, owner){
   const mem=tmNormMembers(obj.members);
@@ -15996,18 +15996,17 @@ function tmGroupsHtml(obj, owner){
         const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
         const usedByDone=doneIds.has(String(m.id));
         if(usedById||usedBySamePlayer||usedByDone) return '';
-        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
+        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemFull(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
       const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
       const selMem=mem.find(x=>String(x.id)===String(s.mid));
       const pointOpts=TM_POINT_OPTS.map(p=>`<option value="${p}" ${p===s.point?'selected':''}>${p}</option>`).join('');
       return `<tr class="${tmPointCls(s.point)}">
-        <td class="tm-slot-player">${selMem?esc(selMem.player||'—'):''}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select></td>
+        <td>${selMem?esc(selMem.role||'—'):'—'}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="point"><option value="">点位信息</option>${pointOpts}</select></td>
-        <td><button type="button" class="tm-slot-del" data-gi="${gi}" data-si="${si}">删</button></td>
       </tr>`;
     }).join('');
     const addOpts=g.slots.filter(s=>s.mid).map(s=>{
@@ -16020,8 +16019,7 @@ function tmGroupsHtml(obj, owner){
         <button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button>
         <button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button>
       </div>
-      <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th><th></th></tr></thead><tbody>${slotRows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
-      <button type="button" class="mb-out tm-slot-add" data-gi="${gi}">+ 添加位置</button>
+      <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${slotRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
       <div class="tm-adds"><span class="tm-adds-k">30%小怪组成员</span><div class="tm-adds-opts">${addOpts||'<span class="tm-adds-empty">本队暂无可选成员</span>'}</div></div>
     </div>`;
   };
@@ -16338,12 +16336,6 @@ function tmBindGroups(){
       }
     });
   });
-  document.querySelectorAll('.tm-slot-del').forEach(b=>b.addEventListener('click',()=>{
-    groups[+b.dataset.gi].slots.splice(+b.dataset.si,1); render(true);
-  }));
-  document.querySelectorAll('.tm-slot-add').forEach(b=>b.addEventListener('click',()=>{
-    groups[+b.dataset.gi].slots.push({mid:'',duty:'',point:''}); render(true);
-  }));
   document.querySelectorAll('.tm-group-del').forEach(b=>b.addEventListener('click',()=>{
     groups.splice(+b.dataset.gi,1); render(true);
   }));
