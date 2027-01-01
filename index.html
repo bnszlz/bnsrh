@@ -1847,7 +1847,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-op-col{width:52px}
 .tm-row-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-row-del:hover{color:#e06c6c;border-color:#e06c6c}
-.tm-player-cell{display:flex;align-items:center;justify-content:center;gap:6px;vertical-align:middle}
+.tm-player-cell{vertical-align:middle;text-align:center}
+.tm-player-cell.is-flex{display:flex;align-items:center;justify-content:center;gap:6px}
 .tm-player-cell input{width:80px;text-align:center}
 .tm-role-cell{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tm-role-cell input{width:80px}
@@ -13964,6 +13965,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','成员表合并的玩家名格在跨行内垂直居中显示（原先贴到格顶）；编辑态玩家名与加号横向排列保持不变'],
     ['fix','修复分组槽位重新选人时，当前玩家名下替代角色被误排除、下拉只剩当前成员无法换人的问题'],
     ['up','分组页签角色下拉、小怪成员勾选与队伍安排表统一显示「玩家名 角色名」，同玩家多角色可区分'],
     ['up','成员表「极/增益」列去掉下拉选择框，改为普通输入框，内容由录入者自行填写'],
@@ -15911,7 +15913,7 @@ function tmMembersHtml(obj, owner){
         const p=(m.player||'').trim();
         if(!p) return `<td>${inp(i,'player')}</td>`;
         if(!isFirst(i)) return '';
-        return `<td class="tm-player-cell" rowspan="${spans[i]}">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></td>`;
+        return `<td class="tm-player-cell is-flex" rowspan="${spans[i]}">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></td>`;
       }
       if(c==='role') return `<td>${inp(i,'role')}</td>`;
       return `<td>${inp(i,c,c==='atk'||c==='dps')}</td>`;
