@@ -1849,6 +1849,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-card-n{font-size:15.5px;font-weight:600}
 .tm-card-nick{font-size:12.5px;color:var(--ink3);font-weight:400;margin-left:8px}
 .tm-card-m{font-size:12.5px;color:var(--ink3)}
+.tm-card-note{font-size:12.5px;font-weight:400;color:var(--ink3);margin-left:8px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .tm-card-ops{display:flex;align-items:center;gap:12px;flex:none}
 .tm-card-go{font-size:12.5px;color:var(--seal);letter-spacing:.1em;flex:none}
 .tm-card-go i{display:inline-block;font-style:normal;transition:.2s}
@@ -14037,6 +14038,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','「团体目的」字段更名「备注」：详情与编辑标签同步改为备注；团队列表卡片在团队名后展示备注（后端列表接口回传 purpose，空备注不显示）'],
     ['add','强加替换玩家后，该槽位出现「撤回」按钮，可一键把被替换的原玩家填回；退出团队、换团队或取消编辑后撤回快照清空'],
     ['fix','修复凭团队密码进入的非创建者点「强加」无反应：编辑控件绑定门禁误限创建者已放开；并修正强加回调误把选中项对象当索引取值、导致替换不生效的问题'],
     ['fix','队伍图片弹窗复制 / 下载后成功提示被弹窗层级遮挡：toast 层级提升至最上层，复制显示「图片已复制」、下载显示「已开始下载 PNG」'],
@@ -16216,7 +16218,7 @@ function teamPage(){
           : `${canDel?`<button type="button" class="tm-del" data-del="${t.id}">删除</button>`:''}<span class="tm-card-go">进入 <i>→</i></span>`;
         return `<div class="tm-card${isDel?' is-deleted':''}" ${isDel?'':`data-open="${t.id}"`}>
           <span class="tm-card-main">
-            <span class="tm-card-n">${isPriv?'🔒 ':''}${esc(t.name)}</span>
+            <span class="tm-card-n">${isPriv?'🔒 ':''}${esc(t.name)}${t.purpose?`<span class="tm-card-note">${esc(t.purpose)}</span>`:''}</span>
             <span class="tm-card-m">${meta}</span>
           </span>
           <span class="tm-card-ops">${ops}</span>
@@ -16439,10 +16441,10 @@ function tmViewHtml(){
     ? `<div class="mb-form tm-form">
         <label class="mb-field">团队名称<input id="tmName" type="text" autocomplete="off" value="${esc(t.name)}"></label>
         <label class="mb-field">团队说明<textarea id="tmDesc" rows="1" autocomplete="off" placeholder="未填写显示为无">${esc(obj.desc)}</textarea></label>
-        <label class="mb-field">团体目的<input id="tmPurpose" type="text" autocomplete="off" placeholder="未填写显示为无" value="${esc(obj.purpose)}"></label>
+        <label class="mb-field">备注<input id="tmPurpose" type="text" autocomplete="off" placeholder="未填写显示为无" value="${esc(obj.purpose)}"></label>
       </div>`
     : `<div class="tm-info-row"><span class="tm-info-k">团队说明</span><span class="tm-info-v">${obj.desc?esc(obj.desc):'无'}</span></div>
-      <div class="tm-info-row"><span class="tm-info-k">团体目的</span><span class="tm-info-v">${obj.purpose?esc(obj.purpose):'无'}</span></div>
+      <div class="tm-info-row"><span class="tm-info-k">备注</span><span class="tm-info-v">${obj.purpose?esc(obj.purpose):'无'}</span></div>
       <div class="tm-info-row"><span class="tm-info-k">可见性</span><span class="tm-info-v">${t.is_public===false?'不公开（需密码查看）':'公开'}</span></div>`;
   let bar;
   if(canEdit){
