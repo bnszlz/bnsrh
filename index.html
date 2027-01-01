@@ -1783,6 +1783,62 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 /* 真言珠组合表红字释义 */
 .zt-note{margin:2px 0 12px;font-size:12.5px;line-height:1.8;color:var(--seal);letter-spacing:.02em}
 @media (max-width:560px){.zt-note{font-size:12px}}
+
+/* ===== 组队分配（会员专属） ===== */
+.team-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}
+.team-tabs button{font:inherit;font-size:13px;letter-spacing:.04em;padding:6px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.team-tabs button:hover{border-color:var(--seal);color:var(--seal)}
+.team-tabs button[aria-selected="true"]{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
+.team-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.team-sick{border:1px dashed var(--line2);border-radius:10px;padding:14px;margin-bottom:14px}
+.team-sick-tip{font-size:12.5px;color:var(--ink3);margin-bottom:10px}
+.team-sick-list{display:flex;flex-wrap:wrap;gap:10px}
+.team-sick-item{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;cursor:pointer}
+.team-sick-item input{accent-color:var(--seal)}
+.team-count{color:var(--ink3);font-size:13px;margin-left:auto}
+.team-dash{color:var(--ink3)}
+.team-tbl input,.team-tbl select{font:inherit;font-size:13px;height:38px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none;width:100%}
+.team-tbl{table-layout:fixed;min-width:800px}
+.team-tbl th:nth-child(1),.team-tbl td:nth-child(1){width:13%}
+.team-tbl th:nth-child(2),.team-tbl td:nth-child(2){width:16%}
+.team-tbl th:nth-child(3),.team-tbl td:nth-child(3){width:13%}
+.team-tbl th:nth-child(4),.team-tbl td:nth-child(4){width:11%}
+.team-tbl th:nth-child(5),.team-tbl td:nth-child(5){width:11%}
+.team-tbl th:nth-child(6),.team-tbl td:nth-child(6){width:13%}
+.team-tbl th:nth-child(7),.team-tbl td:nth-child(7){width:13%}
+.team-tbl th:nth-child(8),.team-tbl td:nth-child(8){width:10%}
+.team-tbl select{white-space:nowrap}
+.team-tbl .mb-del{white-space:nowrap;height:38px;padding:0 14px;border:1px solid rgba(210,84,106,.4);border-radius:8px;background:transparent;color:#d2546a;font:inherit;font-size:13px;cursor:pointer}
+.team-tbl td{vertical-align:middle}
+.team-lock{max-width:420px;margin:0 auto;text-align:center}
+.team-lock p{color:var(--ink2);margin-bottom:16px;line-height:1.8}
+.team-group{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.team-group-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.team-group-head b{font-size:16px}
+.team-meta{font-size:12.5px;color:var(--ink3)}
+.team-meta b{color:var(--ink)}
+.team-bad{color:#d2546a}
+.team-center{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--paper)}
+.team-center h3,.team-spot h3{font-size:13px;color:var(--seal);margin-bottom:10px}
+.team-spots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.team-spot{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--paper)}
+.team-chips{display:flex;flex-direction:column;gap:8px}
+.team-chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;flex-wrap:wrap}
+.team-chip.guard{border-style:dashed;border-color:var(--seal)}
+.tc-nm{font-weight:600}
+.tc-job{color:var(--ink3);font-size:12px}
+.tc-pw{margin-left:auto;color:var(--seal);font-variant-numeric:tabular-nums}
+.tag-t,.tag-sum,.tag-school{font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.tag-t{background:rgba(47,111,143,.12);color:var(--seal)}
+.tag-sum{background:rgba(150,110,220,.14);color:#8a5cd6}
+.tag-school{background:rgba(67,150,120,.14);color:#3f9c78}
+.team-note{font-size:12px;color:var(--ink3);margin-top:12px}
+.team-bench{margin-top:8px;border:1px dashed var(--line);border-radius:12px;padding:14px}
+.team-bench h3{font-size:14px;margin-bottom:10px;color:var(--ink2)}
+.team-bench-list{display:flex;flex-wrap:wrap;gap:8px}
+.team-bench-item{font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.team-bench-item i{font-style:normal;color:var(--ink3);margin-left:4px}
+@media(max-width:760px){.team-spots{grid-template-columns:1fr}}
 </style>
 <script>try{document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -12252,7 +12308,8 @@ function home(){
     {href:'#/explore/0', icon:'compass', name:'探险搜集', desc:'五个区域的地图点位与关联成就'},
     {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'},
     {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'},
-    {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'}
+    {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'},
+    {href:'#/team', icon:'flag', name:'组队分配', desc:'会员专属：录入角色面板，按点位与战力自动分组'}
   ];
   return `
   <section class="section home-first boss-sec" id="today-boss">
@@ -15525,6 +15582,255 @@ async function adminOpenDetail(id){
 function mbAmErr(msg){ const el=document.getElementById('mbAmErr'); if(msg){ el.hidden=false; el.textContent=msg; } else el.hidden=true; }
 function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAmUser'); if(u) u.value=''; const p=document.getElementById('mbAmPw'); if(p) p.value=''; const n=document.getElementById('mbAmNote'); if(n) n.value=''; const t=document.getElementById('mbAmTerm'); if(t) t.value='1mon'; const dy=document.getElementById('mbAmDays'); if(dy) dy.value=''; const c=document.getElementById('mbAmCancel'); if(c) c.hidden=true; const s=document.getElementById('mbAmSave'); if(s) s.textContent='保存会员'; mbAmErr(''); }
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
+
+/* ================= 组队分配（会员专属） ================= */
+let TEAM_ROSTER = [];
+let TEAM_SICK = new Set();   // 请假玩家（当天会话内有效，整批排除其名下全部角色）
+let TEAM_SUB = 'roster';
+let teamLoaded = false;
+let _teamSeq = 0;
+const TEAM_JOBS = ['剑士','拳师','力士','气功师','召唤师','灵剑','刺客','咒术师','魔枪士','炎帝'];
+const TEAM_REMOTE = ['气功师','召唤师','咒术师','炎帝','魔枪士'];
+const TEAM_W_DPS = 10, TEAM_W_ATK = 1;   // 综合分权重：秒伤(万)为主、攻击力为辅，可调
+function teamSeq(){ return ++_teamSeq + Math.floor(Math.random()*100000); }
+function teamCred(){
+  const m=mbMemberSession(); if(m&&m.username) return {u:m.username, pw:stGet(MB_LKEY.memberPw)||''};
+  const a=mbAdminSession(); if(a&&a.username) return {u:a.username, pw:stGet(MB_LKEY.adminPw)||''};
+  return null;
+}
+function teamScore(r){ return (+r.dps_wan||0)*TEAM_W_DPS + (+r.attack||0)*TEAM_W_ATK; }
+function teamPname(r){ return (r.player||'').trim()||'未命名'; }
+
+function teamPage(){
+  const cred=teamCred();
+  if(!cred){
+    return pageHead('组队分配','组队分配','会员专属功能，登录后录入角色并按点位分组。','TEAM')
+    + `<div class="admin-card"><div class="team-lock">
+        <p>该功能为会员专属，登录后可查看本人录入的成员名单与分组结果，游客无法查看或改动。</p>
+        <button class="pri" type="button" id="teamLoginBtn">会员登录</button>
+      </div></div>`;
+  }
+  return pageHead('组队分配','组队分配','录入角色面板，按中圈 / 外围点位与综合战力自动分组。','TEAM')
+  + `<div class="team-tabs" id="teamTabs">
+       <button type="button" data-sub="roster" aria-selected="${TEAM_SUB==='roster'}">成员录入</button>
+       <button type="button" data-sub="result" aria-selected="${TEAM_SUB==='result'}">分组结果</button>
+     </div>
+     <div class="team-panel" data-panel="roster">${teamRosterPanel()}</div>
+     <div class="team-panel" data-panel="result" hidden>${teamResultPanel()}</div>`;
+}
+
+function teamRosterPanel(){
+  const sickN=TEAM_SICK.size;
+  return `<div class="admin-card">
+    <div class="team-bar">
+      <button class="pri" type="button" id="teamAdd">添加角色</button>
+      <button type="button" id="teamSave">保存名单</button>
+      <button type="button" id="teamSickBtn">请假名单${sickN?`（${sickN}）`:''}</button>
+      <span class="team-count">共 ${TEAM_ROSTER.length} 名角色</span>
+    </div>
+    <div class="team-sick" id="teamSickBox" hidden>${teamSickHtml()}</div>
+    <div class="tbl-wrap"><table class="tbl team-tbl">
+      <thead><tr><th>玩家</th><th>角色名</th><th>职业</th><th>定位</th><th>派系</th><th class="num">秒伤(万)</th><th class="num">攻击力</th><th></th></tr></thead>
+      <tbody id="teamTbody">${TEAM_ROSTER.map(teamRowHtml).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function teamPlayerNames(){
+  return [...new Set(TEAM_ROSTER.map(teamPname))];
+}
+function teamSickHtml(){
+  const names=teamPlayerNames();
+  if(!names.length) return '<p class="team-dash">暂无可选玩家，请先录入角色。</p>';
+  return `<p class="team-sick-tip">勾选请假玩家后，其名下全部角色当天不上场（仅本次会话有效）。</p>
+    <div class="team-sick-list">${names.map(n=>`<label class="team-sick-item"><input type="checkbox" value="${esc(n)}" ${TEAM_SICK.has(n)?'checked':''}>${esc(n)}</label>`).join('')}</div>`;
+}
+
+function teamRowHtml(r,i){
+  const jobOpts=TEAM_JOBS.map(j=>`<option value="${j}"${j===r.job?' selected':''}>${j}</option>`).join('');
+  const roleOpts=[['','普通'],['T','T'],['召唤','召唤']].map(([v,t])=>`<option value="${v}"${v===r.role_tag?' selected':''}>${t}</option>`).join('');
+  const school = r.job==='咒术师'
+    ? `<select data-i="${i}" data-f="school"><option value="">派系</option><option value="黑龙"${r.school==='黑龙'?' selected':''}>黑龙</option><option value="冰龙"${r.school==='冰龙'?' selected':''}>冰龙</option></select>`
+    : '<span class="team-dash">—</span>';
+  return `<tr>
+    <td><input data-i="${i}" data-f="player" value="${esc(r.player)}" placeholder="玩家名"></td>
+    <td><input data-i="${i}" data-f="role_name" value="${esc(r.role_name)}" placeholder="角色名"></td>
+    <td><select data-i="${i}" data-f="job">${jobOpts}</select></td>
+    <td><select data-i="${i}" data-f="role_tag">${roleOpts}</select></td>
+    <td>${school}</td>
+    <td class="num"><input type="number" data-i="${i}" data-f="dps_wan" value="${r.dps_wan}" min="0" step="0.1"></td>
+    <td class="num"><input type="number" data-i="${i}" data-f="attack" value="${r.attack}" min="0" step="1"></td>
+    <td><button type="button" class="mb-del" data-del="${i}">删除</button></td>
+  </tr>`;
+}
+
+function teamResultPanel(){
+  return `<div class="admin-card" id="teamResultBox">${teamResultHtml()}</div>`;
+}
+
+function teamCompute(){
+  const active=TEAM_ROSTER.filter(r=>!TEAM_SICK.has(teamPname(r)));
+  const byP={};
+  active.forEach(r=>{ (byP[teamPname(r)]=byP[teamPname(r)]||[]).push(r); });
+  const picked=[], skipped=[];
+  Object.entries(byP).forEach(([p,list])=>{
+    const sc=list.slice().sort((a,b)=>teamScore(b)-teamScore(a));
+    picked.push(sc[0]);
+    sc.slice(1).forEach(r=>skipped.push({r,reason:'同玩家其他号闲置'}));
+  });
+  const groups=[], used=new Set();
+  while(picked.length>=12){
+    const remain=picked.filter(r=>!used.has(r.id));
+    if(remain.length<12) break;
+    const g={center:[],spots:[[],[],[]],tank:null,summons:[],issues:[]};
+    const summons=remain.filter(r=>r.role_tag==='召唤').slice().sort((a,b)=>teamScore(b)-teamScore(a));
+    if(summons.length) summons[summons.length-1].guard=true;
+    g.summons=summons;
+    if(summons.length<2) g.issues.push('召唤不足 2 个');
+    const remoteAll=remain.filter(r=>TEAM_REMOTE.includes(r.job)&&!r.guard);
+    if(remoteAll.length<3) g.issues.push('远程不足，中圈由高战力补位');
+    const remote=remoteAll.slice().sort((a,b)=>teamScore(b)-teamScore(a));
+    const other=remain.filter(r=>!(TEAM_REMOTE.includes(r.job)&&!r.guard)).slice().sort((a,b)=>teamScore(b)-teamScore(a));
+    const center=[];
+    while(center.length<3&&remote.length) center.push(remote.shift());
+    while(center.length<3&&other.length) center.push(other.shift());
+    center.forEach(r=>used.add(r.id)); g.center=center;
+    const free=remain.filter(r=>!used.has(r.id)).slice().sort((a,b)=>teamScore(b)-teamScore(a));
+    g.tank=free.find(r=>r.role_tag==='T')||null;
+    if(!g.tank) g.issues.push('缺 T');
+    const out=free.slice(0,9);
+    out.forEach((r,i)=>{ g.spots[i%3].push(r); used.add(r.id); });
+    groups.push(g);
+  }
+  const leftover=picked.filter(r=>!used.has(r.id)).map(r=>({r,reason:'凑不齐一组'}));
+  return {groups, skipped, leftover};
+}
+
+function teamMeta(g){
+  const t=g.tank?`T：<b>${esc(g.tank.role_name)}</b>`:'T：<b class="team-bad">缺</b>';
+  return `${t}　召唤：<b>${g.summons.length}/2</b>　中圈：<b>${g.center.length}/3</b>`
+    + g.issues.map(i=>`　<span class="badge warn">${esc(i)}</span>`).join('');
+}
+
+function teamChip(r){
+  const tags=[];
+  if(r.role_tag==='T') tags.push('<span class="tag-t">T</span>');
+  if(r.role_tag==='召唤') tags.push(`<span class="tag-sum">${r.guard?'召唤·保底':'召唤'}</span>`);
+  if(r.job==='咒术师'&&r.school) tags.push(`<span class="tag-school">${esc(r.school)}</span>`);
+  return `<span class="team-chip${r.guard?' guard':''}">
+    <span class="tc-nm">${esc(r.role_name||teamPname(r))}</span>
+    <span class="tc-job">${esc(teamPname(r))} · ${esc(r.job)}</span>
+    ${tags.join('')}
+    <span class="tc-pw">${(+r.dps_wan||0).toFixed(1)}万 / 攻 ${r.attack||0}</span>
+  </span>`;
+}
+
+function teamResultHtml(){
+  if(!TEAM_ROSTER.length) return '<div class="empty">名单为空，请先在「成员录入」添加角色并保存。</div>';
+  const res=teamCompute();
+  if(!res.groups.length) return `<div class="empty">可用角色不足 12 人，暂无法成组（当前录入 ${TEAM_ROSTER.length} 条）。</div>`;
+  let html='';
+  res.groups.forEach((g,idx)=>{
+    html+= `<div class="team-group">
+      <div class="team-group-head"><b>第 ${idx+1} 组</b><span class="team-meta">${teamMeta(g)}</span></div>
+      <div class="team-center"><h3>中圈 · 远程最高 3 人</h3><div class="team-chips">${g.center.map(teamChip).join('')}</div></div>
+      <div class="team-spots">${['8-10 点','10-12 点','4-6 点'].map((n,k)=>`<div class="team-spot"><h3>${n} · ${g.spots[k].length} 人</h3><div class="team-chips">${g.spots[k].map(teamChip).join('')}</div></div>`).join('')}</div>
+      <p class="team-note">外围成员在 boss 血量 30% 后转小怪处理，点位机制此时已不再出现。</p>
+    </div>`;
+  });
+  const bench=[...res.skipped,...res.leftover];
+  if(bench.length){
+    html+= `<div class="team-bench"><h3>未上场 / 替补</h3><div class="team-bench-list">${bench.map(x=>`<span class="team-bench-item">${esc(x.r.role_name||teamPname(x.r))} · ${esc(teamPname(x.r))} · ${esc(x.r.job)} <i>${x.reason}</i></span>`).join('')}</div></div>`;
+  }
+  return html;
+}
+
+function teamRenderRoster(){
+  const tb=document.getElementById('teamTbody'); if(tb) tb.innerHTML=TEAM_ROSTER.map(teamRowHtml).join('');
+  const c=document.querySelector('.team-count'); if(c) c.textContent=`共 ${TEAM_ROSTER.length} 名角色`;
+  const sb=document.getElementById('teamSickBox'); if(sb&&!sb.hidden) sb.innerHTML=teamSickHtml();
+}
+function teamRenderResult(){ const box=document.getElementById('teamResultBox'); if(box) box.innerHTML=teamResultHtml(); }
+
+async function teamLoad(){
+  const cred=teamCred(); if(!cred) return;
+  const j=await mbRpc('team_roster_get',{p_username:cred.u,p_pw:cred.pw});
+  if(j&&j.ok===true){
+    TEAM_ROSTER=(j.roster||[]).map(r=>({id:(r.id!=null?r.id:teamSeq()),player:r.player||'',role_name:r.role_name||'',job:r.job||'剑士',role_tag:r.role_tag||'',school:r.school||'',dps_wan:+r.dps_wan||0,attack:+r.attack||0}));
+    teamLoaded=true; teamRenderRoster();
+  }else{ toast('登录已失效，请重新登录'); mbOpen(true); }
+}
+
+async function teamSave(){
+  const cred=teamCred(); if(!cred) return;
+  const payload=TEAM_ROSTER.map(r=>({player:r.player,role_name:r.role_name,job:r.job,role_tag:r.role_tag,school:r.school,dps_wan:r.dps_wan,attack:r.attack}));
+  const j=await mbRpc('team_roster_save',{p_username:cred.u,p_pw:cred.pw,p_roster:payload});
+  if(j&&j.ok===true) toast('名单已保存');
+  else if(j&&j.err==='auth'){ toast('登录已失效，请重新登录'); mbOpen(true); }
+  else toast('保存失败，请重试');
+}
+
+function teamPageBind(){
+  const cred=teamCred();
+  const lb=document.getElementById('teamLoginBtn');
+  if(lb){ lb.addEventListener('click',()=>mbOpen(true)); return; }
+  if(!cred) return;
+  if(!teamLoaded) teamLoad();
+  const tabs=document.getElementById('teamTabs');
+  if(tabs&&!tabs.dataset.bound){
+    tabs.dataset.bound='1';
+    tabs.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-sub]'); if(!b) return;
+      TEAM_SUB=b.dataset.sub;
+      [...tabs.children].forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
+      document.querySelectorAll('.team-panel').forEach(p=>{ p.hidden=p.dataset.panel!==b.dataset.sub; });
+      if(b.dataset.sub==='result') teamRenderResult();
+    });
+  }
+  const add=document.getElementById('teamAdd');
+  if(add&&!add.dataset.bound){ add.dataset.bound='1'; add.addEventListener('click',()=>{ TEAM_ROSTER.push({id:teamSeq(),player:'',role_name:'',job:'剑士',role_tag:'',school:'',dps_wan:0,attack:0}); teamRenderRoster(); }); }
+  const save=document.getElementById('teamSave');
+  if(save&&!save.dataset.bound){ save.dataset.bound='1'; save.addEventListener('click',teamSave); }
+  const sickBtn=document.getElementById('teamSickBtn');
+  const sickBox=document.getElementById('teamSickBox');
+  if(sickBtn&&!sickBtn.dataset.bound){
+    sickBtn.dataset.bound='1';
+    sickBtn.addEventListener('click',()=>{
+      if(!sickBox) return;
+      sickBox.hidden=!sickBox.hidden;
+      if(!sickBox.hidden) sickBox.innerHTML=teamSickHtml();
+    });
+  }
+  if(sickBox&&!sickBox.dataset.bound){
+    sickBox.dataset.bound='1';
+    sickBox.addEventListener('change',e=>{
+      const cb=e.target; if(cb.type!=='checkbox') return;
+      if(cb.checked) TEAM_SICK.add(cb.value); else TEAM_SICK.delete(cb.value);
+      const b=document.getElementById('teamSickBtn');
+      if(b) b.textContent='请假名单'+(TEAM_SICK.size?`（${TEAM_SICK.size}）`:'');
+    });
+  }
+  const tb=document.getElementById('teamTbody');
+  if(tb&&!tb.dataset.bound){
+    tb.dataset.bound='1';
+    tb.addEventListener('input',e=>{
+      const t=e.target,i=+t.dataset.i,f=t.dataset.f; if(isNaN(i)) return;
+      if(f==='dps_wan'||f==='attack') TEAM_ROSTER[i][f]=+t.value||0;
+      else TEAM_ROSTER[i][f]=t.value;
+    });
+    tb.addEventListener('change',e=>{
+      const t=e.target,i=+t.dataset.i,f=t.dataset.f; if(isNaN(i)) return;
+      TEAM_ROSTER[i][f]=t.value;
+      if(f==='job'&&t.value!=='咒术师') TEAM_ROSTER[i].school='';
+      teamRenderRoster();
+    });
+    tb.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-del]'); if(!b) return;
+      TEAM_ROSTER.splice(+b.dataset.del,1); teamRenderRoster();
+    });
+  }
+}
+
 function adminPage(){
   const admin=mbAdminSession();
   if(!admin){
@@ -15927,6 +16233,7 @@ function parseRoute(){
   if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
   if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
   if(p[0]==='admin') return R({id:'admin', kind:'admin', args:[]});
+  if(p[0]==='team') return R({id:'team', kind:'team', args:[]});
   if(p[0]==='bossguide'){
     if(p[1]) return R({id:'bossdetail:'+p[1], kind:'bossdetail', args:[p[1]]});
     return R({id:'bossguide', kind:'bossguide', args:[]});
@@ -15996,6 +16303,7 @@ function render(){
   else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='download') inner = downloadPage();
   else if(r.kind==='admin') inner = adminPage();
+  else if(r.kind==='team') inner = teamPage();
   else if(r.kind==='bossguide') inner = bossGuidePage();
   else if(r.kind==='bossdetail') inner = bossGuideDetailPage(r.args[0]);
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
@@ -16021,6 +16329,7 @@ function render(){
   else { const _pv = document.getElementById('pveTip'); if(_pv && _pv.classList.contains('on')) pveTipClose(); }
   if(r.kind === 'data' && r.args[0]==='gongpai'){ gpOpenModal(); }
   if(r.kind === 'admin'){ adminPageBind(); }
+  if(r.kind === 'team'){ teamPageBind(); }
   if(r.kind === 'bossdetail'){ initBgDetail(); }
   else if(window._bgDetailOnScroll){ window.removeEventListener('scroll',window._bgDetailOnScroll,{passive:true}); window._bgDetailOnScroll=null; }
 
