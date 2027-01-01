@@ -1867,7 +1867,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-slot-table th,.tm-slot-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tm-slot-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
 .tm-slot-table select,.tm-slot-table input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px;text-align:center}
-.tm-slot-table select option,.tm-mem-edit option,.tm-mem-edit datalist option{background:var(--bg2);color:var(--ink1)}
+.tm-slot-table select option,.tm-mem-edit option{background:var(--bg2);color:var(--ink1)}
 .tm-slot-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-slot-del:hover{color:#e06c6c;border-color:#e06c6c}
 .tm-slot-add{margin-bottom:10px}
@@ -13966,6 +13966,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员表玩家名输入框去掉已有玩家名自动补全下拉，改为普通文本输入'],
     ['fix','修复成员表编辑态：同一玩家多角色时，非首行的角色、攻击力、DPS 等整行左移一列、与表头错位的问题（玩家名合并格改为内联布局，不再破坏表格网格）'],
     ['up','成员信息表各列内容水平居中显示（玩家、角色、攻击力、DPS、极/增益、其他、备注、分配队伍）'],
     ['up','分组角色下拉选项去掉玩家名、只显示角色名（玩家名已在独立玩家列）；分组表各列内容水平居中显示'],
@@ -15907,10 +15908,8 @@ function tmMembersHtml(obj, owner){
     }).join('');
     return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
-  const players=[...new Set(mem.map(m=>m.player).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
   const inp=(i,c,num)=>{
     const base=`data-mi="${i}" data-f="${c}" type="${num?'number':'text'}" min="0" inputmode="numeric" autocomplete="off" value="${esc(String(mem[i][c]??''))}"`;
-    if(c==='player') return `<input list="tmPlayerList" ${base}>`;
     return `<input ${base}>`;
   };
   const rows=mem.map((m,i)=>{
@@ -15931,7 +15930,6 @@ function tmMembersHtml(obj, owner){
     return `<tr>${cells}${assignCell}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
   }).join('');
   return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th><th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
-    `<datalist id="tmPlayerList">${players}</datalist>`+
     `<button type="button" class="mb-out tm-add-member" id="tmAddMember">+ 添加成员</button>`;
 }
 
