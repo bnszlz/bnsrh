@@ -1820,6 +1820,10 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-card:hover .tm-card-go i{transform:translateX(3px)}
 .tm-del{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:8px;border:1px solid rgba(210,84,106,.4);background:transparent;color:#d2546a;cursor:pointer;transition:.15s}
 .tm-del:hover{background:rgba(210,84,106,.1)}
+.tm-card.is-deleted{cursor:default;opacity:.6;background:var(--bg2)}
+.tm-card.is-deleted:hover{transform:none;box-shadow:none}
+.tm-restore{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:8px;border:1px solid var(--seal);background:transparent;color:var(--seal);cursor:pointer;transition:.15s}
+.tm-restore:hover{background:rgba(154,64,48,.12)}
 .tm-del-box{flex-basis:100%;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
 .tm-del-box .mb-field{max-width:320px}
 .tm-pw-wrap{position:relative;display:flex}
@@ -13982,6 +13986,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队恢复密码机制：创建团队须设至少 4 位密码；创建者本人免密码修改，其他人（含匿名）凭正确团队密码可保存整团内容，仅创建者可修改团队密码'],
+    ['up','团队删除改为保留 7 天：删除后仅创建者/站长可在列表看到并恢复，超 7 天彻底删除'],
     ['up','团队分组页签新增搜索栏：可按玩家名/职业中文单字、拼音全拼或首字母（不分大小写）检索，命中后高亮并定位到所在队伍槽位，展示角色、职能与点位，折叠队伍命中时自动展开'],
     ['up','成员信息表分配队伍列不再标注「已用过」，统一显示所在队伍与个人点位，未安排的显示未分配'],
     ['up','组队团队去掉专属密码：点击即可进入查看，创建团队无需填密码，删除团队不再校验密码；编辑权限不变，仍仅创建者本人可修改自己的团队'],
@@ -15747,6 +15753,29 @@ function tmCred(){
   if(!u) return null;
   return { u, pw:stGet(MB_LKEY.memberPw)||stGet(MB_LKEY.adminPw)||'' };
 }
+function tmAskPw(title, placeholder, hint){
+  return new Promise(res=>{
+    const m=document.createElement('div');
+    m.className='pwm';
+    m.innerHTML=`<div class="pwm-box">
+      <button class="pwm-x" type="button" aria-label="关闭">×</button>
+      <h3>${esc(title)}</h3>
+      <p>${esc(hint||'')}</p>
+      <form><input type="password" autocomplete="off" placeholder="${esc(placeholder)}"><button type="submit">确定</button></form>
+    </div>`;
+    document.body.appendChild(m);
+    const close=v=>{ m.remove(); res(v); };
+    m.querySelector('.pwm-x').onclick=()=>close(null);
+    m.addEventListener('click',e=>{ if(e.target===m) close(null); });
+    m.querySelector('form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const v=(m.querySelector('input').value||'').trim();
+      if(!v) return;
+      close(v);
+    });
+    setTimeout(()=>{const i=m.querySelector('input'); if(i)i.focus();},60);
+  });
+}
 function tmObj(content){
   if(Array.isArray(content)) return {desc:'',purpose:'',members:content.slice(),groups:[]};
   return Object.assign({desc:'',purpose:'',members:[],groups:[]}, content||{});
@@ -15840,39 +15869,44 @@ function tmAssignMember(mid, giStr){
   render(true);
 }
 async function tmLoadList(){
-  const j=await mbRpc('team_list',{});
+  const cred=tmCred();
+  const j=await mbRpc('team_list',{p_user:cred?cred.u:null,p_pw:cred?cred.pw:null});
   TM_STATE.teams=(j&&j.ok&&j.teams)||[];
   TM_STATE.loaded=true;
 }
 
 function teamPage(){
-  const head=pageHead('团队列表','团队列表','匿名浏览团队列表，点击即可进入查看；仅创建者本人可编辑团队内容。','TEAM');
+  const head=pageHead('团队列表','团队列表','匿名浏览团队列表，点击即可进入查看；创建者免密修改，他人凭团队密码可修改。','TEAM');
   if(TM_STATE.view==='view'){
     const cn=(TM_STATE.current&&TM_STATE.current.name)||'团队';
-    return pageHead(cn,cn,'查看团队成员名单；仅创建者本人可编辑。','TEAM') + tmViewHtml();
+    return pageHead(cn,cn,'查看团队成员名单；创建者免密修改，他人凭团队密码保存。','TEAM') + tmViewHtml();
   }
   const cred=tmCred(), meU=cred?cred.u:'';
   const isAdmin=mbIsAdmin();
   const listHtml=TM_STATE.teams.length
     ? `<div class="tm-list">${TM_STATE.teams.map(t=>{
         const canDel=isAdmin || t.owner===meU;
-        const delBox=TM_STATE.delId===t.id
+        const isDel=!!t.deleted;
+        const delBox=!isDel && TM_STATE.delId===t.id
           ? `<div class="tm-del-box">
-              <label class="mb-field">${isAdmin?'站长可直接删除该团队':'确认删除该团队？此操作不可恢复'}</label>
+              <label class="mb-field">${isAdmin?'站长可删除该团队':'确认删除该团队？删除后 7 天内可恢复，超期彻底删除'}</label>
               <div class="tm-unlock-bt">
                 <button class="pri" type="button" id="tmDelOk">确认删除</button>
                 <button class="mb-out" type="button" id="tmDelCancel">取消</button>
               </div>
             </div>` : '';
-        return `<div class="tm-card" data-open="${t.id}">
+        const meta=isDel
+          ? `已删除 · 删除于 ${mbFmtDT(t.deleted_at)}（7 天内可恢复）`
+          : `${t.count} 名成员 · 更新于 ${mbFmtDT(t.updated_at)}`;
+        const ops=isDel
+          ? `<button type="button" class="tm-restore" data-restore="${t.id}">恢复</button>`
+          : `${canDel?`<button type="button" class="tm-del" data-del="${t.id}">删除</button>`:''}<span class="tm-card-go">进入 <i>→</i></span>`;
+        return `<div class="tm-card${isDel?' is-deleted':''}" ${isDel?'':`data-open="${t.id}"`}>
           <span class="tm-card-main">
             <span class="tm-card-n">${esc(t.name)}</span>
-            <span class="tm-card-m">${t.count} 名成员 · 更新于 ${mbFmtDT(t.updated_at)}</span>
+            <span class="tm-card-m">${meta}</span>
           </span>
-          <span class="tm-card-ops">
-            ${canDel?`<button type="button" class="tm-del" data-del="${t.id}">删除</button>`:''}
-            <span class="tm-card-go">进入 <i>→</i></span>
-          </span>
+          <span class="tm-card-ops">${ops}</span>
           ${delBox}
         </div>`;
       }).join('')}</div><div class="empty" id="tmSearchEmpty" hidden>没有匹配的团队</div>`
@@ -15887,6 +15921,7 @@ function teamPage(){
       <div class="tm-new">
         <div class="mb-form tm-form">
           <label class="mb-field">团队名称<input id="tmNewName" type="text" autocomplete="off" placeholder="输入团队名称"></label>
+          <label class="mb-field">团队密码<input id="tmNewPw" type="password" autocomplete="new-password" placeholder="至少 4 位，他人凭此密码可修改本团队"></label>
         </div>
         <div class="tm-unlock-bt">
           <button class="pri" type="button" id="tmNewOk">创建</button>
@@ -16055,7 +16090,7 @@ function tmViewHtml(){
     <button type="button" class="tm-tab${tab==='group'?' active':''}" data-tab="group">团队分组</button>
     <button type="button" class="tm-tab${tab==='member'?' active':''}" data-tab="member">成员信息</button>
   </div>`;
-  const canEdit=owner && !!TM_STATE.edit;
+  const canEdit=!!TM_STATE.edit;
   const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，定位到所在队伍与点位" autocomplete="off"></div>${tmGroupsHtml(obj,canEdit)}</div>`;
   const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
   const basic=canEdit
@@ -16073,15 +16108,15 @@ function tmViewHtml(){
         <button class="mb-out" type="button" id="tmEditCancel">取消</button>
         <button class="mb-out" type="button" id="tmExitBtn">返回列表</button>
       </div>`;
-  } else if(owner){
+  } else {
+    const pwBtn=owner?'<button class="mb-out" type="button" id="tmChangePwBtn">修改密码</button>':'';
     bar=`<div class="tm-bar" style="margin-top:14px">
         <button class="pri" type="button" id="tmEditBtn">修改</button>
+        ${pwBtn}
         <button class="mb-out" type="button" id="tmExitBtn">返回列表</button>
       </div>`;
-  } else {
-    bar=`<div class="tm-bar" style="margin-top:14px"><button class="mb-out" type="button" id="tmExitBtn">返回列表</button></div>`;
   }
-  const topEditBtn=(owner&&!canEdit)?`<button class="pri" type="button" id="tmEditBtnTop">修改</button>`:'';
+  const topEditBtn=(!canEdit)?`<button class="pri" type="button" id="tmEditBtnTop">修改</button>`:'';
   const body=`${basic}${tabs}${groupPanel}${memberPanel}${bar}`;
   return `<div class="admin-card">
     <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span><span class="tm-card-nick">团队创建者：${nick}</span><span style="margin-left:auto;display:flex;align-items:center;gap:10px">${topEditBtn}<button class="mb-out" type="button" id="tmExitBtnTop">返回列表</button></span></div>
@@ -16116,13 +16151,24 @@ async function tmCreate(){
   if(!cred){ mbOpen(true); return; }
   const name=(document.getElementById('tmNewName').value||'').trim();
   if(!name){ toast('请填写团队名称'); return; }
-  const j=await mbRpc('team_create',{p_user:cred.u,p_pw:cred.pw,p_name:name,p_team_pw:''});
+  const pw=(document.getElementById('tmNewPw').value||'').trim();
+  if(pw.length<4){ toast('团队密码至少 4 位'); return; }
+  const j=await mbRpc('team_create',{p_user:cred.u,p_pw:cred.pw,p_name:name,p_team_pw:pw});
   if(j&&j.ok===true){ toast('团队已创建'); await tmLoadList(); TM_STATE.view='list'; render(); }
+  else if(j&&j.err==='pw') toast('团队密码至少 4 位');
   else toast(j&&j.err==='auth'?'登录状态已失效，请重新登录':'创建失败，请重试');
 }
 
 async function tmSave(){
-  const t=TM_STATE.current; const cred=tmCred(); if(!cred) return;
+  const t=TM_STATE.current;
+  const owner=!!t.is_owner;
+  const cred=tmCred();
+  let teamPw='';
+  if(!owner){
+    const pw=await tmAskPw('修改团队','输入团队密码','非创建者需输入团队密码才能保存；取消则不保存');
+    if(pw===null) return;
+    teamPw=pw;
+  }
   const name=(document.getElementById('tmName').value||'').trim();
   const obj=t.content=tmObj(t.content);
   obj.desc=(document.getElementById('tmDesc').value||'').trim();
@@ -16145,7 +16191,7 @@ async function tmSave(){
     g.adds=g.adds.filter(id=>g.slots.some(s=>s.mid===id));
     return g;
   });
-  const j=await mbRpc('team_save',{p_id:t.id,p_user:cred.u,p_pw:cred.pw,p_name:name,p_content:obj});
+  const j=await mbRpc('team_save',{p_id:t.id,p_user:cred?cred.u:null,p_pw:cred?cred.pw:null,p_name:name,p_content:obj,p_team_pw:teamPw});
   if(j&&j.ok===true){
     toast('已保存');
     TM_STATE.current.name=name; TM_STATE.current.content=obj;
@@ -16154,7 +16200,8 @@ async function tmSave(){
     TM_STATE.edit=false;
     render();
   }
-  else if(j&&j.err==='forbidden') toast('仅创建者本人可编辑');
+  else if(j&&j.err==='pw') toast('团队密码不正确');
+  else if(j&&j.err==='forbidden') toast('无权修改该团队');
   else if(j&&j.err==='auth'){ toast('登录状态已失效，请重新登录'); TM_STATE.view='list'; TM_STATE.current=null; render(); }
   else toast('保存失败，请重试');
 }
@@ -16163,10 +16210,33 @@ async function tmDelete(){
   const t=TM_STATE.teams.find(x=>x.id===TM_STATE.delId); if(!t) return;
   const cred=tmCred(); if(!cred){ mbOpen(true); return; }
   const j=await mbRpc('team_delete',{p_id:t.id,p_user:cred.u,p_pw:cred.pw,p_team_pw:''});
-  if(j&&j.ok===true){ toast('团队已删除'); TM_STATE.delId=null; delete TM_STATE.unlocked[t.id]; await tmLoadList(); render(); }
+  if(j&&j.ok===true){ toast('团队已删除，7 天内可恢复'); TM_STATE.delId=null; delete TM_STATE.unlocked[t.id]; await tmLoadList(); render(); }
   else if(j&&j.err==='auth') toast('登录状态已失效，请重新登录');
   else if(j&&j.err==='forbidden') toast('仅站长或创建者可删除');
   else toast('删除失败，请重试');
+}
+
+async function tmRestore(id){
+  const cred=tmCred(); if(!cred){ mbOpen(true); return; }
+  const j=await mbRpc('team_restore',{p_id:id,p_user:cred.u,p_pw:cred.pw});
+  if(j&&j.ok===true){ toast('团队已恢复'); await tmLoadList(); render(); }
+  else if(j&&j.err==='expired') toast('已超过 7 天，无法恢复');
+  else if(j&&j.err==='auth') toast('登录状态已失效，请重新登录');
+  else if(j&&j.err==='forbidden') toast('仅站长或创建者可恢复');
+  else toast('恢复失败，请重试');
+}
+
+async function tmChangePw(){
+  const t=TM_STATE.current; const cred=tmCred(); if(!cred){ mbOpen(true); return; }
+  const pw=await tmAskPw('修改团队密码','输入新密码（至少 4 位）','仅创建者本人可修改团队密码');
+  if(pw===null) return;
+  if(pw.length<4){ toast('新密码至少 4 位'); return; }
+  const j=await mbRpc('team_change_pw',{p_id:t.id,p_user:cred.u,p_pw:cred.pw,p_new_pw:pw});
+  if(j&&j.ok===true) toast('团队密码已修改');
+  else if(j&&j.err==='pw') toast('新密码至少 4 位');
+  else if(j&&j.err==='forbidden') toast('仅创建者本人可修改密码');
+  else if(j&&j.err==='auth') toast('登录状态已失效，请重新登录');
+  else toast('修改失败，请重试');
 }
 
 function teamPageBind(){
@@ -16201,6 +16271,9 @@ function teamPageBind(){
     document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{
       e.stopPropagation(); TM_STATE.delId=+b.dataset.del; render();
     }));
+    document.querySelectorAll('[data-restore]').forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation(); tmRestore(+b.dataset.restore);
+    }));
     const delCancel=document.getElementById('tmDelCancel');
     if(delCancel) delCancel.addEventListener('click',e=>{ e.stopPropagation(); TM_STATE.delId=null; render(); });
     const delOk=document.getElementById('tmDelOk');
@@ -16223,6 +16296,8 @@ function teamPageBind(){
   if(editTop) editTop.addEventListener('click',doEdit);
   const editCancel=document.getElementById('tmEditCancel');
   if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; render(); });
+  const changePw=document.getElementById('tmChangePwBtn');
+  if(changePw) changePw.addEventListener('click',tmChangePw);
   const mSearch=document.getElementById('tmMemberSearch');
   if(mSearch){
     const pinyinOf=s=>{
