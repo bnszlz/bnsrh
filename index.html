@@ -13966,6 +13966,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','成员表新成员行玩家名旁的追加角色 + 号常驻显示（原先玩家名为空时不显示，填名后也不出现），方便为新玩家继续添加角色'],
     ['up','成员表玩家名输入框去掉已有玩家名自动补全下拉，改为普通文本输入'],
     ['fix','修复成员表编辑态：同一玩家多角色时，非首行的角色、攻击力、DPS 等整行左移一列、与表头错位的问题（玩家名合并格改为内联布局，不再破坏表格网格）'],
     ['up','成员信息表各列内容水平居中显示（玩家、角色、攻击力、DPS、极/增益、其他、备注、分配队伍）'],
@@ -15916,7 +15917,7 @@ function tmMembersHtml(obj, owner){
     const cells=TM_MEM_COLS.map(([c])=>{
       if(c==='player'){
         const p=(m.player||'').trim();
-        if(!p) return `<td>${inp(i,'player')}</td>`;
+        if(!p) return `<td><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
         if(!isFirst(i)) return '';
         return `<td class="tm-player-cell" rowspan="${spans[i]}"><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
       }
