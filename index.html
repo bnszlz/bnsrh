@@ -1913,6 +1913,7 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-group-del:hover{color:#e06c6c;border-color:#e06c6c}
 .tm-slot-table{border-collapse:collapse;width:100%;font-size:12.5px;margin-bottom:8px}
 .tm-slot-table th,.tm-slot-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.tm-slot-table .tm-idx{width:44px;color:var(--ink3)}
 .tm-slot-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
 .tm-slot-table select,.tm-slot-table input{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px;text-align:center}
 .tm-slot-table select option,.tm-mem-edit option{background:var(--bg2);color:var(--ink1)}
@@ -14019,6 +14020,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','团队分组表玩家名称前新增 1-12 序号列（访客/锁定/编辑态一致），导出的队伍图片同步显示序号'],
     ['up','队伍信息图弹窗新增「显示密码」开关（默认关闭）：开启后在图片右上角标注团队密码；密码仅创建者/站长可见，普通成员与路人导出的图片不显示密码'],
     ['up','团队新增公开/不公开可见性：创建者可在创建或编辑时选择；公开团队路人直接查看，不公开团队列表带锁标识、点开需输入团队密码；可见性仅创建者/站长可改'],
     ['fix','修复图片弹窗深浅切换按钮遮挡关闭按钮，关闭 X 放大并为其留出位置'],
@@ -15877,7 +15879,7 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
   });
   const adds=(g.adds||[]).map(id=>{const m=mem.find(x=>String(x.id)===String(id)); return m?tmMemFull(m):'';}).filter(Boolean);
   const W=680, pad=24, topH=80, headH=46, rowH=42, addsH=adds.length?40:0, footH=34;
-  const cols=[190,160,150,136];
+  const cols=[44,170,150,140,128];
   const H=topH+headH+rows.length*rowH+addsH+footH;
   const cv=document.createElement('canvas');
   const dpr=2;
@@ -15901,7 +15903,7 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
   const fullTitle=(g.title||'队伍')+(teamName?'-'+teamName:'');
   ctx.textAlign='center'; ctx.fillStyle=seal; ctx.font='600 21px sans-serif';
   ctx.fillText(tmTruncate(ctx,fullTitle,W-2*pad), W/2, 56);
-  const y0=topH, heads=['玩家名称','角色名称','职能','点位信息'];
+  const y0=topH, heads=['#','玩家名称','角色名称','职能','点位信息'];
   ctx.fillStyle=bg2; ctx.fillRect(pad,y0,W-2*pad,headH);
   let x=pad;
   ctx.textAlign='center';
@@ -15911,8 +15913,8 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
     const rowBg=ptBg[tmPointCls(r.point)]||(ri%2?paper:null);
     if(rowBg){ ctx.fillStyle=rowBg; ctx.fillRect(pad,y,W-2*pad,rowH); }
     x=pad;
-    [r.player,r.role,r.duty,r.point].forEach((val,ci)=>{
-      ctx.fillStyle=ink; ctx.font='14px sans-serif';
+    [String(ri+1),r.player,r.role,r.duty,r.point].forEach((val,ci)=>{
+      ctx.fillStyle=ci===0?ink3:ink; ctx.font='14px sans-serif';
       ctx.fillText(tmTruncate(ctx,val,cols[ci]-16), x+cols[ci]/2, y+rowH/2); x+=cols[ci];
     });
   });
@@ -16236,9 +16238,9 @@ function tmGroupsHtml(obj, owner){
   if(!owner){
     if(!groups.length) return '<div class="empty">暂未安排分组。</div>';
     return `<div class="tm-groups">`+groups.map((g,gi)=>{
-      const rows=g.slots.map(s=>{
+      const rows=g.slots.map((s,si)=>{
         const m=mem.find(x=>x.id===s.mid);
-        return `<tr class="${tmPointCls(s.point)}"><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+        return `<tr class="${tmPointCls(s.point)}"><td class="tm-idx">${si+1}</td><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
       }).join('');
       const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
       return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}">
@@ -16246,7 +16248,7 @@ function tmGroupsHtml(obj, owner){
           <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
           <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}</span>
         </div>
-        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
+        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th class="tm-idx">#</th><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
       </div>`;
     }).join('')+'</div>';
@@ -16254,9 +16256,9 @@ function tmGroupsHtml(obj, owner){
   const doneIds=tmDoneIds(groups);
   const groupCard=(g,gi)=>{
     const locked=tmDoneActive(g);
-    const plainRows=g.slots.map(s=>{
+    const plainRows=g.slots.map((s,si)=>{
       const m=mem.find(x=>x.id===s.mid);
-      return `<tr class="${tmPointCls(s.point)}"><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+      return `<tr class="${tmPointCls(s.point)}"><td class="tm-idx">${si+1}</td><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
     }).join('');
     const addNames=(g.adds||[]).map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
     if(locked){
@@ -16265,7 +16267,7 @@ function tmGroupsHtml(obj, owner){
           <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
           <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></span>
         </div>
-        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
+        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th class="tm-idx">#</th><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
       </div>`;
     }
@@ -16283,6 +16285,7 @@ function tmGroupsHtml(obj, owner){
       const selMem=mem.find(x=>String(x.id)===String(s.mid));
       const pointOpts=TM_POINT_OPTS.map(p=>`<option value="${p}" ${p===s.point?'selected':''}>${p}</option>`).join('');
       return `<tr class="${tmPointCls(s.point)}">
+        <td class="tm-idx">${si+1}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select></td>
         <td>${selMem?esc(selMem.role||'—'):'—'}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
@@ -16298,7 +16301,7 @@ function tmGroupsHtml(obj, owner){
         <span class="tm-group-head-l"><input class="tm-g-title" data-gi="${gi}" value="${esc(g.title)}" placeholder="队伍名称" autocomplete="off"></span>
         <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button><button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button></span>
       </div>
-      <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${slotRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
+      <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th class="tm-idx">#</th><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${slotRows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
       <div class="tm-adds"><span class="tm-adds-k">30%小怪组成员</span><div class="tm-adds-opts">${addOpts||'<span class="tm-adds-empty">本队暂无可选成员</span>'}</div></div>
     </div>`;
   };
