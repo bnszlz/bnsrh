@@ -13953,6 +13953,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','同一玩家名下多个角色不可同时选进同一支队伍：同队下拉自动排除该玩家其他角色（不同队伍之间不受限）'],
     ['up','分组站位职能改为下拉选择（主T/内场/QE猫/保护/输出/摇摆）；成员表玩家名称录入时自动提示已填过的玩家名，同一玩家多个角色无需重复手打'],
     ['fix','分组与成员下拉选项在深色主题下文字、背景对比修正，选项清晰可见'],
     ['up','团队创建者进入后默认与普通成员一样为只读视图，仅多一个「修改」按钮；点击修改才进入可编辑状态，保存或取消后回到只读'],
@@ -15836,8 +15837,10 @@ function tmGroupsHtml(obj, owner){
   const groupCard=(g,gi)=>{
     const slotRows=g.slots.map((s,si)=>{
       const opts=mem.map(m=>{
-        const otherUsed=groups.flatMap(x=>x.slots).some(o=>o.mid===m.id&&!(o===s));
-        if(otherUsed) return '';
+        const usedById=groups.flatMap(x=>x.slots).some(o=>o.mid===m.id&&!(o===s));
+        const teamPlayers=new Set(g.slots.filter(o=>o.mid).map(o=>{const om=mem.find(x=>x.id===o.mid);return om&&om.player;}).filter(Boolean));
+        const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
+        if(usedById||usedBySamePlayer) return '';
         return `<option value="${m.id}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
@@ -15975,7 +15978,18 @@ async function tmSave(){
   obj.members=tmNormMembers(obj.members).filter(m=>m.player||m.role||m.atk||m.dps||m.duty||m.other||m.note);
   obj.groups=tmNormGroups(obj.groups).map(g=>{
     const memIds=new Set(obj.members.map(m=>m.id));
-    g.slots=g.slots.filter(s=>(s.mid===''||memIds.has(s.mid))&&(s.mid!==''||s.duty||s.point));
+    const byId=id=>obj.members.find(x=>x.id===id);
+    const seen=new Set();
+    g.slots=g.slots.filter(s=>{
+      if(s.mid==='') return s.duty||s.point;
+      if(!memIds.has(s.mid)) return false;
+      const m=byId(s.mid);
+      if(m&&m.player){
+        if(seen.has(m.player)) return false;
+        seen.add(m.player);
+      }
+      return true;
+    });
     g.adds=g.adds.filter(id=>g.slots.some(s=>s.mid===id));
     return g;
   });
