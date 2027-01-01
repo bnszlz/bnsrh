@@ -15587,7 +15587,7 @@ let TEAM_SUB = 'roster';
 let teamLoaded = false;
 let _teamSeq = 0;
 const TEAM_JOBS = ['剑士','拳师','力士','气功师','召唤师','灵剑','刺客','咒术师','魔枪士','炎帝'];
-const TEAM_REMOTE = ['气功师','召唤师','咒术师','炎帝','魔枪士'];
+const TEAM_REMOTE = ['气功师','召唤师','咒术师','魔枪士'];  // 魔枪士可远可近，暂定位远程；炎帝为近战
 const TEAM_W_DPS = 10, TEAM_W_ATK = 1;   // 综合分权重：秒伤(万)为主、攻击力为辅，可调
 function teamSeq(){ return ++_teamSeq + Math.floor(Math.random()*100000); }
 function teamCred(){
