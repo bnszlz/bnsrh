@@ -1839,9 +1839,10 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-panel{margin-bottom:14px}
 .tm-table-wrap{overflow-x:auto;margin-bottom:10px}
 .tm-mem-table{border-collapse:collapse;width:100%;font-size:12.5px}
-.tm-mem-table th,.tm-mem-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+.tm-mem-table th,.tm-mem-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tm-mem-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
-.tm-mem-edit input{width:96px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px}
+.tm-mem-edit input{width:96px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
+.tm-mem-edit select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit input::-webkit-outer-spin-button,.tm-mem-edit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .tm-mem-edit input[type=number]{-moz-appearance:textfield}
 .tm-op-col{width:52px}
@@ -13965,6 +13966,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员信息表各列内容水平居中显示（玩家、角色、攻击力、DPS、极/增益、其他、备注、分配队伍）'],
     ['up','分组角色下拉选项去掉玩家名、只显示角色名（玩家名已在独立玩家列）；分组表各列内容水平居中显示'],
     ['up','分组页签槽位表拆为「玩家名称」「角色名称」两列（编辑/只读/已打过状态一致）；已在其他队伍的角色不在本队下拉出现'],
     ['fix','修复成员表/分组内点加号、增删成员或队伍、分配角色、标记打过等操作后页面跳回顶部的问题，操作后保持当前滚动位置'],
