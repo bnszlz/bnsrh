@@ -13915,6 +13915,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','保存修改的团队名称后，页面顶部标题与卡片名称即时更新，无需重新进入'],
     ['up','本次会话内进入过的团队，返回列表后再次进入无需重复输入团队密码；未进入过的团队仍需密码'],
     ['up','进入团队详情后，页面顶部标题显示当前团队名称（返回列表后恢复为团队列表）'],
     ['up','组队页面更名为「团队列表」，列表上方新增团队名称模糊搜索框，可实时筛选定位团队'],
@@ -15813,7 +15814,13 @@ async function tmSave(){
   const name=(document.getElementById('tmName').value||'').trim();
   const lines=(document.getElementById('tmContent').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
   const j=await mbRpc('team_save',{p_id:t.id,p_user:cred.u,p_pw:cred.pw,p_name:name,p_content:lines});
-  if(j&&j.ok===true){ toast('已保存'); TM_STATE.current.name=name; TM_STATE.current.content=lines; }
+  if(j&&j.ok===true){
+    toast('已保存');
+    TM_STATE.current.name=name; TM_STATE.current.content=lines;
+    const li=TM_STATE.teams.find(x=>x.id===t.id); if(li) li.name=name;
+    if(TM_STATE.unlocked[t.id]) TM_STATE.unlocked[t.id].data=Object.assign({},TM_STATE.current);
+    render();
+  }
   else if(j&&j.err==='forbidden') toast('仅创建者本人可编辑');
   else if(j&&j.err==='auth'){ toast('登录状态已失效，请重新登录'); TM_STATE.view='list'; TM_STATE.current=null; render(); }
   else toast('保存失败，请重试');
