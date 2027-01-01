@@ -1837,10 +1837,11 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:7px 14px;font-size:13.5px;color:var(--ink3);cursor:pointer}
 .tm-tab.active{color:var(--seal);border-bottom-color:var(--seal);font-weight:600}
 .tm-panel{margin-bottom:14px}
-.tm-table-wrap{overflow-x:auto;margin-bottom:10px}
+.tm-table-wrap{overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 210px);margin-bottom:10px}
 .tm-mem-table{border-collapse:collapse;width:100%;font-size:12.5px}
 .tm-mem-table th,.tm-mem-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tm-mem-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
+.tm-mem-table thead th,.tm-slot-table thead th{position:sticky;top:0;z-index:99}
 .tm-mem-table tr.mem-alt td{background:var(--bg2)}
 .tm-mem-edit input{width:96px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit select{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
@@ -13967,6 +13968,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员信息表与分组表表头行固定在顶部：成员较多、表格内部滚动时，列名始终可见，便于对照填写'],
     ['up','成员信息表按玩家分组交替底色显示（同一玩家多行同色，相邻玩家深浅区分），查看与修改界面一致'],
     ['fix','成员表新成员行玩家名旁的追加角色 + 号常驻显示（原先玩家名为空时不显示，填名后也不出现），方便为新玩家继续添加角色'],
     ['up','成员表玩家名输入框去掉已有玩家名自动补全下拉，改为普通文本输入'],
