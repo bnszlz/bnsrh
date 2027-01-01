@@ -14031,6 +14031,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','创建团队密码明确标注为必填（至少 4 位），空密码无法创建；团队密码不能被保存流程清空'],
     ['up','非创建者点击「修改」进入编辑前先弹出团队密码框并暂存，保存时复用该密码，不再等到点保存才要求输入；创建者本人免密直接进入；队头「修改」按钮仅创建者可见'],
     ['up','分组槽位玩家名后新增「强加」按钮：可把其他队伍已安排的角色强制加入本队、原队伍位置不变；同一角色记录出现在多队时，双方标红并标注与哪支队伍冲突'],
     ['up','未登录点击「创建团队」时弹出会员说明并内嵌登录界面（标题：创建团队需会员），登录会员后即可创建；不再先展开创建表单'],
@@ -16198,7 +16199,7 @@ function teamPage(){
       <div class="tm-new">
         <div class="mb-form tm-form">
           <label class="mb-field">团队名称<input id="tmNewName" type="text" autocomplete="off" placeholder="输入团队名称"></label>
-          <label class="mb-field">团队密码<input id="tmNewPw" type="password" autocomplete="new-password" placeholder="至少 4 位，他人凭此密码可修改本团队"></label>
+          <label class="mb-field">团队密码（必填）<input id="tmNewPw" type="password" autocomplete="new-password" placeholder="必填，至少 4 位；他人凭此密码可修改本团队"></label>
           <div class="mb-field tm-vis-field">
             <span>可见性</span>
             <div class="tm-theme-switch" id="tmNewVis">
@@ -16467,7 +16468,7 @@ async function tmCreate(){
   const name=(document.getElementById('tmNewName').value||'').trim();
   if(!name){ toast('请填写团队名称'); return; }
   const pw=(document.getElementById('tmNewPw').value||'').trim();
-  if(pw.length<4){ toast('团队密码至少 4 位'); return; }
+  if(pw.length<4){ toast('请设置至少 4 位团队密码'); return; }
   const vis=document.querySelector('#tmNewVis .tm-th-btn.on');
   const isPublic=!(vis&&vis.dataset.vis==='private');
   const j=await mbRpc('team_create',{p_user:cred.u,p_pw:cred.pw,p_name:name,p_team_pw:pw,p_is_public:isPublic});
