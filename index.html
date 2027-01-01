@@ -1799,14 +1799,14 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .team-dash{color:var(--ink3)}
 .team-tbl input,.team-tbl select{font:inherit;font-size:13px;height:38px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none;width:100%}
 .team-tbl{table-layout:fixed;min-width:800px}
-.team-tbl th:nth-child(1),.team-tbl td:nth-child(1){width:13%}
-.team-tbl th:nth-child(2),.team-tbl td:nth-child(2){width:16%}
-.team-tbl th:nth-child(3),.team-tbl td:nth-child(3){width:13%}
-.team-tbl th:nth-child(4),.team-tbl td:nth-child(4){width:11%}
-.team-tbl th:nth-child(5),.team-tbl td:nth-child(5){width:11%}
+.team-tbl th:nth-child(1),.team-tbl td:nth-child(1){width:11%}
+.team-tbl th:nth-child(2),.team-tbl td:nth-child(2){width:13%}
+.team-tbl th:nth-child(3),.team-tbl td:nth-child(3){width:12%}
+.team-tbl th:nth-child(4),.team-tbl td:nth-child(4){width:10%}
+.team-tbl th:nth-child(5),.team-tbl td:nth-child(5){width:17%}
 .team-tbl th:nth-child(6),.team-tbl td:nth-child(6){width:13%}
 .team-tbl th:nth-child(7),.team-tbl td:nth-child(7){width:13%}
-.team-tbl th:nth-child(8),.team-tbl td:nth-child(8){width:10%}
+.team-tbl th:nth-child(8),.team-tbl td:nth-child(8){width:11%}
 .team-tbl select{white-space:nowrap}
 .team-tbl .mb-del{white-space:nowrap;height:38px;padding:0 14px;border:1px solid rgba(210,84,106,.4);border-radius:8px;background:transparent;color:#d2546a;font:inherit;font-size:13px;cursor:pointer}
 .team-tbl td{vertical-align:middle}
@@ -15588,6 +15588,8 @@ let teamLoaded = false;
 let _teamSeq = 0;
 const TEAM_JOBS = ['剑士','拳师','力士','气功师','召唤师','灵剑','刺客','咒术师','魔枪士','炎帝'];
 const TEAM_REMOTE = ['气功师','召唤师','咒术师','魔枪士'];  // 魔枪士可远可近，暂定位远程；炎帝为近战
+const TEAM_SCHOOLS = {};  // 各职业派系，取自站内 D.classes.specs
+(D.classes||[]).forEach(c=>{ TEAM_SCHOOLS[c.name]=(c.specs||[]).map(s=>s.name); });
 const TEAM_W_DPS = 10, TEAM_W_ATK = 1;   // 综合分权重：秒伤(万)为主、攻击力为辅，可调
 function teamSeq(){ return ++_teamSeq + Math.floor(Math.random()*100000); }
 function teamCred(){
@@ -15646,8 +15648,9 @@ function teamSickHtml(){
 function teamRowHtml(r,i){
   const jobOpts=TEAM_JOBS.map(j=>`<option value="${j}"${j===r.job?' selected':''}>${j}</option>`).join('');
   const roleOpts=[['','普通'],['T','T'],['召唤','召唤']].map(([v,t])=>`<option value="${v}"${v===r.role_tag?' selected':''}>${t}</option>`).join('');
-  const school = r.job==='咒术师'
-    ? `<select data-i="${i}" data-f="school"><option value="">派系</option><option value="黑龙"${r.school==='黑龙'?' selected':''}>黑龙</option><option value="冰龙"${r.school==='冰龙'?' selected':''}>冰龙</option></select>`
+  const schoolOpts=(TEAM_SCHOOLS[r.job]||[]).map(s=>`<option value="${esc(s)}"${r.school===s?' selected':''}>${esc(s)}</option>`).join('');
+  const school = schoolOpts
+    ? `<select data-i="${i}" data-f="school"><option value="">派系</option>${schoolOpts}</select>`
     : '<span class="team-dash">—</span>';
   return `<tr>
     <td><input data-i="${i}" data-f="player" value="${esc(r.player)}" placeholder="玩家名"></td>
@@ -15727,7 +15730,7 @@ function teamChip(r){
   const tags=[];
   if(r.isTank) tags.push('<span class="tag-t">主T</span>');
   if(r.role_tag==='召唤') tags.push(r.guard?'<span class="tag-sum">Q猫位</span>':'<span class="tag-sum">召唤</span>');
-  if(r.job==='咒术师'&&r.school) tags.push(`<span class="tag-school">${esc(r.school)}</span>`);
+  if(r.school) tags.push(`<span class="tag-school">${esc(r.school)}</span>`);
   const spot=r.spot?`<span class="tag-spot">${esc(r.spot)}${r.isAdd?' · 小怪':''}</span>`:'';
   return `<span class="team-chip${r.guard?' guard':''}">
     <span class="tc-nm">${esc(r.role_name||teamPname(r))}</span>
@@ -15800,7 +15803,11 @@ function teamPageBind(){
     });
   }
   const add=document.getElementById('teamAdd');
-  if(add&&!add.dataset.bound){ add.dataset.bound='1'; add.addEventListener('click',()=>{ TEAM_ROSTER.push({id:teamSeq(),player:'',role_name:'',job:'剑士',role_tag:'',school:'',dps_wan:0,attack:0}); teamRenderRoster(); }); }
+  if(add&&!add.dataset.bound){ add.dataset.bound='1'; add.addEventListener('click',()=>{
+    const last=TEAM_ROSTER[TEAM_ROSTER.length-1];
+    TEAM_ROSTER.push({id:teamSeq(),player:last?last.player:'',role_name:'',job:'剑士',role_tag:'',school:'',dps_wan:0,attack:0});
+    teamRenderRoster();
+  }); }
   const save=document.getElementById('teamSave');
   if(save&&!save.dataset.bound){ save.dataset.bound='1'; save.addEventListener('click',teamSave); }
   const sickBtn=document.getElementById('teamSickBtn');
@@ -15833,7 +15840,7 @@ function teamPageBind(){
     tb.addEventListener('change',e=>{
       const t=e.target,i=+t.dataset.i,f=t.dataset.f; if(isNaN(i)) return;
       TEAM_ROSTER[i][f]=t.value;
-      if(f==='job'&&t.value!=='咒术师') TEAM_ROSTER[i].school='';
+      if(f==='job') TEAM_ROSTER[i].school='';
       teamRenderRoster();
     });
     tb.addEventListener('click',e=>{
