@@ -13907,6 +13907,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','组队团队详情页补上「返回列表」按钮：只读查看与创建者编辑两种身份进入后，均可点击返回团队列表'],
     ['up','组队团队列表支持删除：站长可直接删除任意团队（无需团队密码）；创建者本人输入团队专属密码后删除，他人不可见删除入口'],
     ['add','新增「组队分配」团队列表页：匿名可浏览各团队，输入团队专属密码进入查看；登录会员可创建团队，仅创建者本人可编辑团队内容'],
     ['fix','顶部「更多」按钮底色与首页、Q群等导航按钮统一，深色主题下不再发白'],
@@ -15713,7 +15714,7 @@ function tmViewHtml(){
       <div class="tm-bar">
         <button class="pri" type="button" id="tmSaveBtn">保存</button>
         <button class="mb-out" type="button" id="tmPwBtn">修改密码</button>
-        <button class="mb-out" type="button" id="tmExitBtn">退出团队</button>
+        <button class="mb-out" type="button" id="tmExitBtn">返回列表</button>
       </div>
       <div id="tmPwBox" hidden>
         <div class="mb-form tm-form">
@@ -15726,7 +15727,7 @@ function tmViewHtml(){
       </div>`
     : `<div class="tm-view-meta">创建者：${esc(t.owner)}</div>
       <div class="tm-content">${rows.length?rows.map(r=>`<div class="tm-content-item">${esc(r)}</div>`).join(''):'<div class="empty">团队暂未录入成员名单。</div>'}</div>
-      <div class="tm-bar" style="margin-top:14px"><button class="mb-out" type="button" id="tmExitBtn">退出团队</button></div>`;
+      <div class="tm-bar" style="margin-top:14px"><button class="mb-out" type="button" id="tmExitBtn">返回列表</button></div>`;
   return `<div class="admin-card">
     <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span>${owner?'<span class="badge">我创建的</span>':''}</div>
     ${body}
@@ -15827,8 +15828,6 @@ function teamPageBind(){
   const save=document.getElementById('tmSaveBtn');
   if(save){
     save.addEventListener('click',tmSave);
-    const exit=document.getElementById('tmExitBtn');
-    if(exit) exit.addEventListener('click',()=>{ TM_STATE.view='list'; TM_STATE.current=null; render(); });
     const pwBtn=document.getElementById('tmPwBtn');
     const pwBox=document.getElementById('tmPwBox');
     if(pwBtn&&pwBox) pwBtn.addEventListener('click',()=>{ pwBox.hidden=!pwBox.hidden; if(!pwBox.hidden) document.getElementById('tmNewPw2').focus(); });
@@ -15837,6 +15836,8 @@ function teamPageBind(){
     const pwOk=document.getElementById('tmPwOk');
     if(pwOk) pwOk.addEventListener('click',tmChangePw);
   }
+  const exit=document.getElementById('tmExitBtn');
+  if(exit) exit.addEventListener('click',()=>{ TM_STATE.view='list'; TM_STATE.current=null; render(); });
 }
 
 function adminPage(){
