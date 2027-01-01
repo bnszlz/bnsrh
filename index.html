@@ -1906,12 +1906,12 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-slot-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
 .tm-slot-table select,.tm-slot-table input{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px;text-align:center}
 .tm-slot-table select option,.tm-mem-edit option{background:var(--bg2);color:var(--ink1)}
-.tm-slot-table tr.pt-1 td{background:#21313b}
-.tm-slot-table tr.pt-2 td{background:#262838}
-.tm-slot-table tr.pt-3 td{background:#1d2e29}
-html:not([data-theme="dark"]) .tm-slot-table tr.pt-1 td{background:#dbe9f0}
-html:not([data-theme="dark"]) .tm-slot-table tr.pt-2 td{background:#e6e2f0}
-html:not([data-theme="dark"]) .tm-slot-table tr.pt-3 td{background:#dcefe4}
+.tm-slot-table tr.pt-1 td{background:#2f5166}
+.tm-slot-table tr.pt-2 td{background:#423a5f}
+.tm-slot-table tr.pt-3 td{background:#2a5540}
+html:not([data-theme="dark"]) .tm-slot-table tr.pt-1 td{background:#a6d3ec}
+html:not([data-theme="dark"]) .tm-slot-table tr.pt-2 td{background:#d4c7ef}
+html:not([data-theme="dark"]) .tm-slot-table tr.pt-3 td{background:#9fdbab}
 .tm-adds{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink2)}
 .tm-adds-k{flex:none;color:var(--ink3);padding-top:5px}
 .tm-adds-opts{display:flex;flex-wrap:wrap;gap:10px}
@@ -14009,6 +14009,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','分组表与队伍图片的点位配色重新拉开：12/2 蓝、8/10 紫、4/6 绿，深浅主题下三色区分更明显、文字清晰'],
     ['up','队伍信息图按点位着色（12/2 蓝、8/10 紫、4/6 绿，深浅主题各一套）；「生成所有队伍图片」按钮上移到页签下方，切到成员信息页签自动隐藏'],
     ['fix','浅色外观下分组表按点位着色的行底色误残留深色、深字看不清，已改为跟随浅色主题的浅蓝/浅紫/浅绿底色'],
     ['up','团队分组支持生成队伍信息图：每队折叠按钮前可单独生成本队图片，操作栏下方可一键生成全部队伍图片；弹窗内逐队预览，支持复制图片与下载 PNG'],
@@ -15853,8 +15854,8 @@ function tmDrawTeamCanvas(g, mem, teamName){
   const bg=tmThemeColor('--card'), paper=tmThemeColor('--paper'), ink=tmThemeColor('--ink'),
     ink3=tmThemeColor('--ink3'), line=tmThemeColor('--line'), seal=tmThemeColor('--seal'), bg2=tmThemeColor('--bg2');
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
-  const ptBg=dark?{'pt-1':'#21313b','pt-2':'#262838','pt-3':'#1d2e29'}
-                 :{'pt-1':'#dbe9f0','pt-2':'#e6e2f0','pt-3':'#dcefe4'};
+  const ptBg=dark?{'pt-1':'#2f5166','pt-2':'#423a5f','pt-3':'#2a5540'}
+                 :{'pt-1':'#a6d3ec','pt-2':'#d4c7ef','pt-3':'#9fdbab'};
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
   ctx.textBaseline='middle';
   ctx.fillStyle=seal; ctx.font='600 22px sans-serif'; ctx.textAlign='left';
