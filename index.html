@@ -17023,6 +17023,7 @@ const QQ_GROUP = '43979815';
   function exitPin(){
     box.classList.remove('pinned'); pop.classList.remove('pinned');
     pinned=false; lockBtn.textContent='🔓'; lockBtn.title='锁定位置与大小';
+    if(needTip) needTip.hidden=true;
     /* 保留锁定时的位置与尺寸，仅恢复可拖动 / 缩放，不重置回居中默认 */
     if(!document.getElementById('liveModal').classList.contains('on')) document.body.style.overflow='hidden';
   }
@@ -17064,15 +17065,9 @@ const QQ_GROUP = '43979815';
   if(pop) pop.addEventListener('click', e=>{ if(e.target===pop) closePop(); });
   const lpx=document.getElementById('lpClose');
   const needTip=document.getElementById('lpNeedTip');
-  let needTipTm=null;
   if(lpx) lpx.addEventListener('click', e=>{
     e.stopPropagation();
-    if(pinned){
-      needTip.hidden=false;
-      clearTimeout(needTipTm);
-      needTipTm=setTimeout(()=>{ needTip.hidden=true; },2200);
-      return;
-    }
+    if(pinned){ needTip.hidden=false; return; }
     closePop();
   });
   /* 标题栏拖动 */
