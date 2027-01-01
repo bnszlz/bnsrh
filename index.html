@@ -1176,7 +1176,7 @@ footer li a:hover{color:var(--seal)}
 .fab-btn.up{font-size:17px;opacity:0;pointer-events:none;transform:translateY(6px) scale(.94)}
 .fab-btn.up.show{opacity:1;pointer-events:auto;transform:none}
 #toast{
-  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:300;
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:1600;
   background:rgba(28,25,20,.94);color:#f6f3ec;font-size:12.5px;letter-spacing:.03em;
   padding:9px 16px;border-radius:2px;line-height:1.6;text-align:center;max-width:86vw;
   opacity:0;pointer-events:none;transition:.22s;
@@ -14035,6 +14035,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','队伍图片弹窗复制 / 下载后成功提示被弹窗层级遮挡：toast 层级提升至最上层，复制显示「图片已复制」、下载显示「已开始下载 PNG」'],
     ['up','会员权益清单「组队团队」条目文案更新：游客仅可浏览公开团队、修改信息需团队密码；未公开团队无团队密码不可查看和修改'],
     ['data','补录「绿明村」团队密码明文，供创建者 / 站长导出队伍图时标注密码（普通成员与路人不可见）'],
     ['fix','创建团队登录弹窗文案调整：标题下方保留精简说明「创建团队需登录会员，登录后即可创建团队」；删除登录按钮下方“会员资格获取请加入 Q 群…加站长微信”一句'],
@@ -16080,6 +16081,7 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
     if(!await ensurePwChoice(it)) return;
     const a=document.createElement('a');
     a.href=it.cv.toDataURL('image/png'); a.download=(it.name||'队伍')+'.png'; a.click();
+    toast('已开始下载 PNG');
   }));
 }
 function tmObj(content){
