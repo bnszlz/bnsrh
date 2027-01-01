@@ -14049,6 +14049,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','修复分组查询结果弹窗玩家/角色/职能/点位错位一列：点位误取职能下拉而显示空「—」，已按首列序号修正取数映射'],
     ['up','队伍信息图右上角标注由「密码：」改为「团队密码：」'],
     ['fix','会员登录弹窗恢复登录按钮下方的会员获取渠道说明（加 Q 群联系群主/群管理天才小熊猫r，或右下角联系站长加微信）；修复未登录时倒计时圆圈仍常驻显示的问题'],
     ['up','会员登录成功后，弹窗左上角出现 2.5 秒圆圈倒计时（圆环进度+剩余秒数），倒计时结束自动关闭登录弹窗；手动关闭或退出登录时取消计时'],
@@ -16807,8 +16808,8 @@ function teamPageBind(){
         let pn='';
         if(sel){const so=sel.selectedOptions&&sel.selectedOptions[0];pn=so?so.text.trim():'';}
         const tds=tr.querySelectorAll('td');
-        if(!pn&&tds[0]) pn=tds[0].innerText.trim();
-        const rn=tds[1]?tds[1].innerText.trim():'';
+        if(!pn&&tds[1]) pn=tds[1].innerText.trim();
+        const rn=tds[2]?tds[2].innerText.trim():'';
         return (pn+' '+rn).toLowerCase();
       };
       const zhQ=/[^\x00-\x7f]/.test(q);
@@ -16837,7 +16838,7 @@ function teamPageBind(){
       const items=hits.map(tr=>{
         const card=tr.closest('.tm-group');
         const team=card?(card.querySelector('.tm-group-title')||{}).innerText||'—':'—';
-        return {team, player:cellText(tr,0), role:cellText(tr,1), duty:cellText(tr,2), point:cellText(tr,3), el:tr};
+        return {team, player:cellText(tr,1), role:cellText(tr,2), duty:cellText(tr,3), point:cellText(tr,4), el:tr};
       });
       hits.forEach(h=>h.classList.add('tm-hl'));
       locateEl(hits[0]);
