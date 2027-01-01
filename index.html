@@ -1845,6 +1845,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-mem-table tr.mem-alt td{background:var(--paper2)}
 html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-mem-table tr.tm-hl td{background:rgba(95,168,201,.28) !important}
+.tm-slot-table tr.tm-hl td{background:rgba(95,168,201,.28) !important}
+.tm-group.tm-search-open .tm-table-wrap,.tm-group.tm-search-open .tm-adds,.tm-group.tm-search-open .tm-adds-line{display:block}
 .tm-mem-edit input{width:96px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit select{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit input::-webkit-outer-spin-button,.tm-mem-edit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -13980,6 +13982,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队分组页签新增搜索栏：可按玩家名/职业中文单字、拼音全拼或首字母（不分大小写）检索，命中后高亮并定位到所在队伍槽位，展示角色、职能与点位，折叠队伍命中时自动展开'],
     ['up','成员信息表分配队伍列不再标注「已用过」，统一显示所在队伍与个人点位，未安排的显示未分配'],
     ['up','组队团队去掉专属密码：点击即可进入查看，创建团队无需填密码，删除团队不再校验密码；编辑权限不变，仍仅创建者本人可修改自己的团队'],
     ['fix','修成员搜索有时定位不到、不跳到目标成员行的问题：命中后在成员表内部滚动容器内居中定位；中文输入法组词期间不跳转，上屏后再定位'],
@@ -15765,6 +15768,16 @@ function tmNormGroups(list){
       slots:slots, adds:Array.isArray(g.adds)?g.adds.map(Number):[]};
   });
 }
+function tmPinyinOf(s){
+  if(!s) return '';
+  try{
+    const PP=window.pinyinPro;
+    if(!PP||!PP.pinyin) return '';
+    const full=PP.pinyin(s,{toneType:'none',type:'string'}).replace(/\s+/g,'');
+    const first=(PP.pinyin(s,{toneType:'none',pattern:'first',type:'array'})||[]).join('');
+    return (full+' '+first).toLowerCase();
+  }catch(e){ return ''; }
+}
 function tmMemLabel(m){ return m.role||m.player||('成员#'+m.id); }
 function tmMemFull(m){ const p=(m.player||'').trim(), r=(m.role||'').trim(); if(p&&r) return p+' '+r; return p||r||('成员#'+m.id); }
 function tmMemTip(m){
@@ -16043,7 +16056,7 @@ function tmViewHtml(){
     <button type="button" class="tm-tab${tab==='member'?' active':''}" data-tab="member">成员信息</button>
   </div>`;
   const canEdit=owner && !!TM_STATE.edit;
-  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}>${tmGroupsHtml(obj,canEdit)}</div>`;
+  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，定位到所在队伍与点位" autocomplete="off"></div>${tmGroupsHtml(obj,canEdit)}</div>`;
   const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
   const basic=canEdit
     ? `<div class="mb-form tm-form">
@@ -16266,6 +16279,52 @@ function teamPageBind(){
     mSearch.addEventListener('compositionstart',()=>{composing=true;});
     mSearch.addEventListener('compositionend',()=>{composing=false;locate();});
     mSearch.addEventListener('input',()=>{ if(composing) return; locate(); });
+  }
+  const gSearch=document.getElementById('tmGroupSearch');
+  if(gSearch){
+    const locate=()=>{
+      const q=gSearch.value.trim().toLowerCase();
+      document.querySelectorAll('.tm-slot-table tbody tr.tm-hl').forEach(tr=>tr.classList.remove('tm-hl'));
+      document.querySelectorAll('.tm-group.tm-search-open').forEach(g=>g.classList.remove('tm-search-open'));
+      if(!q) return;
+      const rowText=tr=>{
+        const parts=[tr.innerText||''];
+        tr.querySelectorAll('select').forEach(el=>{const so=el.selectedOptions&&el.selectedOptions[0];parts.push(so?so.text:(el.value||''));});
+        return parts.join(' ').toLowerCase();
+      };
+      const nameOf=tr=>{
+        const sel=tr.querySelector('select[data-f="mid"]');
+        let pn='';
+        if(sel){const so=sel.selectedOptions&&sel.selectedOptions[0];pn=so?so.text.trim():'';}
+        const tds=tr.querySelectorAll('td');
+        if(!pn&&tds[0]) pn=tds[0].innerText.trim();
+        const rn=tds[1]?tds[1].innerText.trim():'';
+        return (pn+' '+rn).toLowerCase();
+      };
+      const trs=[...document.querySelectorAll('.tm-slot-table tbody tr')];
+      const zhQ=/[^\x00-\x7f]/.test(q);
+      const hits=trs.filter(tr=>{
+        const t=rowText(tr);
+        const hay=[t];
+        if(!zhQ){const pr=nameOf(tr);if(pr)hay.push(tmPinyinOf(pr));}
+        return hay.some(h=>h.includes(q));
+      });
+      if(!hits.length) return;
+      hits.forEach(h=>{const c=h.closest('.tm-group');if(c&&c.classList.contains('is-collapsed'))c.classList.add('tm-search-open');});
+      hits.forEach(h=>h.classList.add('tm-hl'));
+      const first=hits[0];
+      const wrap=first.closest('.tm-table-wrap');
+      if(wrap){
+        const wRect=wrap.getBoundingClientRect();
+        const rRect=first.getBoundingClientRect();
+        wrap.scrollTop += rRect.top - wRect.top - wrap.clientHeight/2;
+      }
+      first.scrollIntoView({block:'center'});
+    };
+    let composing=false;
+    gSearch.addEventListener('compositionstart',()=>{composing=true;});
+    gSearch.addEventListener('compositionend',()=>{composing=false;locate();});
+    gSearch.addEventListener('input',()=>{ if(composing) return; locate(); });
   }
   document.querySelectorAll('.tm-group-fold').forEach(btn=>{
     btn.addEventListener('click',()=>{
