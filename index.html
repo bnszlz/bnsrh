@@ -1818,27 +1818,24 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .team-meta{font-size:12.5px;color:var(--ink3)}
 .team-meta b{color:var(--ink)}
 .team-bad{color:#d2546a}
-.team-center{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--paper)}
-.team-center h3,.team-spot h3{font-size:13px;color:var(--seal);margin-bottom:10px}
-.team-spots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.team-spot{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--paper)}
 .team-chips{display:flex;flex-direction:column;gap:8px}
 .team-chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;flex-wrap:wrap}
 .team-chip.guard{border-style:dashed;border-color:var(--seal)}
 .tc-nm{font-weight:600}
 .tc-job{color:var(--ink3);font-size:12px}
 .tc-pw{margin-left:auto;color:var(--seal);font-variant-numeric:tabular-nums}
-.tag-t,.tag-sum,.tag-school{font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.tag-t,.tag-sum,.tag-school,.tag-spot{font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap}
 .tag-t{background:rgba(47,111,143,.12);color:var(--seal)}
 .tag-sum{background:rgba(150,110,220,.14);color:#8a5cd6}
 .tag-school{background:rgba(67,150,120,.14);color:#3f9c78}
-.team-note{font-size:12px;color:var(--ink3);margin-top:12px}
+.tag-spot{background:rgba(120,130,140,.16);color:var(--ink2)}
+.team-add{font-size:12.5px;color:var(--ink3);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.team-add b{color:var(--ink2)}
 .team-bench{margin-top:8px;border:1px dashed var(--line);border-radius:12px;padding:14px}
 .team-bench h3{font-size:14px;margin-bottom:10px;color:var(--ink2)}
 .team-bench-list{display:flex;flex-wrap:wrap;gap:8px}
 .team-bench-item{font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .team-bench-item i{font-style:normal;color:var(--ink3);margin-left:4px}
-@media(max-width:760px){.team-spots{grid-template-columns:1fr}}
 </style>
 <script>try{document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
@@ -15669,7 +15666,7 @@ function teamResultPanel(){
 }
 
 function teamCompute(){
-  const active=TEAM_ROSTER.filter(r=>!TEAM_SICK.has(teamPname(r)));
+  const active=TEAM_ROSTER.filter(r=>!TEAM_SICK.has(teamPname(r))).map(r=>({...r}));
   const byP={};
   active.forEach(r=>{ (byP[teamPname(r)]=byP[teamPname(r)]||[]).push(r); });
   const picked=[], skipped=[];
@@ -15678,28 +15675,42 @@ function teamCompute(){
     picked.push(sc[0]);
     sc.slice(1).forEach(r=>skipped.push({r,reason:'同玩家其他号闲置'}));
   });
+  const SPOT_NAMES=['8-10 点','10-12 点','4-6 点'];
   const groups=[], used=new Set();
-  while(picked.length>=12){
+  while(true){
     const remain=picked.filter(r=>!used.has(r.id));
     if(remain.length<12) break;
-    const g={center:[],spots:[[],[],[]],tank:null,summons:[],issues:[]};
+    const g={center:[],out:[],tank:null,summons:[],guard:null,issues:[]};
+    // 召唤：≥2，综合分最低的一个为 Q 猫位（保底，不计入中圈战力）
     const summons=remain.filter(r=>r.role_tag==='召唤').slice().sort((a,b)=>teamScore(b)-teamScore(a));
-    if(summons.length) summons[summons.length-1].guard=true;
     g.summons=summons;
+    if(summons.length>=2){ g.guard=summons[summons.length-1]; g.guard.guard=true; }
     if(summons.length<2) g.issues.push('召唤不足 2 个');
-    const remoteAll=remain.filter(r=>TEAM_REMOTE.includes(r.job)&&!r.guard);
+    // 主 T：每组仅一个，优先剑士，其余 T 标签角色按输出上场
+    const tanks=remain.filter(r=>r.role_tag==='T');
+    g.tank=tanks.find(r=>r.job==='剑士')||(tanks.slice().sort((a,b)=>teamScore(b)-teamScore(a))[0]||null);
+    if(g.tank) g.tank.isTank=true; else g.issues.push('缺主T');
+    const must=new Set([g.tank&&g.tank.id, g.guard&&g.guard.id].filter(Boolean));
+    // 中圈 3 名远程（排除主 T 与 Q 猫位），远程不足由高战力补位
+    const remoteAll=remain.filter(r=>TEAM_REMOTE.includes(r.job)&&!must.has(r.id));
     if(remoteAll.length<3) g.issues.push('远程不足，中圈由高战力补位');
     const remote=remoteAll.slice().sort((a,b)=>teamScore(b)-teamScore(a));
-    const other=remain.filter(r=>!(TEAM_REMOTE.includes(r.job)&&!r.guard)).slice().sort((a,b)=>teamScore(b)-teamScore(a));
+    const other=remain.filter(r=>!TEAM_REMOTE.includes(r.job)||must.has(r.id)).slice().sort((a,b)=>teamScore(b)-teamScore(a));
     const center=[];
     while(center.length<3&&remote.length) center.push(remote.shift());
     while(center.length<3&&other.length) center.push(other.shift());
-    center.forEach(r=>used.add(r.id)); g.center=center;
-    const free=remain.filter(r=>!used.has(r.id)).slice().sort((a,b)=>teamScore(b)-teamScore(a));
-    g.tank=free.find(r=>r.role_tag==='T')||null;
-    if(!g.tank) g.issues.push('缺 T');
-    const out=free.slice(0,9);
-    out.forEach((r,i)=>{ g.spots[i%3].push(r); used.add(r.id); });
+    center.forEach(r=>{ r.spot='中圈'; used.add(r.id); });
+    g.center=center;
+    // 外围 9 槽：主 T + 召唤 + 高战力输出，boss 30% 后兼任小怪处理
+    const placed=new Set(center.map(r=>r.id));
+    const out=[];
+    if(g.tank){ out.push(g.tank); placed.add(g.tank.id); }
+    summons.forEach(s=>{ if(!placed.has(s.id)){ out.push(s); placed.add(s.id); } });
+    const free=remain.filter(r=>!placed.has(r.id)).slice().sort((a,b)=>teamScore(b)-teamScore(a));
+    out.push(...free.slice(0,9-out.length));
+    out.forEach((r,i)=>{ r.spot=SPOT_NAMES[i%3]; r.isAdd=true; used.add(r.id); });
+    g.out=out;
+    remain.forEach(r=>{ if(g.tank&&r.id!==g.tank.id&&r.role_tag==='T') r.notT=true; });
     groups.push(g);
   }
   const leftover=picked.filter(r=>!used.has(r.id)).map(r=>({r,reason:'凑不齐一组'}));
@@ -15707,21 +15718,22 @@ function teamCompute(){
 }
 
 function teamMeta(g){
-  const t=g.tank?`T：<b>${esc(g.tank.role_name)}</b>`:'T：<b class="team-bad">缺</b>';
+  const t=g.tank?`主T：<b>${esc(g.tank.role_name)}</b>`:'主T：<b class="team-bad">缺</b>';
   return `${t}　召唤：<b>${g.summons.length}/2</b>　中圈：<b>${g.center.length}/3</b>`
     + g.issues.map(i=>`　<span class="badge warn">${esc(i)}</span>`).join('');
 }
 
 function teamChip(r){
   const tags=[];
-  if(r.role_tag==='T') tags.push('<span class="tag-t">T</span>');
-  if(r.role_tag==='召唤') tags.push(`<span class="tag-sum">${r.guard?'召唤·保底':'召唤'}</span>`);
+  if(r.isTank) tags.push('<span class="tag-t">主T</span>');
+  if(r.role_tag==='召唤') tags.push(r.guard?'<span class="tag-sum">Q猫位</span>':'<span class="tag-sum">召唤</span>');
   if(r.job==='咒术师'&&r.school) tags.push(`<span class="tag-school">${esc(r.school)}</span>`);
+  const spot=r.spot?`<span class="tag-spot">${esc(r.spot)}${r.isAdd?' · 小怪':''}</span>`:'';
   return `<span class="team-chip${r.guard?' guard':''}">
     <span class="tc-nm">${esc(r.role_name||teamPname(r))}</span>
     <span class="tc-job">${esc(teamPname(r))} · ${esc(r.job)}</span>
-    ${tags.join('')}
-    <span class="tc-pw">${(+r.dps_wan||0).toFixed(1)}万 / 攻 ${r.attack||0}</span>
+    ${tags.join('')}${spot}
+    <span class="tc-pw">秒伤 ${(+r.dps_wan||0).toFixed(1)} 万 · 攻 ${r.attack||0}</span>
   </span>`;
 }
 
@@ -15731,11 +15743,11 @@ function teamResultHtml(){
   if(!res.groups.length) return `<div class="empty">可用角色不足 12 人，暂无法成组（当前录入 ${TEAM_ROSTER.length} 条）。</div>`;
   let html='';
   res.groups.forEach((g,idx)=>{
+    const members=[...g.center,...g.out];
     html+= `<div class="team-group">
       <div class="team-group-head"><b>第 ${idx+1} 组</b><span class="team-meta">${teamMeta(g)}</span></div>
-      <div class="team-center"><h3>中圈 · 远程最高 3 人</h3><div class="team-chips">${g.center.map(teamChip).join('')}</div></div>
-      <div class="team-spots">${['8-10 点','10-12 点','4-6 点'].map((n,k)=>`<div class="team-spot"><h3>${n} · ${g.spots[k].length} 人</h3><div class="team-chips">${g.spots[k].map(teamChip).join('')}</div></div>`).join('')}</div>
-      <p class="team-note">外围成员在 boss 血量 30% 后转小怪处理，点位机制此时已不再出现。</p>
+      <div class="team-chips">${members.map(teamChip).join('')}</div>
+      <div class="team-add"><b>小怪处理（外围 30% 后转）：</b>${g.out.map(r=>esc(r.role_name||teamPname(r))).join('、')}</div>
     </div>`;
   });
   const bench=[...res.skipped,...res.leftover];
