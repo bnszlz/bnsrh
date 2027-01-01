@@ -14020,6 +14020,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','团队只读预览态下每支队伍「图」按钮前新增「修改」入口，点击进入整团编辑态；路人查看不显示该按钮'],
     ['up','全站操作提示浮条（toast）从底部居中改为屏幕上下左右居中；播放器内部提示保持画面内居中不变'],
     ['fix','团队密码/口令弹窗输入框禁止浏览器自动填充（new-password 标识 + 独立字段名 + 密码管理器忽略标记）'],
     ['fix','队伍信息图卡片底部「复制图片 / 下载 PNG」按钮调整为右对齐'],
@@ -16234,7 +16235,7 @@ function tmMembersHtml(obj, owner){
     `<button type="button" class="mb-out tm-add-member" id="tmAddMember">+ 添加成员</button>`;
 }
 
-function tmGroupsHtml(obj, owner){
+function tmGroupsHtml(obj, owner, isOwner){
   const mem=obj.members, groups=obj.groups;
   const isCollapsed=(g,gi)=>TM_STATE.collapsed[gi]!==undefined?!!TM_STATE.collapsed[gi]:tmDoneActive(g);
   const foldBtn=(g,gi)=>`<button type="button" class="tm-group-fold" data-gi="${gi}" title="折叠/展开">${isCollapsed(g,gi)?'▸':'▾'}</button>`;
@@ -16250,7 +16251,7 @@ function tmGroupsHtml(obj, owner){
       return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}">
         <div class="tm-group-head">
           <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
-          <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}</span>
+          <span class="tm-group-head-r">${isOwner?'<button type="button" class="mb-out tm-edit-group">修改</button>':''}${imgBtn(gi)}${foldBtn(g,gi)}</span>
         </div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th class="tm-idx">#</th><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
@@ -16326,7 +16327,7 @@ function tmViewHtml(){
     <button type="button" class="tm-tab${tab==='member'?' active':''}" data-tab="member">成员信息</button>
   </div>`;
   const canEdit=!!TM_STATE.edit;
-  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search tm-search-row" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，查询所在队伍与点位" autocomplete="off"><button class="pri" type="button" id="tmGroupSearchBtn">查询</button></div>${tmGroupsHtml(obj,canEdit)}</div>`;
+  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search tm-search-row" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，查询所在队伍与点位" autocomplete="off"><button class="pri" type="button" id="tmGroupSearchBtn">查询</button></div>${tmGroupsHtml(obj,canEdit,t.is_owner)}</div>`;
   const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
   const visSwitch=(t.is_owner)?`<div class="tm-theme-switch" id="tmEditVis" title="公开：路人直接查看；不公开：路人需密码查看">
           <button type="button" class="tm-th-btn ${t.is_public!==false?'on':''}" data-vis="public">公开</button>
@@ -16559,6 +16560,7 @@ function teamPageBind(){
   if(editBtn) editBtn.addEventListener('click',doEdit);
   const editTop=document.getElementById('tmEditBtnTop');
   if(editTop) editTop.addEventListener('click',doEdit);
+  document.querySelectorAll('.tm-edit-group').forEach(b=>b.addEventListener('click',doEdit));
   const editCancel=document.getElementById('tmEditCancel');
   if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; render(); });
   const changePw=document.getElementById('tmChangePwBtn');
