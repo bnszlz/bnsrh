@@ -1869,8 +1869,14 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-slot-table{border-collapse:collapse;width:100%;font-size:12.5px;margin-bottom:8px}
 .tm-slot-table th,.tm-slot-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tm-slot-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
-.tm-slot-table select,.tm-slot-table input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px;text-align:center}
+.tm-slot-table select,.tm-slot-table input{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px;text-align:center}
 .tm-slot-table select option,.tm-mem-edit option{background:var(--bg2);color:var(--ink1)}
+.tm-slot-table tr.pt-1 td{background:#21313b}
+.tm-slot-table tr.pt-2 td{background:#262838}
+.tm-slot-table tr.pt-3 td{background:#1d2e29}
+html[data-theme="light"] .tm-slot-table tr.pt-1 td{background:#dbe9f0}
+html[data-theme="light"] .tm-slot-table tr.pt-2 td{background:#e6e2f0}
+html[data-theme="light"] .tm-slot-table tr.pt-3 td{background:#dcefe4}
 .tm-slot-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-slot-del:hover{color:#e06c6c;border-color:#e06c6c}
 .tm-slot-add{margin-bottom:10px}
@@ -13969,6 +13975,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队分组点位信息改为「12/2、8/10、4/6」三选一下拉；同一站位的队员用同一种底色区分，三个站位深浅不同，查看与修改一致'],
     ['fix','成员信息表相邻玩家交替底色加深：深色、浅色主题下都能清楚区分同一玩家的多行与相邻不同玩家（查看/修改界面一致）'],
     ['up','成员信息表与分组表表头行固定在顶部：成员较多、表格内部滚动时，列名始终可见，便于对照填写'],
     ['up','成员信息表按玩家分组交替底色显示（同一玩家多行同色，相邻玩家深浅区分），查看与修改界面一致'],
@@ -15884,6 +15891,8 @@ function tmUnlockHtml(){
 
 const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','极/增益'],['other','其他信息'],['note','备注']];
 const TM_DUTY_OPTS=['主T','内场','QE猫','保护','输出','摇摆'];
+const TM_POINT_OPTS=['12/2','8/10','4/6'];
+function tmPointCls(p){return p==='12/2'?'pt-1':p==='8/10'?'pt-2':p==='4/6'?'pt-3':'';}
 function tmMembersHtml(obj, owner){
   const mem=tmNormMembers(obj.members);
   const heads=TM_MEM_COLS.map(c=>c[1]);
@@ -15953,7 +15962,7 @@ function tmGroupsHtml(obj, owner){
     return `<div class="tm-groups">`+groups.map(g=>{
       const rows=g.slots.map(s=>{
         const m=mem.find(x=>x.id===s.mid);
-        return `<tr><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+        return `<tr class="${tmPointCls(s.point)}"><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
       }).join('');
       const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
       return `<div class="tm-group">
@@ -15968,7 +15977,7 @@ function tmGroupsHtml(obj, owner){
     const locked=tmDoneActive(g);
     const plainRows=g.slots.map(s=>{
       const m=mem.find(x=>x.id===s.mid);
-      return `<tr><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+      return `<tr class="${tmPointCls(s.point)}"><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
     }).join('');
     const addNames=(g.adds||[]).map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
     if(locked){
@@ -15990,11 +15999,12 @@ function tmGroupsHtml(obj, owner){
       const ph=mem.length?'选择成员':'请先在成员信息录入';
       const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
       const selMem=mem.find(x=>String(x.id)===String(s.mid));
-      return `<tr>
+      const pointOpts=TM_POINT_OPTS.map(p=>`<option value="${p}" ${p===s.point?'selected':''}>${p}</option>`).join('');
+      return `<tr class="${tmPointCls(s.point)}">
         <td class="tm-slot-player">${selMem?esc(selMem.player||'—'):''}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select></td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
-        <td><input data-gi="${gi}" data-si="${si}" data-f="point" value="${esc(s.point)}" placeholder="点位信息" autocomplete="off"></td>
+        <td><select data-gi="${gi}" data-si="${si}" data-f="point"><option value="">点位信息</option>${pointOpts}</select></td>
         <td><button type="button" class="tm-slot-del" data-gi="${gi}" data-si="${si}">删</button></td>
       </tr>`;
     }).join('');
@@ -16301,7 +16311,10 @@ function tmBindGroups(){
         slot.mid=el.value===''?'':Number(el.value);
         if(old!==''&&slot.mid!==old) groups[gi].adds=groups[gi].adds.filter(x=>x!==old);
         render(true);
-      } else slot[f]=el.value;
+      } else {
+        slot[f]=el.value;
+        if(f==='point') render(true);
+      }
     });
   });
   document.querySelectorAll('.tm-slot-del').forEach(b=>b.addEventListener('click',()=>{
