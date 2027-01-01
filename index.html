@@ -35,8 +35,8 @@
 </style>
 <style>
 :root{
-  --ink:#162027; --ink2:#3a4a54; --ink3:#667984;
-  --paper:#eef3f6; --paper2:#e2ebf0; --card:#fbfdfe;
+  --ink:#162027; --ink2:#3a4a54; --ink3:#667984; --ink1:#162027;
+  --paper:#eef3f6; --paper2:#e2ebf0; --card:#fbfdfe; --bg:#fbfdfe; --bg2:#eef3f6;
   --line:#d3dfe6; --line2:#b8cad4;
   --seal:#2f6f8f; --seal-l:#5b9dbf;
   --serif:"ChillRound","ChillRoundBg","寒蝉全圆体","Yuanti SC","YouYuan","幼圆","PingFang SC","Microsoft YaHei",sans-serif;
@@ -1629,7 +1629,8 @@ footer li a:hover{color:var(--seal)}
 .fa-pv{color:var(--seal)}
 html[data-theme="dark"]{
   --ink:#e6eef1;--ink2:#b9c8cf;--ink3:#8498a1;
-  --paper:#10171c;--paper2:#162127;--card:#1c282f;
+  --ink:#e6eef1;--ink2:#b9c8cf;--ink3:#8498a1;--ink1:#e6eef1;
+  --paper:#10171c;--paper2:#162127;--card:#1c282f;--bg:#162127;--bg2:#1c282f;
   --line:#2c3a42;--line2:#42545e;
   --seal:#5fa8c9;--seal-l:#82c2dd;
   color-scheme:dark;
@@ -13961,6 +13962,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员表新增「分配队伍」列，可直接把角色分配进队伍（同队同玩家冲突拦截、改派需确认移出原队）；分组角色下拉悬停显示成员完整信息；修复下拉选项白底看不清'],
     ['up','成员表同一玩家多行合并玩家名并居中；职业列旁加号可为该玩家追加角色；修正成员表控件错位导致的顶部乱码行'],
     ['up','团队说明输入框高度调整为与团体目的一致（单行高度）'],
     ['up','团队详情创建者信息移到团队名同一行，「创作者」更名为「团队创建者」'],
@@ -15718,6 +15720,42 @@ function tmNormGroups(list){
   });
 }
 function tmMemLabel(m){ return m.role||m.player||('成员#'+m.id); }
+function tmMemTip(m){
+  const v=x=>x?esc(String(x)):'—';
+  return [`玩家：${v(m.player)}`,`职业：${v(m.role)}`,`攻击力：${v(m.atk)}`,`DPS：${v(m.dps)}`,`极/增益：${v(m.duty)}`,`其他：${v(m.other)}`,`备注：${v(m.note)}`].join('\n');
+}
+function tmMemberTeam(groups, mid){
+  for(let gi=0;groups&&gi<groups.length;gi++){
+    if(groups[gi].slots.some(s=>String(s.mid)===String(mid))) return gi;
+  }
+  return '';
+}
+function tmAssignMember(mid, giStr){
+  const t=TM_STATE.current||{}, obj=t.content; if(!obj) return;
+  const mem=obj.members, groups=obj.groups||[];
+  const m=mem.find(x=>String(x.id)===String(mid)); if(!m) return;
+  const cur=[];
+  groups.forEach((g,gi)=>g.slots.forEach((s,si)=>{ if(String(s.mid)===String(mid)) cur.push({gi,si}); }));
+  const gi=giStr===''?'':+giStr;
+  if(gi===''){
+    cur.forEach(({gi,si})=>{ groups[gi].slots[si].mid=''; });
+    groups.forEach(g=>g.adds=g.adds.filter(x=>String(x)!==String(mid)));
+    render(); return;
+  }
+  const target=groups[gi]; if(!target) return;
+  if(cur.some(c=>c.gi===gi)) return;
+  const conflict=target.slots.some(s=>{const om=mem.find(x=>String(x.id)===String(s.mid)); return om && om.player && om.player===m.player && String(om.id)!==String(mid);});
+  if(conflict){ toast('该队已有此玩家的其他角色，不能重复加入'); render(); return; }
+  if(cur.length){
+    if(!confirm(`确定将「${tmMemLabel(m)}」移出原队伍，加入「${target.title||('队伍'+(gi+1))}」？`)){ render(); return; }
+    cur.forEach(({gi,si})=>{ groups[gi].slots[si].mid=''; });
+    groups.forEach(g=>g.adds=g.adds.filter(x=>String(x)!==String(mid)));
+  }
+  const empty=target.slots.find(s=>!s.mid);
+  if(!empty){ toast('该队已满，没有空位'); render(); return; }
+  empty.mid=mid;
+  render();
+}
 function tmBindPwToggle(inpId, eyeId){
   const inp=document.getElementById(inpId), eye=document.getElementById(eyeId);
   if(!inp||!eye) return;
@@ -15835,9 +15873,11 @@ function tmMembersHtml(obj, owner){
         }
         return `<td>${m[c]?esc(String(m[c])):'—'}</td>`;
       }).join('');
-      return `<tr>${cells}</tr>`;
+      const cg=tmMemberTeam(obj.groups,m.id);
+      const teamName=cg===''?'未分配':esc(obj.groups[cg].title||('队伍'+(cg+1)));
+      return `<tr>${cells}<td>${teamName}</td></tr>`;
     }).join('');
-    return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   const players=[...new Set(mem.map(m=>m.player).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
   const inp=(i,c,num)=>{
@@ -15860,9 +15900,11 @@ function tmMembersHtml(obj, owner){
       if(c==='role') return `<td class="tm-role-cell">${inp(i,'role')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></td>`;
       return `<td>${inp(i,c,c==='atk'||c==='dps')}</td>`;
     }).join('');
-    return `<tr>${cells}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
+    const cg=tmMemberTeam(obj.groups,m.id);
+    const assignOpts=[`<option value="">未分配</option>`].concat(obj.groups.map((g,gi)=>`<option value="${gi}" ${cg===gi?'selected':''}>${esc(g.title||('队伍'+(gi+1)))}</option>`)).join('');
+    return `<tr>${cells}<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select></td><td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
   }).join('');
-  return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
+  return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th><th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
     `<datalist id="tmPlayerList">${players}</datalist>`+
     `<button type="button" class="mb-out tm-add-member" id="tmAddMember">+ 添加成员</button>`;
 }
@@ -15891,7 +15933,7 @@ function tmGroupsHtml(obj, owner){
         const teamPlayers=new Set(g.slots.filter(o=>o.mid).map(o=>{const om=mem.find(x=>x.id===o.mid);return om&&om.player;}).filter(Boolean));
         const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
         if(usedById||usedBySamePlayer) return '';
-        return `<option value="${m.id}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
+        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
       const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
@@ -16165,6 +16207,9 @@ function tmBindDetail(){
   });
   document.querySelectorAll('.tm-row-del').forEach(btn=>{
     btn.addEventListener('click',()=>{ mem.splice(+btn.dataset.mi,1); render(); });
+  });
+  document.querySelectorAll('.tm-assign').forEach(sel=>{
+    sel.addEventListener('change',()=>tmAssignMember(sel.dataset.mid, sel.value));
   });
   document.querySelectorAll('.tm-role-add').forEach(btn=>{
     btn.addEventListener('click',()=>{
