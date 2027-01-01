@@ -14031,6 +14031,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','创建团队需会员弹窗去掉顶部说明文字（会员资格开通说明仍保留在底部）'],
     ['up','创建团队密码明确标注为必填（至少 4 位），空密码无法创建；团队密码不能被保存流程清空'],
     ['up','非创建者点击「修改」进入编辑前先弹出团队密码框并暂存，保存时复用该密码，不再等到点保存才要求输入；创建者本人免密直接进入；队头「修改」按钮仅创建者可见'],
     ['up','分组槽位玩家名后新增「强加」按钮：可把其他队伍已安排的角色强制加入本队、原队伍位置不变；同一角色记录出现在多队时，双方标红并标注与哪支队伍冲突'],
@@ -16567,7 +16568,7 @@ function teamPageBind(){
     if(!TM_STATE.loaded){ tmLoadList().then(()=>render()); return; }
     const newBox=document.getElementById('tmNewBox');
     createBtn.addEventListener('click',()=>{
-      if(!(mbIsMember()||mbIsAdmin())){ mbOpen(true,{title:'创建团队需会员',note:'创建团队需登录会员身份，登录后即可创建；会员资格可加入 Q 群联系群主或群管理开通。'}); return; }
+      if(!(mbIsMember()||mbIsAdmin())){ mbOpen(true,{title:'创建团队需会员'}); return; }
       newBox.hidden=!newBox.hidden; if(!newBox.hidden) document.getElementById('tmNewName').focus();
     });
     const cancel=document.getElementById('tmNewCancel');
