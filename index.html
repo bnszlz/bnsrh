@@ -13973,6 +13973,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','修成员信息表搜索框输入关键字后定位不到成员行的问题（编辑态表单单元格的值读不到），现可按玩家名、职业、攻击力等关键字定位并高亮'],
     ['fix','修成员表分配队伍时队伍未满却误报「已满没有空位」；修分配后成员长列表跳回第一行的问题，局部操作后保留当前滚动位置'],
     ['up','团队分组每队固定 12 个位置，去掉「+添加位置」和行内删除；玩家名称列下拉直接选择成员（显示玩家名+角色名），角色列展示对应职业'],
     ['up','团队详情头部去掉「我创建的」标识，右侧提供「修改/返回列表」入口；成员信息表上方加成员搜索框，按玩家名或职业关键字单字即可定位到对应成员行并高亮'],
@@ -16270,8 +16271,13 @@ function teamPageBind(){
       const q=mSearch.value.trim().toLowerCase();
       document.querySelectorAll('.tm-mem-table tbody tr.tm-hl').forEach(tr=>tr.classList.remove('tm-hl'));
       if(!q) return;
+      const rowText=tr=>{
+        const parts=[tr.innerText||''];
+        tr.querySelectorAll('input,select').forEach(el=>parts.push(el.value||''));
+        return parts.join(' ').toLowerCase();
+      };
       const trs=[...document.querySelectorAll('.tm-mem-table tbody tr')];
-      const hit=trs.find(tr=>(tr.innerText||'').toLowerCase().includes(q));
+      const hit=trs.find(tr=>rowText(tr).includes(q));
       if(hit){ hit.classList.add('tm-hl'); hit.scrollIntoView({block:'center',behavior:'smooth'}); }
     };
     mSearch.addEventListener('input',locate);
