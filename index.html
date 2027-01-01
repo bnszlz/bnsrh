@@ -1844,6 +1844,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-mem-table thead th,.tm-slot-table thead th{position:sticky;top:0;z-index:99}
 .tm-mem-table tr.mem-alt td{background:var(--paper2)}
 html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
+.tm-mem-table tr.tm-hl td{background:rgba(95,168,201,.28) !important}
 .tm-mem-edit input{width:96px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit select{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit input::-webkit-outer-spin-button,.tm-mem-edit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -13975,6 +13976,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队详情头部去掉「我创建的」标识，右侧提供「修改/返回列表」入口；成员信息表上方加成员搜索框，按玩家名或职业关键字单字即可定位到对应成员行并高亮'],
     ['up','团队分组点位信息改为「12/2、8/10、4/6」三选一下拉；同一站位的队员用同一种底色区分，三个站位深浅不同，查看与修改一致'],
     ['fix','成员信息表相邻玩家交替底色加深：深色、浅色主题下都能清楚区分同一玩家的多行与相邻不同玩家（查看/修改界面一致）'],
     ['up','成员信息表与分组表表头行固定在顶部：成员较多、表格内部滚动时，列名始终可见，便于对照填写'],
@@ -16041,7 +16043,7 @@ function tmViewHtml(){
   </div>`;
   const canEdit=owner && !!TM_STATE.edit;
   const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}>${tmGroupsHtml(obj,canEdit)}</div>`;
-  const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}>${tmMembersHtml(obj,canEdit)}</div>`;
+  const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
   const basic=canEdit
     ? `<div class="mb-form tm-form">
         <label class="mb-field">团队名称<input id="tmName" type="text" autocomplete="off" value="${esc(t.name)}"></label>
@@ -16075,9 +16077,10 @@ function tmViewHtml(){
   } else {
     bar=`<div class="tm-bar" style="margin-top:14px"><button class="mb-out" type="button" id="tmExitBtn">返回列表</button></div>`;
   }
+  const topEditBtn=(owner&&!canEdit)?`<button class="pri" type="button" id="tmEditBtnTop">修改</button>`:'';
   const body=`${basic}${tabs}${groupPanel}${memberPanel}${bar}`;
   return `<div class="admin-card">
-    <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span><span class="tm-card-nick">团队创建者：${nick}</span>${owner?'<span class="badge">我创建的</span>':''}</div>
+    <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span><span class="tm-card-nick">团队创建者：${nick}</span><span style="margin-left:auto;display:flex;align-items:center;gap:10px">${topEditBtn}<button class="mb-out" type="button" id="tmExitBtnTop">返回列表</button></span></div>
     ${body}
   </div>`;
 }
@@ -16249,11 +16252,29 @@ function teamPageBind(){
     const npw2=document.getElementById('tmNewPw2'); if(npw2) npw2.value='';
   }
   const exit=document.getElementById('tmExitBtn');
-  if(exit) exit.addEventListener('click',()=>{ TM_STATE.view='list'; TM_STATE.current=null; render(); });
+  const doExit=()=>{ TM_STATE.view='list'; TM_STATE.current=null; render(); };
+  if(exit) exit.addEventListener('click',doExit);
+  const exitTop=document.getElementById('tmExitBtnTop');
+  if(exitTop) exitTop.addEventListener('click',doExit);
   const editBtn=document.getElementById('tmEditBtn');
-  if(editBtn) editBtn.addEventListener('click',()=>{ TM_STATE.edit=true; render(); });
+  const doEdit=()=>{ TM_STATE.edit=true; render(); };
+  if(editBtn) editBtn.addEventListener('click',doEdit);
+  const editTop=document.getElementById('tmEditBtnTop');
+  if(editTop) editTop.addEventListener('click',doEdit);
   const editCancel=document.getElementById('tmEditCancel');
   if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; render(); });
+  const mSearch=document.getElementById('tmMemberSearch');
+  if(mSearch){
+    const locate=()=>{
+      const q=mSearch.value.trim().toLowerCase();
+      document.querySelectorAll('.tm-mem-table tbody tr.tm-hl').forEach(tr=>tr.classList.remove('tm-hl'));
+      if(!q) return;
+      const trs=[...document.querySelectorAll('.tm-mem-table tbody tr')];
+      const hit=trs.find(tr=>(tr.innerText||'').toLowerCase().includes(q));
+      if(hit){ hit.classList.add('tm-hl'); hit.scrollIntoView({block:'center',behavior:'smooth'}); }
+    };
+    mSearch.addEventListener('input',locate);
+  }
   tmBindDetail();
 }
 
