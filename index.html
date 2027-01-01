@@ -1800,6 +1800,10 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 @media (max-width:560px){.zt-note{font-size:12px}}
 
 /* ===== 组队分配（新模块） ===== */
+.tm-search{margin-bottom:14px}
+.tm-search input{width:100%;font:inherit;font-size:14px;height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);color:var(--ink);outline:none}
+.tm-search input:focus{border-color:var(--seal)}
+.tm-search input::placeholder{color:var(--ink3)}
 .tm-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .tm-tip{color:var(--ink3);font-size:13px}
 .tm-list{display:flex;flex-direction:column;gap:12px}
@@ -13911,6 +13915,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','组队页面更名为「团队列表」，列表上方新增团队名称模糊搜索框，可实时筛选定位团队'],
     ['fix','组队团队密码框不再自动填充已存密码，进入/删除/改密均为空框由手动输入'],
     ['up','创建团队的密码默认明文显示，右侧眼睛可切换隐藏/可见；团队密码至少 4 位'],
     ['fix','组队团队详情页补上「返回列表」按钮：只读查看与创建者编辑两种身份进入后，均可点击返回团队列表'],
@@ -15651,7 +15656,7 @@ async function tmLoadList(){
 }
 
 function teamPage(){
-  const head=pageHead('组队分配','组队分配','匿名浏览团队列表，输入团队专属密码进入查看；仅创建者本人可编辑团队内容。','TEAM');
+  const head=pageHead('团队列表','团队列表','匿名浏览团队列表，输入团队专属密码进入查看；仅创建者本人可编辑团队内容。','TEAM');
   if(TM_STATE.view==='unlock') return head + tmUnlockHtml();
   if(TM_STATE.view==='view')  return head + tmViewHtml();
   const cred=tmCred(), meU=cred?cred.u:'';
@@ -15678,11 +15683,12 @@ function teamPage(){
           </span>
           ${delBox}
         </div>`;
-      }).join('')}</div>`
+      }).join('')}</div><div class="empty" id="tmSearchEmpty" hidden>没有匹配的团队</div>`
     : '<div class="empty">暂无团队，登录会员后可创建第一个团队。</div>';
   return head + `<div class="admin-card">
+    <div class="tm-search"><input id="tmSearch" type="text" autocomplete="off" placeholder="搜索团队名称"></div>
     <div class="tm-bar">
-      <span class="tm-tip">共 ${TM_STATE.teams.length} 个团队</span>
+      <span class="tm-tip" id="tmTip">共 ${TM_STATE.teams.length} 个团队</span>
       <button class="pri" type="button" id="tmCreateBtn">创建团队</button>
     </div>
     <div id="tmNewBox" hidden>
@@ -15825,6 +15831,24 @@ function teamPageBind(){
     const ok=document.getElementById('tmNewOk');
     if(ok) ok.addEventListener('click',tmCreate);
     tmBindPwToggle('tmNewPw','tmNewPwEye');
+    const search=document.getElementById('tmSearch');
+    if(search){
+      const applySearch=()=>{
+        const q=search.value.trim().toLowerCase();
+        let n=0;
+        document.querySelectorAll('.tm-card').forEach(card=>{
+          const name=((card.querySelector('.tm-card-n')||{}).textContent)||'';
+          const show=!q||name.toLowerCase().includes(q);
+          card.style.display=show?'':'none';
+          if(show) n++;
+        });
+        const tip=document.getElementById('tmTip');
+        if(tip) tip.textContent=q?`匹配 ${n} 个团队`:`共 ${TM_STATE.teams.length} 个团队`;
+        const empty=document.getElementById('tmSearchEmpty');
+        if(empty) empty.hidden=n!==0;
+      };
+      search.addEventListener('input',applySearch);
+    }
     document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>tmOpenTeam(+b.dataset.open)));
     document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{
       e.stopPropagation(); TM_STATE.delId=+b.dataset.del; render();
