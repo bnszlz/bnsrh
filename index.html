@@ -98,7 +98,7 @@ ul{margin:0;padding:0;list-style:none}
 .top-q input::placeholder{color:var(--ink3)}
 .top-actions a.search{display:none}
 .more-nav{position:relative}
-.more-btn{font:inherit;font-size:12.5px;letter-spacing:.05em;color:var(--ink2);white-space:nowrap;padding:6px 11px;border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.6);cursor:pointer;transition:.18s}
+.more-btn{font-family:inherit;appearance:none;font:inherit;font-size:12.5px;letter-spacing:.05em;color:var(--ink2);white-space:nowrap;padding:6px 11px;border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.6);cursor:pointer;transition:.18s}
 .more-btn:hover{color:var(--seal);border-color:rgba(47,111,143,.42)}
 .more-btn[aria-expanded="true"]{color:var(--seal);border-color:var(--seal);background:rgba(47,111,143,.12)}
 .more-caret{font-size:10px;margin-left:2px}
@@ -1642,8 +1642,8 @@ html[data-theme="dark"] .theme-btn .th-s{display:block}
 
 /* 顶栏 */
 html[data-theme="dark"] .topbar{background:rgba(16,23,28,.92)}
-html[data-theme="dark"] .top-actions a{background:rgba(255,255,255,.05)}
-html[data-theme="dark"] .top-actions a:hover{background:rgba(255,255,255,.1);color:var(--seal-l);border-color:rgba(95,168,201,.5)}
+html[data-theme="dark"] .top-actions a, html[data-theme="dark"] .more-btn{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .top-actions a:hover, html[data-theme="dark"] .more-btn:hover{background:rgba(255,255,255,.1);color:var(--seal-l);border-color:rgba(95,168,201,.5)}
 html[data-theme="dark"] .top-actions a.on{color:var(--seal-l);border-color:var(--seal-l);background:rgba(95,168,201,.18)}
 html[data-theme="dark"] .top-q{background:rgba(255,255,255,.05);border-color:var(--line2)}
 html[data-theme="dark"] .top-q:focus-within{background:rgba(255,255,255,.09);border-color:rgba(95,168,201,.55)}
@@ -13959,6 +13959,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','顶部「更多」按钮底色与首页、Q群等导航按钮统一，深色主题下不再发白'],
     ['fix','直播播放器点「进入直播间 / 抖音观看」跳转外部页面后，本站弹窗自动关闭，不再保留内嵌直播窗口'],
     ['fix','直播播放器画面区按 16:9 等比例适配，消除左右黑色空边；拖拽缩放时宽高按 16:9 联动，不再独立拉伸'],
     ['up','顶部导航精简：移除下载、问答入口，新增「更多」下拉（常用游戏问题、常用功能、热门新闻、职业技能搭配、当前活动、联系站长、组队分配）；右下角「护肝」更名为「联系站长」'],
