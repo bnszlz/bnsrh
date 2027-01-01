@@ -13980,6 +13980,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','修成员搜索有时定位不到、不跳到目标成员行的问题：命中后在成员表内部滚动容器内居中定位；中文输入法组词期间不跳转，上屏后再定位'],
     ['up','成员搜索支持拼音全拼/首字母与不分大小写（输入拼音 yi、首字母或中文「一」均可命中），命中行直接显示所属队伍与个人点位，方便快速定位查看'],
     ['up','队伍折叠箭头移到队伍名称右侧并放大，更易点击收起或展开'],
     ['up','标记「已打过」的队伍自动折叠，取消标记后自动展开；手动仍可点箭头收起或展开'],
@@ -16333,9 +16334,22 @@ function teamPageBind(){
         }
         return hay.some(h=>h.includes(q));
       });
-      if(hit){ hit.classList.add('tm-hl'); hit.scrollIntoView({block:'center',behavior:'smooth'}); }
+      if(hit){
+        hit.classList.add('tm-hl');
+        const wrap=hit.closest('.tm-table-wrap');
+        if(wrap){
+          const wRect=wrap.getBoundingClientRect();
+          const rRect=hit.getBoundingClientRect();
+          wrap.scrollTop += rRect.top - wRect.top - wrap.clientHeight/2;
+        }else{
+          hit.scrollIntoView({block:'center'});
+        }
+      }
     };
-    mSearch.addEventListener('input',locate);
+    let composing=false;
+    mSearch.addEventListener('compositionstart',()=>{composing=true;});
+    mSearch.addEventListener('compositionend',()=>{composing=false;locate();});
+    mSearch.addEventListener('input',()=>{ if(composing) return; locate(); });
   }
   document.querySelectorAll('.tm-group-fold').forEach(btn=>{
     btn.addEventListener('click',()=>{
