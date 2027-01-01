@@ -13964,6 +13964,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','修复分组槽位重新选人时，当前玩家名下替代角色被误排除、下拉只剩当前成员无法换人的问题'],
     ['up','分组页签角色下拉、小怪成员勾选与队伍安排表统一显示「玩家名 角色名」，同玩家多角色可区分'],
     ['up','成员表「极/增益」列去掉下拉选择框，改为普通输入框，内容由录入者自行填写'],
     ['up','成员表追加角色的加号移到玩家名后（合并格内），每个玩家仅一个加号，职业列不再重复加号'],
@@ -15960,8 +15961,8 @@ function tmGroupsHtml(obj, owner){
     }
     const slotRows=g.slots.map((s,si)=>{
       const opts=mem.map(m=>{
-        const usedById=groups.flatMap(x=>x.slots).some(o=>o.mid===m.id&&!(o===s));
-        const teamPlayers=new Set(g.slots.filter(o=>o.mid).map(o=>{const om=mem.find(x=>x.id===o.mid);return om&&om.player;}).filter(Boolean));
+        const usedById=groups.flatMap(x=>x.slots).some(o=>o.mid===m.id&&o!==s);
+        const teamPlayers=new Set(g.slots.filter(o=>o.mid&&o!==s).map(o=>{const om=mem.find(x=>x.id===o.mid);return om&&om.player;}).filter(Boolean));
         const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
         const usedByDone=doneIds.has(String(m.id));
         if(usedById||usedBySamePlayer||usedByDone) return '';
