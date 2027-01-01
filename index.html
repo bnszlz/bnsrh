@@ -13915,6 +13915,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','本次会话内进入过的团队，返回列表后再次进入无需重复输入团队密码；未进入过的团队仍需密码'],
     ['up','进入团队详情后，页面顶部标题显示当前团队名称（返回列表后恢复为团队列表）'],
     ['up','组队页面更名为「团队列表」，列表上方新增团队名称模糊搜索框，可实时筛选定位团队'],
     ['fix','组队团队密码框不再自动填充已存密码，进入/删除/改密均为空框由手动输入'],
@@ -15629,7 +15630,7 @@ function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAm
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 
 /* ================= 组队分配（新模块） ================= */
-let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null };
+let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{} };
 
 function tmCred(){
   const m=mbMemberSession(), a=mbAdminSession();
@@ -15765,6 +15766,18 @@ function tmViewHtml(){
 }
 
 function tmOpenTeam(id){
+  const cached=TM_STATE.unlocked[id];
+  if(cached){
+    TM_STATE.current=cached.data; TM_STATE.view='view'; render();
+    const cred=tmCred();
+    mbRpc('team_open',{p_id:id,p_team_pw:cached.pw,p_user:cred?cred.u:null,p_pw:cred?cred.pw:null}).then(j=>{
+      if(j&&j.ok===true){
+        TM_STATE.unlocked[id].data=j;
+        if(TM_STATE.view==='view'&&TM_STATE.current&&TM_STATE.current.id===id){ TM_STATE.current=j; render(); }
+      }
+    });
+    return;
+  }
   const t=(TM_STATE.teams||[]).find(x=>x.id===id);
   TM_STATE.current=t?{id:t.id,name:t.name}:{id};
   TM_STATE.view='unlock'; render();
@@ -15775,7 +15788,11 @@ async function tmEnter(){
   const pw=(document.getElementById('tmPw').value||'').trim();
   const cred=tmCred();
   const j=await mbRpc('team_open',{p_id:t.id,p_team_pw:pw,p_user:cred?cred.u:null,p_pw:cred?cred.pw:null});
-  if(j&&j.ok===true){ TM_STATE.current=j; TM_STATE.view='view'; render(); }
+  if(j&&j.ok===true){
+    TM_STATE.current=j;
+    TM_STATE.unlocked[t.id]={pw:pw, data:j};
+    TM_STATE.view='view'; render();
+  }
   else toast(j&&j.err==='auth'?'团队密码不正确':'团队不存在或已失效');
 }
 
@@ -15807,7 +15824,7 @@ async function tmChangePw(){
   const pw=(document.getElementById('tmNewPw2').value||'').trim();
   if(!pw){ toast('请输入新的团队密码'); return; }
   const j=await mbRpc('team_change_pw',{p_id:t.id,p_user:cred.u,p_pw:cred.pw,p_new_pw:pw});
-  if(j&&j.ok===true){ toast('团队密码已修改'); const b=document.getElementById('tmPwBox'); if(b) b.hidden=true; }
+  if(j&&j.ok===true){ toast('团队密码已修改'); const b=document.getElementById('tmPwBox'); if(b) b.hidden=true; if(TM_STATE.unlocked[t.id]) TM_STATE.unlocked[t.id].pw=pw; }
   else if(j&&j.err==='forbidden') toast('仅创建者本人可修改');
   else if(j&&j.err==='auth') toast('登录状态已失效，请重新登录');
   else toast('修改失败，请重试');
@@ -15818,7 +15835,7 @@ async function tmDelete(){
   const cred=tmCred(); if(!cred){ mbOpen(true); return; }
   const pw=(document.getElementById('tmDelPw')||{}).value||'';
   const j=await mbRpc('team_delete',{p_id:t.id,p_user:cred.u,p_pw:cred.pw,p_team_pw:pw.trim()});
-  if(j&&j.ok===true){ toast('团队已删除'); TM_STATE.delId=null; await tmLoadList(); render(); }
+  if(j&&j.ok===true){ toast('团队已删除'); TM_STATE.delId=null; delete TM_STATE.unlocked[t.id]; await tmLoadList(); render(); }
   else if(j&&j.err==='auth') toast(mbIsAdmin()?'登录状态已失效，请重新登录':'团队密码不正确');
   else if(j&&j.err==='forbidden') toast('仅站长或创建者可删除');
   else toast('删除失败，请重试');
