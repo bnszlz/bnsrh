@@ -13959,6 +13959,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','直播播放器点「进入直播间 / 抖音观看」跳转外部页面后，本站弹窗自动关闭，不再保留内嵌直播窗口'],
     ['fix','直播播放器画面区按 16:9 等比例适配，消除左右黑色空边；拖拽缩放时宽高按 16:9 联动，不再独立拉伸'],
     ['up','顶部导航精简：移除下载、问答入口，新增「更多」下拉（常用游戏问题、常用功能、热门新闻、职业技能搭配、当前活动、联系站长、组队分配）；右下角「护肝」更名为「联系站长」'],
     ['add','新增「全部新闻」独立页：按发布时间倒序列出全部新闻，置顶条目优先并标红；首页连同置顶在内最多展示最新 5 条，其余可在新闻页查看'],
@@ -17120,6 +17121,7 @@ const QQ_GROUP = '43979815';
     if(pop && pop.classList.contains('on') && !pinned && !e.target.closest('#livePlay .lp-box')) closePop();
   });
   if(pop) pop.addEventListener('click', e=>{ if(e.target===pop) closePop(); });
+  box.addEventListener('click', e=>{ if(e.target.closest('.lp-go')) closePop(); });
   const lpx=document.getElementById('lpClose');
   const needTip=document.getElementById('lpNeedTip');
   let needTipTm=null;
