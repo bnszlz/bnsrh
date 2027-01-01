@@ -1816,6 +1816,10 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-del:hover{background:rgba(210,84,106,.1)}
 .tm-del-box{flex-basis:100%;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
 .tm-del-box .mb-field{max-width:320px}
+.tm-pw-wrap{position:relative;display:flex}
+.tm-pw-wrap input{flex:1;padding-right:42px}
+.tm-pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;line-height:1;color:var(--ink3);padding:6px}
+.tm-pw-eye:hover{color:var(--seal-l)}
 .tm-lock{max-width:420px;margin:0 auto;text-align:center}
 .tm-lock p{color:var(--ink2);margin-bottom:16px;line-height:1.8}
 .tm-unlock-bt{display:flex;gap:10px;justify-content:center;margin-top:16px}
@@ -13907,6 +13911,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','创建团队的密码默认明文显示，右侧眼睛可切换隐藏/可见；团队密码至少 4 位'],
     ['fix','组队团队详情页补上「返回列表」按钮：只读查看与创建者编辑两种身份进入后，均可点击返回团队列表'],
     ['up','组队团队列表支持删除：站长可直接删除任意团队（无需团队密码）；创建者本人输入团队专属密码后删除，他人不可见删除入口'],
     ['add','新增「组队分配」团队列表页：匿名可浏览各团队，输入团队专属密码进入查看；登录会员可创建团队，仅创建者本人可编辑团队内容'],
@@ -15629,6 +15634,15 @@ function tmRows(content){
   if(!Array.isArray(content)) return [];
   return content.map(r=> (r==null?'':(typeof r==='string'?r:JSON.stringify(r)))).filter(s=>s.trim());
 }
+function tmBindPwToggle(inpId, eyeId){
+  const inp=document.getElementById(inpId), eye=document.getElementById(eyeId);
+  if(!inp||!eye) return;
+  eye.addEventListener('click',()=>{
+    const show=inp.type==='password';
+    inp.type=show?'text':'password';
+    eye.textContent=show?'👁':'🙈';
+  });
+}
 async function tmLoadList(){
   const j=await mbRpc('team_list',{});
   TM_STATE.teams=(j&&j.ok&&j.teams)||[];
@@ -15674,7 +15688,12 @@ function teamPage(){
       <div class="tm-new">
         <div class="mb-form tm-form">
           <label class="mb-field">团队名称<input id="tmNewName" type="text" autocomplete="off" placeholder="输入团队名称"></label>
-          <label class="mb-field">团队密码<input id="tmNewPw" type="password" autocomplete="off" placeholder="输入团队专属密码"></label>
+          <label class="mb-field">团队密码
+            <span class="tm-pw-wrap">
+              <input id="tmNewPw" type="text" autocomplete="off" maxlength="32" placeholder="输入团队专属密码（至少 4 位）">
+              <button type="button" class="tm-pw-eye" id="tmNewPwEye" aria-label="切换密码可见">👁</button>
+            </span>
+          </label>
         </div>
         <div class="tm-unlock-bt">
           <button class="pri" type="button" id="tmNewOk">创建</button>
@@ -15755,6 +15774,7 @@ async function tmCreate(){
   const name=(document.getElementById('tmNewName').value||'').trim();
   const pw=(document.getElementById('tmNewPw').value||'').trim();
   if(!name||!pw){ toast('请填写团队名称和密码'); return; }
+  if(pw.length<4){ toast('团队密码至少 4 位'); return; }
   const j=await mbRpc('team_create',{p_user:cred.u,p_pw:cred.pw,p_name:name,p_team_pw:pw});
   if(j&&j.ok===true){ toast('团队已创建'); await tmLoadList(); TM_STATE.view='list'; render(); }
   else toast(j&&j.err==='auth'?'登录状态已失效，请重新登录':'创建失败，请重试');
@@ -15803,6 +15823,7 @@ function teamPageBind(){
     if(cancel) cancel.addEventListener('click',()=>{ newBox.hidden=true; });
     const ok=document.getElementById('tmNewOk');
     if(ok) ok.addEventListener('click',tmCreate);
+    tmBindPwToggle('tmNewPw','tmNewPwEye');
     document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>tmOpenTeam(+b.dataset.open)));
     document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{
       e.stopPropagation(); TM_STATE.delId=+b.dataset.del; render();
