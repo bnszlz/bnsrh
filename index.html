@@ -1856,6 +1856,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-slot-table th,.tm-slot-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
 .tm-slot-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
 .tm-slot-table select,.tm-slot-table input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;min-width:90px}
+.tm-slot-table select option,.tm-mem-edit option,.tm-mem-edit datalist option{background:var(--bg2);color:var(--ink1)}
 .tm-slot-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-slot-del:hover{color:#e06c6c;border-color:#e06c6c}
 .tm-slot-add{margin-bottom:10px}
@@ -13952,6 +13953,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','分组站位职能改为下拉选择（主T/内场/QE猫/保护/输出/摇摆）；成员表玩家名称录入时自动提示已填过的玩家名，同一玩家多个角色无需重复手打'],
+    ['fix','分组与成员下拉选项在深色主题下文字、背景对比修正，选项清晰可见'],
     ['up','团队创建者进入后默认与普通成员一样为只读视图，仅多一个「修改」按钮；点击修改才进入可编辑状态，保存或取消后回到只读'],
     ['up','团队分组页签：创建者可增删队伍，每队从成员中下拉选择角色（已被选走的不在其他位置重复出现）并填写职能、点位；可勾选本队成员作为「30%小怪组成员」，人数不限；查看者只读'],
     ['up','成员信息页签：按玩家名称、角色名称或职业、攻击力、DPS、职能信息、其他信息、备注录入成员，创建者可增删改，查看者只读；攻击力、DPS 填数字'],
@@ -15790,6 +15793,7 @@ function tmUnlockHtml(){
 }
 
 const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','职能信息'],['other','其他信息'],['note','备注']];
+const TM_DUTY_OPTS=['主T','内场','QE猫','保护','输出','摇摆'];
 function tmMembersHtml(obj, owner){
   const mem=tmNormMembers(obj.members);
   const heads=TM_MEM_COLS.map(c=>c[1]);
@@ -15799,10 +15803,16 @@ function tmMembersHtml(obj, owner){
       mem.map(m=>`<tr>${TM_MEM_COLS.map(([c])=>`<td>${m[c]?esc(String(m[c])):'—'}</td>`).join('')}</tr>`).join('')+
       '</tbody></table></div>';
   }
-  const inp=(i,c,num)=>`<td><input data-mi="${i}" data-f="${c}" type="${num?'number':'text'}" min="0" inputmode="numeric" autocomplete="off" value="${esc(String(mem[i][c]??''))}"></td>`;
+  const players=[...new Set(mem.map(m=>m.player).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
+  const inp=(i,c,num)=>{
+    const base=`data-mi="${i}" data-f="${c}" type="${num?'number':'text'}" min="0" inputmode="numeric" autocomplete="off" value="${esc(String(mem[i][c]??''))}"`;
+    if(c==='player') return `<td><input list="tmPlayerList" ${base}></td>`;
+    return `<td><input ${base}></td>`;
+  };
   return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th class="tm-op-col"></th></tr></thead><tbody>`+
     mem.map((m,i)=>`<tr>${TM_MEM_COLS.map(([c])=>inp(i,c,c==='atk'||c==='dps'))}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`).join('')+
     '</tbody></table></div>'+
+    `<datalist id="tmPlayerList">${players}</datalist>`+
     `<button type="button" class="mb-out tm-add-member" id="tmAddMember">+ 添加成员</button>`;
 }
 
@@ -15831,9 +15841,10 @@ function tmGroupsHtml(obj, owner){
         return `<option value="${m.id}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
+      const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
       return `<tr>
         <td><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select></td>
-        <td><input data-gi="${gi}" data-si="${si}" data-f="duty" value="${esc(s.duty)}" placeholder="职能" autocomplete="off"></td>
+        <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
         <td><input data-gi="${gi}" data-si="${si}" data-f="point" value="${esc(s.point)}" placeholder="点位信息" autocomplete="off"></td>
         <td><button type="button" class="tm-slot-del" data-gi="${gi}" data-si="${si}">删</button></td>
       </tr>`;
