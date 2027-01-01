@@ -1818,8 +1818,9 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-res-meta{font-size:12.5px;color:var(--ink3);margin-top:4px}
 .tm-res-empty{font-size:13px;color:var(--ink3);padding:18px 0;text-align:center}
 .tm-img-box{max-width:760px;max-height:80vh;display:flex;flex-direction:column}
-.tm-img-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tm-img-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-right:36px}
 .tm-img-head h3{margin:0}
+.tm-img-box .pwm-x{width:32px;height:32px;font-size:22px;top:10px;right:12px;z-index:5}
 .tm-theme-switch{display:flex;gap:6px;border:1px solid var(--line2);border-radius:9px;padding:3px}
 .tm-th-btn{font:inherit;font-size:12.5px;padding:6px 14px;border-radius:7px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
 .tm-th-btn.on{background:var(--seal);color:#fff}
@@ -14015,6 +14016,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','修复图片弹窗深浅切换按钮遮挡关闭按钮，关闭 X 放大并为其留出位置'],
     ['up','队伍信息图弹窗新增深色/浅色背景切换，可即时预览，复制与下载跟随当前所选背景'],
     ['up','「生成所有队伍图片」按钮移到团队详情右上区域：只读态放在团队说明/团体目的信息行右侧，编辑态放在头部右侧；切到成员信息页签自动隐藏'],
     ['fix','队伍信息图改为 2× 高清倍率绘制，导出 PNG 文字更清晰、不再发虚'],
