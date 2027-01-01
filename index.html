@@ -16699,7 +16699,7 @@ function teamPageBind(){
     if(!TM_STATE.loaded){ tmLoadList().then(()=>render()); return; }
     const newBox=document.getElementById('tmNewBox');
     createBtn.addEventListener('click',()=>{
-      if(!(mbIsMember()||mbIsAdmin())){ mbOpen(true,{title:'创建团队需会员',note:'创建团队需登录会员，登录后即可创建团队。'}); return; }
+      if(!(mbIsMember()||mbIsAdmin())){ mbOpen(true,{title:'创建团队需会员',note:'创建团队需登录会员身份，登录后即可创建。'}); return; }
       newBox.hidden=!newBox.hidden; if(!newBox.hidden) document.getElementById('tmNewName').focus();
     });
     const cancel=document.getElementById('tmNewCancel');
