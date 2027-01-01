@@ -1803,14 +1803,19 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .tm-tip{color:var(--ink3);font-size:13px}
 .tm-list{display:flex;flex-direction:column;gap:12px}
-.tm-card{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;background:var(--paper);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;cursor:pointer;color:var(--ink);transition:.2s}
+.tm-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:left;font:inherit;background:var(--paper);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;cursor:pointer;color:var(--ink);transition:.2s}
 .tm-card:hover{border-color:var(--seal);background:var(--card);transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,35,.28)}
 .tm-card-main{display:flex;flex-direction:column;gap:5px;min-width:0}
 .tm-card-n{font-size:15.5px;font-weight:600}
 .tm-card-m{font-size:12.5px;color:var(--ink3)}
+.tm-card-ops{display:flex;align-items:center;gap:12px;flex:none}
 .tm-card-go{font-size:12.5px;color:var(--seal);letter-spacing:.1em;flex:none}
 .tm-card-go i{display:inline-block;font-style:normal;transition:.2s}
 .tm-card:hover .tm-card-go i{transform:translateX(3px)}
+.tm-del{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:8px;border:1px solid rgba(210,84,106,.4);background:transparent;color:#d2546a;cursor:pointer;transition:.15s}
+.tm-del:hover{background:rgba(210,84,106,.1)}
+.tm-del-box{flex-basis:100%;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.tm-del-box .mb-field{max-width:320px}
 .tm-lock{max-width:420px;margin:0 auto;text-align:center}
 .tm-lock p{color:var(--ink2);margin-bottom:16px;line-height:1.8}
 .tm-unlock-bt{display:flex;gap:10px;justify-content:center;margin-top:16px}
@@ -13902,6 +13907,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','组队团队列表支持删除：站长可直接删除任意团队（无需团队密码）；创建者本人输入团队专属密码后删除，他人不可见删除入口'],
     ['add','新增「组队分配」团队列表页：匿名可浏览各团队，输入团队专属密码进入查看；登录会员可创建团队，仅创建者本人可编辑团队内容'],
     ['fix','顶部「更多」按钮底色与首页、Q群等导航按钮统一，深色主题下不再发白'],
     ['fix','直播播放器点「进入直播间 / 抖音观看」跳转外部页面后，本站弹窗自动关闭，不再保留内嵌直播窗口'],
@@ -15610,7 +15616,7 @@ function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAm
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 
 /* ================= 组队分配（新模块） ================= */
-let TM_STATE = { view:'list', teams:[], current:null, loaded:false };
+let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null };
 
 function tmCred(){
   const m=mbMemberSession(), a=mbAdminSession();
@@ -15632,15 +15638,31 @@ function teamPage(){
   const head=pageHead('组队分配','组队分配','匿名浏览团队列表，输入团队专属密码进入查看；仅创建者本人可编辑团队内容。','TEAM');
   if(TM_STATE.view==='unlock') return head + tmUnlockHtml();
   if(TM_STATE.view==='view')  return head + tmViewHtml();
+  const cred=tmCred(), meU=cred?cred.u:'';
+  const isAdmin=mbIsAdmin();
   const listHtml=TM_STATE.teams.length
-    ? `<div class="tm-list">${TM_STATE.teams.map(t=>`
-        <button type="button" class="tm-card" data-open="${t.id}">
+    ? `<div class="tm-list">${TM_STATE.teams.map(t=>{
+        const canDel=isAdmin || t.owner===meU;
+        const delBox=TM_STATE.delId===t.id
+          ? `<div class="tm-del-box">
+              <label class="mb-field">${isAdmin?'站长可直接删除，密码可留空':'创建者删除需输入团队密码'}<input id="tmDelPw" type="password" autocomplete="off" placeholder="团队密码"></label>
+              <div class="tm-unlock-bt">
+                <button class="pri" type="button" id="tmDelOk">确认删除</button>
+                <button class="mb-out" type="button" id="tmDelCancel">取消</button>
+              </div>
+            </div>` : '';
+        return `<div class="tm-card" data-open="${t.id}">
           <span class="tm-card-main">
             <span class="tm-card-n">${esc(t.name)}</span>
             <span class="tm-card-m">${t.count} 名成员 · 更新于 ${mbFmtDT(t.updated_at)}</span>
           </span>
-          <span class="tm-card-go">进入 <i>→</i></span>
-        </button>`).join('')}</div>`
+          <span class="tm-card-ops">
+            ${canDel?`<button type="button" class="tm-del" data-del="${t.id}">删除</button>`:''}
+            <span class="tm-card-go">进入 <i>→</i></span>
+          </span>
+          ${delBox}
+        </div>`;
+      }).join('')}</div>`
     : '<div class="empty">暂无团队，登录会员后可创建第一个团队。</div>';
   return head + `<div class="admin-card">
     <div class="tm-bar">
@@ -15759,6 +15781,17 @@ async function tmChangePw(){
   else toast('修改失败，请重试');
 }
 
+async function tmDelete(){
+  const t=TM_STATE.teams.find(x=>x.id===TM_STATE.delId); if(!t) return;
+  const cred=tmCred(); if(!cred){ mbOpen(true); return; }
+  const pw=(document.getElementById('tmDelPw')||{}).value||'';
+  const j=await mbRpc('team_delete',{p_id:t.id,p_user:cred.u,p_pw:cred.pw,p_team_pw:pw.trim()});
+  if(j&&j.ok===true){ toast('团队已删除'); TM_STATE.delId=null; await tmLoadList(); render(); }
+  else if(j&&j.err==='auth') toast(mbIsAdmin()?'登录状态已失效，请重新登录':'团队密码不正确');
+  else if(j&&j.err==='forbidden') toast('仅站长或创建者可删除');
+  else toast('删除失败，请重试');
+}
+
 function teamPageBind(){
   const createBtn=document.getElementById('tmCreateBtn');
   if(createBtn){
@@ -15770,6 +15803,16 @@ function teamPageBind(){
     const ok=document.getElementById('tmNewOk');
     if(ok) ok.addEventListener('click',tmCreate);
     document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>tmOpenTeam(+b.dataset.open)));
+    document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation(); TM_STATE.delId=+b.dataset.del; render();
+      const pw=document.getElementById('tmDelPw'); if(pw) pw.focus();
+    }));
+    const delCancel=document.getElementById('tmDelCancel');
+    if(delCancel) delCancel.addEventListener('click',e=>{ e.stopPropagation(); TM_STATE.delId=null; render(); });
+    const delOk=document.getElementById('tmDelOk');
+    if(delOk) delOk.addEventListener('click',e=>{ e.stopPropagation(); tmDelete(); });
+    const delPw=document.getElementById('tmDelPw');
+    if(delPw) delPw.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.stopPropagation(); tmDelete(); } });
     return;
   }
   const enter=document.getElementById('tmEnterBtn');
