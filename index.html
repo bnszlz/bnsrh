@@ -12318,7 +12318,7 @@ function liveAskPw(){
       + '<button class="pwm-x" type="button" aria-label="关闭">×</button>'
       + '<h3>站长口令</h3>'
       + '<p>用于切换抖音开播状态，只保存在本机</p>'
-      + '<form><input type="password" autocomplete="off" placeholder="输入口令"><button type="submit">确定</button></form>'
+      + '<form><input type="password" name="live_guest_pw" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" placeholder="输入口令"><button type="submit">确定</button></form>'
       + '</div>';
     document.body.appendChild(m);
     const close = v=>{
@@ -14020,6 +14020,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','团队密码/口令弹窗输入框禁止浏览器自动填充（new-password 标识 + 独立字段名 + 密码管理器忽略标记）'],
     ['fix','队伍信息图卡片底部「复制图片 / 下载 PNG」按钮调整为右对齐'],
     ['up','团队编辑态可见性（公开/不公开）开关移到详情头部右侧；头部新增保存按钮，每支队伍卡片头部也各放保存按钮（折叠后仍可见），点击均保存整团'],
     ['up','团队分组表玩家名称前新增 1-12 序号列（访客/锁定/编辑态一致），导出的队伍图片同步显示序号'],
@@ -15813,7 +15814,7 @@ function tmAskPw(title, placeholder, hint){
       <button class="pwm-x" type="button" aria-label="关闭">×</button>
       <h3>${esc(title)}</h3>
       <p>${esc(hint||'')}</p>
-      <form><input type="password" autocomplete="off" placeholder="${esc(placeholder)}"><button type="submit">确定</button></form>
+      <form><input type="password" name="tm_team_pw" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" placeholder="${esc(placeholder)}"><button type="submit">确定</button></form>
     </div>`;
     document.body.appendChild(m);
     const close=v=>{ m.remove(); res(v); };
