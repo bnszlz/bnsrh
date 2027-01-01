@@ -1426,6 +1426,7 @@ footer li a:hover{color:var(--seal)}
 .faqm-x{position:absolute;top:8px;right:9px;width:30px;height:30px;border:0;background:none;color:var(--ink3);font:inherit;font-size:20px;line-height:1;cursor:pointer;border-radius:6px}
 .faqm-x:hover{color:var(--seal);background:rgba(47,111,143,.06)}
 .mb-countdown{position:absolute;top:10px;left:12px;width:34px;height:34px;border:0;background:none;display:grid;place-items:center;cursor:default}
+.mb-countdown[hidden]{display:none}
 .mb-countdown svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .mb-countdown .cd-track{fill:none;stroke:var(--line2);stroke-width:3}
 .mb-countdown .cd-prog{fill:none;stroke:var(--seal-l);stroke-width:3;stroke-linecap:round;stroke-dasharray:97.4;stroke-dashoffset:0}
@@ -2094,6 +2095,7 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
       <label class="mb-field"><span>密码</span><input id="mbPw" name="mb_login_secret" type="password" autocomplete="new-password" placeholder="输入密码"></label>
       <button class="pri mb-submit" type="submit" id="mbSubmit">登录</button>
       <p class="mb-err" id="mbErr" hidden></p>
+      <p class="mb-note">会员资格获取请<span class="mb-qq" data-qq>加入 Q 群</span>联系<b>群主</b>或群管理：<b>天才小熊猫r</b>；也可右下角【联系站长】添加站长微信。</p>
     </form>
     <div id="mbLoggedIn" hidden>
       <p class="mb-who" id="mbWho"></p>
@@ -14047,6 +14049,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','会员登录弹窗恢复登录按钮下方的会员获取渠道说明（加 Q 群联系群主/群管理天才小熊猫r，或右下角联系站长加微信）；修复未登录时倒计时圆圈仍常驻显示的问题'],
     ['up','会员登录成功后，弹窗左上角出现 2.5 秒圆圈倒计时（圆环进度+剩余秒数），倒计时结束自动关闭登录弹窗；手动关闭或退出登录时取消计时'],
     ['up','「团体目的」字段更名「备注」：详情与编辑标签同步改为备注；团队列表卡片在团队名后展示备注（后端列表接口回传 purpose，空备注不显示）'],
     ['add','强加替换玩家后，该槽位出现「撤回」按钮，可一键把被替换的原玩家填回；退出团队、换团队或取消编辑后撤回快照清空'],
