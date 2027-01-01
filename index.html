@@ -1841,6 +1841,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-mem-table th,.tm-mem-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
 .tm-mem-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
 .tm-mem-edit input{width:96px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px}
+.tm-mem-edit input::-webkit-outer-spin-button,.tm-mem-edit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tm-mem-edit input[type=number]{-moz-appearance:textfield}
 .tm-op-col{width:52px}
 .tm-row-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-row-del:hover{color:#e06c6c;border-color:#e06c6c}
@@ -13953,6 +13955,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员表「职能信息」列更名为极/增益；攻击力、DPS 输入框隐藏原生上下步进箭头'],
     ['fix','修复团队列表在内容升级为结构化数据后无法加载、团队不显示的问题'],
     ['up','成员信息「职能信息」改为下拉选择（极 / 增益）；同一角色选入某支队伍后，其他队伍不可再选该角色'],
     ['up','同一玩家名下多个角色不可同时选进同一支队伍：同队下拉自动排除该玩家其他角色（不同队伍之间不受限）'],
@@ -15795,7 +15798,7 @@ function tmUnlockHtml(){
   </div></div>`;
 }
 
-const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','职能信息'],['other','其他信息'],['note','备注']];
+const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','极/增益'],['other','其他信息'],['note','备注']];
 const TM_DUTY_OPTS=['主T','内场','QE猫','保护','输出','摇摆'];
 const TM_MEM_DUTY_OPTS=['极','增益'];
 function tmMembersHtml(obj, owner){
