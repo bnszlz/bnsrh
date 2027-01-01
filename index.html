@@ -13952,6 +13952,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队创建者进入后默认与普通成员一样为只读视图，仅多一个「修改」按钮；点击修改才进入可编辑状态，保存或取消后回到只读'],
     ['up','团队分组页签：创建者可增删队伍，每队从成员中下拉选择角色（已被选走的不在其他位置重复出现）并填写职能、点位；可勾选本队成员作为「30%小怪组成员」，人数不限；查看者只读'],
     ['up','成员信息页签：按玩家名称、角色名称或职业、攻击力、DPS、职能信息、其他信息、备注录入成员，创建者可增删改，查看者只读；攻击力、DPS 填数字'],
     ['add','团队详情结构化改造：头部显示创作者昵称，新增「团队说明」「团体目的」两段（创建者可编辑，未填写显示无）；详情内分「团队分组」「成员信息」两个页签'],
@@ -15670,7 +15671,7 @@ function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAm
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 
 /* ================= 组队分配（新模块） ================= */
-let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group' };
+let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false };
 
 function tmCred(){
   const m=mbMemberSession(), a=mbAdminSession();
@@ -15867,9 +15868,10 @@ function tmViewHtml(){
     <button type="button" class="tm-tab${tab==='group'?' active':''}" data-tab="group">团队分组</button>
     <button type="button" class="tm-tab${tab==='member'?' active':''}" data-tab="member">成员信息</button>
   </div>`;
-  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}>${tmGroupsHtml(obj,owner)}</div>`;
-  const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}>${tmMembersHtml(obj,owner)}</div>`;
-  const basic=owner
+  const canEdit=owner && !!TM_STATE.edit;
+  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}>${tmGroupsHtml(obj,canEdit)}</div>`;
+  const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}>${tmMembersHtml(obj,canEdit)}</div>`;
+  const basic=canEdit
     ? `<div class="mb-form tm-form">
         <label class="mb-field">团队名称<input id="tmName" type="text" autocomplete="off" value="${esc(t.name)}"></label>
         <label class="mb-field">团队说明<textarea id="tmDesc" rows="2" autocomplete="off" placeholder="未填写显示为无">${esc(obj.desc)}</textarea></label>
@@ -15878,10 +15880,11 @@ function tmViewHtml(){
     : `<div class="tm-view-meta">创作者：${nick}</div>
       <div class="tm-info-row"><span class="tm-info-k">团队说明</span><span class="tm-info-v">${obj.desc?esc(obj.desc):'无'}</span></div>
       <div class="tm-info-row"><span class="tm-info-k">团体目的</span><span class="tm-info-v">${obj.purpose?esc(obj.purpose):'无'}</span></div>`;
-  const body=owner
-    ? `${basic}${tabs}${groupPanel}${memberPanel}
-      <div class="tm-bar">
+  let bar;
+  if(canEdit){
+    bar=`<div class="tm-bar">
         <button class="pri" type="button" id="tmSaveBtn">保存</button>
+        <button class="mb-out" type="button" id="tmEditCancel">取消</button>
         <button class="mb-out" type="button" id="tmPwBtn">修改密码</button>
         <button class="mb-out" type="button" id="tmExitBtn">返回列表</button>
       </div>
@@ -15893,9 +15896,16 @@ function tmViewHtml(){
           <button class="pri" type="button" id="tmPwOk">确认修改</button>
           <button class="mb-out" type="button" id="tmPwCancel">取消</button>
         </div>
-      </div>`
-    : `${basic}${tabs}${groupPanel}${memberPanel}
-      <div class="tm-bar" style="margin-top:14px"><button class="mb-out" type="button" id="tmExitBtn">返回列表</button></div>`;
+      </div>`;
+  } else if(owner){
+    bar=`<div class="tm-bar" style="margin-top:14px">
+        <button class="pri" type="button" id="tmEditBtn">修改</button>
+        <button class="mb-out" type="button" id="tmExitBtn">返回列表</button>
+      </div>`;
+  } else {
+    bar=`<div class="tm-bar" style="margin-top:14px"><button class="mb-out" type="button" id="tmExitBtn">返回列表</button></div>`;
+  }
+  const body=`${basic}${tabs}${groupPanel}${memberPanel}${bar}`;
   return `<div class="admin-card">
     <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span><span class="tm-card-nick">${nick}</span>${owner?'<span class="badge">我创建的</span>':''}</div>
     ${body}
@@ -15905,7 +15915,7 @@ function tmViewHtml(){
 function tmOpenTeam(id){
   const cached=TM_STATE.unlocked[id];
   if(cached){
-    TM_STATE.current=cached.data; TM_STATE.tab='group'; TM_STATE.view='view'; render();
+    TM_STATE.current=cached.data; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; render();
     const cred=tmCred();
     mbRpc('team_open',{p_id:id,p_team_pw:cached.pw,p_user:cred?cred.u:null,p_pw:cred?cred.pw:null}).then(j=>{
       if(j&&j.ok===true){
@@ -15928,7 +15938,7 @@ async function tmEnter(){
   if(j&&j.ok===true){
     TM_STATE.current=j;
     TM_STATE.unlocked[t.id]={pw:pw, data:j};
-    TM_STATE.tab='group'; TM_STATE.view='view'; render();
+    TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; render();
   }
   else toast(j&&j.err==='auth'?'团队密码不正确':'团队不存在或已失效');
 }
@@ -15964,6 +15974,7 @@ async function tmSave(){
     TM_STATE.current.name=name; TM_STATE.current.content=obj;
     const li=TM_STATE.teams.find(x=>x.id===t.id); if(li) li.name=name;
     if(TM_STATE.unlocked[t.id]) TM_STATE.unlocked[t.id].data=Object.assign({},TM_STATE.current);
+    TM_STATE.edit=false;
     render();
   }
   else if(j&&j.err==='forbidden') toast('仅创建者本人可编辑');
@@ -16058,6 +16069,10 @@ function teamPageBind(){
   }
   const exit=document.getElementById('tmExitBtn');
   if(exit) exit.addEventListener('click',()=>{ TM_STATE.view='list'; TM_STATE.current=null; render(); });
+  const editBtn=document.getElementById('tmEditBtn');
+  if(editBtn) editBtn.addEventListener('click',()=>{ TM_STATE.edit=true; render(); });
+  const editCancel=document.getElementById('tmEditCancel');
+  if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; render(); });
   tmBindDetail();
 }
 
@@ -16066,7 +16081,7 @@ function tmBindDetail(){
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     btn.addEventListener('click',()=>{ TM_STATE.tab=btn.dataset.tab; render(); });
   });
-  if(!t.is_owner||!obj) return;
+  if(!(t.is_owner&&TM_STATE.edit)||!obj) return;
   const mem=obj.members;
   document.querySelectorAll('.tm-mem-edit input[data-f]').forEach(inp=>{
     inp.addEventListener('input',()=>{
@@ -16087,7 +16102,7 @@ function tmBindDetail(){
 
 function tmBindGroups(){
   const t=TM_STATE.current||{}, obj=t.content;
-  if(!t.is_owner||!obj) return;
+  if(!(t.is_owner&&TM_STATE.edit)||!obj) return;
   const groups=obj.groups;
   document.querySelectorAll('.tm-g-title').forEach(inp=>{
     inp.addEventListener('input',()=>{ const g=groups[+inp.dataset.gi]; if(g) g.title=inp.value; });
