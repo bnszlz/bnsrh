@@ -13915,6 +13915,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','进入团队详情后，页面顶部标题显示当前团队名称（返回列表后恢复为团队列表）'],
     ['up','组队页面更名为「团队列表」，列表上方新增团队名称模糊搜索框，可实时筛选定位团队'],
     ['fix','组队团队密码框不再自动填充已存密码，进入/删除/改密均为空框由手动输入'],
     ['up','创建团队的密码默认明文显示，右侧眼睛可切换隐藏/可见；团队密码至少 4 位'],
@@ -15658,7 +15659,10 @@ async function tmLoadList(){
 function teamPage(){
   const head=pageHead('团队列表','团队列表','匿名浏览团队列表，输入团队专属密码进入查看；仅创建者本人可编辑团队内容。','TEAM');
   if(TM_STATE.view==='unlock') return head + tmUnlockHtml();
-  if(TM_STATE.view==='view')  return head + tmViewHtml();
+  if(TM_STATE.view==='view'){
+    const cn=(TM_STATE.current&&TM_STATE.current.name)||'团队';
+    return pageHead(cn,cn,'查看团队成员名单；仅创建者本人可编辑。','TEAM') + tmViewHtml();
+  }
   const cred=tmCred(), meU=cred?cred.u:'';
   const isAdmin=mbIsAdmin();
   const listHtml=TM_STATE.teams.length
