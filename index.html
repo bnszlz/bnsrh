@@ -13964,6 +13964,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员表「极/增益」列去掉下拉选择框，改为普通输入框，内容由录入者自行填写'],
     ['up','成员表追加角色的加号移到玩家名后（合并格内），每个玩家仅一个加号，职业列不再重复加号'],
     ['up','团队分组新增「已打过」标记：打过队伍的角色与小怪成员锁定不可再选、队伍只读，每周三6点自动重置；成员表可直接分配角色进队伍；分组下拉悬停显示成员详情；修复下拉选项白底看不清'],
     ['up','成员表同一玩家多行合并玩家名并居中；职业列旁加号可为该玩家追加角色；修正成员表控件错位导致的顶部乱码行'],
@@ -15864,7 +15865,6 @@ function tmUnlockHtml(){
 
 const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','极/增益'],['other','其他信息'],['note','备注']];
 const TM_DUTY_OPTS=['主T','内场','QE猫','保护','输出','摇摆'];
-const TM_MEM_DUTY_OPTS=['极','增益'];
 function tmMembersHtml(obj, owner){
   const mem=tmNormMembers(obj.members);
   const heads=TM_MEM_COLS.map(c=>c[1]);
@@ -15900,10 +15900,6 @@ function tmMembersHtml(obj, owner){
   const inp=(i,c,num)=>{
     const base=`data-mi="${i}" data-f="${c}" type="${num?'number':'text'}" min="0" inputmode="numeric" autocomplete="off" value="${esc(String(mem[i][c]??''))}"`;
     if(c==='player') return `<input list="tmPlayerList" ${base}>`;
-    if(c==='duty'){
-      const opts=[''].concat(TM_MEM_DUTY_OPTS).map(v=>`<option value="${esc(v)}" ${String(mem[i].duty)===v?'selected':''}>${v||'选择职能'}</option>`).join('');
-      return `<select data-mi="${i}" data-f="duty">${opts}</select>`;
-    }
     return `<input ${base}>`;
   };
   const rows=mem.map((m,i)=>{
