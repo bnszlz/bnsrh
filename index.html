@@ -1849,7 +1849,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-row-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-row-del:hover{color:#e06c6c;border-color:#e06c6c}
 .tm-player-cell{vertical-align:middle;text-align:center}
-.tm-player-cell.is-flex{display:flex;align-items:center;justify-content:center;gap:6px}
+.tm-player-inner{display:inline-flex;align-items:center;gap:6px}
 .tm-player-cell input{width:80px;text-align:center}
 .tm-role-cell{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tm-role-cell input{width:80px}
@@ -13966,6 +13966,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','修复成员表编辑态：同一玩家多角色时，非首行的角色、攻击力、DPS 等整行左移一列、与表头错位的问题（玩家名合并格改为内联布局，不再破坏表格网格）'],
     ['up','成员信息表各列内容水平居中显示（玩家、角色、攻击力、DPS、极/增益、其他、备注、分配队伍）'],
     ['up','分组角色下拉选项去掉玩家名、只显示角色名（玩家名已在独立玩家列）；分组表各列内容水平居中显示'],
     ['up','分组页签槽位表拆为「玩家名称」「角色名称」两列（编辑/只读/已打过状态一致）；已在其他队伍的角色不在本队下拉出现'],
@@ -15918,7 +15919,7 @@ function tmMembersHtml(obj, owner){
         const p=(m.player||'').trim();
         if(!p) return `<td>${inp(i,'player')}</td>`;
         if(!isFirst(i)) return '';
-        return `<td class="tm-player-cell is-flex" rowspan="${spans[i]}">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></td>`;
+        return `<td class="tm-player-cell" rowspan="${spans[i]}"><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
       }
       if(c==='role') return `<td>${inp(i,'role')}</td>`;
       return `<td>${inp(i,c,c==='atk'||c==='dps')}</td>`;
