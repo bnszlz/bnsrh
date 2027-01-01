@@ -13965,6 +13965,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','分组页签槽位表拆为「玩家名称」「角色名称」两列（编辑/只读/已打过状态一致）；下拉选项仍显示玩家名+角色名；已在其他队伍的角色不在本队下拉出现'],
     ['fix','修复成员表/分组内点加号、增删成员或队伍、分配角色、标记打过等操作后页面跳回顶部的问题，操作后保持当前滚动位置'],
     ['fix','成员表合并的玩家名格在跨行内垂直居中显示（原先贴到格顶）；编辑态玩家名与加号横向排列保持不变'],
     ['fix','修复分组槽位重新选人时，当前玩家名下替代角色被误排除、下拉只剩当前成员无法换人的问题'],
@@ -15937,12 +15938,12 @@ function tmGroupsHtml(obj, owner){
     return `<div class="tm-groups">`+groups.map(g=>{
       const rows=g.slots.map(s=>{
         const m=mem.find(x=>x.id===s.mid);
-        return `<tr><td>${m?esc(tmMemFull(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+        return `<tr><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
       }).join('');
       const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
       return `<div class="tm-group">
         <div class="tm-group-head"><span class="tm-group-title">${esc(g.title)}</span></div>
-        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="empty">暂无位置</td></tr>'}</tbody></table></div>
+        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
       </div>`;
     }).join('')+'</div>';
@@ -15952,13 +15953,13 @@ function tmGroupsHtml(obj, owner){
     const locked=tmDoneActive(g);
     const plainRows=g.slots.map(s=>{
       const m=mem.find(x=>x.id===s.mid);
-      return `<tr><td>${m?esc(tmMemFull(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+      return `<tr><td>${m?esc(m.player||'—'):'—'}</td><td>${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
     }).join('');
     const addNames=(g.adds||[]).map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
     if(locked){
       return `<div class="tm-group is-done">
         <div class="tm-group-head"><span class="tm-group-title">${esc(g.title)}</span><span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></div>
-        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="3" class="empty">暂无位置</td></tr>'}</tbody></table></div>
+        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
       </div>`;
     }
@@ -15973,7 +15974,9 @@ function tmGroupsHtml(obj, owner){
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
       const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
+      const selMem=mem.find(x=>String(x.id)===String(s.mid));
       return `<tr>
+        <td class="tm-slot-player">${selMem?esc(selMem.player||'—'):''}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select></td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
         <td><input data-gi="${gi}" data-si="${si}" data-f="point" value="${esc(s.point)}" placeholder="点位信息" autocomplete="off"></td>
@@ -15990,7 +15993,7 @@ function tmGroupsHtml(obj, owner){
         <button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button>
         <button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button>
       </div>
-      <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>角色名称</th><th>职能</th><th>点位信息</th><th></th></tr></thead><tbody>${slotRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
+      <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th><th></th></tr></thead><tbody>${slotRows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
       <button type="button" class="mb-out tm-slot-add" data-gi="${gi}">+ 添加位置</button>
       <div class="tm-adds"><span class="tm-adds-k">30%小怪组成员</span><div class="tm-adds-opts">${addOpts||'<span class="tm-adds-empty">本队暂无可选成员</span>'}</div></div>
     </div>`;
@@ -16282,6 +16285,7 @@ function tmBindGroups(){
         const old=slot.mid;
         slot.mid=el.value===''?'':Number(el.value);
         if(old!==''&&slot.mid!==old) groups[gi].adds=groups[gi].adds.filter(x=>x!==old);
+        render(true);
       } else slot[f]=el.value;
     });
   });
