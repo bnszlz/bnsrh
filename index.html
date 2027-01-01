@@ -1917,6 +1917,7 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-group-head-r{display:inline-flex;align-items:center;gap:10px}
 .tm-group-fold{flex:none;width:32px;height:32px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);cursor:pointer;font-size:17px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .tm-group-fold:hover{color:var(--seal);border-color:var(--seal)}
+.tm-edit-group{flex:none;height:32px;padding:0 10px;border-radius:6px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .tm-group.is-collapsed .tm-table-wrap,.tm-group.is-collapsed .tm-adds,.tm-group.is-collapsed .tm-adds-line{display:none}
 .tm-group-title{font-weight:600;font-size:13.5px}
 .tm-g-title{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink1);font-weight:600;font-size:13.5px;padding:5px 9px;width:160px}
@@ -14049,6 +14050,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','队伍队头「修改」按钮收紧外框：高度与「图」「折叠」按钮齐平（32px）、窄内边距，不再宽大突兀'],
     ['fix','修复分组查询结果弹窗玩家/角色/职能/点位错位一列：点位误取职能下拉而显示空「—」，已按首列序号修正取数映射'],
     ['up','队伍信息图右上角标注由「密码：」改为「团队密码：」'],
     ['fix','会员登录弹窗恢复登录按钮下方的会员获取渠道说明（加 Q 群联系群主/群管理天才小熊猫r，或右下角联系站长加微信）；修复未登录时倒计时圆圈仍常驻显示的问题'],
