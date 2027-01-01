@@ -13911,6 +13911,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','组队团队密码框不再自动填充已存密码，进入/删除/改密均为空框由手动输入'],
     ['up','创建团队的密码默认明文显示，右侧眼睛可切换隐藏/可见；团队密码至少 4 位'],
     ['fix','组队团队详情页补上「返回列表」按钮：只读查看与创建者编辑两种身份进入后，均可点击返回团队列表'],
     ['up','组队团队列表支持删除：站长可直接删除任意团队（无需团队密码）；创建者本人输入团队专属密码后删除，他人不可见删除入口'],
@@ -15660,7 +15661,7 @@ function teamPage(){
         const canDel=isAdmin || t.owner===meU;
         const delBox=TM_STATE.delId===t.id
           ? `<div class="tm-del-box">
-              <label class="mb-field">${isAdmin?'站长可直接删除，密码可留空':'创建者删除需输入团队密码'}<input id="tmDelPw" type="password" autocomplete="off" placeholder="团队密码"></label>
+              <label class="mb-field">${isAdmin?'站长可直接删除，密码可留空':'创建者删除需输入团队密码'}<input id="tmDelPw" type="password" name="tm_del_pw" autocomplete="new-password" placeholder="团队密码" readonly onfocus="this.removeAttribute('readonly')"></label>
               <div class="tm-unlock-bt">
                 <button class="pri" type="button" id="tmDelOk">确认删除</button>
                 <button class="mb-out" type="button" id="tmDelCancel">取消</button>
@@ -15710,7 +15711,7 @@ function tmUnlockHtml(){
   return `<div class="admin-card"><div class="tm-lock">
     <p>进入团队「<b>${esc(t.name)}</b>」需输入团队专属密码；进入后可查看成员名单。</p>
     <div class="mb-form">
-      <label class="mb-field">团队密码<input id="tmPw" type="password" autocomplete="off" placeholder="团队密码"></label>
+      <label class="mb-field">团队密码<input id="tmPw" type="password" name="tm_access_pw" autocomplete="new-password" placeholder="团队密码" readonly onfocus="this.removeAttribute('readonly')"></label>
     </div>
     <div class="tm-unlock-bt">
       <button class="mb-out" type="button" id="tmBackBtn">返回列表</button>
@@ -15737,7 +15738,7 @@ function tmViewHtml(){
       </div>
       <div id="tmPwBox" hidden>
         <div class="mb-form tm-form">
-          <label class="mb-field">新团队密码<input id="tmNewPw2" type="password" autocomplete="off" placeholder="输入新的团队密码"></label>
+          <label class="mb-field">新团队密码<input id="tmNewPw2" type="password" name="tm_newpw2" autocomplete="new-password" placeholder="输入新的团队密码" readonly onfocus="this.removeAttribute('readonly')"></label>
         </div>
         <div class="tm-unlock-bt">
           <button class="pri" type="button" id="tmPwOk">确认修改</button>
@@ -15834,7 +15835,7 @@ function teamPageBind(){
     const delOk=document.getElementById('tmDelOk');
     if(delOk) delOk.addEventListener('click',e=>{ e.stopPropagation(); tmDelete(); });
     const delPw=document.getElementById('tmDelPw');
-    if(delPw) delPw.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.stopPropagation(); tmDelete(); } });
+    if(delPw){ delPw.value=''; delPw.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.stopPropagation(); tmDelete(); } }); }
     return;
   }
   const enter=document.getElementById('tmEnterBtn');
@@ -15843,7 +15844,7 @@ function teamPageBind(){
     const back=document.getElementById('tmBackBtn');
     if(back) back.addEventListener('click',()=>{ TM_STATE.view='list'; render(); });
     const pw=document.getElementById('tmPw');
-    if(pw) pw.addEventListener('keydown',e=>{ if(e.key==='Enter') tmEnter(); });
+    if(pw){ pw.value=''; pw.addEventListener('keydown',e=>{ if(e.key==='Enter') tmEnter(); }); }
     return;
   }
   const save=document.getElementById('tmSaveBtn');
@@ -15856,6 +15857,7 @@ function teamPageBind(){
     if(pwCancel) pwCancel.addEventListener('click',()=>{ pwBox.hidden=true; });
     const pwOk=document.getElementById('tmPwOk');
     if(pwOk) pwOk.addEventListener('click',tmChangePw);
+    const npw2=document.getElementById('tmNewPw2'); if(npw2) npw2.value='';
   }
   const exit=document.getElementById('tmExitBtn');
   if(exit) exit.addEventListener('click',()=>{ TM_STATE.view='list'; TM_STATE.current=null; render(); });
