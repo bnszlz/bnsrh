@@ -14050,6 +14050,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['add','团队进入编辑态且有未保存修改时，点返回列表或站内导航离开会弹出确认：保存并离开 / 放弃修改 / 取消留在本页；浏览器刷新关闭同样提示；未做改动不拦截'],
+    ['fix','修复强加（跨队冲突）的成员在队伍玩家下拉不显示名称：被他队占用的成员选项被过滤，已对当前槽位自身豁免过滤'],
     ['up','队伍队头「修改」按钮收紧外框：高度与「图」「折叠」按钮齐平（32px）、窄内边距，不再宽大突兀'],
     ['fix','修复分组查询结果弹窗玩家/角色/职能/点位错位一列：点位误取职能下拉而显示空「—」，已按首列序号修正取数映射'],
     ['up','队伍信息图右上角标注由「密码：」改为「团队密码：」'],
@@ -15873,7 +15875,7 @@ function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAm
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 
 /* ================= 组队分配（新模块） ================= */
-let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, collapsed:{}, pw:'', undo:null };
+let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, collapsed:{}, pw:'', undo:null, snapshot:null };
 
 function tmCred(){
   const m=mbMemberSession(), a=mbAdminSession();
@@ -15903,6 +15905,51 @@ function tmAskPw(title, placeholder, hint){
     });
     setTimeout(()=>{const i=m.querySelector('input'); if(i)i.focus();},60);
   });
+}
+/* 编辑态未保存离开守卫 */
+function tmSnapObj(){
+  const t=TM_STATE.current||{}; const c=tmObj(t.content);
+  const v=id=>{ const el=document.getElementById(id); return el?el.value.trim():null; };
+  return JSON.stringify({
+    name: v('tmName')??t.name,
+    desc: v('tmDesc')??(c.desc||''),
+    purpose: v('tmPurpose')??(c.purpose||''),
+    is_public: t.is_public!==false,
+    content: c
+  });
+}
+function tmMarkSaved(){ TM_STATE.snapshot=tmSnapObj(); }
+function tmDirty(){
+  if(!TM_STATE.edit || TM_STATE.snapshot==null) return false;
+  try{ return tmSnapObj()!==TM_STATE.snapshot; }catch(e){ return false; }
+}
+function tmAskLeaveSave(){
+  return new Promise(res=>{
+    const d=document.createElement('div'); d.className='pwm';
+    d.innerHTML=`<div class="pwm-box">
+      <button class="pwm-x" type="button" aria-label="关闭">×</button>
+      <h3>尚未保存修改</h3>
+      <p>当前团队的修改还未保存，离开前是否先保存？</p>
+      <div class="tm-img-ops">
+        <button type="button" class="mb-out" data-c="discard">放弃修改</button>
+        <button type="button" class="pri" data-c="save">保存并离开</button>
+      </div>
+      <div style="margin-top:10px"><button type="button" class="mb-out" data-c="cancel" style="width:100%">取消，留在本页</button></div>
+    </div>`;
+    document.body.appendChild(d);
+    const done=v=>{ d.remove(); res(v); };
+    d.querySelector('.pwm-x').onclick=()=>done('cancel');
+    d.addEventListener('click',e=>{ if(e.target===d) done('cancel'); });
+    d.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>done(b.dataset.c)));
+  });
+}
+async function tmGuardLeave(){
+  if(!tmDirty()) return true;
+  const act=await tmAskLeaveSave();
+  if(act==='cancel') return false;
+  if(act==='discard'){ TM_STATE.edit=false; TM_STATE.undo=null; TM_STATE.snapshot=null; return true; }
+  const ok=await tmSave();
+  return ok===true;
 }
 function tmOpenResultModal(title, items, onPick, withSearch){
   const m=document.createElement('div');
@@ -16412,12 +16459,13 @@ function tmGroupsHtml(obj, owner, isOwner){
     }
     const slotRows=g.slots.map((s,si)=>{
       const opts=mem.map(m=>{
-        const usedById=groups.flatMap(x=>x.slots).some(o=>o.mid===m.id&&o!==s);
+        const isSelf=String(m.id)===String(s.mid);
+        const usedById=!isSelf && groups.flatMap(x=>x.slots).some(o=>o.mid===m.id&&o!==s);
         const teamPlayers=new Set(g.slots.filter(o=>o.mid&&o!==s).map(o=>{const om=mem.find(x=>x.id===o.mid);return om&&om.player;}).filter(Boolean));
-        const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
-        const usedByDone=doneIds.has(String(m.id));
+        const usedBySamePlayer=!isSelf && m.player&&teamPlayers.has(m.player);
+        const usedByDone=!isSelf && doneIds.has(String(m.id));
         if(usedById||usedBySamePlayer||usedByDone) return '';
-        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemFull(m))}</option>`;
+        return `<option value="${m.id}" title="${tmMemTip(m)}" ${isSelf?'selected':''}>${esc(tmMemFull(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
       const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
@@ -16591,12 +16639,14 @@ async function tmSave(){
     const li=TM_STATE.teams.find(x=>x.id===t.id); if(li){ li.name=name; li.is_public=isPublic; }
     if(TM_STATE.unlocked[t.id]) TM_STATE.unlocked[t.id].data=Object.assign({},TM_STATE.current);
     TM_STATE.edit=false;
+    TM_STATE.snapshot=null;
     render();
+    return true;
   }
-  else if(j&&j.err==='pw') toast('团队密码不正确');
-  else if(j&&j.err==='forbidden') toast('无权修改该团队');
-  else if(j&&j.err==='auth'){ toast('登录状态已失效，请重新登录'); TM_STATE.view='list'; TM_STATE.current=null; render(); }
-  else toast('保存失败，请重试');
+  else if(j&&j.err==='pw'){ toast('团队密码不正确'); return false; }
+  else if(j&&j.err==='forbidden'){ toast('无权修改该团队'); return false; }
+  else if(j&&j.err==='auth'){ toast('登录状态已失效，请重新登录'); TM_STATE.view='list'; TM_STATE.current=null; render(); return false; }
+  else{ toast('保存失败，请重试'); return false; }
 }
 
 async function tmDelete(){
@@ -16690,7 +16740,7 @@ function teamPageBind(){
     document.querySelectorAll('#tmEditVis .tm-th-btn').forEach(x=>x.classList.toggle('on',x===b));
   }));
   const exit=document.getElementById('tmExitBtn');
-  const doExit=()=>{ TM_STATE.view='list'; TM_STATE.current=null; TM_STATE.pw=''; TM_STATE.undo=null; render(); };
+  const doExit=async()=>{ if(!(await tmGuardLeave())) return; TM_STATE.view='list'; TM_STATE.current=null; TM_STATE.pw=''; TM_STATE.undo=null; TM_STATE.snapshot=null; render(); };
   if(exit) exit.addEventListener('click',doExit);
   const exitTop=document.getElementById('tmExitBtnTop');
   if(exitTop) exitTop.addEventListener('click',doExit);
@@ -16699,18 +16749,19 @@ function teamPageBind(){
     const t=TM_STATE.current||{};
     const _cred=tmCred();
     const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
-    if(_isOwner || TM_STATE.pw){ TM_STATE.edit=true; render(); return; }
+    const open=()=>{ TM_STATE.edit=true; render(); tmMarkSaved(); };
+    if(_isOwner || TM_STATE.pw){ open(); return; }
     const pw=await tmAskPw('修改团队','输入团队密码','非创建者需输入团队密码才能修改；取消则不进入编辑');
     if(pw===null) return;
     TM_STATE.pw=pw;
-    TM_STATE.edit=true; render();
+    open();
   }
   if(editBtn) editBtn.addEventListener('click',enterEdit);
   const editTop=document.getElementById('tmEditBtnTop');
   if(editTop) editTop.addEventListener('click',enterEdit);
   document.querySelectorAll('.tm-edit-group').forEach(b=>b.addEventListener('click',enterEdit));
   const editCancel=document.getElementById('tmEditCancel');
-  if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; TM_STATE.undo=null; render(); });
+  if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; TM_STATE.undo=null; TM_STATE.snapshot=null; render(); });
   const changePw=document.getElementById('tmChangePwBtn');
   if(changePw) changePw.addEventListener('click',tmChangePw);
   const curObj=tmObj((TM_STATE.current||{}).content);
@@ -18181,6 +18232,22 @@ document.addEventListener('click', e=>{
   e.preventDefault();
   t.scrollIntoView({behavior:'smooth', block:'start'});
 });
+
+/* 编辑态未保存：站内路由导航拦截 */
+document.addEventListener('click', async e=>{
+  if(!tmDirty()) return;
+  const a=e.target.closest && e.target.closest('a[href^="#/"]');
+  if(!a) return;
+  const target=a.getAttribute('href');
+  if(!target || target===location.hash) return;
+  e.preventDefault(); e.stopPropagation();
+  const act=await tmAskLeaveSave();
+  if(act==='cancel') return;
+  if(act==='discard'){ TM_STATE.edit=false; TM_STATE.undo=null; TM_STATE.snapshot=null; }
+  else{ const ok=await tmSave(); if(!ok) return; }
+  if(location.hash!==target) location.hash=target; else render();
+}, true);
+addEventListener('beforeunload', e=>{ if(tmDirty()){ e.preventDefault(); e.returnValue=''; } });
 
 addEventListener('hashchange', render);
 render();
