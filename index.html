@@ -1841,8 +1841,9 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-mem-table{border-collapse:collapse;width:100%;font-size:12.5px}
 .tm-mem-table th,.tm-mem-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tm-mem-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
-.tm-mem-edit input{width:96px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
-.tm-mem-edit select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
+.tm-mem-table tr.mem-alt td{background:var(--bg2)}
+.tm-mem-edit input{width:96px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
+.tm-mem-edit select{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit input::-webkit-outer-spin-button,.tm-mem-edit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .tm-mem-edit input[type=number]{-moz-appearance:textfield}
 .tm-op-col{width:52px}
@@ -13966,6 +13967,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员信息表按玩家分组交替底色显示（同一玩家多行同色，相邻玩家深浅区分），查看与修改界面一致'],
     ['fix','成员表新成员行玩家名旁的追加角色 + 号常驻显示（原先玩家名为空时不显示，填名后也不出现），方便为新玩家继续添加角色'],
     ['up','成员表玩家名输入框去掉已有玩家名自动补全下拉，改为普通文本输入'],
     ['fix','修复成员表编辑态：同一玩家多角色时，非首行的角色、攻击力、DPS 等整行左移一列、与表头错位的问题（玩家名合并格改为内联布局，不再破坏表格网格）'],
@@ -15890,6 +15892,12 @@ function tmMembersHtml(obj, owner){
     if(p) for(let k=si;k<=sj;k++) spans[k]=sj-si+1;
     si=sj+1;
   }
+  // 玩家组序号：连续同名同组，用于相邻玩家行交替底色
+  const grp=new Array(mem.length).fill(0);
+  for(let i=0;i<mem.length;i++){
+    if(i===0) grp[i]=0;
+    else grp[i]=(mem[i].player||'').trim()===(mem[i-1].player||'').trim()?grp[i-1]:grp[i-1]+1;
+  }
   const isFirst=(i)=>{const p=(mem[i].player||'').trim(); return !!p && (i===0 || (mem[i-1].player||'').trim()!==p);};
   if(!owner){
     if(!mem.length) return '<div class="empty">暂无成员信息。</div>';
@@ -15905,7 +15913,7 @@ function tmMembersHtml(obj, owner){
       }).join('');
       const cg=tmMemberTeam(obj.groups,m.id);
       const teamName=tmDoneIds(obj.groups).has(String(m.id))?'已用过':(cg===''?'未分配':esc(obj.groups[cg].title||('队伍'+(cg+1))));
-      return `<tr>${cells}<td>${teamName}</td></tr>`;
+      return `<tr class="${grp[i]%2?'mem-alt':''}">${cells}<td>${teamName}</td></tr>`;
     }).join('');
     return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
@@ -15928,7 +15936,7 @@ function tmMembersHtml(obj, owner){
     const assignOpts=[`<option value="">未分配</option>`].concat(obj.groups.map((g,gi)=>`<option value="${gi}" ${cg===gi?'selected':''}>${esc(g.title||('队伍'+(gi+1)))}</option>`)).join('');
     const used=tmDoneIds(obj.groups).has(String(m.id));
     const assignCell=used?`<td><span class="tm-used-tag">已用过</span></td>`:`<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select></td>`;
-    return `<tr>${cells}${assignCell}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
+    return `<tr class="${grp[i]%2?'mem-alt':''}">${cells}${assignCell}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
   }).join('');
   return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th><th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
     `<button type="button" class="mb-out tm-add-member" id="tmAddMember">+ 添加成员</button>`;
