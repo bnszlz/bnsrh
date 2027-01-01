@@ -14036,6 +14036,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','修复创建者点「修改」被误要求团队密码：除后端 is_owner 标记外，新增“登录账号与团队 owner 一致”兜底判定，创建者免密直接进编辑；非创建者仍凭团队密码进入'],
     ['up','队头「修改」按钮对路人 / 非创建者可见（此前仅创建者显示）；点击进入编辑前先弹团队密码，取消则不进入；创建者免密直接进，暂存密码在离开或换团队后清空'],
     ['up','强加角色弹窗顶部新增搜索框（按玩家名 / 角色 / 队伍过滤并定位首条）；条目改为队伍、玩家角色、职能点位单行紧凑显示；选择后替换当前槽位原玩家'],
     ['fix','修复队伍图片弹窗「复制图片 / 下载 PNG」无反应：无团队密码时导出校验被误判为取消而拦截，现已放行；有密码团队仍先确认是否标注密码'],
@@ -16408,7 +16409,8 @@ function tmGroupsHtml(obj, owner, isOwner){
 
 function tmViewHtml(){
   const t=TM_STATE.current||{};
-  const owner=!!t.is_owner;
+  const _cred=tmCred();
+  const owner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
   const obj=t.content=tmObj(t.content);
   obj.members=tmNormMembers(obj.members);
   obj.groups=tmNormGroups(obj.groups);
@@ -16419,9 +16421,9 @@ function tmViewHtml(){
     <button type="button" class="tm-tab${tab==='member'?' active':''}" data-tab="member">成员信息</button>
   </div>`;
   const canEdit=!!TM_STATE.edit;
-  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search tm-search-row" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，查询所在队伍与点位" autocomplete="off"><button class="pri" type="button" id="tmGroupSearchBtn">查询</button></div>${tmGroupsHtml(obj,canEdit,t.is_owner)}</div>`;
+  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search tm-search-row" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，查询所在队伍与点位" autocomplete="off"><button class="pri" type="button" id="tmGroupSearchBtn">查询</button></div>${tmGroupsHtml(obj,canEdit,owner)}</div>`;
   const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
-  const visSwitch=(t.is_owner)?`<div class="tm-theme-switch" id="tmEditVis" title="公开：路人直接查看；不公开：路人需密码查看">
+  const visSwitch=(owner)?`<div class="tm-theme-switch" id="tmEditVis" title="公开：路人直接查看；不公开：路人需密码查看">
           <button type="button" class="tm-th-btn ${t.is_public!==false?'on':''}" data-vis="public">公开</button>
           <button type="button" class="tm-th-btn ${t.is_public===false?'on':''}" data-vis="private">不公开</button>
         </div>`:'';
@@ -16652,7 +16654,9 @@ function teamPageBind(){
   const editBtn=document.getElementById('tmEditBtn');
   async function enterEdit(){
     const t=TM_STATE.current||{};
-    if(t.is_owner || TM_STATE.pw){ TM_STATE.edit=true; render(); return; }
+    const _cred=tmCred();
+    const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
+    if(_isOwner || TM_STATE.pw){ TM_STATE.edit=true; render(); return; }
     const pw=await tmAskPw('修改团队','输入团队密码','非创建者需输入团队密码才能修改；取消则不进入编辑');
     if(pw===null) return;
     TM_STATE.pw=pw;
@@ -16816,10 +16820,12 @@ function teamPageBind(){
 
 function tmBindDetail(){
   const t=TM_STATE.current||{}; const obj=t.content;
+  const _cred=tmCred();
+  const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     btn.addEventListener('click',()=>{ TM_STATE.tab=btn.dataset.tab; render(true); });
   });
-  if(!(t.is_owner&&TM_STATE.edit)||!obj) return;
+  if(!(_isOwner&&TM_STATE.edit)||!obj) return;
   const mem=obj.members;
   document.querySelectorAll('.tm-mem-edit [data-f]').forEach(el=>{
     el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
@@ -16854,7 +16860,9 @@ function tmBindDetail(){
 
 function tmBindGroups(){
   const t=TM_STATE.current||{}, obj=t.content;
-  if(!(t.is_owner&&TM_STATE.edit)||!obj) return;
+  const _cred=tmCred();
+  const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
+  if(!(_isOwner&&TM_STATE.edit)||!obj) return;
   const groups=obj.groups;
   const mem=tmNormMembers(obj.members);
   document.querySelectorAll('.tm-g-title').forEach(inp=>{
