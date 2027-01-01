@@ -14049,6 +14049,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','队伍信息图右上角标注由「密码：」改为「团队密码：」'],
     ['fix','会员登录弹窗恢复登录按钮下方的会员获取渠道说明（加 Q 群联系群主/群管理天才小熊猫r，或右下角联系站长加微信）；修复未登录时倒计时圆圈仍常驻显示的问题'],
     ['up','会员登录成功后，弹窗左上角出现 2.5 秒圆圈倒计时（圆环进度+剩余秒数），倒计时结束自动关闭登录弹窗；手动关闭或退出登录时取消计时'],
     ['up','「团体目的」字段更名「备注」：详情与编辑标签同步改为备注；团队列表卡片在团队名后展示备注（后端列表接口回传 purpose，空备注不显示）'],
@@ -15988,7 +15989,7 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
   ctx.fillText('剑灵资料站怀旧服', pad+38, 30);
   if(teamPw){
     ctx.textAlign='right'; ctx.fillStyle=seal; ctx.font='600 12px sans-serif';
-    ctx.fillText('密码：'+tmTruncate(ctx,teamPw,160), W-pad, 30);
+    ctx.fillText('团队密码：'+tmTruncate(ctx,teamPw,130), W-pad, 30);
   }
   const fullTitle=(g.title||'队伍')+(teamName?'-'+teamName:'');
   ctx.textAlign='center'; ctx.fillStyle=seal; ctx.font='600 21px sans-serif';
