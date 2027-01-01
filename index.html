@@ -1846,6 +1846,12 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-op-col{width:52px}
 .tm-row-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:4px 8px;cursor:pointer}
 .tm-row-del:hover{color:#e06c6c;border-color:#e06c6c}
+.tm-player-cell{text-align:center;vertical-align:middle}
+.tm-player-cell input{width:96px;text-align:center}
+.tm-role-cell{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tm-role-cell input{width:80px}
+.tm-role-add{flex:none;width:26px;height:28px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:15px;line-height:1;cursor:pointer;padding:0}
+.tm-role-add:hover{color:var(--seal);border-color:var(--seal)}
 .tm-add-member{margin-top:2px}
 .tm-groups{display:flex;flex-direction:column;gap:14px;margin-bottom:12px}
 .tm-group{border:1px solid var(--line);border-radius:10px;padding:12px}
@@ -13955,6 +13961,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员表同一玩家多行合并玩家名并居中；职业列旁加号可为该玩家追加角色；修正成员表控件错位导致的顶部乱码行'],
     ['up','团队说明输入框高度调整为与团体目的一致（单行高度）'],
     ['up','团队详情创建者信息移到团队名同一行，「创作者」更名为「团队创建者」'],
     ['up','成员表「职能信息」列更名为极/增益；攻击力、DPS 输入框隐藏原生上下步进箭头'],
@@ -15806,25 +15813,56 @@ const TM_MEM_DUTY_OPTS=['极','增益'];
 function tmMembersHtml(obj, owner){
   const mem=tmNormMembers(obj.members);
   const heads=TM_MEM_COLS.map(c=>c[1]);
+  // 连续同名玩家分组：首行 rowspan，其余行不再输出玩家名单元格
+  const spans=new Array(mem.length).fill(0);
+  let si=0;
+  while(si<mem.length){
+    const p=(mem[si].player||'').trim(); let sj=si;
+    while(sj+1<mem.length && (mem[sj+1].player||'').trim()===p) sj++;
+    if(p) for(let k=si;k<=sj;k++) spans[k]=sj-si+1;
+    si=sj+1;
+  }
+  const isFirst=(i)=>{const p=(mem[i].player||'').trim(); return !!p && (i===0 || (mem[i-1].player||'').trim()!==p);};
   if(!owner){
     if(!mem.length) return '<div class="empty">暂无成员信息。</div>';
-    return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
-      mem.map(m=>`<tr>${TM_MEM_COLS.map(([c])=>`<td>${m[c]?esc(String(m[c])):'—'}</td>`).join('')}</tr>`).join('')+
-      '</tbody></table></div>';
+    const rows=mem.map((m,i)=>{
+      const cells=TM_MEM_COLS.map(([c])=>{
+        if(c==='player'){
+          const p=(m.player||'').trim();
+          if(!p) return `<td>${m[c]?esc(String(m[c])):'—'}</td>`;
+          if(!isFirst(i)) return '';
+          return `<td class="tm-player-cell" rowspan="${spans[i]}">${m[c]?esc(String(m[c])):'—'}</td>`;
+        }
+        return `<td>${m[c]?esc(String(m[c])):'—'}</td>`;
+      }).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+    return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   const players=[...new Set(mem.map(m=>m.player).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
   const inp=(i,c,num)=>{
     const base=`data-mi="${i}" data-f="${c}" type="${num?'number':'text'}" min="0" inputmode="numeric" autocomplete="off" value="${esc(String(mem[i][c]??''))}"`;
-    if(c==='player') return `<td><input list="tmPlayerList" ${base}></td>`;
+    if(c==='player') return `<input list="tmPlayerList" ${base}>`;
     if(c==='duty'){
       const opts=[''].concat(TM_MEM_DUTY_OPTS).map(v=>`<option value="${esc(v)}" ${String(mem[i].duty)===v?'selected':''}>${v||'选择职能'}</option>`).join('');
-      return `<td><select data-mi="${i}" data-f="duty">${opts}</select></td>`;
+      return `<select data-mi="${i}" data-f="duty">${opts}</select>`;
     }
-    return `<td><input ${base}></td>`;
+    return `<input ${base}>`;
   };
-  return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th class="tm-op-col"></th></tr></thead><tbody>`+
-    mem.map((m,i)=>`<tr>${TM_MEM_COLS.map(([c])=>inp(i,c,c==='atk'||c==='dps'))}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`).join('')+
-    '</tbody></table></div>'+
+  const rows=mem.map((m,i)=>{
+    const cells=TM_MEM_COLS.map(([c])=>{
+      if(c==='player'){
+        const p=(m.player||'').trim();
+        if(!p) return `<td>${inp(i,'player')}</td>`;
+        if(!isFirst(i)) return '';
+        return `<td class="tm-player-cell" rowspan="${spans[i]}">${inp(i,'player')}</td>`;
+      }
+      if(c==='role') return `<td class="tm-role-cell">${inp(i,'role')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></td>`;
+      return `<td>${inp(i,c,c==='atk'||c==='dps')}</td>`;
+    }).join('');
+    return `<tr>${cells}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
+  }).join('');
+  return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
     `<datalist id="tmPlayerList">${players}</datalist>`+
     `<button type="button" class="mb-out tm-add-member" id="tmAddMember">+ 添加成员</button>`;
 }
@@ -16127,6 +16165,17 @@ function tmBindDetail(){
   });
   document.querySelectorAll('.tm-row-del').forEach(btn=>{
     btn.addEventListener('click',()=>{ mem.splice(+btn.dataset.mi,1); render(); });
+  });
+  document.querySelectorAll('.tm-role-add').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const i=+btn.dataset.mi, src=mem[i];
+      const p=src?src.player:'';
+      const np={id:mem.length+1, player:p, role:'', atk:'', dps:'', duty:'', other:'', note:''};
+      let ins=i+1;
+      while(ins<mem.length && (mem[ins].player||'').trim()===(p||'').trim()) ins++;
+      mem.splice(ins,0,np);
+      render();
+    });
   });
   const add=document.getElementById('tmAddMember');
   if(add) add.addEventListener('click',()=>{
