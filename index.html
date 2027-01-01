@@ -14009,6 +14009,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','队伍信息图改为 2× 高清倍率绘制，导出 PNG 文字更清晰、不再发虚'],
     ['up','队伍信息图版式调整：标题居中显示为「队伍名-团队名」，左上角加资料站灵字 logo 与「剑灵资料站怀旧服」站名，底部页脚标注图片生成来源；图内 30%小怪组成员字号放大、用强调色标注'],
     ['up','分组表 30%小怪组成员行：前边缩进留白、字号放大一号、改用强调色'],
   ]},
@@ -15863,7 +15864,7 @@ async function tmDrawTeamCanvas(g, mem, teamName){
   const cols=[190,160,150,136];
   const H=topH+headH+rows.length*rowH+addsH+footH;
   const cv=document.createElement('canvas');
-  const dpr=window.devicePixelRatio||1;
+  const dpr=2;
   cv.width=W*dpr; cv.height=H*dpr;
   const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
   const bg=tmThemeColor('--card'), paper=tmThemeColor('--paper'), ink=tmThemeColor('--ink'),
