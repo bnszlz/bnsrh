@@ -1176,12 +1176,12 @@ footer li a:hover{color:var(--seal)}
 .fab-btn.up{font-size:17px;opacity:0;pointer-events:none;transform:translateY(6px) scale(.94)}
 .fab-btn.up.show{opacity:1;pointer-events:auto;transform:none}
 #toast{
-  position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);z-index:300;
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:300;
   background:rgba(28,25,20,.94);color:#f6f3ec;font-size:12.5px;letter-spacing:.03em;
   padding:9px 16px;border-radius:2px;line-height:1.6;text-align:center;max-width:86vw;
   opacity:0;pointer-events:none;transition:.22s;
 }
-#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #today-boss{scroll-margin-top:74px}
 /* 图画册 iframe */
 .album-wrap{border:0;background:transparent}
@@ -14020,6 +14020,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','全站操作提示浮条（toast）从底部居中改为屏幕上下左右居中；播放器内部提示保持画面内居中不变'],
     ['fix','团队密码/口令弹窗输入框禁止浏览器自动填充（new-password 标识 + 独立字段名 + 密码管理器忽略标记）'],
     ['fix','队伍信息图卡片底部「复制图片 / 下载 PNG」按钮调整为右对齐'],
     ['up','团队编辑态可见性（公开/不公开）开关移到详情头部右侧；头部新增保存按钮，每支队伍卡片头部也各放保存按钮（折叠后仍可见），点击均保存整团'],
