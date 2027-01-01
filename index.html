@@ -14020,6 +14020,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','队伍图片复制/下载前，若团队设有密码则弹窗确认是否在图片上标注密码，按所选版本重绘后再导出；无密码团队直接导出'],
     ['up','团队只读预览态下每支队伍「图」按钮前新增「修改」入口，点击进入整团编辑态；路人查看不显示该按钮'],
     ['up','全站操作提示浮条（toast）从底部居中改为屏幕上下左右居中；播放器内部提示保持画面内居中不变'],
     ['fix','团队密码/口令弹窗输入框禁止浏览器自动填充（new-password 标识 + 独立字段名 + 密码管理器忽略标记）'],
@@ -15971,32 +15972,64 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
       pics[i].src=it.cv.toDataURL('image/png');
     }));
   }
+  async function redrawOne(it, showPw){
+    it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme, showPw?teamPw:'');
+    const i=items.indexOf(it); pics[i].src=it.cv.toDataURL('image/png');
+  }
   function syncSwitch(){ m.querySelectorAll('.tm-theme-switch .tm-th-btn').forEach(b=>b.classList.toggle('on',b.dataset.th===state.theme)); }
   m.querySelectorAll('.tm-th-btn[data-th]').forEach(b=>b.addEventListener('click',()=>{
     if(b.dataset.th===state.theme) return;
     state.theme=b.dataset.th; syncSwitch(); drawAll();
   }));
   const pwBtn=m.querySelector('#tmImgPwBtn');
+  function syncPwSwitch(){ if(pwBtn){ pwBtn.classList.toggle('on',state.showPw); pwBtn.setAttribute('aria-checked',String(state.showPw)); } }
   if(pwBtn) pwBtn.addEventListener('click',()=>{
     state.showPw=!state.showPw;
-    pwBtn.classList.toggle('on',state.showPw);
-    pwBtn.setAttribute('aria-checked',String(state.showPw));
+    syncPwSwitch();
     drawAll();
   });
-  syncSwitch(); drawAll();
+  function askPwChoice(){
+    return new Promise(res=>{
+      const d=document.createElement('div'); d.className='pwm';
+      d.innerHTML=`<div class="pwm-box">
+        <button class="pwm-x" type="button" aria-label="关闭">×</button>
+        <h3>是否在图片上标注团队密码？</h3>
+        <p>选择「显示密码」会把团队密码写在图片右上角；分享给他人时请注意保密。</p>
+        <div class="tm-img-ops">
+          <button type="button" class="mb-out" data-c="hide">不显示密码</button>
+          <button type="button" class="mb-out" data-c="show">显示密码</button>
+        </div></div>`;
+      document.body.appendChild(d);
+      const done=v=>{ d.remove(); res(v); };
+      d.querySelector('.pwm-x').onclick=()=>done(null);
+      d.addEventListener('click',e=>{ if(e.target===d) done(null); });
+      d.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>done(b.dataset.c)));
+    });
+  }
+  syncSwitch(); syncPwSwitch(); drawAll();
   const close=()=>m.remove();
   m.querySelector('.pwm-x').onclick=close;
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
-  m.querySelectorAll('.tm-img-copy').forEach(b=>b.addEventListener('click',()=>{
+  async function ensurePwChoice(it){
+    if(!hasPw) return;
+    const c=await askPwChoice();
+    if(c===null) return false;
+    const show=(c==='show');
+    if(show!==state.showPw){ state.showPw=show; syncPwSwitch(); await redrawOne(it,show); }
+    return true;
+  }
+  m.querySelectorAll('.tm-img-copy').forEach(b=>b.addEventListener('click',async()=>{
     const it=items[+b.dataset.i]; if(!it.cv) return;
+    if(!await ensurePwChoice(it)) return;
     it.cv.toBlob(blob=>{
       if(blob&&navigator.clipboard&&window.ClipboardItem){
         navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>toast('图片已复制')).catch(()=>toast('复制失败，请下载后保存'));
       } else toast('当前浏览器不支持复制，请下载保存');
     });
   }));
-  m.querySelectorAll('.tm-img-dl').forEach(b=>b.addEventListener('click',()=>{
+  m.querySelectorAll('.tm-img-dl').forEach(b=>b.addEventListener('click',async()=>{
     const it=items[+b.dataset.i]; if(!it.cv) return;
+    if(!await ensurePwChoice(it)) return;
     const a=document.createElement('a');
     a.href=it.cv.toDataURL('image/png'); a.download=(it.name||'队伍')+'.png'; a.click();
   }));
