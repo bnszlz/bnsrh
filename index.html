@@ -2063,6 +2063,7 @@ html:not([data-theme="dark"]) .tm-slot-table tr.pt-3 td{background:#9fdbab}
   <div class="faqm-box mb-box">
     <button class="faqm-x" type="button" id="mbClose" aria-label="关闭">×</button>
     <div class="gp-head"><span class="gp-en">MEMBER</span><div class="gp-title"><h3 id="mbTitle">会员登录</h3></div></div>
+    <p class="mb-note" id="mbIntentNote" hidden style="margin:0 0 12px"></p>
     <form id="mbForm" class="mb-form" autocomplete="off">
       <label class="mb-field"><span>账号</span><input id="mbUser" name="mb_login_account" type="text" autocomplete="off" placeholder="输入账号"></label>
       <label class="mb-field"><span>密码</span><input id="mbPw" name="mb_login_secret" type="password" autocomplete="new-password" placeholder="输入密码"></label>
@@ -12263,6 +12264,7 @@ function mbMemberSession(){ return mbParse(MB_LKEY.member); }
 function mbAdminSession(){ return mbParse(MB_LKEY.admin); }
 function mbIsMember(){ const s=mbMemberSession(); return !!(s && s.username); }
 function mbIsAdmin(){ const a=mbAdminSession(); if(a && a.username) return true; const m=mbMemberSession(); return !!(m && m.role==='admin'); }
+let mbIntent=null;   /* 唤起登录弹窗时的上下文标题（如创建团队需会员），null 为默认 */
 async function mbRpc(fn, body){
   const ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(), 8000);
@@ -14020,6 +14022,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','未登录点击「创建团队」时弹出会员说明并内嵌登录界面（标题：创建团队需会员），登录会员后即可创建；不再先展开创建表单'],
     ['up','队伍图片复制/下载前，若团队设有密码则弹窗确认是否在图片上标注密码，按所选版本重绘后再导出；无密码团队直接导出'],
     ['up','团队只读预览态下每支队伍「图」按钮前新增「修改」入口，点击进入整团编辑态；路人查看不显示该按钮'],
     ['up','全站操作提示浮条（toast）从底部居中改为屏幕上下左右居中；播放器内部提示保持画面内居中不变'],
@@ -15566,7 +15569,9 @@ function mbRender(){
   const err=document.getElementById('mbErr'); err.hidden=true; err.textContent='';
   const isMember=!!member, isAdmin=!!admin;
   const logged = isMember || isAdmin;
-  document.getElementById('mbTitle').textContent='会员登录';
+  document.getElementById('mbTitle').textContent=(mbIntent&&mbIntent.title)||'会员登录';
+  const intentNote=document.getElementById('mbIntentNote');
+  if(intentNote){ if(mbIntent&&mbIntent.note){ intentNote.hidden=false; intentNote.textContent=mbIntent.note; } else intentNote.hidden=true; }
   if(isMember){
     form.hidden=true; loggedBox.hidden=false;
     const nm=(member.note&&String(member.note).trim())||member.username;
@@ -15593,8 +15598,9 @@ function mbRender(){
     topBtn.title = logged ? (isAdmin?'已登录 · 站长':'已登录 · 会员') : '会员登录';
   }
 }
-function mbOpen(forceMember){
+function mbOpen(forceMember, intent){
   const m=document.getElementById('mbModal'); if(!m)return;
+  mbIntent=intent||null;
   mbBind();
   mbRender(); m.classList.add('on'); document.body.style.overflow='hidden';
   setTimeout(()=>{ const u=document.getElementById('mbUser'), p=document.getElementById('mbPw'); if(u) u.value=''; if(p) p.value=''; },60);
@@ -15659,6 +15665,7 @@ function mbBind(){
       document.getElementById('mbPw').value=''; document.getElementById('mbPw').focus();
       return;
     }
+    mbIntent=null;
     mbRender();
     if(document.getElementById('gpModal').classList.contains('on')) gpRender();
     const _r = parseRoute();
@@ -16534,7 +16541,10 @@ function teamPageBind(){
   if(createBtn){
     if(!TM_STATE.loaded){ tmLoadList().then(()=>render()); return; }
     const newBox=document.getElementById('tmNewBox');
-    createBtn.addEventListener('click',()=>{ newBox.hidden=!newBox.hidden; if(!newBox.hidden) document.getElementById('tmNewName').focus(); });
+    createBtn.addEventListener('click',()=>{
+      if(!(mbIsMember()||mbIsAdmin())){ mbOpen(true,{title:'创建团队需会员',note:'创建团队需登录会员身份，登录后即可创建；会员资格可加入 Q 群联系群主或群管理开通。'}); return; }
+      newBox.hidden=!newBox.hidden; if(!newBox.hidden) document.getElementById('tmNewName').focus();
+    });
     const cancel=document.getElementById('tmNewCancel');
     if(cancel) cancel.addEventListener('click',()=>{ newBox.hidden=true; });
     const ok=document.getElementById('tmNewOk');
