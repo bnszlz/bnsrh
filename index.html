@@ -13964,6 +13964,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','分组页签角色下拉、小怪成员勾选与队伍安排表统一显示「玩家名 角色名」，同玩家多角色可区分'],
     ['up','成员表「极/增益」列去掉下拉选择框，改为普通输入框，内容由录入者自行填写'],
     ['up','成员表追加角色的加号移到玩家名后（合并格内），每个玩家仅一个加号，职业列不再重复加号'],
     ['up','团队分组新增「已打过」标记：打过队伍的角色与小怪成员锁定不可再选、队伍只读，每周三6点自动重置；成员表可直接分配角色进队伍；分组下拉悬停显示成员详情；修复下拉选项白底看不清'],
@@ -15724,6 +15725,7 @@ function tmNormGroups(list){
   });
 }
 function tmMemLabel(m){ return m.role||m.player||('成员#'+m.id); }
+function tmMemFull(m){ const p=(m.player||'').trim(), r=(m.role||'').trim(); if(p&&r) return p+' '+r; return p||r||('成员#'+m.id); }
 function tmMemTip(m){
   const v=x=>x?esc(String(x)):'—';
   return [`玩家：${v(m.player)}`,`职业：${v(m.role)}`,`攻击力：${v(m.atk)}`,`DPS：${v(m.dps)}`,`极/增益：${v(m.duty)}`,`其他：${v(m.other)}`,`备注：${v(m.note)}`].join('\n');
@@ -15931,9 +15933,9 @@ function tmGroupsHtml(obj, owner){
     return `<div class="tm-groups">`+groups.map(g=>{
       const rows=g.slots.map(s=>{
         const m=mem.find(x=>x.id===s.mid);
-        return `<tr><td>${m?esc(tmMemLabel(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+        return `<tr><td>${m?esc(tmMemFull(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
       }).join('');
-      const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemLabel(m)):''}).filter(Boolean).join('、');
+      const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
       return `<div class="tm-group">
         <div class="tm-group-head"><span class="tm-group-title">${esc(g.title)}</span></div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="empty">暂无位置</td></tr>'}</tbody></table></div>
@@ -15946,9 +15948,9 @@ function tmGroupsHtml(obj, owner){
     const locked=tmDoneActive(g);
     const plainRows=g.slots.map(s=>{
       const m=mem.find(x=>x.id===s.mid);
-      return `<tr><td>${m?esc(tmMemLabel(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+      return `<tr><td>${m?esc(tmMemFull(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
     }).join('');
-    const addNames=(g.adds||[]).map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemLabel(m)):''}).filter(Boolean).join('、');
+    const addNames=(g.adds||[]).map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
     if(locked){
       return `<div class="tm-group is-done">
         <div class="tm-group-head"><span class="tm-group-title">${esc(g.title)}</span><span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></div>
@@ -15963,7 +15965,7 @@ function tmGroupsHtml(obj, owner){
         const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
         const usedByDone=doneIds.has(String(m.id));
         if(usedById||usedBySamePlayer||usedByDone) return '';
-        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
+        return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemFull(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
       const dutyOpts=TM_DUTY_OPTS.map(d=>`<option value="${esc(d)}" ${d===s.duty?'selected':''}>${esc(d)}</option>`).join('');
@@ -15976,7 +15978,7 @@ function tmGroupsHtml(obj, owner){
     }).join('');
     const addOpts=g.slots.filter(s=>s.mid).map(s=>{
       const m=mem.find(x=>x.id===s.mid); if(!m) return '';
-      return `<label class="tm-add-check"><input type="checkbox" data-gi="${gi}" value="${m.id}" ${g.adds.includes(m.id)?'checked':''}> ${esc(tmMemLabel(m))}</label>`;
+      return `<label class="tm-add-check"><input type="checkbox" data-gi="${gi}" value="${m.id}" ${g.adds.includes(m.id)?'checked':''}> ${esc(tmMemFull(m))}</label>`;
     }).join('');
     return `<div class="tm-group">
       <div class="tm-group-head">
