@@ -13973,6 +13973,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','修成员表分配队伍时队伍未满却误报「已满没有空位」；修分配后成员长列表跳回第一行的问题，局部操作后保留当前滚动位置'],
     ['up','团队分组每队固定 12 个位置，去掉「+添加位置」和行内删除；玩家名称列下拉直接选择成员（显示玩家名+角色名），角色列展示对应职业'],
     ['up','团队详情头部去掉「我创建的」标识，右侧提供「修改/返回列表」入口；成员信息表上方加成员搜索框，按玩家名或职业关键字单字即可定位到对应成员行并高亮'],
     ['up','团队分组点位信息改为「12/2、8/10、4/6」三选一下拉；同一站位的队员用同一种底色区分，三个站位深浅不同，查看与修改一致'],
@@ -15796,8 +15797,10 @@ function tmAssignMember(mid, giStr){
     cur.forEach(({gi,si})=>{ groups[gi].slots[si].mid=''; });
     groups.forEach(g=>g.adds=g.adds.filter(x=>String(x)!==String(mid)));
   }
-  const empty=target.slots.find(s=>!s.mid);
-  if(!empty){ toast('该队已满，没有空位'); render(true); return; }
+  const usedCount=target.slots.filter(s=>s.mid).length;
+  if(usedCount>=TM_SLOT_COUNT){ toast('该队已满，没有空位'); render(true); return; }
+  let empty=target.slots.find(s=>!s.mid);
+  if(!empty){ empty={mid:'',duty:'',point:''}; target.slots.push(empty); }
   empty.mid=mid;
   render(true);
 }
@@ -16839,6 +16842,7 @@ function render(keepScroll){
   else if(r.kind==='q') inner = searchPage(r.args && r.args[0]);
 
   const app = document.getElementById('app');
+  const _wrapTops = keepScroll ? [...document.querySelectorAll('.tm-table-wrap')].map(w=>w.scrollTop) : null;
   app.innerHTML = full ? inner : `<div class="pg">${inner}</div>`;
   if(window.__faqQ !== undefined){ const _q = window.__faqQ; window.__faqQ = undefined; setTimeout(()=>faqOpenModal(_q), 40); }
   const _h1 = app.querySelector('h1');
@@ -16850,6 +16854,7 @@ function render(keepScroll){
   const fh = document.getElementById('fabHome'); if(fh) fh.style.display = r.kind==='home' ? 'none' : '';
 
   bind();
+  if(keepScroll && _wrapTops){ [...app.querySelectorAll('.tm-table-wrap')].forEach((w,i)=>{ if(_wrapTops[i]!=null) w.scrollTop=_wrapTops[i]; }); }
   if(!keepScroll) window.scrollTo({top:0, behavior:'instant'});
   if(ROUTE_HL) setTimeout(()=>{
     const tr = document.querySelector('.tbl tr.hl');
