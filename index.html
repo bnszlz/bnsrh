@@ -13965,6 +13965,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','修复成员表/分组内点加号、增删成员或队伍、分配角色、标记打过等操作后页面跳回顶部的问题，操作后保持当前滚动位置'],
     ['fix','成员表合并的玩家名格在跨行内垂直居中显示（原先贴到格顶）；编辑态玩家名与加号横向排列保持不变'],
     ['fix','修复分组槽位重新选人时，当前玩家名下替代角色被误排除、下拉只剩当前成员无法换人的问题'],
     ['up','分组页签角色下拉、小怪成员勾选与队伍安排表统一显示「玩家名 角色名」，同玩家多角色可区分'],
@@ -15763,21 +15764,21 @@ function tmAssignMember(mid, giStr){
   if(gi===''){
     cur.forEach(({gi,si})=>{ groups[gi].slots[si].mid=''; });
     groups.forEach(g=>g.adds=g.adds.filter(x=>String(x)!==String(mid)));
-    render(); return;
+    render(true); return;
   }
   const target=groups[gi]; if(!target) return;
   if(cur.some(c=>c.gi===gi)) return;
   const conflict=target.slots.some(s=>{const om=mem.find(x=>String(x.id)===String(s.mid)); return om && om.player && om.player===m.player && String(om.id)!==String(mid);});
-  if(conflict){ toast('该队已有此玩家的其他角色，不能重复加入'); render(); return; }
+  if(conflict){ toast('该队已有此玩家的其他角色，不能重复加入'); render(true); return; }
   if(cur.length){
-    if(!confirm(`确定将「${tmMemLabel(m)}」移出原队伍，加入「${target.title||('队伍'+(gi+1))}」？`)){ render(); return; }
+    if(!confirm(`确定将「${tmMemLabel(m)}」移出原队伍，加入「${target.title||('队伍'+(gi+1))}」？`)){ render(true); return; }
     cur.forEach(({gi,si})=>{ groups[gi].slots[si].mid=''; });
     groups.forEach(g=>g.adds=g.adds.filter(x=>String(x)!==String(mid)));
   }
   const empty=target.slots.find(s=>!s.mid);
-  if(!empty){ toast('该队已满，没有空位'); render(); return; }
+  if(!empty){ toast('该队已满，没有空位'); render(true); return; }
   empty.mid=mid;
-  render();
+  render(true);
 }
 function tmBindPwToggle(inpId, eyeId){
   const inp=document.getElementById(inpId), eye=document.getElementById(eyeId);
@@ -16231,7 +16232,7 @@ function teamPageBind(){
 function tmBindDetail(){
   const t=TM_STATE.current||{}; const obj=t.content;
   document.querySelectorAll('[data-tab]').forEach(btn=>{
-    btn.addEventListener('click',()=>{ TM_STATE.tab=btn.dataset.tab; render(); });
+    btn.addEventListener('click',()=>{ TM_STATE.tab=btn.dataset.tab; render(true); });
   });
   if(!(t.is_owner&&TM_STATE.edit)||!obj) return;
   const mem=obj.members;
@@ -16242,7 +16243,7 @@ function tmBindDetail(){
     });
   });
   document.querySelectorAll('.tm-row-del').forEach(btn=>{
-    btn.addEventListener('click',()=>{ mem.splice(+btn.dataset.mi,1); render(); });
+    btn.addEventListener('click',()=>{ mem.splice(+btn.dataset.mi,1); render(true); });
   });
   document.querySelectorAll('.tm-assign').forEach(sel=>{
     sel.addEventListener('change',()=>tmAssignMember(sel.dataset.mid, sel.value));
@@ -16255,13 +16256,13 @@ function tmBindDetail(){
       let ins=i+1;
       while(ins<mem.length && (mem[ins].player||'').trim()===(p||'').trim()) ins++;
       mem.splice(ins,0,np);
-      render();
+      render(true);
     });
   });
   const add=document.getElementById('tmAddMember');
   if(add) add.addEventListener('click',()=>{
     mem.push({id:mem.length+1,player:'',role:'',atk:'',dps:'',duty:'',other:'',note:''});
-    render();
+    render(true);
   });
   tmBindGroups();
 }
@@ -16285,23 +16286,23 @@ function tmBindGroups(){
     });
   });
   document.querySelectorAll('.tm-slot-del').forEach(b=>b.addEventListener('click',()=>{
-    groups[+b.dataset.gi].slots.splice(+b.dataset.si,1); render();
+    groups[+b.dataset.gi].slots.splice(+b.dataset.si,1); render(true);
   }));
   document.querySelectorAll('.tm-slot-add').forEach(b=>b.addEventListener('click',()=>{
-    groups[+b.dataset.gi].slots.push({mid:'',duty:'',point:''}); render();
+    groups[+b.dataset.gi].slots.push({mid:'',duty:'',point:''}); render(true);
   }));
   document.querySelectorAll('.tm-group-del').forEach(b=>b.addEventListener('click',()=>{
-    groups.splice(+b.dataset.gi,1); render();
+    groups.splice(+b.dataset.gi,1); render(true);
   }));
   document.querySelectorAll('.tm-done-toggle').forEach(b=>b.addEventListener('click',()=>{
     const g=groups[+b.dataset.gi]; if(!g) return;
     if(tmDoneActive(g)){ delete g.doneAt; } else { g.doneAt=Date.now(); }
-    render();
+    render(true);
   }));
   const addG=document.getElementById('tmAddGroup');
   if(addG) addG.addEventListener('click',()=>{
     groups.push({id:groups.length+1,title:'队伍'+(groups.length+1),slots:[{mid:'',duty:'',point:''}],adds:[]});
-    render();
+    render(true);
   });
   document.querySelectorAll('.tm-add-check input').forEach(cb=>{
     cb.addEventListener('change',()=>{
@@ -16766,7 +16767,7 @@ function pveBind(){
   }, true);
 }
 
-function render(){
+function render(keepScroll){
 
   const r = parseRoute();
   ROUTE_HL = (r.q && r.q.hl) ? String(r.q.hl).trim() : '';
@@ -16804,7 +16805,7 @@ function render(){
   const fh = document.getElementById('fabHome'); if(fh) fh.style.display = r.kind==='home' ? 'none' : '';
 
   bind();
-  window.scrollTo({top:0, behavior:'instant'});
+  if(!keepScroll) window.scrollTo({top:0, behavior:'instant'});
   if(ROUTE_HL) setTimeout(()=>{
     const tr = document.querySelector('.tbl tr.hl');
     if(tr) tr.scrollIntoView({block:'center'});
