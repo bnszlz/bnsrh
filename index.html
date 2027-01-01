@@ -13980,6 +13980,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','成员信息表分配队伍列不再标注「已用过」，统一显示所在队伍与个人点位，未安排的显示未分配'],
     ['up','组队团队去掉专属密码：点击即可进入查看，创建团队无需填密码，删除团队不再校验密码；编辑权限不变，仍仅创建者本人可修改自己的团队'],
     ['fix','修成员搜索有时定位不到、不跳到目标成员行的问题：命中后在成员表内部滚动容器内居中定位；中文输入法组词期间不跳转，上屏后再定位'],
     ['up','成员搜索支持拼音全拼/首字母与不分大小写（输入拼音 yi、首字母或中文「一」均可命中），命中行直接显示所属队伍与个人点位，方便快速定位查看'],
@@ -15921,8 +15922,7 @@ function tmMembersHtml(obj, owner){
         return `<td>${m[c]?esc(String(m[c])):'—'}</td>`;
       }).join('');
       const slot=tmMemberSlot(obj.groups,m.id);
-      const used=tmDoneIds(obj.groups).has(String(m.id));
-      const teamName=used?'已用过':(!slot?'未分配':(slot.point?`${esc(slot.title)} · ${esc(slot.point)}`:esc(slot.title)));
+      const teamName=!slot?'未分配':(slot.point?`${esc(slot.title)} · ${esc(slot.point)}`:esc(slot.title));
       return `<tr class="${grp[i]%2?'mem-alt':''}">${cells}<td>${teamName}</td></tr>`;
     }).join('');
     return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -15944,10 +15944,9 @@ function tmMembersHtml(obj, owner){
     }).join('');
     const cg=tmMemberTeam(obj.groups,m.id);
     const assignOpts=[`<option value="">未分配</option>`].concat(obj.groups.map((g,gi)=>`<option value="${gi}" ${cg===gi?'selected':''}>${esc(g.title||('队伍'+(gi+1)))}</option>`)).join('');
-    const used=tmDoneIds(obj.groups).has(String(m.id));
     const slot=tmMemberSlot(obj.groups,m.id);
     const pointTag=slot&&slot.point?`<span class="tm-mem-point">${esc(slot.point)}</span>`:'';
-    const assignCell=used?`<td><span class="tm-used-tag">已用过</span></td>`:`<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select>${pointTag}</td>`;
+    const assignCell=`<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select>${pointTag}</td>`;
     return `<tr class="${grp[i]%2?'mem-alt':''}">${cells}${assignCell}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
   }).join('');
   return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th><th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
