@@ -1875,6 +1875,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-add-check{display:inline-flex;align-items:center;gap:4px}
 .tm-adds-empty{color:var(--ink3)}
 .tm-adds-line{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.tm-done-tag,.tm-used-tag{font-size:12px;color:#c9a24b;border:1px solid rgba(201,162,75,.4);background:rgba(201,162,75,.1);border-radius:6px;padding:3px 9px;white-space:nowrap}
+.tm-group.is-done{border-color:rgba(201,162,75,.35);opacity:.92}
 .tm-content{display:flex;flex-direction:column;gap:8px}
 .tm-content-item{background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:13.5px}
 .tm-form textarea{font:inherit;font-size:14px;height:46px;min-height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);outline:none;width:100%;resize:vertical}
@@ -13962,7 +13964,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
-    ['up','成员表新增「分配队伍」列，可直接把角色分配进队伍（同队同玩家冲突拦截、改派需确认移出原队）；分组角色下拉悬停显示成员完整信息；修复下拉选项白底看不清'],
+    ['up','团队分组新增「已打过」标记：打过队伍的角色与小怪成员锁定不可再选、队伍只读，每周三6点自动重置；成员表可直接分配角色进队伍；分组下拉悬停显示成员详情；修复下拉选项白底看不清'],
     ['up','成员表同一玩家多行合并玩家名并居中；职业列旁加号可为该玩家追加角色；修正成员表控件错位导致的顶部乱码行'],
     ['up','团队说明输入框高度调整为与团体目的一致（单行高度）'],
     ['up','团队详情创建者信息移到团队名同一行，「创作者」更名为「团队创建者」'],
@@ -15714,7 +15716,7 @@ function tmNormGroups(list){
   const arr=Array.isArray(list)?list:[];
   return arr.map((g,i)=>{
     const slots=Array.isArray(g.slots)?g.slots:[];
-    return {id:g.id||i+1, title:g.title||('队伍'+(i+1)),
+    return {id:g.id||i+1, title:g.title||('队伍'+(i+1)), doneAt:g.doneAt||'',
       slots:slots.map(s=>({mid:(s.mid??'')===''?'':Number(s.mid),duty:s.duty||'',point:s.point||''})),
       adds:Array.isArray(g.adds)?g.adds.map(Number):[]};
   });
@@ -15729,6 +15731,20 @@ function tmMemberTeam(groups, mid){
     if(groups[gi].slots.some(s=>String(s.mid)===String(mid))) return gi;
   }
   return '';
+}
+function tmLastWed6(ts){
+  const d=new Date(ts); d.setHours(6,0,0,0);
+  const diff=(d.getDay()-3+7)%7; d.setDate(d.getDate()-diff);
+  return d.getTime();
+}
+function tmDoneActive(g){
+  if(!g||!g.doneAt) return false;
+  return Number(g.doneAt) >= tmLastWed6(Date.now());
+}
+function tmDoneIds(groups){
+  const set=new Set();
+  (groups||[]).forEach(g=>{ if(tmDoneActive(g)){ g.slots.forEach(s=>{if(s.mid)set.add(String(s.mid))}); (g.adds||[]).forEach(id=>set.add(String(id))); } });
+  return set;
 }
 function tmAssignMember(mid, giStr){
   const t=TM_STATE.current||{}, obj=t.content; if(!obj) return;
@@ -15874,7 +15890,7 @@ function tmMembersHtml(obj, owner){
         return `<td>${m[c]?esc(String(m[c])):'—'}</td>`;
       }).join('');
       const cg=tmMemberTeam(obj.groups,m.id);
-      const teamName=cg===''?'未分配':esc(obj.groups[cg].title||('队伍'+(cg+1)));
+      const teamName=tmDoneIds(obj.groups).has(String(m.id))?'已用过':(cg===''?'未分配':esc(obj.groups[cg].title||('队伍'+(cg+1))));
       return `<tr>${cells}<td>${teamName}</td></tr>`;
     }).join('');
     return `<div class="tm-table-wrap"><table class="tm-mem-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -15902,7 +15918,9 @@ function tmMembersHtml(obj, owner){
     }).join('');
     const cg=tmMemberTeam(obj.groups,m.id);
     const assignOpts=[`<option value="">未分配</option>`].concat(obj.groups.map((g,gi)=>`<option value="${gi}" ${cg===gi?'selected':''}>${esc(g.title||('队伍'+(gi+1)))}</option>`)).join('');
-    return `<tr>${cells}<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select></td><td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
+    const used=tmDoneIds(obj.groups).has(String(m.id));
+    const assignCell=used?`<td><span class="tm-used-tag">已用过</span></td>`:`<td><select class="tm-assign" data-mid="${m.id}">${assignOpts}</select></td>`;
+    return `<tr>${cells}${assignCell}<td><button type="button" class="tm-row-del" data-mi="${i}">删</button></td></tr>`;
   }).join('');
   return `<div class="tm-table-wrap"><table class="tm-mem-table tm-mem-edit"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th>分配队伍</th><th class="tm-op-col"></th></tr></thead><tbody>${rows}</tbody></table></div>`+
     `<datalist id="tmPlayerList">${players}</datalist>`+
@@ -15926,13 +15944,28 @@ function tmGroupsHtml(obj, owner){
       </div>`;
     }).join('')+'</div>';
   }
+  const doneIds=tmDoneIds(groups);
   const groupCard=(g,gi)=>{
+    const locked=tmDoneActive(g);
+    const plainRows=g.slots.map(s=>{
+      const m=mem.find(x=>x.id===s.mid);
+      return `<tr><td>${m?esc(tmMemLabel(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+    }).join('');
+    const addNames=(g.adds||[]).map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemLabel(m)):''}).filter(Boolean).join('、');
+    if(locked){
+      return `<div class="tm-group is-done">
+        <div class="tm-group-head"><span class="tm-group-title">${esc(g.title)}</span><span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button></div>
+        <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="3" class="empty">暂无位置</td></tr>'}</tbody></table></div>
+        ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
+      </div>`;
+    }
     const slotRows=g.slots.map((s,si)=>{
       const opts=mem.map(m=>{
         const usedById=groups.flatMap(x=>x.slots).some(o=>o.mid===m.id&&!(o===s));
         const teamPlayers=new Set(g.slots.filter(o=>o.mid).map(o=>{const om=mem.find(x=>x.id===o.mid);return om&&om.player;}).filter(Boolean));
         const usedBySamePlayer=m.player&&teamPlayers.has(m.player)&&String(m.id)!==String(s.mid);
-        if(usedById||usedBySamePlayer) return '';
+        const usedByDone=doneIds.has(String(m.id));
+        if(usedById||usedBySamePlayer||usedByDone) return '';
         return `<option value="${m.id}" title="${tmMemTip(m)}" ${String(m.id)===String(s.mid)?'selected':''}>${esc(tmMemLabel(m))}</option>`;
       }).join('');
       const ph=mem.length?'选择成员':'请先在成员信息录入';
@@ -15951,6 +15984,7 @@ function tmGroupsHtml(obj, owner){
     return `<div class="tm-group">
       <div class="tm-group-head">
         <input class="tm-g-title" data-gi="${gi}" value="${esc(g.title)}" placeholder="队伍名称" autocomplete="off">
+        <button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button>
         <button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button>
       </div>
       <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th>角色名称</th><th>职能</th><th>点位信息</th><th></th></tr></thead><tbody>${slotRows||'<tr><td colspan="4" class="empty">暂无位置</td></tr>'}</tbody></table></div>
@@ -16256,6 +16290,11 @@ function tmBindGroups(){
   }));
   document.querySelectorAll('.tm-group-del').forEach(b=>b.addEventListener('click',()=>{
     groups.splice(+b.dataset.gi,1); render();
+  }));
+  document.querySelectorAll('.tm-done-toggle').forEach(b=>b.addEventListener('click',()=>{
+    const g=groups[+b.dataset.gi]; if(!g) return;
+    if(tmDoneActive(g)){ delete g.doneAt; } else { g.doneAt=Date.now(); }
+    render();
   }));
   const addG=document.getElementById('tmAddGroup');
   if(addG) addG.addEventListener('click',()=>{
