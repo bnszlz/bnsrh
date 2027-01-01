@@ -13939,6 +13939,7 @@ const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
     ['add','新增「全部新闻」独立页：按发布时间倒序列出全部新闻，置顶条目优先并标红；首页热门新闻仅保留置顶条目 + 最新 5 条，其余可在新闻页查看'],
     ['up','直播播放器锁定后再解锁，保留锁定时的位置与大小，不再重置回居中默认；关闭弹窗后再次打开仍正常居中'],
+    ['up','修复直播播放器锁定为小窗后，点击页面其他区域或按 Esc 会误关闭的问题；锁定状态下仅通过关闭按钮关闭，可继续浏览页面'],
   ]},
   {d:'2026-12-31', w:'周四', items:[
     ['data','补齐仙河功牌 +2 段命中 / 生命 / 穿刺五档数值（命中与 +1 一致，恢复属性不录），登录会员/站长可见全挡位，访客仍仅显示最大值'],
@@ -17053,7 +17054,7 @@ const QQ_GROUP = '43979815';
   document.addEventListener('click', e=>{
     const card=e.target.closest('[data-live-host]');
     if(card){ e.preventDefault(); openPlay(card); return; }
-    if(pop && pop.classList.contains('on') && !e.target.closest('#livePlay .lp-box')) closePop();
+    if(pop && pop.classList.contains('on') && !pinned && !e.target.closest('#livePlay .lp-box')) closePop();
   });
   if(pop) pop.addEventListener('click', e=>{ if(e.target===pop) closePop(); });
   const lpx=document.getElementById('lpClose'); if(lpx) lpx.addEventListener('click', closePop);
@@ -17119,7 +17120,7 @@ const QQ_GROUP = '43979815';
   m.addEventListener('click', e=>{ if(e.target===m) close(); });
   document.addEventListener('keydown', e=>{
     if(e.key!=='Escape') return;
-    if(pop && pop.classList.contains('on')){ closePop(); return; }
+    if(pop && pop.classList.contains('on')){ if(!pinned) closePop(); return; }
     if(m.classList.contains('on')) close();
   });
 })();
