@@ -1137,6 +1137,7 @@ footer li a:hover{color:var(--seal)}
 .lp-frame{width:100%;height:100%;min-height:320px;border:0;flex:1;background:#0b0f12}
 .lp-se{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,rgba(255,255,255,.22) 55%)}
 .lp-needtip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6}
+.lp-needtip[hidden]{display:none}
 .lp-needtip span{background:rgba(20,18,16,.88);color:#fff;border:1px solid var(--line2);border-radius:10px;padding:12px 20px;font-size:14px;font-weight:600;letter-spacing:.04em;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)}
 .lp-tip{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:34px 22px;text-align:center}
 .lp-tip p{font-size:12.5px;color:var(--ink3);line-height:1.7;max-width:300px;margin:0}
@@ -17065,9 +17066,15 @@ const QQ_GROUP = '43979815';
   if(pop) pop.addEventListener('click', e=>{ if(e.target===pop) closePop(); });
   const lpx=document.getElementById('lpClose');
   const needTip=document.getElementById('lpNeedTip');
+  let needTipTm=null;
   if(lpx) lpx.addEventListener('click', e=>{
     e.stopPropagation();
-    if(pinned){ needTip.hidden=false; return; }
+    if(pinned){
+      needTip.hidden=false;
+      clearTimeout(needTipTm);
+      needTipTm=setTimeout(()=>{ needTip.hidden=true; },2500);
+      return;
+    }
     closePop();
   });
   /* 标题栏拖动 */
