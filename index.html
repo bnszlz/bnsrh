@@ -1805,6 +1805,18 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-search input{width:100%;font:inherit;font-size:14px;height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);color:var(--ink);outline:none}
 .tm-search input:focus{border-color:var(--seal)}
 .tm-search input::placeholder{color:var(--ink3)}
+.tm-search-row{display:flex;gap:10px;align-items:center}
+.tm-search-row input{flex:1;min-width:0}
+.tm-search-row button{height:44px;padding:0 20px;font:inherit;font-size:14px;flex:none}
+.tm-res-box{max-width:520px;max-height:72vh;display:flex;flex-direction:column}
+.tm-res-list{overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.tm-res-item{border:1px solid var(--line2);border-radius:10px;padding:11px 13px;background:var(--paper);cursor:pointer;transition:.15s}
+.tm-res-item:hover{border-color:var(--seal);background:var(--card)}
+.tm-res-team{font-size:13.5px;font-weight:600;color:var(--seal);margin-bottom:5px}
+.tm-res-main{font-size:13px;color:var(--ink);display:flex;gap:10px;flex-wrap:wrap}
+.tm-res-main b{font-weight:600}
+.tm-res-meta{font-size:12.5px;color:var(--ink3);margin-top:4px}
+.tm-res-empty{font-size:13px;color:var(--ink3);padding:18px 0;text-align:center}
 .tm-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .tm-tip{color:var(--ink3);font-size:13px}
 .tm-list{display:flex;flex-direction:column;gap:12px}
@@ -13986,6 +13998,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队分组查询改为点「查询」按钮（或回车）弹出结果窗口：列出命中成员所在队伍、玩家、角色、职能与点位，点对应条目可定位到该槽位；支持中文单字、拼音全拼/首字母、不分大小写'],
     ['up','团队恢复密码机制：创建团队须设至少 4 位密码；创建者本人免密码修改，其他人（含匿名）凭正确团队密码可保存整团内容，仅创建者可修改团队密码'],
     ['up','团队删除改为保留 7 天：删除后仅创建者/站长可在列表看到并恢复，超 7 天彻底删除'],
     ['up','团队分组页签新增搜索栏：可按玩家名/职业中文单字、拼音全拼或首字母（不分大小写）检索，命中后高亮并定位到所在队伍槽位，展示角色、职能与点位，折叠队伍命中时自动展开'],
@@ -15776,6 +15789,28 @@ function tmAskPw(title, placeholder, hint){
     setTimeout(()=>{const i=m.querySelector('input'); if(i)i.focus();},60);
   });
 }
+function tmOpenResultModal(title, items, onPick){
+  const m=document.createElement('div');
+  m.className='pwm';
+  const body=items.length
+    ? `<div class="tm-res-list">`+items.map((it,i)=>`
+        <div class="tm-res-item" data-i="${i}">
+          <div class="tm-res-team">${esc(it.team||'—')}</div>
+          <div class="tm-res-main"><b>${esc(it.player||'—')}</b><span>${esc(it.role||'—')}</span></div>
+          <div class="tm-res-meta">职能：${esc(it.duty||'—')} · 点位：${esc(it.point||'—')}</div>
+        </div>`).join('')+`</div>`
+    : `<div class="tm-res-empty">没有匹配的成员</div>`;
+  m.innerHTML=`<div class="pwm-box tm-res-box">
+    <button class="pwm-x" type="button" aria-label="关闭">×</button>
+    <h3>${esc(title)}</h3>${body}</div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove();
+  m.querySelector('.pwm-x').onclick=close;
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  m.querySelectorAll('.tm-res-item').forEach(el=>el.addEventListener('click',()=>{
+    const i=+el.dataset.i; close(); if(onPick) onPick(items[i]);
+  }));
+}
 function tmObj(content){
   if(Array.isArray(content)) return {desc:'',purpose:'',members:content.slice(),groups:[]};
   return Object.assign({desc:'',purpose:'',members:[],groups:[]}, content||{});
@@ -16091,7 +16126,7 @@ function tmViewHtml(){
     <button type="button" class="tm-tab${tab==='member'?' active':''}" data-tab="member">成员信息</button>
   </div>`;
   const canEdit=!!TM_STATE.edit;
-  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，定位到所在队伍与点位" autocomplete="off"></div>${tmGroupsHtml(obj,canEdit)}</div>`;
+  const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search tm-search-row" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，查询所在队伍与点位" autocomplete="off"><button class="pri" type="button" id="tmGroupSearchBtn">查询</button></div>${tmGroupsHtml(obj,canEdit)}</div>`;
   const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
   const basic=canEdit
     ? `<div class="mb-form tm-form">
@@ -16357,11 +16392,20 @@ function teamPageBind(){
   }
   const gSearch=document.getElementById('tmGroupSearch');
   if(gSearch){
-    const locate=()=>{
-      const q=gSearch.value.trim().toLowerCase();
+    const gBtn=document.getElementById('tmGroupSearchBtn');
+    const clearHl=()=>{
       document.querySelectorAll('.tm-slot-table tbody tr.tm-hl').forEach(tr=>tr.classList.remove('tm-hl'));
       document.querySelectorAll('.tm-group.tm-search-open').forEach(g=>g.classList.remove('tm-search-open'));
-      if(!q) return;
+    };
+    const cellText=(tr,idx)=>{
+      const tds=tr.querySelectorAll('td'); const td=tds[idx]; if(!td) return '';
+      const sel=td.querySelector('select');
+      if(sel){const so=sel.selectedOptions&&sel.selectedOptions[0]; return so?so.text.trim():(sel.value||'').trim();}
+      return td.innerText.trim();
+    };
+    const matchHits=()=>{
+      const q=gSearch.value.trim().toLowerCase();
+      if(!q) return {q:'',hits:[]};
       const rowText=tr=>{
         const parts=[tr.innerText||''];
         tr.querySelectorAll('select').forEach(el=>{const so=el.selectedOptions&&el.selectedOptions[0];parts.push(so?so.text:(el.value||''));});
@@ -16376,30 +16420,40 @@ function teamPageBind(){
         const rn=tds[1]?tds[1].innerText.trim():'';
         return (pn+' '+rn).toLowerCase();
       };
-      const trs=[...document.querySelectorAll('.tm-slot-table tbody tr')];
       const zhQ=/[^\x00-\x7f]/.test(q);
-      const hits=trs.filter(tr=>{
-        const t=rowText(tr);
-        const hay=[t];
-        if(!zhQ){const pr=nameOf(tr);if(pr)hay.push(tmPinyinOf(pr));}
+      const hits=[...document.querySelectorAll('.tm-slot-table tbody tr')].filter(tr=>{
+        const t=rowText(tr); const hay=[t];
+        if(!zhQ){const pr=nameOf(tr); if(pr) hay.push(tmPinyinOf(pr));}
         return hay.some(h=>h.includes(q));
       });
-      if(!hits.length) return;
-      hits.forEach(h=>{const c=h.closest('.tm-group');if(c&&c.classList.contains('is-collapsed'))c.classList.add('tm-search-open');});
-      hits.forEach(h=>h.classList.add('tm-hl'));
-      const first=hits[0];
-      const wrap=first.closest('.tm-table-wrap');
+      return {q,hits};
+    };
+    const locateEl=el=>{
+      const card=el.closest('.tm-group');
+      if(card&&card.classList.contains('is-collapsed')) card.classList.add('tm-search-open');
+      const wrap=el.closest('.tm-table-wrap');
       if(wrap){
-        const wRect=wrap.getBoundingClientRect();
-        const rRect=first.getBoundingClientRect();
+        const wRect=wrap.getBoundingClientRect(), rRect=el.getBoundingClientRect();
         wrap.scrollTop += rRect.top - wRect.top - wrap.clientHeight/2;
       }
-      first.scrollIntoView({block:'center'});
+      el.scrollIntoView({block:'center'});
     };
-    let composing=false;
-    gSearch.addEventListener('compositionstart',()=>{composing=true;});
-    gSearch.addEventListener('compositionend',()=>{composing=false;locate();});
-    gSearch.addEventListener('input',()=>{ if(composing) return; locate(); });
+    const doQuery=()=>{
+      clearHl();
+      const {q,hits}=matchHits();
+      if(!q) return;
+      if(!hits.length){ tmOpenResultModal('查询结果',[]); return; }
+      const items=hits.map(tr=>{
+        const card=tr.closest('.tm-group');
+        const team=card?(card.querySelector('.tm-group-title')||{}).innerText||'—':'—';
+        return {team, player:cellText(tr,0), role:cellText(tr,1), duty:cellText(tr,2), point:cellText(tr,3), el:tr};
+      });
+      hits.forEach(h=>h.classList.add('tm-hl'));
+      locateEl(hits[0]);
+      tmOpenResultModal(`查询结果（${items.length}）`, items, it=>locateEl(it.el));
+    };
+    if(gBtn) gBtn.addEventListener('click',doQuery);
+    gSearch.addEventListener('keydown',e=>{ if(e.key==='Enter') doQuery(); });
   }
   document.querySelectorAll('.tm-group-fold').forEach(btn=>{
     btn.addEventListener('click',()=>{
