@@ -1856,6 +1856,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-restore:hover{background:rgba(154,64,48,.12)}
 .tm-del-box{flex-basis:100%;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
 .tm-del-box .mb-field{max-width:320px}
+.tm-vis-field{gap:8px}
+.tm-vis-hint{font-style:normal;font-size:12px;color:var(--ink3)}
 .tm-pw-wrap{position:relative;display:flex}
 .tm-pw-wrap input{flex:1;padding-right:42px}
 .tm-pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;line-height:1;color:var(--ink3);padding:6px}
@@ -14016,6 +14018,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','团队新增公开/不公开可见性：创建者可在创建或编辑时选择；公开团队路人直接查看，不公开团队列表带锁标识、点开需输入团队密码；可见性仅创建者/站长可改'],
     ['fix','修复图片弹窗深浅切换按钮遮挡关闭按钮，关闭 X 放大并为其留出位置'],
     ['up','队伍信息图弹窗新增深色/浅色背景切换，可即时预览，复制与下载跟随当前所选背景'],
     ['up','「生成所有队伍图片」按钮移到团队详情右上区域：只读态放在团队说明/团体目的信息行右侧，编辑态放在头部右侧；切到成员信息页签自动隐藏'],
@@ -16085,6 +16088,7 @@ function teamPage(){
     ? `<div class="tm-list">${TM_STATE.teams.map(t=>{
         const canDel=isAdmin || t.owner===meU;
         const isDel=!!t.deleted;
+        const isPriv=t.is_public===false;
         const delBox=!isDel && TM_STATE.delId===t.id
           ? `<div class="tm-del-box">
               <label class="mb-field">${isAdmin?'站长可删除该团队':'确认删除该团队？删除后 7 天内可恢复，超期彻底删除'}</label>
@@ -16095,13 +16099,13 @@ function teamPage(){
             </div>` : '';
         const meta=isDel
           ? `已删除 · 删除于 ${mbFmtDT(t.deleted_at)}（7 天内可恢复）`
-          : `${t.count} 名成员 · 更新于 ${mbFmtDT(t.updated_at)}`;
+          : `${isPriv?'不公开 · ':''}${t.count} 名成员 · 更新于 ${mbFmtDT(t.updated_at)}`;
         const ops=isDel
           ? `<button type="button" class="tm-restore" data-restore="${t.id}">恢复</button>`
           : `${canDel?`<button type="button" class="tm-del" data-del="${t.id}">删除</button>`:''}<span class="tm-card-go">进入 <i>→</i></span>`;
         return `<div class="tm-card${isDel?' is-deleted':''}" ${isDel?'':`data-open="${t.id}"`}>
           <span class="tm-card-main">
-            <span class="tm-card-n">${esc(t.name)}</span>
+            <span class="tm-card-n">${isPriv?'🔒 ':''}${esc(t.name)}</span>
             <span class="tm-card-m">${meta}</span>
           </span>
           <span class="tm-card-ops">${ops}</span>
@@ -16120,6 +16124,14 @@ function teamPage(){
         <div class="mb-form tm-form">
           <label class="mb-field">团队名称<input id="tmNewName" type="text" autocomplete="off" placeholder="输入团队名称"></label>
           <label class="mb-field">团队密码<input id="tmNewPw" type="password" autocomplete="new-password" placeholder="至少 4 位，他人凭此密码可修改本团队"></label>
+          <div class="mb-field tm-vis-field">
+            <span>可见性</span>
+            <div class="tm-theme-switch" id="tmNewVis">
+              <button type="button" class="tm-th-btn on" data-vis="public">公开</button>
+              <button type="button" class="tm-th-btn" data-vis="private">不公开</button>
+            </div>
+            <em class="tm-vis-hint">公开：路人直接查看；不公开：路人需输入团队密码才能查看</em>
+          </div>
         </div>
         <div class="tm-unlock-bt">
           <button class="pri" type="button" id="tmNewOk">创建</button>
@@ -16292,14 +16304,24 @@ function tmViewHtml(){
   const canEdit=!!TM_STATE.edit;
   const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search tm-search-row" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，查询所在队伍与点位" autocomplete="off"><button class="pri" type="button" id="tmGroupSearchBtn">查询</button></div>${tmGroupsHtml(obj,canEdit)}</div>`;
   const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
+  const visField=(t.is_owner)?`<div class="mb-field tm-vis-field">
+        <span>可见性</span>
+        <div class="tm-theme-switch" id="tmEditVis">
+          <button type="button" class="tm-th-btn ${t.is_public!==false?'on':''}" data-vis="public">公开</button>
+          <button type="button" class="tm-th-btn ${t.is_public===false?'on':''}" data-vis="private">不公开</button>
+        </div>
+        <em class="tm-vis-hint">不公开后，路人需输入团队密码才能查看</em>
+      </div>`:'';
   const basic=canEdit
     ? `<div class="mb-form tm-form">
         <label class="mb-field">团队名称<input id="tmName" type="text" autocomplete="off" value="${esc(t.name)}"></label>
         <label class="mb-field">团队说明<textarea id="tmDesc" rows="1" autocomplete="off" placeholder="未填写显示为无">${esc(obj.desc)}</textarea></label>
         <label class="mb-field">团体目的<input id="tmPurpose" type="text" autocomplete="off" placeholder="未填写显示为无" value="${esc(obj.purpose)}"></label>
+        ${visField}
       </div>`
     : `<div class="tm-info-row"><span class="tm-info-k">团队说明</span><span class="tm-info-v">${obj.desc?esc(obj.desc):'无'}</span></div>
-      <div class="tm-info-row"><span class="tm-info-k">团体目的</span><span class="tm-info-v">${obj.purpose?esc(obj.purpose):'无'}</span></div>`;
+      <div class="tm-info-row"><span class="tm-info-k">团体目的</span><span class="tm-info-v">${obj.purpose?esc(obj.purpose):'无'}</span></div>
+      <div class="tm-info-row"><span class="tm-info-k">可见性</span><span class="tm-info-v">${t.is_public===false?'不公开（需密码查看）':'公开'}</span></div>`;
   let bar;
   if(canEdit){
     bar=`<div class="tm-bar">
@@ -16327,7 +16349,7 @@ function tmViewHtml(){
   </div>`;
 }
 
-function tmOpenTeam(id){
+async function tmOpenTeam(id){
   const cached=TM_STATE.unlocked[id];
   if(cached){
     TM_STATE.current=cached.data; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; render();
@@ -16341,12 +16363,17 @@ function tmOpenTeam(id){
     return;
   }
   const cred=tmCred();
-  mbRpc('team_open',{p_id:id,p_team_pw:'',p_user:cred?cred.u:null,p_pw:cred?cred.pw:null}).then(j=>{
-    if(j&&j.ok===true){
-      TM_STATE.unlocked[id]={data:j};
-      TM_STATE.current=j; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; render();
-    } else toast('团队不存在或已失效');
-  });
+  let j=await mbRpc('team_open',{p_id:id,p_team_pw:'',p_user:cred?cred.u:null,p_pw:cred?cred.pw:null});
+  if(j&&j.err==='pw'){
+    const pw=await tmAskPw('私密团队','输入团队密码','该团队不公开，需输入团队密码查看');
+    if(pw===null) return;
+    j=await mbRpc('team_open',{p_id:id,p_team_pw:pw,p_user:cred?cred.u:null,p_pw:cred?cred.pw:null});
+  }
+  if(j&&j.ok===true){
+    TM_STATE.unlocked[id]={data:j};
+    TM_STATE.current=j; TM_STATE.tab='group'; TM_STATE.edit=false; TM_STATE.view='view'; render();
+  } else if(j&&j.err==='pw'){ toast('团队密码不正确'); }
+  else toast('团队不存在或已失效');
 }
 
 async function tmCreate(){
@@ -16356,7 +16383,9 @@ async function tmCreate(){
   if(!name){ toast('请填写团队名称'); return; }
   const pw=(document.getElementById('tmNewPw').value||'').trim();
   if(pw.length<4){ toast('团队密码至少 4 位'); return; }
-  const j=await mbRpc('team_create',{p_user:cred.u,p_pw:cred.pw,p_name:name,p_team_pw:pw});
+  const vis=document.querySelector('#tmNewVis .tm-th-btn.on');
+  const isPublic=!(vis&&vis.dataset.vis==='private');
+  const j=await mbRpc('team_create',{p_user:cred.u,p_pw:cred.pw,p_name:name,p_team_pw:pw,p_is_public:isPublic});
   if(j&&j.ok===true){ toast('团队已创建'); await tmLoadList(); TM_STATE.view='list'; render(); }
   else if(j&&j.err==='pw') toast('团队密码至少 4 位');
   else toast(j&&j.err==='auth'?'登录状态已失效，请重新登录':'创建失败，请重试');
@@ -16373,6 +16402,11 @@ async function tmSave(){
     teamPw=pw;
   }
   const name=(document.getElementById('tmName').value||'').trim();
+  let isPublic=t.is_public!==false;
+  if(owner){
+    const vis=document.querySelector('#tmEditVis .tm-th-btn.on');
+    isPublic=!(vis&&vis.dataset.vis==='private');
+  }
   const obj=t.content=tmObj(t.content);
   obj.desc=(document.getElementById('tmDesc').value||'').trim();
   obj.purpose=(document.getElementById('tmPurpose').value||'').trim();
@@ -16394,11 +16428,11 @@ async function tmSave(){
     g.adds=g.adds.filter(id=>g.slots.some(s=>s.mid===id));
     return g;
   });
-  const j=await mbRpc('team_save',{p_id:t.id,p_user:cred?cred.u:null,p_pw:cred?cred.pw:null,p_name:name,p_content:obj,p_team_pw:teamPw});
+  const j=await mbRpc('team_save',{p_id:t.id,p_user:cred?cred.u:null,p_pw:cred?cred.pw:null,p_name:name,p_content:obj,p_team_pw:teamPw,p_is_public:isPublic});
   if(j&&j.ok===true){
     toast('已保存');
-    TM_STATE.current.name=name; TM_STATE.current.content=obj;
-    const li=TM_STATE.teams.find(x=>x.id===t.id); if(li) li.name=name;
+    TM_STATE.current.name=name; TM_STATE.current.content=obj; TM_STATE.current.is_public=isPublic;
+    const li=TM_STATE.teams.find(x=>x.id===t.id); if(li){ li.name=name; li.is_public=isPublic; }
     if(TM_STATE.unlocked[t.id]) TM_STATE.unlocked[t.id].data=Object.assign({},TM_STATE.current);
     TM_STATE.edit=false;
     render();
@@ -16452,6 +16486,9 @@ function teamPageBind(){
     if(cancel) cancel.addEventListener('click',()=>{ newBox.hidden=true; });
     const ok=document.getElementById('tmNewOk');
     if(ok) ok.addEventListener('click',tmCreate);
+    document.querySelectorAll('#tmNewVis .tm-th-btn').forEach(b=>b.addEventListener('click',()=>{
+      document.querySelectorAll('#tmNewVis .tm-th-btn').forEach(x=>x.classList.toggle('on',x===b));
+    }));
     const search=document.getElementById('tmSearch');
     if(search){
       const applySearch=()=>{
@@ -16487,6 +16524,9 @@ function teamPageBind(){
   if(save){
     save.addEventListener('click',tmSave);
   }
+  document.querySelectorAll('#tmEditVis .tm-th-btn').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#tmEditVis .tm-th-btn').forEach(x=>x.classList.toggle('on',x===b));
+  }));
   const exit=document.getElementById('tmExitBtn');
   const doExit=()=>{ TM_STATE.view='list'; TM_STATE.current=null; render(); };
   if(exit) exit.addEventListener('click',doExit);
