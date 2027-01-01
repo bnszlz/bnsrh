@@ -1842,7 +1842,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-mem-table th,.tm-mem-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tm-mem-table th{color:var(--ink3);font-weight:600;background:var(--bg2)}
 .tm-mem-table thead th,.tm-slot-table thead th{position:sticky;top:0;z-index:99}
-.tm-mem-table tr.mem-alt td{background:var(--bg2)}
+.tm-mem-table tr.mem-alt td{background:var(--paper2)}
+html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-mem-edit input{width:96px;background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit select{background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 7px;color:var(--ink1);font-size:12.5px;text-align:center}
 .tm-mem-edit input::-webkit-outer-spin-button,.tm-mem-edit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -13968,6 +13969,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','成员信息表相邻玩家交替底色加深：深色、浅色主题下都能清楚区分同一玩家的多行与相邻不同玩家（查看/修改界面一致）'],
     ['up','成员信息表与分组表表头行固定在顶部：成员较多、表格内部滚动时，列名始终可见，便于对照填写'],
     ['up','成员信息表按玩家分组交替底色显示（同一玩家多行同色，相邻玩家深浅区分），查看与修改界面一致'],
     ['fix','成员表新成员行玩家名旁的追加角色 + 号常驻显示（原先玩家名为空时不显示，填名后也不出现），方便为新玩家继续添加角色'],
