@@ -13955,6 +13955,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['up','团队详情创建者信息移到团队名同一行，「创作者」更名为「团队创建者」'],
     ['up','成员表「职能信息」列更名为极/增益；攻击力、DPS 输入框隐藏原生上下步进箭头'],
     ['fix','修复团队列表在内容升级为结构化数据后无法加载、团队不显示的问题'],
     ['up','成员信息「职能信息」改为下拉选择（极 / 增益）；同一角色选入某支队伍后，其他队伍不可再选该角色'],
@@ -15901,8 +15902,7 @@ function tmViewHtml(){
         <label class="mb-field">团队说明<textarea id="tmDesc" rows="2" autocomplete="off" placeholder="未填写显示为无">${esc(obj.desc)}</textarea></label>
         <label class="mb-field">团体目的<input id="tmPurpose" type="text" autocomplete="off" placeholder="未填写显示为无" value="${esc(obj.purpose)}"></label>
       </div>`
-    : `<div class="tm-view-meta">创作者：${nick}</div>
-      <div class="tm-info-row"><span class="tm-info-k">团队说明</span><span class="tm-info-v">${obj.desc?esc(obj.desc):'无'}</span></div>
+    : `<div class="tm-info-row"><span class="tm-info-k">团队说明</span><span class="tm-info-v">${obj.desc?esc(obj.desc):'无'}</span></div>
       <div class="tm-info-row"><span class="tm-info-k">团体目的</span><span class="tm-info-v">${obj.purpose?esc(obj.purpose):'无'}</span></div>`;
   let bar;
   if(canEdit){
@@ -15931,7 +15931,7 @@ function tmViewHtml(){
   }
   const body=`${basic}${tabs}${groupPanel}${memberPanel}${bar}`;
   return `<div class="admin-card">
-    <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span><span class="tm-card-nick">${nick}</span>${owner?'<span class="badge">我创建的</span>':''}</div>
+    <div class="tm-bar"><span class="tm-card-n" style="font-size:16px">${esc(t.name)}</span><span class="tm-card-nick">团队创建者：${nick}</span>${owner?'<span class="badge">我创建的</span>':''}</div>
     ${body}
   </div>`;
 }
