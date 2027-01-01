@@ -97,6 +97,15 @@ ul{margin:0;padding:0;list-style:none}
   color:var(--ink);padding:0;letter-spacing:.01em}
 .top-q input::placeholder{color:var(--ink3)}
 .top-actions a.search{display:none}
+.more-nav{position:relative}
+.more-btn{font:inherit;font-size:12.5px;letter-spacing:.05em;color:var(--ink2);white-space:nowrap;padding:6px 11px;border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.6);cursor:pointer;transition:.18s}
+.more-btn:hover{color:var(--seal);border-color:rgba(47,111,143,.42)}
+.more-btn[aria-expanded="true"]{color:var(--seal);border-color:var(--seal);background:rgba(47,111,143,.12)}
+.more-caret{font-size:10px;margin-left:2px}
+.more-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:160px;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 44px -16px rgba(0,0,0,.7);padding:6px;z-index:1300;display:flex;flex-direction:column;gap:2px}
+.more-menu a{font-size:13px;letter-spacing:.03em;color:var(--ink2);padding:9px 13px;border-radius:7px;border:0;background:none;white-space:nowrap;text-align:left}
+.more-menu a:hover{color:var(--seal);background:rgba(47,111,143,.1)}
+.more-menu[hidden]{display:none}
 
 /* ---------- 骨架 ---------- */
 .shell{display:block}
@@ -1082,6 +1091,7 @@ footer li a:hover{color:var(--seal)}
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 .fab-btn .lbl{font-size:12px;font-weight:600;letter-spacing:.02em;line-height:1.15}
+.fab-btn.fab-wide .lbl{font-size:10px;line-height:1.2;text-align:center;max-width:34px}
 .qr-modal{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:26px;background:rgba(26,22,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .qr-modal.on{display:grid;z-index:1310}
 .qr-box{position:relative;background:var(--paper);border:1px solid var(--line2);border-radius:4px;padding:15px 15px 13px;box-shadow:0 26px 60px -22px rgba(0,0,0,.6);text-align:center;max-width:94vw}
@@ -1133,8 +1143,8 @@ footer li a:hover{color:var(--seal)}
 .lp-acts{margin-left:auto;display:flex;align-items:center;gap:6px}
 .lp-acts button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--ink3);font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;transition:.16s;flex:0 0 auto}
 .lp-acts button:hover{color:var(--seal);border-color:var(--seal)}
-.lp-body{position:relative;background:#0b0f12;flex:1;min-height:300px;display:flex;flex-direction:column}
-.lp-frame{width:100%;height:100%;min-height:320px;border:0;flex:1;background:#0b0f12}
+.lp-body{position:relative;background:#0b0f12;flex:0 0 auto;width:100%;aspect-ratio:16/9;display:flex;flex-direction:column}
+.lp-frame{width:100%;height:100%;min-height:0;border:0;flex:1;background:#0b0f12}
 .lp-se{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,rgba(255,255,255,.22) 55%)}
 .lp-needtip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6}
 .lp-needtip[hidden]{display:none}
@@ -1148,7 +1158,6 @@ footer li a:hover{color:var(--seal)}
 @media(max-width:680px){
   .lp-modal{padding:12px}
   .lp-box{width:94vw}
-  .lp-frame{min-height:220px}
 }
 .qr-x{position:absolute;top:-13px;right:-13px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--paper);color:var(--ink2);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 5px 14px -7px rgba(0,0,0,.55);padding:0}
 .qr-x:hover{color:var(--seal)}
@@ -1882,10 +1891,19 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
         <input id="topQIn" type="text" placeholder="搜索关键词" aria-label="搜索关键词">
       </form>
       <a class="home" href="#/">首页</a>
-      <a class="dl" href="#/download">下载</a>
-      <a class="search" href="#/q">搜索</a>
       <a href="#qq" data-qq>Q群</a>
-      <a class="msg" href="#/faq" data-faq>问答</a>
+      <div class="more-nav" id="moreNav">
+        <button class="more-btn" type="button" id="moreBtn" aria-expanded="false" aria-haspopup="true">更多 <span class="more-caret">▾</span></button>
+        <div class="more-menu" id="moreMenu" hidden>
+          <a href="#/faq" data-faq>常用游戏问题</a>
+          <a href="#functions" data-scroll="functions">常用功能</a>
+          <a href="#/news">热门新闻</a>
+          <a href="#classes" data-scroll="classes">职业技能搭配</a>
+          <a href="#events" data-scroll="events">当前活动</a>
+          <a href="javascript:void(0)" data-contact>联系站长</a>
+          <a href="#/team">组队分配</a>
+        </div>
+      </div>
       <a id="topMember" class="top-member" href="#/member" data-top-member>登录</a>
       <button class="theme-btn" id="themeBtn" type="button" title="切换外观：浅色 / 深色" aria-label="切换外观" aria-pressed="false">
         <svg class="th-m" viewBox="0 0 16 16" aria-hidden="true"><path transform="translate(1.21,-1.36)" d="M13.4 10.1A5.7 5.7 0 0 1 5.9 2.6 6.2 6.2 0 1 0 13.4 10.1Z"/></svg>
@@ -1905,7 +1923,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
   <div class="fab-list" id="fabList">
     <a class="fab-btn" id="fabHome" href="#/" title="回到首页"><span class="lbl">首页</span></a>
     <button class="fab-btn" type="button" data-live title="直播推荐"><span class="lbl">直播</span></button>
-    <button class="fab-btn" type="button" id="fabHeal" title="游戏疑问 · 交流群 · 内容投稿"><span class="lbl">护肝</span></button>
+    <button class="fab-btn fab-wide" type="button" id="fabHeal" title="联系站长 · 加站长微信"><span class="lbl">联系站长</span></button>
     <button class="fab-btn" type="button" data-qq title="加入Q群 43979815"><span class="lbl">Q群</span></button>
     <button class="fab-btn" type="button" data-faq title="常见问题查询"><span class="lbl">问答</span></button>
   </div>
@@ -1989,7 +2007,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
       <label class="mb-field"><span>密码</span><input id="mbPw" name="mb_login_secret" type="password" autocomplete="new-password" placeholder="输入密码"></label>
       <button class="pri mb-submit" type="submit" id="mbSubmit">登录</button>
       <p class="mb-err" id="mbErr" hidden></p>
-      <p class="mb-note">会员资格获取请<span class="mb-qq" data-qq>加入 Q 群</span>联系<b>群主</b>或群管理：<b>天才小熊猫r</b>；也可右下角【护肝】添加站长微信。</p>
+      <p class="mb-note">会员资格获取请<span class="mb-qq" data-qq>加入 Q 群</span>联系<b>群主</b>或群管理：<b>天才小熊猫r</b>；也可右下角【联系站长】添加站长微信。</p>
     </form>
     <div id="mbLoggedIn" hidden>
       <p class="mb-who" id="mbWho"></p>
@@ -12424,7 +12442,7 @@ function home(){
     </div>
   </section>
 
-  <section class="section alt">
+  <section class="section alt" id="functions">
     <div class="wrap">
       <div class="sec-head"><h2>常用功能</h2><span class="en">Functions</span></div>
       <div class="grid-fn">
@@ -13941,6 +13959,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-01', w:'周五', items:[
+    ['fix','直播播放器画面区按 16:9 等比例适配，消除左右黑色空边；拖拽缩放时宽高按 16:9 联动，不再独立拉伸'],
+    ['up','顶部导航精简：移除下载、问答入口，新增「更多」下拉（常用游戏问题、常用功能、热门新闻、职业技能搭配、当前活动、联系站长、组队分配）；右下角「护肝」更名为「联系站长」'],
     ['add','新增「全部新闻」独立页：按发布时间倒序列出全部新闻，置顶条目优先并标红；首页连同置顶在内最多展示最新 5 条，其余可在新闻页查看'],
     ['up','直播播放器锁定后再解锁，保留锁定时的位置与大小，不再重置回居中默认；关闭弹窗后再次打开仍正常居中'],
     ['up','修复直播播放器锁定为小窗后，点击页面其他区域或按 Esc 会误关闭的问题；锁定状态下仅通过关闭按钮关闭，可继续浏览页面'],
@@ -15019,6 +15039,7 @@ function scrollToSection(id){
 }
 function goEvents(){ scrollToSection('events'); }
 function goClasses(){ scrollToSection('classes'); }
+function goFunctions(){ scrollToSection('functions'); }
 function faqScore(item, T, toks){
   const Q = faqNorm(item.q), K = faqNorm(item.k||''), A = faqNorm(item.a||'');
   if(!T) return 1;
@@ -16965,16 +16986,46 @@ function toast(msg){
   t._tm = setTimeout(()=> t.classList.remove('on'), 2800);
 }
 
-/* 护肝：微信二维码弹窗 */
+/* 联系站长：微信二维码弹窗 */
 (function(){
   const m=document.getElementById('qrModal'), b=document.getElementById('fabHeal'), x=document.getElementById('qrClose');
-  if(!m||!b) return;
+  if(!m) return;
   const open=()=>{m.classList.add('on');document.body.style.overflow='hidden';};
   const close=()=>{m.classList.remove('on');document.body.style.overflow='';};
-  b.addEventListener('click',open);
+  if(b) b.addEventListener('click',open);
   if(x) x.addEventListener('click',close);
   m.addEventListener('click',e=>{if(e.target===m)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on'))close();});
+  document.addEventListener('click',e=>{
+    const c=e.target.closest('[data-contact]');
+    if(!c) return;
+    e.preventDefault();
+    open();
+  });
+})();
+
+/* 顶部「更多」下拉 */
+(function(){
+  const nav=document.getElementById('moreNav'), btn=document.getElementById('moreBtn'), menu=document.getElementById('moreMenu');
+  if(!nav||!btn||!menu) return;
+  const open=()=>{menu.hidden=false;btn.setAttribute('aria-expanded','true');};
+  const close=()=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');};
+  btn.addEventListener('click',e=>{e.stopPropagation();menu.hidden?open():close();});
+  document.addEventListener('click',e=>{ if(!nav.contains(e.target)) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  menu.addEventListener('click',e=>{
+    const s=e.target.closest('[data-scroll]');
+    if(s){
+      e.preventDefault();
+      close();
+      const id=s.getAttribute('data-scroll');
+      if(id==='functions') goFunctions();
+      else if(id==='classes') goClasses();
+      else if(id==='events') goEvents();
+      return;
+    }
+    if(e.target.closest('[data-faq],[data-contact]')) close();
+  });
 })();
 
 /* Q群：加群卡片弹窗 */
@@ -17012,6 +17063,8 @@ const QQ_GROUP = '43979815';
   const lpState=document.getElementById('lpState');
   const lockBtn=document.getElementById('lpLock');
   function resetBoxPos(){ box.style.left=''; box.style.top=''; box.style.width=''; box.style.height=''; }
+  function clearLpFoot(){ const f=box.querySelector('.lp-foot'); if(f) f.remove(); }
+  function addLpFoot(html){ clearLpFoot(); if(!html) return; const d=document.createElement('div'); d.className='lp-foot'; d.innerHTML=html; box.appendChild(d); }
   let pinned=false;
   function enterPin(){
     const r=box.getBoundingClientRect();
@@ -17040,9 +17093,11 @@ const QQ_GROUP = '43979815';
     if(isBili){
       const room=LIVE_ROOM||'24054931';
       const frame='<iframe class="lp-frame" src="https://www.bilibili.com/blackboard/live/live-activity-player.html?cid='+encodeURIComponent(room)+'&sendpanel=0&entrance=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-      const foot=live?'<div class="lp-foot"><a class="lp-go" href="'+(card.dataset.goHref||'#')+'" target="_blank" rel="noopener">进入直播间</a></div>':'';
-      lpBody.innerHTML=frame+foot;
+      const foot=live?'<a class="lp-go" href="'+(card.dataset.goHref||'#')+'" target="_blank" rel="noopener">进入直播间</a>':'';
+      lpBody.innerHTML=frame;
+      addLpFoot(foot);
     }else{
+      clearLpFoot();
       lpBody.innerHTML='<div class="lp-tip"><p>抖音直播间暂不支持在本站网页内嵌播放，请点击下方按钮前往抖音观看。</p><a class="lp-go" href="'+(card.dataset.goHref||'#')+'" target="_blank" rel="noopener">进入抖音观看</a></div>';
     }
     pop.classList.add('on');
@@ -17052,6 +17107,7 @@ const QQ_GROUP = '43979815';
     if(!pop) return;
     pop.classList.remove('on');
     lpBody.innerHTML='';
+    clearLpFoot();
     if(needTip) needTip.hidden=true;
     box.classList.remove('fs');
     if(pinned) exitPin();
@@ -17094,7 +17150,9 @@ const QQ_GROUP = '43979815';
   rs.addEventListener('mousedown', e=>{
     if(pinned) return;
     const r=box.getBoundingClientRect();
-    rsZ={sx:e.clientX, sy:e.clientY, w:r.width, h:r.height};
+    const footEl=box.querySelector('.lp-foot');
+    const chrome=bar.offsetHeight+(footEl?footEl.offsetHeight:0);
+    rsZ={sx:e.clientX, sy:e.clientY, w:r.width, chrome};
     e.preventDefault(); e.stopPropagation();
   });
   document.addEventListener('mousemove', e=>{
@@ -17106,7 +17164,7 @@ const QQ_GROUP = '43979815';
     }
     if(rsZ){
       const w=Math.max(320, Math.min(rsZ.w+(e.clientX-rsZ.sx), window.innerWidth*0.94));
-      const h=Math.max(220, Math.min(rsZ.h+(e.clientY-rsZ.sy), window.innerHeight*0.86));
+      const h=rsZ.chrome+w*9/16;
       box.style.width=w+'px'; box.style.height=h+'px';
     }
   });
