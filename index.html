@@ -17178,7 +17178,7 @@ function teamPageBind(){
     const cellText=(tr,idx)=>{
       const tds=tr.querySelectorAll('td'); const td=tds[idx]; if(!td) return '';
       const sel=td.querySelector('select');
-      if(sel){const so=sel.selectedOptions&&sel.selectedOptions[0]; return so?so.text.trim():(sel.value||'').trim();}
+      if(sel){ if(!sel.value) return '—'; const so=sel.selectedOptions&&sel.selectedOptions[0]; return so?so.text.trim():(sel.value||'').trim(); }
       return td.innerText.trim();
     };
     const matchHits=()=>{
@@ -17221,10 +17221,13 @@ function teamPageBind(){
       if(!hits.length){ tmOpenResultModal('查询结果',[]); return; }
       const items=hits.map(tr=>{
         const card=tr.closest('.tm-group');
-        const team=card?(card.querySelector('.tm-group-title')||{}).innerText||'—':'—';
+        const titleEl=card?(card.querySelector('.tm-g-title')||card.querySelector('.tm-group-title')||null):null;
+        const team=titleEl?(titleEl.value||titleEl.innerText||'—'):'—';
         let gi=card?card.dataset.gi:'';
         if(gi==null||gi===''){const giSel=tr.querySelector('select[data-gi]'); gi=giSel?giSel.dataset.gi:'';}
-        return {team, player:cellText(tr,1), role:cellText(tr,2), duty:cellText(tr,3), point:cellText(tr,4), gi, el:tr};
+        const nameEl=tr.querySelector('.tm-slot-name');
+        const player=nameEl?nameEl.innerText.trim():cellText(tr,1);
+        return {team, player, role:cellText(tr,2), duty:cellText(tr,3), point:cellText(tr,4), gi, el:tr};
       });
       hits.forEach(h=>h.classList.add('tm-hl'));
       locateEl(hits[0]);
