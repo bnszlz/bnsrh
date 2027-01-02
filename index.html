@@ -444,6 +444,8 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .fn-news-item:hover .fn-news-title{color:var(--seal)}
 .fn-news-item .fn-news-date{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;padding-top:2px}
 .fn-news-item .news-pin{margin-left:5px;padding:0 4px;font-size:10px;line-height:15px;vertical-align:1px}
+.fn-news-item .fn-tag{display:inline-block;margin-right:6px;padding:0 5px;font-size:10px;line-height:16px;letter-spacing:.06em;border:1px solid var(--line2);border-radius:3px;color:var(--ink3);vertical-align:1px}
+.fn-news-item .fn-tag.seal{color:var(--seal);border-color:rgba(47,111,143,.4);background:rgba(47,111,143,.05)}
 .fn{background:var(--card);padding:15px 18px 12px;display:block;transition:.2s;position:relative}
 .fn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--seal);transform:scaleX(0);transition:.24s}
 .fn:hover{background:#fff;transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,35,.28)}
@@ -12207,9 +12209,9 @@ const NEWS = [
   {tag:'职改', type:'seal', title:'27年1~2月职业平衡内容：气功师 / 召唤师 / 灵剑', src:'官方论坛 · 整理', url:'#/balance/2701', date:'2026-12-10'},
   {tag:'职改', type:'seal', title:'27年1~2月职业平衡（二）：剑士 / 咒术师 / 刺客 / 炎帝', src:'官方论坛 · 整理', url:'#/balance/2702', date:'2026-12-31'},
   {tag:'更新', type:'seal', title:'「月色祷歌：祝圣的钟声」12月17日版本更新', src:'剑灵官网 · 整理', url:'#/patch/1217', date:'2026-12-16'},
-  {tag:'大神', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/', date:'2026-11-16'},
-  {tag:'大神', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/', date:'2026-10-30'},
-  {tag:'大神', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'}
+  {tag:'视频', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/', date:'2026-11-16'},
+  {tag:'视频', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/', date:'2026-10-30'},
+  {tag:'视频', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'}
 ];
 
 /* 置顶优先，其余按发布时间倒序：新条目直接加在数组里即可，不必手工挪位置 */
@@ -12596,7 +12598,7 @@ function home(){
           <div class="fn-news-list">
             ${homeNews().map(n=>`
               <a class="fn-news-item" href="${n.url}"${/^https?:/.test(n.url)?' target="_blank" rel="noopener"':''}>
-                <span class="fn-news-title">${n.pin?'<em class="news-pin">置顶</em>':''}${esc(n.title)}</span>
+                <span class="fn-news-title">${n.pin?'<em class="news-pin">置顶</em>':''}<span class="fn-tag ${n.type}">${n.tag}</span>${esc(n.title)}</span>
                 <time class="fn-news-date">${esc((n.date||'').slice(5))}</time>
               </a>`).join('')}
           </div>
@@ -14100,6 +14102,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','首页新闻条目标题前增加分类小标签（职改 / 更新 / 视频），攻略视频类归入视频标签'],
     ['up','首页功能网格、新闻栏、职业卡、活动卡统一改为圆角；新闻标题从栏内脱到列表上方，功能区与新闻栏间距对齐公会/直播卡片间距'],
     ['up','首页常用功能卡片去掉底部「查看」文字，箭头移到标题行内靠右，卡片整体高度收紧'],
   ]},
