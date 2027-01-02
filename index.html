@@ -14071,6 +14071,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','团队详情页点「修改」进入编辑、保存成功、取消编辑后保持当前滚动位置，不再自动跳回页面顶部（分组/成员信息两个页签一致）'],
     ['up','队伍导出图与查询结果清单图同样拆分「角色」「职业」两列：角色列显示游戏昵称、职业列单列展示，未录入显示「—」，合集长图随队伍图同步'],
     ['up','团队分组表把原「角色名称」一列拆为「角色」「职业」两列，与成员信息录入表一致：角色列显示游戏昵称、职业列单列展示，只读、已打过与编辑态一致'],
     ['up','成员信息表拆分「角色」「职业」两列：原录入职业的列正名为「职业」，新增「角色」列填写游戏角色昵称；分组槽位、队伍图片、查询结果统一显示「角色名（职业）」，历史数据保留在职业列、角色列留空'],
@@ -16980,7 +16981,7 @@ async function tmSave(){
     if(TM_STATE.unlocked[t.id]) TM_STATE.unlocked[t.id].data=Object.assign({},TM_STATE.current);
     TM_STATE.edit=false;
     TM_STATE.snapshot=null;
-    render();
+    render(true);
     return true;
   }
   else if(j&&j.err==='pw'){ toast('团队密码不正确'); return false; }
@@ -17089,7 +17090,7 @@ function teamPageBind(){
     const t=TM_STATE.current||{};
     const _cred=tmCred();
     const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
-    const open=()=>{ TM_STATE.edit=true; TM_STATE.editScope=scope||'all'; render(); tmMarkSaved(); };
+    const open=()=>{ TM_STATE.edit=true; TM_STATE.editScope=scope||'all'; render(true); tmMarkSaved(); };
     if(_isOwner || TM_STATE.pw){ open(); return; }
     const pw=await tmAskPw('修改团队','输入团队密码','非创建者需输入团队密码才能修改；也可登录会员账号进入；取消则不进入编辑', true);
     if(pw===null) return;
@@ -17102,7 +17103,7 @@ function teamPageBind(){
   if(editTop) editTop.addEventListener('click',()=>enterEdit('all'));
   document.querySelectorAll('.tm-edit-group').forEach(b=>b.addEventListener('click',()=>enterEdit('team')));
   const editCancel=document.getElementById('tmEditCancel');
-  if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; TM_STATE.undo=null; TM_STATE.snapshot=null; render(); });
+  if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; TM_STATE.undo=null; TM_STATE.snapshot=null; render(true); });
   const changePw=document.getElementById('tmChangePwBtn');
   if(changePw) changePw.addEventListener('click',tmChangePw);
   const curObj=tmObj((TM_STATE.current||{}).content);
