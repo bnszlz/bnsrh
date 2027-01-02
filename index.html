@@ -475,11 +475,8 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .news-item .news-pin{display:inline-block;margin-left:8px;padding:1px 6px;font-size:12px;font-weight:700;font-style:normal;letter-spacing:.08em;line-height:16px;color:#fff;background:#c0392b;border-radius:2px;vertical-align:2px}
 .news-item .no.pin{color:#c0392b;font-weight:700}
 .news-item .news-date{font-family:var(--mono);font-size:12px}
-.news-item.news-video{display:block}
-.news-video .nv-top{display:grid;grid-template-columns:38px 1fr;gap:16px;align-items:center;margin-bottom:12px}
-.news-video .arrow{display:none}
-.news-vid{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block}
-.news-video:hover{background:#eef4f7}
+.nv-play{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;border:1px solid rgba(47,111,143,.4);border-radius:5px;background:rgba(47,111,143,.06);color:var(--seal);font-size:11px;line-height:1;cursor:pointer;vertical-align:2px;transition:.16s}
+.nv-play:hover{background:var(--seal);color:#fff;border-color:var(--seal)}
 /* 职业平衡文章页 */
 .bal-meta{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 30px;padding:12px 16px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink3)}
 .bal-meta b{color:var(--ink2);font-weight:600}
@@ -12227,13 +12224,11 @@ function newsItemHtml(n, idx, showDate){
   const no=n.pin?'置顶':String(idx+1).padStart(2,'0');
   const tags=`<span class="tag ${n.type}">${n.tag}</span><span>${esc(n.src)}</span>${showDate&&n.date?`<span class="news-date">${esc(n.date)}</span>`:''}`;
   if(n.video){
-    return `<div class="news-item news-video">
-      <div class="nv-top">
-        <span class="no${n.pin?' pin':''}">${no}</span>
-        <div><h3>${esc(n.title)}${n.pin?'<span class="news-pin">置顶</span>':''}${newsIsNew(n)?'<span class="news-new">最新</span>':''}</h3>
-          <div class="meta">${tags}</div></div>
-      </div>
-      <video class="news-vid" controls preload="metadata" playsinline src="${n.video}"></video>
+    return `<div class="news-item">
+      <span class="no${n.pin?' pin':''}">${no}</span>
+      <div><h3>${esc(n.title)}${n.pin?'<span class="news-pin">置顶</span>':''}${newsIsNew(n)?'<span class="news-new">最新</span>':''}<button type="button" class="nv-play" data-src="${n.video}" data-title="${esc(n.title)}" title="播放视频" aria-label="播放视频">▶</button></h3>
+        <div class="meta">${tags}</div></div>
+      <span class="arrow">▶</span>
     </div>`;
   }
   const ext=/^https?:/.test(n.url);
@@ -14108,6 +14103,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','新闻页攻略视频不再常驻画面，改为标题后播放按钮，点击在直播同款弹窗播放器中打开本地视频'],
     ['up','取消卡片底部堆积的白色波浪积雪装饰；背景飘雪加密、加大片、下落加快、左右摇摆增强，调整为狂风暴雪效果'],
     ['up','新闻页底部攻略视频改为站内本地播放器播放（视频已存入站点，左下角旧网页二维码做模糊遮盖），不再跳转抖音'],
     ['up','首页各区块（BOSS/直播、常用功能、技能搭配、活动）之间的上下留白收窄，整体节奏更紧凑'],
@@ -18613,6 +18609,17 @@ const QQ_GROUP = '43979815';
     pop.classList.add('on');
     document.body.style.overflow='hidden';
   }
+  function openVideoModal(src, title){
+    if(!pop) return;
+    if(pinned) exitPin();
+    box.classList.remove('fs');
+    lpTitle.textContent=title||'视频';
+    lpState.className='lp-state'; lpState.innerHTML='';
+    clearLpFoot();
+    lpBody.innerHTML='<video class="lp-frame" controls autoplay playsinline preload="metadata" src="'+src+'"></video>';
+    pop.classList.add('on');
+    document.body.style.overflow='hidden';
+  }
   function closePop(){
     if(!pop) return;
     pop.classList.remove('on');
@@ -18625,6 +18632,8 @@ const QQ_GROUP = '43979815';
     if(!document.getElementById('liveModal').classList.contains('on')) document.body.style.overflow='';
   }
   document.addEventListener('click', e=>{
+    const vbtn=e.target.closest('.nv-play[data-src]');
+    if(vbtn){ e.preventDefault(); openVideoModal(vbtn.dataset.src, vbtn.dataset.title); return; }
     const card=e.target.closest('[data-live-host]');
     if(card){ e.preventDefault(); openPlay(card); return; }
     if(pop && pop.classList.contains('on') && !pinned && !e.target.closest('#livePlay .lp-box')) closePop();
