@@ -433,8 +433,7 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .functions-main{min-width:0}
 .grid-fn{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);height:100%;border-radius:10px;overflow:hidden}
 .functions-news{display:flex;flex-direction:column;min-height:100%;background:none;border:0}
-.functions-news .fn-news-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:0;flex:0 0 auto}
-.functions-news h3{margin:0;font-size:16px;font-weight:700;letter-spacing:.04em}
+.functions-news .fn-news-head{margin-bottom:12px;gap:10px}
 .functions-news .more{font-size:12px;white-space:nowrap}
 .fn-news-list{padding:4px 0;flex:1;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .fn-news-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line);transition:.18s;flex:1}
@@ -12582,9 +12581,9 @@ function home(){
 
   <section class="section alt" id="functions">
     <div class="wrap">
-      <div class="sec-head"><h2>常用功能</h2><span class="en">Functions</span></div>
       <div class="functions-layout">
         <div class="functions-main">
+          <div class="sec-head"><h2>常用功能</h2><span class="en">Functions</span></div>
           <div class="grid-fn">
             ${guideCards.map(g=>`
               <a class="fn" href="${g.href}">
@@ -12593,7 +12592,7 @@ function home(){
           </div>
         </div>
         <aside class="functions-news" aria-label="最新新闻">
-          <div class="fn-news-head"><h3>最新新闻</h3><a class="more" href="#/news">查看全部 <i>→</i></a></div>
+          <div class="sec-head fn-news-head"><h2>最新新闻</h2><span class="en">News</span><a class="more" href="#/news">查看全部 <i>→</i></a></div>
           <div class="fn-news-list">
             ${homeNews().map(n=>`
               <a class="fn-news-item" href="${n.url}"${/^https?:/.test(n.url)?' target="_blank" rel="noopener"':''}>
@@ -14101,6 +14100,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','首页「最新新闻」标题改为与「常用功能」一致的大标题样式，两栏并排同高对齐'],
     ['up','顶部「更多」下拉移除「常用功能」「热门新闻」两个导航入口'],
     ['data','全部新闻页底部新增一条抖音攻略视频归档链接（仙幻岛野外 boss 探索消灭任务），不占用首页最新位'],
     ['up','首页新闻条目标题前增加分类小标签（职改 / 更新 / 视频），攻略视频类归入视频标签'],
