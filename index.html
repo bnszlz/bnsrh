@@ -1856,6 +1856,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-bar[hidden]{display:none!important}
 .tm-tip{color:var(--ink3);font-size:13px}
 #tmCreateBtn{height:38px;padding:0 16px;font-size:13px}
+.admin-card .tm-bar .pri,.admin-card .tm-bar .mb-out,.admin-card .tm-basic-row .pri,.admin-card .tm-basic-row .mb-out{height:36px;padding:0 14px;font-size:13px}
 .tm-list{display:flex;flex-direction:column;gap:12px}
 .tm-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:left;font:inherit;background:var(--paper);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;cursor:pointer;color:var(--ink);transition:.2s}
 .tm-card:hover{border-color:var(--seal);background:var(--card);transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,35,.28)}
@@ -14066,6 +14067,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','团队分组/成员信息页头部与底部操作按钮（修改、返回列表、生成所有队伍图片、修改密码、取消等）收紧外框：高度统一 36px、内边距 14px、字号 13px；队头小按钮与搜索查询按钮尺寸不变'],
     ['up','团队列表页「创建团队」按钮收紧外框：高度 46px 降至 38px、内边距与字号同步收窄，与列表内其他按钮尺寸协调'],
     ['up','首页当前活动自动隐藏已到期活动（长期有效与进行中保留），活动结束后不再展示入口；并移除已结束的「周年相聚」'],
     ['add','分组搜索查询结果弹窗底部「生成结果图片」按钮：把本次查到的角色（队伍/玩家/角色/职能/点位）汇总到一张清单图，不再逐队生成整队信息图；支持深浅背景切换、复制/下载 PNG，可选标注团队密码'],
