@@ -431,6 +431,8 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 
 .grid-fn{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);height:100%}
 .grid-news{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#home-news{padding-bottom:12px}
+#functions{padding-top:0}
 .news-card{background:var(--card);border:1px solid var(--line);padding:15px 16px 13px;display:flex;flex-direction:column;gap:9px;transition:.2s;position:relative}
 .news-card:hover{background:#fff;transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,35,.28)}
 .news-card .nc-tag{align-self:flex-start}
@@ -14095,6 +14097,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','收紧首页「最新新闻」与「常用功能」两个区块之间的上下留白，间距对齐职业卡片的紧凑节奏'],
     ['up','首页「最新新闻」从常用功能右侧移到常用功能上方，改为一行五张卡片横排，区块标题与宽度和常用功能对齐'],
   ]},
   {d:'2027-01-02', w:'周六', items:[
