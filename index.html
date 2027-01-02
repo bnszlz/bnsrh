@@ -105,6 +105,7 @@ ul{margin:0;padding:0;list-style:none}
 .more-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:160px;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 44px -16px rgba(0,0,0,.7);padding:6px;z-index:1300;display:flex;flex-direction:column;gap:2px}
 .more-menu a{font-size:13px;letter-spacing:.03em;color:var(--ink2);padding:9px 13px;border-radius:7px;border:0;background:none;white-space:nowrap;text-align:left}
 .more-menu a:hover{color:var(--seal);background:rgba(47,111,143,.1)}
+.more-menu a .menu-new{display:inline-block;margin-left:6px;padding:1px 6px;font-size:11px;font-weight:700;letter-spacing:.05em;line-height:15px;color:#fff;background:var(--seal);border-radius:2px;vertical-align:1px}
 .more-menu[hidden]{display:none}
 
 /* ---------- 骨架 ---------- */
@@ -1986,7 +1987,7 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
           <a href="#classes" data-scroll="classes">职业技能搭配</a>
           <a href="#events" data-scroll="events">当前活动</a>
           <a href="javascript:void(0)" data-contact>联系站长</a>
-          <a href="#/team">组队分配</a>
+          <a href="#/team">组队分配 <span class="menu-new">新</span></a>
         </div>
       </div>
       <a id="topMember" class="top-member" href="#/member" data-top-member>登录</a>
@@ -14052,6 +14053,7 @@ function patchPage(){
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
     ['up','问答搜索支持拼音与首字母输入：如输入 shenshi 即可命中「神石比例」条目，与组队、全站搜索的拼音匹配口径一致'],
+    ['add','顶部「更多」下拉的「组队分配」菜单项后新增「新」标识标签，提示为新上线功能'],
     ['add','修改团队密码弹窗下方新增「登录会员账号进入」入口：可不输团队密码，点入口关闭密码框并打开会员登录，登录成功自动接续进入编辑态；取消登录则不进入'],
     ['add','团队进入编辑态且有未保存修改时，点返回列表或站内导航离开会弹出确认：保存并离开 / 放弃修改 / 取消留在本页；浏览器刷新关闭同样提示；未做改动不拦截'],
     ['fix','修复强加（跨队冲突）的成员在队伍玩家下拉不显示名称：被他队占用的成员选项被过滤，已对当前槽位自身豁免过滤'],
