@@ -14064,6 +14064,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','修复已标记「已打过」的队伍点队头「图」按钮时图片弹窗为空、无预览：单队入口不再套用批量弹窗的已打过默认不勾选规则，直接生成并预览该队信息图'],
     ['add','分组搜索查询结果弹窗底部新增「生成结果队伍图片」按钮：按命中条目涉及的队伍去重后批量生成信息图，已打过队伍默认不勾选，可在图片弹窗内再调整勾选与深浅背景'],
     ['fix','成员信息表同一玩家名下的多个角色行底色保持一致：修正空名行、玩家名含首尾空格或大小写差异时被误判成另一组导致的跨行翻色，同玩家多行不再深浅不一'],
     ['up','导出的队伍信息图中，已标记「已打过」的队伍在标题旁显示金色「已打过」标签，单队与全部队伍图片入口通用'],
@@ -16197,7 +16198,7 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
 function tmOpenImageModal(title, groups, mem, teamName, teamPw){
   const state={theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light', showPw:false};
   const hasPw=!!(teamPw&&String(teamPw).trim());
-  const items=groups.map((g,gi)=>({g, name:g.title||('队伍'+(gi+1)), cv:null, checked:!tmDoneActive(g)}));
+  const items=groups.map((g,gi)=>({g, name:g.title||('队伍'+(gi+1)), cv:null, checked:groups.length===1?true:!tmDoneActive(g)}));
   const m=document.createElement('div');
   m.className='pwm';
   m.innerHTML=`<div class="pwm-box tm-img-box">
