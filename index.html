@@ -14066,11 +14066,12 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['add','分组搜索查询结果弹窗底部「生成结果图片」按钮：把本次查到的角色（队伍/玩家/角色/职能/点位）汇总到一张清单图，不再逐队生成整队信息图；支持深浅背景切换、复制/下载 PNG，可选标注团队密码'],
     ['up','组队分组页签折叠后的队伍卡片收紧上下内边距、去掉队头多余下边距，降低折叠卡片高度，减少纵向占位'],
     ['fix','成员信息表按玩家名/职业搜索定位时，命中玩家名下的全部角色行一起高亮，不再只高亮首行，同玩家多行标注一致'],
     ['up','鼠标悬停到队伍「已打过」标签或「标记已打过 / 取消标记」按钮时，浮出功能释义：本周已通关的队伍角色与小怪成员锁定不可再选、队伍只读，标记每周三 6:00 自动重置'],
     ['fix','修复已标记「已打过」的队伍点队头「图」按钮时图片弹窗为空、无预览：单队入口不再套用批量弹窗的已打过默认不勾选规则，直接生成并预览该队信息图'],
-    ['add','分组搜索查询结果弹窗底部新增「生成结果队伍图片」按钮：按命中条目涉及的队伍去重后批量生成信息图，已打过队伍默认不勾选，可在图片弹窗内再调整勾选与深浅背景'],
+    ['add','分组搜索查询结果弹窗底部新增「生成结果图片」按钮：把本次查到的角色汇总到一张清单图，支持深浅背景切换、复制/下载 PNG 与可选团队密码标注'],
     ['fix','成员信息表同一玩家名下的多个角色行底色保持一致：修正空名行、玩家名含首尾空格或大小写差异时被误判成另一组导致的跨行翻色，同玩家多行不再深浅不一'],
     ['up','导出的队伍信息图中，已标记「已打过」的队伍在标题旁显示金色「已打过」标签，单队与全部队伍图片入口通用'],
     ['fix','「临新」按钮样式与「强加」对齐；手动添加成员后同强加一样出现「撤回」按钮，可还原被替换的原玩家；添加成员弹窗的玩家名/角色名输入框加高'],
@@ -16200,6 +16201,75 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
   ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
   return cv;
 }
+async function tmDrawResultCanvas(items, teamName, theme, teamPw){
+  const rows=items||[];
+  const W=720, pad=24, topH=80, headH=46, rowH=42, footH=34;
+  const cols=[40,116,150,130,112,114];
+  const H=topH+headH+rows.length*rowH+footH;
+  const cv=document.createElement('canvas');
+  const dpr=2;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const dark=(theme==null)?document.documentElement.getAttribute('data-theme')==='dark':theme==='dark';
+  const p=TM_PAL[dark?'dark':'light'];
+  const bg=p.card, paper=p.paper, ink=p.ink, ink3=p.ink3, line=p.line, seal=p.seal, bg2=p.bg2;
+  const ptBg=dark?{'pt-1':'#2f5166','pt-2':'#423a5f','pt-3':'#2a5540'}
+                 :{'pt-1':'#a6d3ec','pt-2':'#d4c7ef','pt-3':'#9fdbab'};
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.textBaseline='middle';
+  const logo=await tmLoadLogo();
+  if(logo){ ctx.drawImage(logo, pad, 16, 28, 28); }
+  ctx.textAlign='left'; ctx.fillStyle=ink3; ctx.font='12px sans-serif';
+  ctx.fillText('剑灵资料站怀旧服', pad+38, 30);
+  if(teamPw){
+    ctx.textAlign='right'; ctx.fillStyle=seal; ctx.font='600 12px sans-serif';
+    ctx.fillText('团队密码：'+tmTruncate(ctx,teamPw,130), W-pad, 30);
+  }
+  const titleText='查询结果'+(teamName?'-'+teamName:'');
+  ctx.textAlign='center'; ctx.fillStyle=seal; ctx.font='600 21px sans-serif';
+  ctx.fillText(tmTruncate(ctx,titleText,W-2*pad), W/2, 56);
+  const y0=topH, heads=['#','队伍','玩家名称','角色名称','职能','点位信息'];
+  ctx.fillStyle=bg2; ctx.fillRect(pad,y0,W-2*pad,headH);
+  let x=pad;
+  ctx.textAlign='center';
+  cols.forEach((w,i)=>{ ctx.fillStyle=ink3; ctx.font='600 13px sans-serif'; ctx.fillText(heads[i], x+w/2, y0+headH/2); x+=w; });
+  rows.forEach((r,ri)=>{
+    const y=y0+headH+ri*rowH;
+    const point=r.point||'—';
+    const rowBg=ptBg[tmPointCls(point)]||(ri%2?paper:null);
+    if(rowBg){ ctx.fillStyle=rowBg; ctx.fillRect(pad,y,W-2*pad,rowH); }
+    x=pad;
+    [String(ri+1),r.team||'—',r.player||'—',r.role||'—',r.duty||'—',point].forEach((val,ci)=>{
+      ctx.fillStyle=ci===0?ink3:ink; ctx.font='14px sans-serif';
+      ctx.fillText(tmTruncate(ctx,val,cols[ci]-16), x+cols[ci]/2, y+rowH/2); x+=cols[ci];
+    });
+  });
+  ctx.strokeStyle=line; ctx.lineWidth=1;
+  const bodyH=headH+rows.length*rowH;
+  ctx.strokeRect(pad,y0,W-2*pad,bodyH);
+  x=pad; cols.forEach(w=>{ x+=w; ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+bodyH); ctx.stroke(); });
+  ctx.textAlign='center'; ctx.fillStyle=ink3; ctx.font='11.5px sans-serif';
+  ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
+  return cv;
+}
+function tmAskPwChoice(){
+  return new Promise(res=>{
+    const d=document.createElement('div'); d.className='pwm';
+    d.innerHTML=`<div class="pwm-box">
+      <button class="pwm-x" type="button" aria-label="关闭">×</button>
+      <h3>是否在图片上标注团队密码？</h3>
+      <p>选择「显示密码」会把团队密码写在图片右上角；分享给他人时请注意保密。</p>
+      <div class="tm-img-ops">
+        <button type="button" class="mb-out" data-c="hide">不显示密码</button>
+        <button type="button" class="mb-out" data-c="show">显示密码</button>
+      </div></div>`;
+    document.body.appendChild(d);
+    const done=v=>{ d.remove(); res(v); };
+    d.querySelector('.pwm-x').onclick=()=>done(null);
+    d.addEventListener('click',e=>{ if(e.target===d) done(null); });
+    d.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>done(b.dataset.c)));
+  });
+}
 function tmOpenImageModal(title, groups, mem, teamName, teamPw){
   const state={theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light', showPw:false};
   const hasPw=!!(teamPw&&String(teamPw).trim());
@@ -16263,31 +16333,13 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
     syncPwSwitch();
     drawAll();
   });
-  function askPwChoice(){
-    return new Promise(res=>{
-      const d=document.createElement('div'); d.className='pwm';
-      d.innerHTML=`<div class="pwm-box">
-        <button class="pwm-x" type="button" aria-label="关闭">×</button>
-        <h3>是否在图片上标注团队密码？</h3>
-        <p>选择「显示密码」会把团队密码写在图片右上角；分享给他人时请注意保密。</p>
-        <div class="tm-img-ops">
-          <button type="button" class="mb-out" data-c="hide">不显示密码</button>
-          <button type="button" class="mb-out" data-c="show">显示密码</button>
-        </div></div>`;
-      document.body.appendChild(d);
-      const done=v=>{ d.remove(); res(v); };
-      d.querySelector('.pwm-x').onclick=()=>done(null);
-      d.addEventListener('click',e=>{ if(e.target===d) done(null); });
-      d.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>done(b.dataset.c)));
-    });
-  }
   syncSwitch(); syncPwSwitch(); drawAll();
   const close=()=>m.remove();
   m.querySelector('.pwm-x').onclick=close;
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
   async function ensurePwChoice(it){
     if(!hasPw) return true;
-    const c=await askPwChoice();
+    const c=await tmAskPwChoice();
     if(c===null) return false;
     const show=(c==='show');
     if(show!==state.showPw){ state.showPw=show; syncPwSwitch(); await redrawOne(it,show); }
@@ -16309,6 +16361,48 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
     a.href=it.cv.toDataURL('image/png'); a.download=(it.name||'队伍')+'.png'; a.click();
     toast('已开始下载 PNG');
   }));
+}
+function tmOpenResultImageModal(title, items, teamName, teamPw){
+  const state={theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light', showPw:false};
+  const hasPw=!!(teamPw&&String(teamPw).trim());
+  let cv=null;
+  const m=document.createElement('div'); m.className='pwm';
+  m.innerHTML=`<div class="pwm-box tm-img-box">
+    <button class="pwm-x" type="button" aria-label="关闭">×</button>
+    <div class="tm-img-head">
+      <h3>${esc(title)}</h3>
+      <div class="tm-img-opts">
+        ${hasPw?`<button type="button" class="tm-th-btn" id="tmResPwBtn" role="switch" aria-checked="false">显示密码</button>`:''}
+        <div class="tm-theme-switch" role="group" aria-label="图片背景深浅">
+          <button type="button" class="tm-th-btn" data-th="dark">深色</button>
+          <button type="button" class="tm-th-btn" data-th="light">浅色</button>
+        </div>
+      </div>
+    </div>
+    <div class="tm-img-list"><div class="tm-img-item">
+      <div class="tm-img-name">${esc(title)}</div>
+      <img class="tm-img-pic" alt="">
+      <div class="tm-img-ops">
+        <button type="button" class="mb-out tm-res-copy">复制图片</button>
+        <button type="button" class="mb-out tm-res-dl">下载 PNG</button>
+      </div>
+    </div></div></div>`;
+  document.body.appendChild(m);
+  const pic=m.querySelector('.tm-img-pic');
+  async function draw(){ cv=await tmDrawResultCanvas(items,teamName,state.theme,state.showPw?teamPw:''); pic.src=cv.toDataURL('image/png'); }
+  function syncSwitch(){ m.querySelectorAll('.tm-theme-switch .tm-th-btn').forEach(b=>b.classList.toggle('on',b.dataset.th===state.theme)); }
+  const pwBtn=m.querySelector('#tmResPwBtn');
+  function syncPw(){ if(pwBtn){ pwBtn.classList.toggle('on',state.showPw); pwBtn.setAttribute('aria-checked',String(state.showPw)); } }
+  m.querySelectorAll('.tm-theme-switch .tm-th-btn').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.th===state.theme) return; state.theme=b.dataset.th; syncSwitch(); draw(); }));
+  if(pwBtn) pwBtn.addEventListener('click',()=>{ state.showPw=!state.showPw; syncPw(); draw(); });
+  const close=()=>m.remove();
+  m.querySelector('.pwm-x').onclick=close;
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  async function ensurePw(){ if(!hasPw) return true; const c=await tmAskPwChoice(); if(c===null) return false; const show=c==='show'; if(show!==state.showPw){ state.showPw=show; syncPw(); await draw(); } return true; }
+  m.querySelector('.tm-res-copy').addEventListener('click',async()=>{ if(!await ensurePw()) return; if(!cv) return; cv.toBlob(blob=>{
+    if(blob&&navigator.clipboard&&window.ClipboardItem){ navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>toast('图片已复制')).catch(()=>toast('复制失败，请下载后保存')); } else toast('当前浏览器不支持复制，请下载保存'); }); });
+  m.querySelector('.tm-res-dl').addEventListener('click',async()=>{ if(!await ensurePw()) return; if(!cv) return; const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download=(title||'查询结果')+'.png'; a.click(); toast('已开始下载 PNG'); });
+  syncSwitch(); syncPw(); draw();
 }
 function tmObj(content){
   if(Array.isArray(content)) return {desc:'',purpose:'',members:content.slice(),groups:[]};
@@ -17046,12 +17140,10 @@ function teamPageBind(){
       hits.forEach(h=>h.classList.add('tm-hl'));
       locateEl(hits[0]);
       tmOpenResultModal(`查询结果（${items.length}）`, items, it=>locateEl(it.el), false, {
-        label:'生成结果队伍图片',
+        label:'生成结果图片',
         onClick:()=>{
-          const gis=[...new Set(items.map(it=>it.gi).filter(v=>v!==''&&v!=null))];
-          const gs=gis.map(gi=>curGroups[+gi]).filter(Boolean);
-          if(!gs.length){ toast('暂无可生成的队伍'); return; }
-          tmOpenImageModal('查询结果队伍图片',gs,curMem,curTeamName,curTeamPw);
+          if(!items.length){ toast('暂无可生成的结果'); return; }
+          tmOpenResultImageModal('查询结果', items, curTeamName, curTeamPw);
         }
       });
     };
