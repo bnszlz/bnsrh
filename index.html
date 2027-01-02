@@ -1817,7 +1817,7 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-search-row input{flex:1;min-width:0}
 .tm-search-row button{height:44px;padding:0 20px;font:inherit;font-size:14px;flex:none}
 .tm-res-box{max-width:520px;max-height:72vh;display:flex;flex-direction:column;gap:12px}
-.tm-res-search{flex:1;min-width:0;height:38px;padding:0 12px;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:8px;outline:none}
+.tm-res-search{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:10px;outline:none}
 .tm-res-search:focus{border-color:var(--seal)}
 .tm-res-body{overflow-y:auto;display:flex;flex-direction:column}
 .tm-res-list{display:flex;flex-direction:column;gap:10px}
@@ -14071,6 +14071,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','添加成员 / 强加角色弹窗的搜索框上下加高、圆角加大为圆角矩形'],
     ['up','队伍合集长图精简：LOG 与团队密码只在顶部出现一次、生成页脚只在最底部出现一次，去掉合集总标题；各队伍卡片不再重复 LOG、密码与页脚'],
     ['up','分组槽位玩家选择改为按钮操作：去掉玩家名下拉名单，已选玩家名只读展示；新增「添加」按钮从尚未安排的成员中选择（弹窗可搜索，界面同强加），「强加」「临新」保留，填入后均可撤回'],
     ['add','「全部队伍图片」弹窗新增合集导出：勾选两队及以上时，底部出现「复制合集图 / 下载合集图」，把所选队伍纵向拼成一张长图，一键复制到剪贴板或下载为单个 PNG；深浅背景与是否标注团队密码跟随当前选择'],
