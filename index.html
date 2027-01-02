@@ -426,8 +426,6 @@ main#app{display:block}
 .sec-head .more{margin-left:auto;font-size:12.5px;color:var(--seal);border-bottom:1px solid rgba(47,111,143,.3);padding:8px 0 3px;margin-top:-8px}
 .sec-head h2::before{content:'';display:inline-block;width:.78em;height:.78em;margin-right:.45em;vertical-align:.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b9dbf' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1'/%3E%3C/svg%3E") center/contain no-repeat}
 html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2382c2dd' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1'/%3E%3C/svg%3E")}
-.snowman-decor{width:64px;height:auto;pointer-events:none;align-self:flex-end;margin:0 12px -4px 0;opacity:.92}
-@media (max-width:640px){.snowman-decor{display:none}}
 
 .functions-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:stretch}
 .functions-main{min-width:0;display:flex;flex-direction:column}
@@ -2044,7 +2042,7 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
 <main id="app"></main>
 
 <footer class="site-foot">
-  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><img class="snowman-decor" src="assets/snowman.webp" alt="" aria-hidden="true"><span><a class="fr-link" href="#/changelog">站务日志</a>&nbsp;&nbsp;<a class="fr-link" href="#/admin">会员中心</a>&nbsp;&nbsp;建站时间：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
+  <div class="wrap"><a class="btn-back" id="footBack" href="#/">← 返回首页</a><span><a class="fr-link" href="#/changelog">站务日志</a>&nbsp;&nbsp;<a class="fr-link" href="#/admin">会员中心</a>&nbsp;&nbsp;建站时间：2025-01-03&nbsp;&nbsp;此站由（最初版本：剑灵工具箱怀旧服）整合改进&nbsp;&nbsp;支持：李浅浅&nbsp;&nbsp;制作：抖音一味</span></div>
 </footer>
 
 <div class="fab" id="fab">
@@ -14103,6 +14101,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','移除全站页脚的卡通雪人装饰，保留天空飘雪效果'],
     ['up','新闻页攻略视频不再常驻画面，改为标题后播放按钮，点击在直播同款弹窗播放器中打开本地视频'],
     ['up','取消卡片底部堆积的白色波浪积雪装饰；背景飘雪加密、加大片、下落加快、左右摇摆增强，调整为狂风暴雪效果'],
     ['up','新闻页底部攻略视频改为站内本地播放器播放（视频已存入站点，左下角旧网页二维码做模糊遮盖），不再跳转抖音'],
