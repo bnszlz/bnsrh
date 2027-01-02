@@ -14071,6 +14071,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','区分修改入口：顶部「修改」可改团队信息与队伍分组；各队队尾「修改」仅进入队伍分组编辑，团队名称、说明、备注、可见性锁定只读；顶部与底部保存按钮均保存全部内容'],
     ['up','添加成员 / 强加角色弹窗的搜索框上下加高、圆角加大为圆角矩形'],
     ['up','队伍合集长图精简：LOG 与团队密码只在顶部出现一次、生成页脚只在最底部出现一次，去掉合集总标题；各队伍卡片不再重复 LOG、密码与页脚'],
     ['up','分组槽位玩家选择改为按钮操作：去掉玩家名下拉名单，已选玩家名只读展示；新增「添加」按钮从尚未安排的成员中选择（弹窗可搜索，界面同强加），「强加」「临新」保留，填入后均可撤回'],
@@ -15947,7 +15948,7 @@ function mbAmResetForm(){ MB_EDIT_ID=null; const u=document.getElementById('mbAm
 const ADMIN_TERMS=[['5m','5 分钟'],['1d','1 天'],['3d','3 天'],['7d','7 天'],['15d','15 天'],['1mon','1 个月'],['1q','1 个季度'],['1y','1 年']];
 
 /* ================= 组队分配（新模块） ================= */
-let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, collapsed:{}, pw:'', undo:null, snapshot:null, pendingEdit:false };
+let TM_STATE = { view:'list', teams:[], current:null, loaded:false, delId:null, unlocked:{}, tab:'group', edit:false, editScope:'all', collapsed:{}, pw:'', undo:null, snapshot:null, pendingEdit:false };
 
 function tmCred(){
   const m=mbMemberSession(), a=mbAdminSession();
@@ -16836,13 +16837,14 @@ function tmViewHtml(){
     <button type="button" class="tm-tab${tab==='member'?' active':''}" data-tab="member">成员信息</button>
   </div>`;
   const canEdit=!!TM_STATE.edit;
+  const teamOnly=TM_STATE.editScope==='team';
   const groupPanel=`<div class="tm-panel" data-panel="group" ${tab==='group'?'':'hidden'}><div class="tm-search tm-search-row" style="margin-bottom:10px"><input id="tmGroupSearch" type="text" placeholder="输入玩家名或职业关键字，查询所在队伍与点位" autocomplete="off"><button class="pri" type="button" id="tmGroupSearchBtn">查询</button></div>${tmGroupsHtml(obj,canEdit,owner)}</div>`;
   const memberPanel=`<div class="tm-panel" data-panel="member" ${tab==='member'?'':'hidden'}><div class="tm-search" style="margin-bottom:10px"><input id="tmMemberSearch" type="text" placeholder="输入玩家名或职业关键字，定位到对应成员行" autocomplete="off"></div>${tmMembersHtml(obj,canEdit)}</div>`;
-  const visSwitch=(owner)?`<div class="tm-theme-switch" id="tmEditVis" title="公开：路人直接查看；不公开：路人需密码查看">
+  const visSwitch=(owner&&!teamOnly)?`<div class="tm-theme-switch" id="tmEditVis" title="公开：路人直接查看；不公开：路人需密码查看">
           <button type="button" class="tm-th-btn ${t.is_public!==false?'on':''}" data-vis="public">公开</button>
           <button type="button" class="tm-th-btn ${t.is_public===false?'on':''}" data-vis="private">不公开</button>
         </div>`:'';
-  const basic=canEdit
+  const basic=canEdit&&!teamOnly
     ? `<div class="mb-form tm-form">
         <label class="mb-field">团队名称<input id="tmName" type="text" autocomplete="off" value="${esc(t.name)}"></label>
         <label class="mb-field">团队说明<textarea id="tmDesc" rows="1" autocomplete="off" placeholder="未填写显示为无">${esc(obj.desc)}</textarea></label>
@@ -16929,15 +16931,18 @@ async function tmSave(){
     teamPw=TM_STATE.pw||'';
     if(!teamPw) return;
   }
-  const name=(document.getElementById('tmName').value||'').trim();
+  const nameEl=document.getElementById('tmName');
+  const name=nameEl?nameEl.value.trim():t.name;
   let isPublic=t.is_public!==false;
   if(owner){
     const vis=document.querySelector('#tmEditVis .tm-th-btn.on');
     isPublic=!(vis&&vis.dataset.vis==='private');
   }
   const obj=t.content=tmObj(t.content);
-  obj.desc=(document.getElementById('tmDesc').value||'').trim();
-  obj.purpose=(document.getElementById('tmPurpose').value||'').trim();
+  const descEl=document.getElementById('tmDesc');
+  const purEl=document.getElementById('tmPurpose');
+  obj.desc=descEl?descEl.value.trim():(obj.desc||'');
+  obj.purpose=purEl?purEl.value.trim():(obj.purpose||'');
   obj.members=tmNormMembers(obj.members).filter(m=>m.player||m.role||m.atk||m.dps||m.duty||m.other||m.note);
   obj.groups=tmNormGroups(obj.groups).map(g=>{
     const memIds=new Set(obj.members.map(m=>m.id));
@@ -17069,11 +17074,11 @@ function teamPageBind(){
   const exitTop=document.getElementById('tmExitBtnTop');
   if(exitTop) exitTop.addEventListener('click',doExit);
   const editBtn=document.getElementById('tmEditBtn');
-  async function enterEdit(){
+  async function enterEdit(scope){
     const t=TM_STATE.current||{};
     const _cred=tmCred();
     const _isOwner=!!(t.is_owner || (_cred && t.owner && t.owner===_cred.u));
-    const open=()=>{ TM_STATE.edit=true; render(); tmMarkSaved(); };
+    const open=()=>{ TM_STATE.edit=true; TM_STATE.editScope=scope||'all'; render(); tmMarkSaved(); };
     if(_isOwner || TM_STATE.pw){ open(); return; }
     const pw=await tmAskPw('修改团队','输入团队密码','非创建者需输入团队密码才能修改；也可登录会员账号进入；取消则不进入编辑', true);
     if(pw===null) return;
@@ -17081,10 +17086,10 @@ function teamPageBind(){
     TM_STATE.pw=pw;
     open();
   }
-  if(editBtn) editBtn.addEventListener('click',enterEdit);
+  if(editBtn) editBtn.addEventListener('click',()=>enterEdit('all'));
   const editTop=document.getElementById('tmEditBtnTop');
-  if(editTop) editTop.addEventListener('click',enterEdit);
-  document.querySelectorAll('.tm-edit-group').forEach(b=>b.addEventListener('click',enterEdit));
+  if(editTop) editTop.addEventListener('click',()=>enterEdit('all'));
+  document.querySelectorAll('.tm-edit-group').forEach(b=>b.addEventListener('click',()=>enterEdit('team')));
   const editCancel=document.getElementById('tmEditCancel');
   if(editCancel) editCancel.addEventListener('click',()=>{ TM_STATE.edit=false; TM_STATE.undo=null; TM_STATE.snapshot=null; render(); });
   const changePw=document.getElementById('tmChangePwBtn');
