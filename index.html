@@ -1053,6 +1053,12 @@ html[data-theme="dark"] .dlpop-box{background:#2b2721;border-color:#5a5245;box-s
 .bg-detail-layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
 .bg-detail-side{position:sticky;top:74px;display:flex;flex-direction:column;gap:12px}
 .bg-detail-side .bg-detail-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
+.bg-detail-pic{position:relative;cursor:pointer;border-radius:10px;overflow:hidden;flex:none}
+.bg-detail-pic .bg-detail-img{display:block}
+.bg-pic-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.30));transition:.15s}
+.bg-pic-play i{width:66px;height:66px;border-radius:50%;background:rgba(18,20,24,.62);border:1px solid rgba(255,255,255,.38);color:#fff;font-style:normal;font-size:27px;display:flex;align-items:center;justify-content:center;padding-left:7px;backdrop-filter:blur(2px);transition:.15s}
+.bg-detail-pic:hover .bg-pic-play{background:rgba(0,0,0,.18)}
+.bg-detail-pic:hover .bg-pic-play i{background:var(--seal);border-color:var(--seal)}
 .bg-side-meta{display:flex;flex-direction:column;gap:4px}
 .bg-side-name{font-weight:600;font-size:15px;color:var(--ink)}
 .bg-side-cat{font-size:12px;color:var(--ink3);letter-spacing:.04em}
@@ -12201,7 +12207,9 @@ const NEWS = [
   {tag:'视频', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/', date:'2026-11-16'},
   {tag:'视频', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/', date:'2026-10-30'},
   {tag:'视频', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'},
-  {tag:'视频', type:'', title:'仙幻岛野外 boss 探索消灭任务', src:'抖音 · 攻略', video:'assets/video/xianhuan-boss.mp4', date:'2025-12-20', bottom:true}
+  {tag:'视频', type:'', title:'仙幻岛野外 boss 探索消灭任务', src:'抖音 · 攻略', video:'assets/video/xianhuan-boss.mp4', date:'2025-12-20', bottom:true},
+  {tag:'视频', type:'', title:'修罗王 BOSS 攻略 · 猫拉凝视技巧', src:'抖音 · 攻略', video:'assets/video/xiluowang.mp4', date:'2025-01-11', bottom:true},
+  {tag:'视频', type:'', title:'黑龙教 BOSS 攻略', src:'抖音 · 攻略', video:'assets/video/heilongjiao-boss.mp4', date:'2024-12-11', bottom:true}
 ];
 
 /* 置顶优先，其余按发布时间倒序：新条目直接加在数组里即可，不必手工挪位置 */
@@ -14101,6 +14109,8 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['data','全部新闻新增两条抖音 BOSS 攻略视频归档：修罗王（2025-01-11）、黑龙教（2024-12-11），不占用首页最新位'],
+    ['up','BOSS 攻略「雪域宫内城区 修罗王」详情页立绘正中加大号播放钮，点击在同款弹窗播放器打开攻略视频，进入不自动播放'],
     ['up','移除全站页脚的卡通雪人装饰，保留天空飘雪效果'],
     ['up','新闻页攻略视频不再常驻画面，改为标题后播放按钮，点击在直播同款弹窗播放器中打开本地视频'],
     ['up','下载专区去掉「剑灵计算器工具箱」工具卡片；捏脸专区标签顺序调整为天族女→人族男→人族女→龙族男→龙族女→灵族男→灵族女，默认选中天族女'],
@@ -15014,7 +15024,7 @@ const BOSS_GUIDE = [
         ['数值本','除需要控制时注意下，无脑输出就好']
       ]}
     ]},
-    {key:'xiu-luo-wang', name:'雪域宫内城区 修罗王', boss:'修罗王', img:'assets/boss/xiu-luo-wang.webp', intro:[
+    {key:'xiu-luo-wang', name:'雪域宫内城区 修罗王', boss:'修罗王', img:'assets/boss/xiu-luo-wang.webp', video:'assets/video/xiluowang.mp4', intro:[
       ['阶段划分','修罗王分为 3 个阶段：90%~70% 火神模式、70%~50% 冰神模式、50%~0% 随机冰火模式。'],
       ['火神阶段（90%~70%）','回到中间进入火神模式，脚下释放火神领域且免疫远程攻击，随后射出 8 条火气；另有冰炎弹、凝视火剑、吸人扫堂腿、生命之花等机制。'],
       ['冰神阶段（70%~50%）','回到中间进入冰神模式，地图随机位置炸圈 3 次，随后脚下生成寒冰领域且免疫远程攻击；释放冰炎弹后射出 8 条冰气。'],
@@ -15143,7 +15153,12 @@ function bossGuideDetailPage(key){
     <div class="bg-detail">
       <div class="bg-detail-layout">
         <aside class="bg-detail-side">
-          ${it.img?`<img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}">`:`<div class="bg-detail-img bg-avatar-ph">头像待补</div>`}
+          ${it.video
+            ? `<div class="bg-detail-pic" data-bg-video="${it.video}" data-title="${esc(it.name)}">
+                <img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}">
+                <span class="bg-pic-play" aria-hidden="true"><i>▶</i></span>
+              </div>`
+            : (it.img?`<img class="bg-detail-img" src="${it.img}" alt="${esc(it.name)}·${esc(it.boss)}">`:`<div class="bg-detail-img bg-avatar-ph">头像待补</div>`)}
           <div class="bg-side-meta">
             <div class="bg-side-name">${esc(it.name)}</div>
             <div class="bg-side-cat">${esc(cat.name)} · 首领：${esc(it.boss)}</div>
@@ -18639,6 +18654,8 @@ const QQ_GROUP = '43979815';
     if(vbtn){ e.preventDefault(); openVideoModal(vbtn.dataset.src, vbtn.dataset.title); return; }
     const vcard=e.target.closest('.news-item[data-video]');
     if(vcard){ e.preventDefault(); openVideoModal(vcard.dataset.video, vcard.dataset.title); return; }
+    const bgpic=e.target.closest('.bg-detail-pic[data-bg-video]');
+    if(bgpic){ e.preventDefault(); openVideoModal(bgpic.dataset.bgVideo, bgpic.dataset.title); return; }
     const card=e.target.closest('[data-live-host]');
     if(card){ e.preventDefault(); openPlay(card); return; }
     if(pop && pop.classList.contains('on') && !pinned && !e.target.closest('#livePlay .lp-box')) closePop();
