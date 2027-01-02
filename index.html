@@ -1837,8 +1837,12 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-theme-switch{display:flex;gap:6px;border:1px solid var(--line2);border-radius:9px;padding:3px}
 .tm-th-btn{font:inherit;font-size:12.5px;padding:6px 14px;border-radius:7px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
 .tm-th-btn.on{background:var(--seal);color:#fff}
+.tm-img-pick{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px;padding:10px 12px;border:1px dashed var(--line2);border-radius:10px}
+.tm-img-pick-i{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);cursor:pointer}
+.tm-img-pick-i input{width:15px;height:15px;accent-color:var(--seal)}
 .tm-img-list{overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding-right:4px}
 .tm-img-item{border:1px solid var(--line2);border-radius:12px;padding:14px;background:var(--paper)}
+.tm-img-item[hidden]{display:none}
 .tm-img-name{font-size:13.5px;font-weight:600;color:var(--seal);margin-bottom:10px}
 .tm-img-pic{width:100%;height:auto;border-radius:8px;display:block}
 .tm-img-ops{display:flex;gap:10px;margin-top:12px;justify-content:flex-end}
@@ -14052,6 +14056,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','「生成所有队伍图片」弹窗上方新增各队伍勾选框：未勾选的队伍不生成对应图片；已标记「已打过」的队伍默认不勾选，其余队伍默认勾选，可手动调整'],
     ['up','问答搜索支持拼音与首字母输入：如输入 shenshi 即可命中「神石比例」条目，与组队、全站搜索的拼音匹配口径一致'],
     ['add','顶部「更多」下拉的「组队分配」菜单项后新增「新」标识标签，提示为新上线功能'],
     ['fix','修复站长（管理员账号）登录后团队列表为空：team_list 后端函数误把密码哈希写入布尔变量报错 400，且重建时漏挂 SECURITY DEFINER 被行级权限过滤；现已修正，站长可正常查看全部团队'],
@@ -16111,7 +16116,7 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
 function tmOpenImageModal(title, groups, mem, teamName, teamPw){
   const state={theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light', showPw:false};
   const hasPw=!!(teamPw&&String(teamPw).trim());
-  const items=groups.map((g,gi)=>({g, name:g.title||('队伍'+(gi+1)), cv:null}));
+  const items=groups.map((g,gi)=>({g, name:g.title||('队伍'+(gi+1)), cv:null, checked:!tmDoneActive(g)}));
   const m=document.createElement('div');
   m.className='pwm';
   m.innerHTML=`<div class="pwm-box tm-img-box">
@@ -16126,8 +16131,10 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
         </div>
       </div>
     </div>
+    ${groups.length>1?`<div class="tm-img-pick">${items.map((it,i)=>`
+      <label class="tm-img-pick-i"><input type="checkbox" data-pick="${i}" ${it.checked?'checked':''}><span>${esc(it.name)}${tmDoneActive(it.g)?' · 已打过':''}</span></label>`).join('')}</div>`:''}
     <div class="tm-img-list">`+items.map((it,i)=>`
-      <div class="tm-img-item">
+      <div class="tm-img-item" data-item="${i}" ${it.checked?'':'hidden'}>
         <div class="tm-img-name">${esc(it.name)}</div>
         <img class="tm-img-pic" alt="">
         <div class="tm-img-ops">
@@ -16139,6 +16146,7 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
   const pics=[...m.querySelectorAll('.tm-img-pic')];
   async function drawAll(){
     await Promise.all(items.map(async(it,i)=>{
+      if(!it.checked) return;
       it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme, state.showPw?teamPw:'');
       pics[i].src=it.cv.toDataURL('image/png');
     }));
@@ -16151,6 +16159,15 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
   m.querySelectorAll('.tm-th-btn[data-th]').forEach(b=>b.addEventListener('click',()=>{
     if(b.dataset.th===state.theme) return;
     state.theme=b.dataset.th; syncSwitch(); drawAll();
+  }));
+  m.querySelectorAll('[data-pick]').forEach(cb=>cb.addEventListener('change',async()=>{
+    const i=+cb.dataset.pick, it=items[i];
+    it.checked=cb.checked;
+    const el=m.querySelector(`[data-item="${i}"]`);
+    if(it.checked){
+      el.hidden=false;
+      if(!it.cv){ it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme, state.showPw?teamPw:''); pics[i].src=it.cv.toDataURL('image/png'); }
+    }else{ el.hidden=true; }
   }));
   const pwBtn=m.querySelector('#tmImgPwBtn');
   function syncPwSwitch(){ if(pwBtn){ pwBtn.classList.toggle('on',state.showPw); pwBtn.setAttribute('aria-checked',String(state.showPw)); } }
