@@ -1817,11 +1817,11 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-search-row input{flex:1;min-width:0}
 .tm-search-row button{height:44px;padding:0 20px;font:inherit;font-size:14px;flex:none}
 .tm-res-box{max-width:520px;max-height:72vh;display:flex;flex-direction:column;gap:12px}
-.tm-res-search{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:10px;outline:none}
+.tm-res-search{flex:1;min-width:0;height:48px;padding:0 16px;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:14px;outline:none}
 .tm-res-search:focus{border-color:var(--seal)}
 .tm-res-body{overflow-y:auto;display:flex;flex-direction:column}
-.tm-res-list{display:flex;flex-direction:column;gap:10px}
-.tm-res-item{border:1px solid var(--line2);border-radius:10px;padding:9px 13px;background:var(--paper);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px}
+.tm-res-list{display:flex;flex-direction:column;gap:8px}
+.tm-res-item{border:1px solid var(--line2);border-radius:10px;padding:6px 13px;background:var(--paper);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px}
 .tm-res-item:hover{border-color:var(--seal);background:var(--card)}
 .tm-res-team{flex:none;width:62px;margin:0;font-size:13px;font-weight:600;color:var(--seal)}
 .tm-res-main{flex:1;min-width:0;font-size:13px;color:var(--ink);display:flex;gap:8px;flex-wrap:nowrap}
@@ -14071,6 +14071,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','添加成员 / 强加角色弹窗搜索框再加高、圆角加大；下方成员条目框上下内边距与间距收紧'],
     ['up','区分修改入口：顶部「修改」可改团队信息与队伍分组；各队队尾「修改」仅进入队伍分组编辑，团队名称、说明、备注、可见性锁定只读；顶部与底部保存按钮均保存全部内容'],
     ['up','添加成员 / 强加角色弹窗的搜索框上下加高、圆角加大为圆角矩形'],
     ['up','队伍合集长图精简：LOG 与团队密码只在顶部出现一次、生成页脚只在最底部出现一次，去掉合集总标题；各队伍卡片不再重复 LOG、密码与页脚'],
