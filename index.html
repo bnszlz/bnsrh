@@ -260,8 +260,8 @@ main{min-width:0;padding:0}
 .seal-big span{font-family:var(--serif);font-weight:900;font-size:62px;color:var(--seal);letter-spacing:.08em;line-height:1.05;text-align:center;writing-mode:vertical-rl;letter-spacing:.16em}
 .seal-note{margin-top:20px;font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--ink3)}
 
-.section{padding:58px 0;border-bottom:1px solid var(--line)}
-.section.home-first{padding:44px 0 52px}
+.section{padding:36px 0;border-bottom:1px solid var(--line)}
+.section.home-first{padding:44px 0 36px}
 /* ===== 首页公会招募条 ===== */
 .guild-band{margin-top:26px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:28px;
   border:1px solid var(--line);padding:20px 24px 20px 26px;position:relative;min-height:182px;
@@ -14101,6 +14101,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','首页各区块（BOSS/直播、常用功能、技能搭配、活动）之间的上下留白收窄，整体节奏更紧凑'],
     ['up','首页常用功能与新闻两栏卡片统一标题间距、等高拉满，起始线与底部齐平'],
     ['up','首页「最新新闻」标题改为与「常用功能」一致的大标题样式，两栏并排同高对齐'],
     ['up','顶部「更多」下拉移除「常用功能」「热门新闻」两个导航入口'],
