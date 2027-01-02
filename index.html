@@ -106,6 +106,7 @@ ul{margin:0;padding:0;list-style:none}
 .more-menu a{font-size:13px;letter-spacing:.03em;color:var(--ink2);padding:9px 13px;border-radius:7px;border:0;background:none;white-space:nowrap;text-align:left}
 .more-menu a:hover{color:var(--seal);background:rgba(47,111,143,.1)}
 .more-menu a .menu-new{display:inline-block;margin-left:6px;padding:1px 6px;font-size:11px;font-weight:700;letter-spacing:.05em;line-height:15px;color:#fff;background:var(--seal);border-radius:2px;vertical-align:1px}
+.more-menu a .menu-stone{width:17px;height:19px;object-fit:contain;vertical-align:-4px;margin-right:7px}
 .more-menu[hidden]{display:none}
 
 /* ---------- 骨架 ---------- */
@@ -436,6 +437,7 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .fn:hover::after{transform:scaleX(1)}
 .fn-head{display:flex;align-items:center;gap:10px;margin-bottom:7px}
 .fn svg{width:19px;height:19px;fill:none;stroke:var(--seal);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:0;flex:0 0 auto;opacity:.82}
+.fn .fn-stone{width:24px;height:26px;object-fit:contain;flex:0 0 auto;opacity:1}
 .fn h3{font-size:15px;font-weight:600;margin-bottom:0}
 .fn p{font-size:12px;color:var(--ink3);line-height:1.6;margin:0;min-height:0}
 .fn .go{font-size:12px;color:var(--seal);letter-spacing:.1em;margin-top:7px;display:inline-block}
@@ -2011,7 +2013,7 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
         <button class="more-btn" type="button" id="moreBtn" aria-expanded="false" aria-haspopup="true">更多 <span class="more-caret">▾</span></button>
         <div class="more-menu" id="moreMenu" hidden>
           <a href="#/faq" data-faq>常用游戏问题</a>
-          <a href="#/price">神石比例查询</a>
+          <a href="#/price"><img class="menu-stone" src="assets/price-stone.png" alt="">神石比例查询</a>
           <a href="#functions" data-scroll="functions">常用功能</a>
           <a href="#/news">热门新闻</a>
           <a href="#classes" data-scroll="classes">职业技能搭配</a>
@@ -12496,7 +12498,8 @@ function home(){
     {href:'#/data/star', icon:'star', name:'洪门星级', desc:'星级经验与四维提升一览'},
     {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'},
     {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'},
-    {href:'#/team', icon:'flag', name:'团队列表', desc:'浏览团队、录入成员，按点位与战力分组'}
+    {href:'#/team', icon:'flag', name:'团队列表', desc:'浏览团队、录入成员，按点位与战力分组'},
+    {href:'#/price', icon:'price-stone', name:'神石比例查询', desc:'实时查询 DD373 在售报价与神石单价比例'}
   ];
   return `
   <section class="section home-first boss-sec" id="today-boss">
@@ -12564,7 +12567,7 @@ function home(){
       <div class="grid-fn">
         ${guideCards.map(g=>`
           <a class="fn" href="${g.href}">
-            <div class="fn-head">${icon(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p>
+            <div class="fn-head">${g.icon==='price-stone'?'<img class="fn-stone" src="assets/price-stone.png" alt="">':icon(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p>
             <span class="go">查看 <i>→</i></span>
           </a>`).join('')}
     </div>
