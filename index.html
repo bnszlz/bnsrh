@@ -14079,6 +14079,7 @@ function patchPage(){
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
     ['add','首页常用功能新增「团队列表」入口，可直接进入团队列表浏览与创建团队'],
+    ['fix','修复从页面底部进入站务日志时未回到页面顶部的问题，路由切换后强制定位到日志开头'],
     ['fix','团队详情页点「修改」进入编辑、保存成功、取消编辑后保持当前滚动位置，不再自动跳回页面顶部（分组/成员信息两个页签一致）'],
     ['up','队伍导出图与查询结果清单图同样拆分「角色」「职业」两列：角色列显示游戏昵称、职业列单列展示，未录入显示「—」，合集长图随队伍图同步'],
     ['up','团队分组表把原「角色名称」一列拆为「角色」「职业」两列，与成员信息录入表一致：角色列显示游戏昵称、职业列单列展示，只读、已打过与编辑态一致'],
@@ -17982,7 +17983,10 @@ function render(keepScroll){
 
   bind();
   if(keepScroll && _wrapTops){ [...app.querySelectorAll('.tm-table-wrap')].forEach((w,i)=>{ if(_wrapTops[i]!=null) w.scrollTop=_wrapTops[i]; }); }
-  if(!keepScroll) window.scrollTo({top:0, behavior:'instant'});
+  if(!keepScroll){
+    window.scrollTo({top:0, behavior:'instant'});
+    requestAnimationFrame(()=>window.scrollTo({top:0, behavior:'instant'}));
+  }
   if(ROUTE_HL) setTimeout(()=>{
     const tr = document.querySelector('.tbl tr.hl');
     if(tr) tr.scrollIntoView({block:'center'});
