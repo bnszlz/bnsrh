@@ -14051,6 +14051,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','问答搜索支持拼音与首字母输入：如输入 shenshi 即可命中「神石比例」条目，与组队、全站搜索的拼音匹配口径一致'],
     ['add','修改团队密码弹窗下方新增「登录会员账号进入」入口：可不输团队密码，点入口关闭密码框并打开会员登录，登录成功自动接续进入编辑态；取消登录则不进入'],
     ['add','团队进入编辑态且有未保存修改时，点返回列表或站内导航离开会弹出确认：保存并离开 / 放弃修改 / 取消留在本页；浏览器刷新关闭同样提示；未做改动不拦截'],
     ['fix','修复强加（跨队冲突）的成员在队伍玩家下拉不显示名称：被他队占用的成员选项被过滤，已对当前槽位自身豁免过滤'],
@@ -15218,6 +15219,16 @@ function faqTokens(q){
   for(let i=0;i<n.length-1;i++) out.add(n.slice(i,i+2));
   return [...out];
 }
+function faqPinyinOf(s){
+  if(!s) return '';
+  try{
+    const PP=window.pinyinPro;
+    if(!PP||!PP.pinyin) return '';
+    const full=PP.pinyin(s,{toneType:'none',type:'string'}).replace(/\s+/g,'');
+    const first=(PP.pinyin(s,{toneType:'none',pattern:'first',type:'array'})||[]).join('');
+    return (full+' '+first).toLowerCase();
+  }catch(e){ return ''; }
+}
 /* 活动直达：搜索或问答里提到「活动」时，回首页并滚到当前活动区 */
 const EV_KW = /^(官方活动|当前活动|活动|活动链接|活动地址|活动页|活动页面|活动入口|活动网址|活动在哪|活动在哪看|活动链接在哪|活动链接在哪看)$/;
 function scrollToSection(id){
@@ -15235,9 +15246,17 @@ function scrollToSection(id){
 function goEvents(){ scrollToSection('events'); }
 function goClasses(){ scrollToSection('classes'); }
 function goFunctions(){ scrollToSection('functions'); }
-function faqScore(item, T, toks){
+function faqScore(item, T, toks, py){
   const Q = faqNorm(item.q), K = faqNorm(item.k||''), A = faqNorm(item.a||'');
   if(!T) return 1;
+  const zhQ=/[^\x00-\x7f]/.test(T);
+  if(!zhQ){
+    /* 纯拼音 / 首字母查询：在全拼与首字母串里匹配 */
+    if(py.Q && py.Q.includes(T)) return 220;
+    if(py.K && py.K.includes(T)) return 90;
+    if(py.A && py.A.includes(T)) return 40;
+    return 0;
+  }
   if(T.length < 2) return Q === T ? 240 : 0;
   const n = toks.length || 1;
   let hit = 0, sc = 0;
@@ -15255,7 +15274,10 @@ function faqScore(item, T, toks){
 function faqSearch(q){
   const T = faqNorm(q), toks = faqTokens(q);
   return faqList()
-    .map(x=>Object.assign({}, x, {_s: faqScore(x, T, toks)}))
+    .map(x=>{
+      const py={Q:faqPinyinOf(x.q), K:faqPinyinOf(x.k||''), A:faqPinyinOf(x.a||'')};
+      return Object.assign({}, x, {_py:py, _s: faqScore(x, T, toks, py)});
+    })
     .filter(x=>x._s > 0)
     .sort((a,b)=>b._s - a._s)
     .slice(0, 4);
