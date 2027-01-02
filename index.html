@@ -61,7 +61,7 @@ a{color:inherit;text-decoration:none}
 html[data-theme="dark"] .snow{background:#d6e8f0;opacity:.7}
 html[data-theme="dark"] .snow.flake{background:#d6e8f0;opacity:.5}
 @keyframes snowFall{to{transform:translateY(114vh)}}
-@keyframes snowSway{from{margin-left:0}to{margin-left:34px}}
+@keyframes snowSway{from{margin-left:0}to{margin-left:58px}}
 @media (prefers-reduced-motion:reduce){.snow{animation:none!important}}
 h1,h2,h3,h4{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:.01em}
 ul{margin:0;padding:0;list-style:none}
@@ -455,16 +455,7 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .fn h3{font-size:15px;font-weight:600;margin-bottom:0}
 .fn p{font-size:12px;color:var(--ink3);line-height:1.6;margin:0;min-height:0}
 .fn .go{margin-left:auto;color:var(--seal);font-size:13px;flex:0 0 auto;display:inline-block;font-style:normal;transition:.2s}
-/* 冬季积雪：卡片底部堆积的不规则雪边（贴最下沿，上缘波浪起伏） */
 .fn,.boss,.event,.dlx,.news,.prof,.ach{position:relative}
-.fn::after,.boss::after,.event::after,.dlx::after,.news::after,.prof::after,.ach::after{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:14px;transform:none;background-color:transparent;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M0,7 C25,3 45,11 70,7 S115,3 140,8 S185,4 210,7 S230,5 240,7 L240,14 L0,14 Z' fill='%23fdfefe' stroke='%23d3e2ea' stroke-width='1'/%3E%3C/svg%3E");
-  background-repeat:repeat-x;background-size:240px 14px;
-  box-shadow:0 -1px 3px rgba(47,111,143,.22);pointer-events:none;z-index:1}
-html[data-theme="dark"] .fn::after,html[data-theme="dark"] .boss::after,html[data-theme="dark"] .event::after,html[data-theme="dark"] .dlx::after,html[data-theme="dark"] .news::after,html[data-theme="dark"] .prof::after,html[data-theme="dark"] .ach::after{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M0,7 C25,3 45,11 70,7 S115,3 140,8 S185,4 210,7 S230,5 240,7 L240,14 L0,14 Z' fill='%23ffffff'/%3E%3C/svg%3E");
-  box-shadow:0 -1px 2px rgba(0,0,0,.25)}
 .fn:hover .go{transform:translateX(3px)}
 
 .news{background:var(--card);border:1px solid var(--line)}
@@ -14117,6 +14108,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','取消卡片底部堆积的白色波浪积雪装饰；背景飘雪加密、加大片、下落加快、左右摇摆增强，调整为狂风暴雪效果'],
     ['up','新闻页底部攻略视频改为站内本地播放器播放（视频已存入站点，左下角旧网页二维码做模糊遮盖），不再跳转抖音'],
     ['up','首页各区块（BOSS/直播、常用功能、技能搭配、活动）之间的上下留白收窄，整体节奏更紧凑'],
     ['up','首页常用功能与新闻两栏卡片统一标题间距、等高拉满，起始线与底部齐平'],
@@ -18818,25 +18810,25 @@ mbInit();
   const layer=document.getElementById('snowLayer');
   if(!layer) return;
   const w=innerWidth;
-  const dots=w<640?12:w<1024?20:28;
-  const flakes=w<640?6:w<1024?10:16;
+  const dots=w<640?18:w<1024?30:46;
+  const flakes=w<640?10:w<1024?18:30;
   for(let i=0;i<dots;i++){
     const s=document.createElement('span'); s.className='snow';
-    const size=2+Math.random()*3.5;
+    const size=2.5+Math.random()*4.5;
     s.style.left=Math.random()*100+'vw';
     s.style.width=size+'px'; s.style.height=size+'px';
     s.style.opacity=(0.35+Math.random()*0.5).toFixed(2);
-    s.style.animationDuration=(7+Math.random()*8)+'s,'+(2+Math.random()*2.5)+'s';
+    s.style.animationDuration=(5+Math.random()*6.5)+'s,'+(1.6+Math.random()*1.6)+'s';
     s.style.animationDelay=(-Math.random()*12)+'s,'+(-Math.random()*4)+'s';
     layer.appendChild(s);
   }
   for(let i=0;i<flakes;i++){
     const s=document.createElement('span'); s.className='snow flake';
-    const size=5+Math.random()*3.5;
+    const size=6+Math.random()*5;
     s.style.left=Math.random()*100+'vw';
     s.style.width=size+'px'; s.style.height=size+'px';
     s.style.opacity=(0.3+Math.random()*0.25).toFixed(2);
-    s.style.animationDuration=(9+Math.random()*8)+'s,'+(2.5+Math.random()*2.5)+'s';
+    s.style.animationDuration=(6+Math.random()*7)+'s,'+(1.8+Math.random()*1.6)+'s';
     s.style.animationDelay=(-Math.random()*14)+'s,'+(-Math.random()*4)+'s';
     layer.appendChild(s);
   }
