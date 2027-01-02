@@ -60,12 +60,16 @@ a{color:inherit;text-decoration:none}
   background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95),rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 100%);
   opacity:.8;filter:blur(.4px);animation:snowFall linear infinite,snowSway ease-in-out infinite}
 .snow.far{filter:blur(1.2px);opacity:.4}
-.snow.near{filter:blur(.6px);opacity:.85}
+.snow.near{background:transparent;filter:none;opacity:.9}
+.snow-x{display:block;width:100%;height:100%;background-repeat:no-repeat;background-position:center;background-size:contain;animation:snowTwist ease-in-out infinite alternate}
+html[data-theme="dark"] .snow-x{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8f2f7' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M12 2.5v19M3.75 7.25l16.5 9.5M3.7 16.75l16.5-9.5'/%3E%3C/svg%3E")}
+html:not([data-theme="dark"]) .snow-x{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f9db5' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M12 2.5v19M3.75 7.25l16.5 9.5M3.7 16.75l16.5-9.5'/%3E%3C/svg%3E")}
 html[data-theme="dark"] .snow{background:radial-gradient(circle at 34% 30%,rgba(219,235,242,.9),rgba(219,235,242,.5) 55%,rgba(219,235,242,0) 100%)}
 html:not([data-theme="dark"]) .snow{background:radial-gradient(circle at 34% 30%,rgba(120,158,178,.85),rgba(120,158,178,.45) 55%,rgba(120,158,178,0) 100%)}
 @keyframes snowFall{0%{transform:translate3d(0,-4vh,0)}100%{transform:translate3d(var(--drift,24px),112vh,0)}}
 @keyframes snowSway{0%{margin-left:0}50%{margin-left:var(--sway,22px)}100%{margin-left:calc(var(--sway,22px) * -1)}}
-@media (prefers-reduced-motion:reduce){.snow{animation:none!important}}
+@keyframes snowTwist{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@media (prefers-reduced-motion:reduce){.snow,.snow-x{animation:none!important}}
 h1,h2,h3,h4{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:.01em}
 ul{margin:0;padding:0;list-style:none}
 .wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 26px}
@@ -18857,7 +18861,7 @@ mbInit();
   const rnd=(a,b)=>a+Math.random()*(b-a);
   /* 近/中/远三层：越大越近，下落越快、摆幅越大、越清晰 */
   const layers=[
-    {cls:'near', n:w<640?10:w<1024?15:20, size:[5,9],   fall:[4,6.5],  sway:[30,52], drift:[18,40], op:[.65,.90], sw:[2.2,3.4]},
+    {cls:'near', n:w<640?10:w<1024?15:20, size:[8,13],  fall:[4,6.5],  sway:[30,52], drift:[18,40], op:[.65,.90], sw:[2.2,3.4]},
     {cls:'',     n:w<640?18:w<1024?30:44, size:[2.5,4], fall:[6.5,10], sway:[16,28], drift:[10,24], op:[.40,.62], sw:[2.6,3.8]},
     {cls:'far',  n:w<640?10:w<1024?16:24, size:[1.5,2.5],fall:[10,15], sway:[8,16],  drift:[6,16],  op:[.25,.45], sw:[3,4.4]}
   ];
@@ -18874,6 +18878,13 @@ mbInit();
       const fall=rnd(...L.fall), sw=rnd(...L.sw);
       s.style.animationDuration=fall.toFixed(2)+'s,'+sw.toFixed(2)+'s';
       s.style.animationDelay=(-Math.random()*fall).toFixed(2)+'s,'+(-Math.random()*sw).toFixed(2)+'s';
+      if(L.cls==='near'){
+        const x=document.createElement('i');
+        x.className='snow-x';
+        x.style.animationDuration=(3+Math.random()*2.5).toFixed(2)+'s';
+        x.style.animationDelay=(-Math.random()*3).toFixed(2)+'s';
+        s.appendChild(x);
+      }
       layer.appendChild(s);
     }
   });
