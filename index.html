@@ -14063,6 +14063,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','成员信息表同一玩家名下的多个角色行底色保持一致：修正空名行、玩家名含首尾空格或大小写差异时被误判成另一组导致的跨行翻色，同玩家多行不再深浅不一'],
     ['up','导出的队伍信息图中，已标记「已打过」的队伍在标题旁显示金色「已打过」标签，单队与全部队伍图片入口通用'],
     ['fix','「临新」按钮样式与「强加」对齐；手动添加成员后同强加一样出现「撤回」按钮，可还原被替换的原玩家；添加成员弹窗的玩家名/角色名输入框加高'],
     ['up','只读浏览团队分组时，已标记「已打过」的队伍在队伍名称后追加「已打过」小标签，折叠状态下同样可见'],
@@ -16472,22 +16473,26 @@ function tmPointCls(p){return p==='12/2'?'pt-1':p==='8/10'?'pt-2':p==='4/6'?'pt-
 function tmMembersHtml(obj, owner){
   const mem=tmNormMembers(obj.members);
   const heads=TM_MEM_COLS.map(c=>c[1]);
+  // 归一化玩家名比较键：去空白、忽略大小写，避免不可见字符/空格导致同玩家被判成两组
+  const key=(m)=>((m.player||'').trim().toLowerCase().replace(/\s+/g,''));
   // 连续同名玩家分组：首行 rowspan，其余行不再输出玩家名单元格
   const spans=new Array(mem.length).fill(0);
   let si=0;
   while(si<mem.length){
-    const p=(mem[si].player||'').trim(); let sj=si;
-    while(sj+1<mem.length && (mem[sj+1].player||'').trim()===p) sj++;
+    const p=key(mem[si]); let sj=si;
+    while(sj+1<mem.length && (key(mem[sj+1])===p || !key(mem[sj+1]))) sj++;
     if(p) for(let k=si;k<=sj;k++) spans[k]=sj-si+1;
     si=sj+1;
   }
-  // 玩家组序号：连续同名同组，用于相邻玩家行交替底色
+  // 玩家组序号：连续同名同组，空名行并入上一组，用于相邻玩家行交替底色
   const grp=new Array(mem.length).fill(0);
   for(let i=0;i<mem.length;i++){
-    if(i===0) grp[i]=0;
-    else grp[i]=(mem[i].player||'').trim()===(mem[i-1].player||'').trim()?grp[i-1]:grp[i-1]+1;
+    if(i===0){grp[i]=0;continue;}
+    const cur=key(mem[i]);
+    if(!cur){grp[i]=grp[i-1];continue;}
+    grp[i]=cur===key(mem[i-1])?grp[i-1]:grp[i-1]+1;
   }
-  const isFirst=(i)=>{const p=(mem[i].player||'').trim(); return !!p && (i===0 || (mem[i-1].player||'').trim()!==p);};
+  const isFirst=(i)=>{const p=key(mem[i]); return !!p && (i===0 || key(mem[i-1])!==p);};
   if(!owner){
     if(!mem.length) return '<div class="empty">暂无成员信息。</div>';
     const rows=mem.map((m,i)=>{
