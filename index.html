@@ -430,8 +430,9 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 @media (max-width:640px){.snowman-decor{display:none}}
 
 .functions-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:stretch}
-.functions-main{min-width:0}
-.grid-fn{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);height:100%;border-radius:10px;overflow:hidden}
+.functions-main{min-width:0;display:flex;flex-direction:column}
+.functions-main .sec-head{margin-bottom:12px}
+.grid-fn{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);flex:1;border-radius:10px;overflow:hidden}
 .functions-news{display:flex;flex-direction:column;min-height:100%;background:none;border:0}
 .functions-news .fn-news-head{margin-bottom:12px;gap:10px}
 .functions-news .more{font-size:12px;white-space:nowrap}
@@ -14100,6 +14101,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','首页常用功能与新闻两栏卡片统一标题间距、等高拉满，起始线与底部齐平'],
     ['up','首页「最新新闻」标题改为与「常用功能」一致的大标题样式，两栏并排同高对齐'],
     ['up','顶部「更多」下拉移除「常用功能」「热门新闻」两个导航入口'],
     ['data','全部新闻页底部新增一条抖音攻略视频归档链接（仙幻岛野外 boss 探索消灭任务），不占用首页最新位'],
