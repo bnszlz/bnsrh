@@ -106,7 +106,6 @@ ul{margin:0;padding:0;list-style:none}
 .more-menu a{font-size:13px;letter-spacing:.03em;color:var(--ink2);padding:9px 13px;border-radius:7px;border:0;background:none;white-space:nowrap;text-align:left}
 .more-menu a:hover{color:var(--seal);background:rgba(47,111,143,.1)}
 .more-menu a .menu-new{display:inline-block;margin-left:6px;padding:1px 6px;font-size:11px;font-weight:700;letter-spacing:.05em;line-height:15px;color:#fff;background:var(--seal);border-radius:2px;vertical-align:1px}
-.more-menu a .menu-stone{width:17px;height:19px;object-fit:contain;vertical-align:-4px;margin-right:7px}
 .more-menu[hidden]{display:none}
 
 /* ---------- 骨架 ---------- */
@@ -437,7 +436,6 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .fn:hover::after{transform:scaleX(1)}
 .fn-head{display:flex;align-items:center;gap:10px;margin-bottom:7px}
 .fn svg{width:19px;height:19px;fill:none;stroke:var(--seal);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:0;flex:0 0 auto;opacity:.82}
-.fn .fn-stone{width:24px;height:26px;object-fit:contain;flex:0 0 auto;opacity:1}
 .fn h3{font-size:15px;font-weight:600;margin-bottom:0}
 .fn p{font-size:12px;color:var(--ink3);line-height:1.6;margin:0;min-height:0}
 .fn .go{font-size:12px;color:var(--seal);letter-spacing:.1em;margin-top:7px;display:inline-block}
@@ -2013,7 +2011,7 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
         <button class="more-btn" type="button" id="moreBtn" aria-expanded="false" aria-haspopup="true">更多 <span class="more-caret">▾</span></button>
         <div class="more-menu" id="moreMenu" hidden>
           <a href="#/faq" data-faq>常用游戏问题</a>
-          <a href="#/price"><img class="menu-stone" src="assets/price-stone.png" alt="">神石比例查询</a>
+          <a href="#/price">神石比例查询</a>
           <a href="#functions" data-scroll="functions">常用功能</a>
           <a href="#/news">热门新闻</a>
           <a href="#classes" data-scroll="classes">职业技能搭配</a>
@@ -12286,7 +12284,8 @@ const ICON_PATHS = {
   star:'<path d="M12 3l2.6 5.6 6.1.8-4.5 4.3 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   cards:'<rect x="8" y="3" width="12" height="15" rx="1.5"/><path d="M5 6v13.5A1.5 1.5 0 006.5 21H16"/><path d="M11.5 9.6h5M11.5 13h3.2"/>',
-  download:'<path d="M12 3v10"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/>'
+  download:'<path d="M12 3v10"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 005.5 21h13a1.5 1.5 0 001.5-1.5V17"/>',
+  chart:'<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5"/><path d="M12.5 16V8"/><path d="M17 16v-8"/>'
 };
 function icon(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICON_PATHS[n]||ICON_PATHS.sword)+'</svg>'; }
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -12499,7 +12498,7 @@ function home(){
     {href:'#/download', icon:'download', name:'下载专区', desc:'捏脸数据、卡刀宏与小助手等素材下载'},
     {href:'#/bossguide', icon:'skull', name:'BOSS攻略', desc:'极限 / 个人 / 英雄 / 团体副本首领与打法要点'},
     {href:'#/team', icon:'flag', name:'团队列表', desc:'浏览团队、录入成员，按点位与战力分组'},
-    {href:'#/price', icon:'price-stone', name:'神石比例查询', desc:'实时查询 DD373 在售报价与神石单价比例'}
+    {href:'#/price', icon:'chart', name:'神石比例查询', desc:'实时查询 DD373 在售报价与神石单价比例'}
   ];
   return `
   <section class="section home-first boss-sec" id="today-boss">
@@ -12567,7 +12566,7 @@ function home(){
       <div class="grid-fn">
         ${guideCards.map(g=>`
           <a class="fn" href="${g.href}">
-            <div class="fn-head">${g.icon==='price-stone'?'<img class="fn-stone" src="assets/price-stone.png" alt="">':icon(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p>
+            <div class="fn-head">${icon(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p>
             <span class="go">查看 <i>→</i></span>
           </a>`).join('')}
     </div>
@@ -14079,7 +14078,8 @@ function patchPage(){
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
     ['add','首页常用功能新增「团队列表」入口，可直接进入团队列表浏览与创建团队'],
-    ['fix','修复从页面底部进入站务日志时未回到页面顶部的问题，路由切换后强制定位到日志开头'],
+    ['fix','修复从页面底部进入站务日志时未回到页面顶部的问题，关闭浏览器滚动位置恢复并在路由渲染后多次置顶'],
+    ['up','神石比例查询入口移除自定义神石图片，首页卡片改用统一线性图标'],
     ['fix','团队详情页点「修改」进入编辑、保存成功、取消编辑后保持当前滚动位置，不再自动跳回页面顶部（分组/成员信息两个页签一致）'],
     ['up','队伍导出图与查询结果清单图同样拆分「角色」「职业」两列：角色列显示游戏昵称、职业列单列展示，未录入显示「—」，合集长图随队伍图同步'],
     ['up','团队分组表把原「角色名称」一列拆为「角色」「职业」两列，与成员信息录入表一致：角色列显示游戏昵称、职业列单列展示，只读、已打过与编辑态一致'],
@@ -17984,8 +17984,11 @@ function render(keepScroll){
   bind();
   if(keepScroll && _wrapTops){ [...app.querySelectorAll('.tm-table-wrap')].forEach((w,i)=>{ if(_wrapTops[i]!=null) w.scrollTop=_wrapTops[i]; }); }
   if(!keepScroll){
-    window.scrollTo({top:0, behavior:'instant'});
-    requestAnimationFrame(()=>window.scrollTo({top:0, behavior:'instant'}));
+    window.scrollTo(0, 0);
+    requestAnimationFrame(()=>{
+      window.scrollTo(0, 0);
+      setTimeout(()=>window.scrollTo(0, 0), 80);
+    });
   }
   if(ROUTE_HL) setTimeout(()=>{
     const tr = document.querySelector('.tbl tr.hl');
@@ -18708,6 +18711,7 @@ document.addEventListener('click', async e=>{
 }, true);
 addEventListener('beforeunload', e=>{ if(tmDirty()){ e.preventDefault(); e.returnValue=''; } });
 
+if('scrollRestoration' in history) history.scrollRestoration='manual';
 addEventListener('hashchange', render);
 render();
 liveFetch();
