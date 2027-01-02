@@ -429,17 +429,21 @@ html[data-theme="dark"] .sec-head h2::before{background-image:url("data:image/sv
 .snowman-decor{width:64px;height:auto;pointer-events:none;align-self:flex-end;margin:0 12px -4px 0;opacity:.92}
 @media (max-width:640px){.snowman-decor{display:none}}
 
+.functions-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:stretch}
+.functions-main{min-width:0;padding:0 10px}
 .grid-fn{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);height:100%}
-.grid-news{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-#home-news{padding-bottom:12px}
-#functions{padding-top:0}
-.news-card{background:var(--card);border:1px solid var(--line);padding:15px 16px 13px;display:flex;flex-direction:column;gap:9px;transition:.2s;position:relative}
-.news-card:hover{background:#fff;transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,35,.28)}
-.news-card .nc-tag{align-self:flex-start}
-.news-card .nc-title{font-size:13px;line-height:1.6;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-.news-card:hover .nc-title{color:var(--seal)}
-.news-card .nc-date{font-family:var(--mono);font-size:11px;color:var(--ink3)}
-.news-card .news-pin{margin-left:5px;padding:0 4px;font-size:10px;line-height:15px;vertical-align:1px}
+.functions-news{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;min-height:100%}
+.functions-news .fn-news-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px 12px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.functions-news h3{margin:0;font-size:16px;font-weight:700;letter-spacing:.04em}
+.functions-news .more{font-size:12px;white-space:nowrap}
+.fn-news-list{padding:4px 0;flex:1;display:flex;flex-direction:column}
+.fn-news-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line);transition:.18s;flex:1}
+.fn-news-item:last-child{border-bottom:0}
+.fn-news-item:hover{background:rgba(95,168,201,.07)}
+.fn-news-item .fn-news-title{font-size:12.5px;line-height:1.55;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fn-news-item:hover .fn-news-title{color:var(--seal)}
+.fn-news-item .fn-news-date{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;padding-top:2px}
+.fn-news-item .news-pin{margin-left:5px;padding:0 4px;font-size:10px;line-height:15px;vertical-align:1px}
 .fn{background:var(--card);padding:15px 18px 12px;display:block;transition:.2s;position:relative}
 .fn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--seal);transform:scaleX(0);transition:.24s}
 .fn:hover{background:#fff;transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(60,50,35,.28)}
@@ -1261,11 +1265,14 @@ footer li a:hover{color:var(--seal)}
 }
 
 @media(max-width:1100px){
-  .grid-news{grid-template-columns:repeat(3,1fr)}
+  .functions-layout{grid-template-columns:1fr;gap:16px}
+  .functions-main{padding:0}
+  .functions-news{order:2;min-height:0}
+  .fn-news-list{flex:0 0 auto}
+  .fn-news-item{flex:0 0 auto}
 }
 @media(max-width:900px) and (min-width:681px){
   .grid-fn{grid-template-columns:repeat(2,1fr)}
-  .grid-news{grid-template-columns:repeat(2,1fr)}
 }
 
 @media (max-width:680px){
@@ -1344,7 +1351,6 @@ footer li a:hover{color:var(--seal)}
   .boss dl{font-size:12px;gap:2px 8px}
   .boss dt{font-size:12px}
   .grid-fn{grid-template-columns:1fr}
-  .grid-news{grid-template-columns:1fr}
   .fn{padding:14px 15px 11px}
   .fn-head{gap:9px;margin-bottom:6px}
   .fn svg{margin-bottom:0}
@@ -12575,29 +12581,29 @@ function home(){
     </div>
   </section>
 
-  <section class="section alt" id="home-news">
-    <div class="wrap">
-      <div class="sec-head"><h2>最新新闻</h2><span class="en">News</span><a class="more" href="#/news">查看全部 <i>→</i></a></div>
-      <div class="grid-news">
-        ${homeNews().map(n=>`
-          <a class="news-card" href="${n.url}"${/^https?:/.test(n.url)?' target="_blank" rel="noopener"':''}>
-            <span class="nc-tag tag ${n.type}">${esc(n.tag)}</span>
-            <span class="nc-title">${n.pin?'<em class="news-pin">置顶</em>':''}${esc(n.title)}</span>
-            <time class="nc-date">${esc((n.date||'').slice(5))}</time>
-          </a>`).join('')}
-      </div>
-    </div>
-  </section>
-
   <section class="section alt" id="functions">
     <div class="wrap">
       <div class="sec-head"><h2>常用功能</h2><span class="en">Functions</span></div>
-      <div class="grid-fn">
-        ${guideCards.map(g=>`
-          <a class="fn" href="${g.href}">
-            <div class="fn-head">${icon(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p>
-            <span class="go">查看 <i>→</i></span>
-          </a>`).join('')}
+      <div class="functions-layout">
+        <div class="functions-main">
+          <div class="grid-fn">
+            ${guideCards.map(g=>`
+              <a class="fn" href="${g.href}">
+                <div class="fn-head">${icon(g.icon)}<h3>${g.name}</h3></div><p>${g.desc}</p>
+                <span class="go">查看 <i>→</i></span>
+              </a>`).join('')}
+          </div>
+        </div>
+        <aside class="functions-news" aria-label="最新新闻">
+          <div class="fn-news-head"><h3>最新新闻</h3><a class="more" href="#/news">查看全部 <i>→</i></a></div>
+          <div class="fn-news-list">
+            ${homeNews().map(n=>`
+              <a class="fn-news-item" href="${n.url}"${/^https?:/.test(n.url)?' target="_blank" rel="noopener"':''}>
+                <span class="fn-news-title">${n.pin?'<em class="news-pin">置顶</em>':''}${esc(n.title)}</span>
+                <time class="fn-news-date">${esc((n.date||'').slice(5))}</time>
+              </a>`).join('')}
+          </div>
+        </aside>
       </div>
     </div>
   </section>
@@ -14096,10 +14102,6 @@ function patchPage(){
 
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
-  {d:'2027-01-03', w:'周日', items:[
-    ['up','收紧首页「最新新闻」与「常用功能」两个区块之间的上下留白，间距对齐职业卡片的紧凑节奏'],
-    ['up','首页「最新新闻」从常用功能右侧移到常用功能上方，改为一行五张卡片横排，区块标题与宽度和常用功能对齐'],
-  ]},
   {d:'2027-01-02', w:'周六', items:[
     ['add','首页常用功能新增「团队列表」入口，可直接进入团队列表浏览与创建团队'],
     ['fix','修复从页面底部进入站务日志时未回到页面顶部的问题，在路由切换前后同步重置 html、body 与窗口滚动位置'],
