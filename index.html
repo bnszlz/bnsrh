@@ -12211,7 +12211,8 @@ const NEWS = [
   {tag:'更新', type:'seal', title:'「月色祷歌：祝圣的钟声」12月17日版本更新', src:'剑灵官网 · 整理', url:'#/patch/1217', date:'2026-12-16'},
   {tag:'视频', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/', date:'2026-11-16'},
   {tag:'视频', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/', date:'2026-10-30'},
-  {tag:'视频', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'}
+  {tag:'视频', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'},
+  {tag:'视频', type:'', title:'仙幻岛野外 boss 探索消灭任务', src:'抖音', url:'https://www.douyin.com/user/MS4wLjABAAAA1wISNFUubc41fScoUqQEDcXal-A4LKRtHkCbUmXlpH1hwqlrdwi-I7otF9LB4XEr?modal_id=7585682500941401385', date:'2026-10-18', bottom:true}
 ];
 
 /* 置顶优先，其余按发布时间倒序：新条目直接加在数组里即可，不必手工挪位置 */
@@ -12223,8 +12224,8 @@ function newsSort(a,b){
 NEWS.sort(newsSort);
 /* 首页：连同置顶在内最多展示 5 条，置顶优先排在前面，其余按时间倒序补足 */
 function homeNews(){
-  const pins=NEWS.filter(n=>n.pin);
-  const rest=NEWS.filter(n=>!n.pin).slice(0, Math.max(0,5-pins.length));
+  const pins=NEWS.filter(n=>n.pin && !n.bottom);
+  const rest=NEWS.filter(n=>!n.pin && !n.bottom).slice(0, Math.max(0,5-pins.length));
   return [...pins,...rest];
 }
 /* 共用新闻条目：首页不显示日期，新闻列表页显示日期 */
@@ -14102,6 +14103,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['data','全部新闻页底部新增一条抖音攻略视频归档链接（仙幻岛野外 boss 探索消灭任务），不占用首页最新位'],
     ['up','首页新闻条目标题前增加分类小标签（职改 / 更新 / 视频），攻略视频类归入视频标签'],
     ['up','首页功能网格、新闻栏、职业卡、活动卡统一改为圆角；新闻标题从栏内脱到列表上方，功能区与新闻栏间距对齐公会/直播卡片间距'],
     ['up','首页常用功能卡片去掉底部「查看」文字，箭头移到标题行内靠右，卡片整体高度收紧'],
@@ -14674,9 +14676,11 @@ const CHANGELOG = [
 
 const CL_DAYS = 5;   // 日志只展示最近 5 个开发日
 function newsPage(){
+  const main=NEWS.filter(n=>!n.bottom);
+  const bottom=NEWS.filter(n=>n.bottom);
   return pageHead('资讯 / 全部新闻', '新闻', '按发布时间倒序排列，置顶条目优先展示。', 'NEWS')
   + `<div class="sec-head"><a class="more" style="margin-left:auto" href="https://bns.qq.com/neo/main.html" target="_blank" rel="noopener">剑灵怀旧服官网 ↗</a></div>`
-  + `<div class="news">${NEWS.map((n,i)=>newsItemHtml(n,i,true)).join('')}</div>`;
+  + `<div class="news">${main.map((n,i)=>newsItemHtml(n,i,true)).join('')}${bottom.map((n,i)=>newsItemHtml(n,main.length+i,true)).join('')}</div>`;
 }
 
 function changelogPage(){
