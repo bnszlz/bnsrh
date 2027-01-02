@@ -234,7 +234,7 @@ ul{margin:0;padding:0;list-style:none}
 .sgroup .sub2 a{font-size:12.5px;color:var(--ink3)}
 
 main{min-width:0;padding:0}
-.pg{max-width:1180px;margin:0 auto;padding:0 26px}
+.pg{max-width:1180px;margin:0 auto;padding:0 26px 44px}
 
 /* ---------- 首页 ---------- */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 100%)}
@@ -1294,7 +1294,7 @@ footer li a:hover{color:var(--seal)}
   .eyebrow{font-size:12px;letter-spacing:.2em;margin-bottom:10px}
   .section{padding:34px 0}
   .sec-head h2{font-size:19px}
-  .pg{padding:0 16px}
+  .pg{padding:0 16px 32px}
   .slots{grid-template-columns:1fr}
   .slot b{font-size:16px}
   .dlx-grid.tools .dlx{flex-basis:100%}
@@ -14113,6 +14113,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','新闻页大标题改为「新闻/攻略中心」；内页列表底部与页脚之间补底部留白，避免内容紧贴页脚'],
     ['up','首页技能搭配职业卡片缩为一行十列排列，立绘比例收紧，职业名称上下留白减少'],
     ['data','全部新闻新增两条抖音 BOSS 攻略视频归档：修罗王（2025-01-11）、黑龙教（2024-12-11），不占用首页最新位'],
     ['up','BOSS 攻略「雪域宫内城区 修罗王」详情页立绘正中加大号播放钮，点击在同款弹窗播放器打开攻略视频，进入不自动播放'],
@@ -14702,7 +14703,7 @@ const CL_DAYS = 5;   // 日志只展示最近 5 个开发日
 function newsPage(){
   const main=NEWS.filter(n=>!n.bottom);
   const bottom=NEWS.filter(n=>n.bottom);
-  return pageHead('资讯 / 全部新闻', '新闻', '按发布时间倒序排列，置顶条目优先展示。', 'NEWS')
+  return pageHead('资讯 / 全部新闻', '新闻/攻略中心', '按发布时间倒序排列，置顶条目优先展示。', 'NEWS')
   + `<div class="sec-head"><a class="more" style="margin-left:auto" href="https://bns.qq.com/neo/main.html" target="_blank" rel="noopener">剑灵怀旧服官网 ↗</a></div>`
   + `<div class="news">${main.map((n,i)=>newsItemHtml(n,i,true)).join('')}${bottom.map((n,i)=>newsItemHtml(n,main.length+i,true)).join('')}</div>`;
 }
