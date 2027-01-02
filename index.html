@@ -56,12 +56,15 @@ body{
 a{color:inherit;text-decoration:none}
 /* 冬季飘雪层 */
 #snowLayer{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.snow{position:absolute;top:-4vh;border-radius:50%;background:#fff;opacity:.85;filter:blur(.2px);animation:snowFall linear infinite,snowSway ease-in-out infinite alternate}
-.snow.flake{border-radius:50%;filter:blur(1px);opacity:.55}
-html[data-theme="dark"] .snow{background:#d6e8f0;opacity:.7}
-html[data-theme="dark"] .snow.flake{background:#d6e8f0;opacity:.5}
-@keyframes snowFall{to{transform:translateY(114vh)}}
-@keyframes snowSway{from{margin-left:0}to{margin-left:58px}}
+.snow{position:absolute;top:-4vh;border-radius:50%;will-change:transform;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95),rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 100%);
+  opacity:.8;filter:blur(.4px);animation:snowFall linear infinite,snowSway ease-in-out infinite}
+.snow.far{filter:blur(1.2px);opacity:.4}
+.snow.near{filter:blur(.6px);opacity:.85}
+html[data-theme="dark"] .snow{background:radial-gradient(circle at 34% 30%,rgba(219,235,242,.9),rgba(219,235,242,.5) 55%,rgba(219,235,242,0) 100%)}
+html:not([data-theme="dark"]) .snow{background:radial-gradient(circle at 34% 30%,rgba(120,158,178,.85),rgba(120,158,178,.45) 55%,rgba(120,158,178,0) 100%)}
+@keyframes snowFall{0%{transform:translate3d(0,-4vh,0)}100%{transform:translate3d(var(--drift,24px),112vh,0)}}
+@keyframes snowSway{0%{margin-left:0}50%{margin-left:var(--sway,22px)}100%{margin-left:calc(var(--sway,22px) * -1)}}
 @media (prefers-reduced-motion:reduce){.snow{animation:none!important}}
 h1,h2,h3,h4{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:.01em}
 ul{margin:0;padding:0;list-style:none}
@@ -14113,6 +14116,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','飘雪效果重做：近/中/远三层景深，雪点大小、下落速度、左右摆幅与模糊度按远近区分，边缘柔化，飘落观感更自然'],
     ['up','站内攻略视频弹窗打开时默认音量调为 40%，进入后可手动再调'],
     ['up','新闻页大标题改为「新闻/攻略中心」；内页列表底部与页脚之间补底部留白，避免内容紧贴页脚'],
     ['up','首页技能搭配职业卡片缩为一行十列排列，立绘比例收紧，职业名称上下留白减少'],
@@ -18850,28 +18854,29 @@ mbInit();
   const layer=document.getElementById('snowLayer');
   if(!layer) return;
   const w=innerWidth;
-  const dots=w<640?18:w<1024?30:46;
-  const flakes=w<640?10:w<1024?18:30;
-  for(let i=0;i<dots;i++){
-    const s=document.createElement('span'); s.className='snow';
-    const size=2.5+Math.random()*4.5;
-    s.style.left=Math.random()*100+'vw';
-    s.style.width=size+'px'; s.style.height=size+'px';
-    s.style.opacity=(0.35+Math.random()*0.5).toFixed(2);
-    s.style.animationDuration=(5+Math.random()*6.5)+'s,'+(1.6+Math.random()*1.6)+'s';
-    s.style.animationDelay=(-Math.random()*12)+'s,'+(-Math.random()*4)+'s';
-    layer.appendChild(s);
-  }
-  for(let i=0;i<flakes;i++){
-    const s=document.createElement('span'); s.className='snow flake';
-    const size=6+Math.random()*5;
-    s.style.left=Math.random()*100+'vw';
-    s.style.width=size+'px'; s.style.height=size+'px';
-    s.style.opacity=(0.3+Math.random()*0.25).toFixed(2);
-    s.style.animationDuration=(6+Math.random()*7)+'s,'+(1.8+Math.random()*1.6)+'s';
-    s.style.animationDelay=(-Math.random()*14)+'s,'+(-Math.random()*4)+'s';
-    layer.appendChild(s);
-  }
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  /* 近/中/远三层：越大越近，下落越快、摆幅越大、越清晰 */
+  const layers=[
+    {cls:'near', n:w<640?10:w<1024?15:20, size:[5,9],   fall:[4,6.5],  sway:[30,52], drift:[18,40], op:[.65,.90], sw:[2.2,3.4]},
+    {cls:'',     n:w<640?18:w<1024?30:44, size:[2.5,4], fall:[6.5,10], sway:[16,28], drift:[10,24], op:[.40,.62], sw:[2.6,3.8]},
+    {cls:'far',  n:w<640?10:w<1024?16:24, size:[1.5,2.5],fall:[10,15], sway:[8,16],  drift:[6,16],  op:[.25,.45], sw:[3,4.4]}
+  ];
+  layers.forEach(L=>{
+    for(let i=0;i<L.n;i++){
+      const s=document.createElement('span');
+      s.className='snow'+(L.cls?' '+L.cls:'');
+      const size=rnd(...L.size);
+      s.style.left=Math.random()*100+'vw';
+      s.style.width=size+'px'; s.style.height=size+'px';
+      s.style.opacity=rnd(...L.op).toFixed(2);
+      s.style.setProperty('--sway', rnd(...L.sway).toFixed(1)+'px');
+      s.style.setProperty('--drift', rnd(...L.drift).toFixed(1)+'px');
+      const fall=rnd(...L.fall), sw=rnd(...L.sw);
+      s.style.animationDuration=fall.toFixed(2)+'s,'+sw.toFixed(2)+'s';
+      s.style.animationDelay=(-Math.random()*fall).toFixed(2)+'s,'+(-Math.random()*sw).toFixed(2)+'s';
+      layer.appendChild(s);
+    }
+  });
 })();
 
 </script>
