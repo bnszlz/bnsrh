@@ -1926,6 +1926,8 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-group-fold:hover{color:var(--seal);border-color:var(--seal)}
 .tm-edit-group{flex:none;height:32px;padding:0 10px;border-radius:6px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .tm-group.is-collapsed .tm-table-wrap,.tm-group.is-collapsed .tm-adds,.tm-group.is-collapsed .tm-adds-line{display:none}
+.tm-group.is-collapsed{padding:8px 12px}
+.tm-group.is-collapsed .tm-group-head{margin-bottom:0}
 .tm-group-title{font-weight:600;font-size:13.5px}
 .tm-g-title{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink1);font-weight:600;font-size:13.5px;padding:5px 9px;width:160px}
 .tm-group-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink3);font-size:12px;padding:5px 10px;cursor:pointer}
@@ -14064,6 +14066,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','组队分组页签折叠后的队伍卡片收紧上下内边距、去掉队头多余下边距，降低折叠卡片高度，减少纵向占位'],
     ['fix','成员信息表按玩家名/职业搜索定位时，命中玩家名下的全部角色行一起高亮，不再只高亮首行，同玩家多行标注一致'],
     ['up','鼠标悬停到队伍「已打过」标签或「标记已打过 / 取消标记」按钮时，浮出功能释义：本周已通关的队伍角色与小怪成员锁定不可再选、队伍只读，标记每周三 6:00 自动重置'],
     ['fix','修复已标记「已打过」的队伍点队头「图」按钮时图片弹窗为空、无预览：单队入口不再套用批量弹窗的已打过默认不勾选规则，直接生成并预览该队信息图'],
