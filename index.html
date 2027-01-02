@@ -1898,9 +1898,10 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-info-row{display:flex;gap:10px;font-size:13px;color:var(--ink2);margin-bottom:8px}
 .tm-info-k{flex:none;width:64px;color:var(--ink3)}
 .tm-info-v{flex:1;white-space:pre-wrap;word-break:break-word}
-.tm-tabs{display:flex;gap:6px;margin:14px 0 12px;border-bottom:1px solid var(--line)}
-.tm-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:7px 14px;font-size:13.5px;color:var(--ink3);cursor:pointer}
-.tm-tab.active{color:var(--seal);border-bottom-color:var(--seal);font-weight:600}
+.tm-tabs{display:flex;gap:8px;margin:14px 0 12px}
+.tm-tab{appearance:none;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:8px 18px;font-size:13.5px;color:var(--ink2);cursor:pointer;transition:.15s}
+.tm-tab:hover{border-color:var(--seal);color:var(--seal)}
+.tm-tab.active{background:rgba(47,111,143,.12);border-color:var(--seal);color:var(--seal);font-weight:600}
 .tm-panel{margin-bottom:14px}
 .tm-table-wrap{overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 210px);margin-bottom:10px}
 .tm-mem-table{border-collapse:collapse;width:100%;font-size:12.5px}
@@ -1932,7 +1933,7 @@ html[data-theme="dark"] .tm-mem-table tr.mem-alt td{background:#131d23}
 .tm-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .tm-group-head-l{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .tm-group-head-r{display:inline-flex;align-items:center;gap:10px}
-.tm-group-fold{flex:none;width:32px;height:32px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);cursor:pointer;font-size:17px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.tm-group-fold{flex:none;height:32px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);cursor:pointer;font-size:13px;line-height:1;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .tm-group-fold:hover{color:var(--seal);border-color:var(--seal)}
 .tm-edit-group{flex:none;height:32px;padding:0 10px;border-radius:6px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 .tm-group.is-collapsed .tm-table-wrap,.tm-group.is-collapsed .tm-adds,.tm-group.is-collapsed .tm-adds-line{display:none}
@@ -16743,14 +16744,15 @@ function tmMembersHtml(obj, owner){
     const base=`data-mi="${i}" data-f="${c}" type="${num?'number':'text'}" min="0" inputmode="numeric" autocomplete="off" value="${esc(String(mem[i][c]??''))}"`;
     return `<input ${base}>`;
   };
+  const playerCell=(i)=>{
+    const p=(mem[i].player||'').trim();
+    if(!p) return `<td><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
+    if(!isFirst(i)) return '';
+    return `<td class="tm-player-cell" rowspan="${spans[i]}"><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
+  };
   const rows=mem.map((m,i)=>{
     const cells=TM_MEM_COLS.map(([c])=>{
-      if(c==='player'){
-        const p=(m.player||'').trim();
-        if(!p) return `<td><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
-        if(!isFirst(i)) return '';
-        return `<td class="tm-player-cell" rowspan="${spans[i]}"><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
-      }
+      if(c==='player') return playerCell(i);
       if(c==='roleName'||c==='role') return `<td>${inp(i,c)}</td>`;
       return `<td>${inp(i,c,c==='atk'||c==='dps')}</td>`;
     }).join('');
@@ -16776,7 +16778,7 @@ function tmGroupsHtml(obj, owner, isOwner){
   const conflictOf=mid=>{ const l=confLocs[mid]; return l&&l.length>1?l:null; };
   const confPeer=(l,gi)=>l.filter(x=>x.gi!==gi).map(x=>x.title).join('、');
   const isCollapsed=(g,gi)=>TM_STATE.collapsed[gi]!==undefined?!!TM_STATE.collapsed[gi]:tmDoneActive(g);
-  const foldBtn=(g,gi)=>`<button type="button" class="tm-group-fold" data-gi="${gi}" title="折叠/展开">${isCollapsed(g,gi)?'▸':'▾'}</button>`;
+  const foldBtn=(g,gi)=>`<button type="button" class="tm-group-fold" data-gi="${gi}" title="折叠/展开">${isCollapsed(g,gi)?'展开':'折叠'}</button>`;
   const imgBtn=gi=>`<button type="button" class="tm-group-img" data-img-gi="${gi}" title="生成本队图片">图</button>`;
   const doneTip='「已打过」：该队伍本周已通关，队中角色与小怪成员锁定不可再选、队伍只读；标记每周三 6:00 自动重置。';
   if(!owner){
