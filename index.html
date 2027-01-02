@@ -1946,11 +1946,11 @@ html:not([data-theme="dark"]) .tm-slot-table tr.pt-3 td{background:#9fdbab}
 .tm-force:hover{background:var(--seal);color:#fff}
 .tm-undo{flex:none;height:30px;padding:0 10px;font:inherit;font-size:12px;border:1px solid var(--line2);border-radius:6px;background:var(--paper);color:var(--ink2);cursor:pointer}
 .tm-undo:hover{border-color:var(--seal-l);color:var(--seal-l)}
-.tm-new{flex:none;height:30px;padding:0 10px;font:inherit;font-size:12px;border:1px solid #5b8db8;border-radius:6px;background:var(--card);color:#7fb6d9;cursor:pointer}
-.tm-new:hover{background:#5b8db8;color:#fff}
-html:not([data-theme="dark"]) .tm-new{color:#2f6f96}
+.tm-quick{flex:none;height:30px;padding:0 10px;font:inherit;font-size:12px;border:1px solid var(--seal-l);border-radius:6px;background:var(--card);color:var(--seal-l);cursor:pointer}
+.tm-quick:hover{background:var(--seal);color:#fff}
 .tm-new-form{display:flex;flex-direction:column;gap:10px}
 .tm-new-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink3)}
+.tm-new-form label input{flex:0 1 auto;width:100%;height:46px}
 .tm-new-form .tm-new-ops{display:flex;gap:8px}
 .tm-new-form .tm-new-ops button{height:42px;flex:1;font:inherit;font-size:14px;border-radius:2px;cursor:pointer}
 .tm-conflict{color:#e87878!important;font-weight:600}
@@ -14063,6 +14063,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['fix','「临新」按钮样式与「强加」对齐；手动添加成员后同强加一样出现「撤回」按钮，可还原被替换的原玩家；添加成员弹窗的玩家名/角色名输入框加高'],
     ['up','只读浏览团队分组时，已标记「已打过」的队伍在队伍名称后追加「已打过」小标签，折叠状态下同样可见'],
     ['add','分组槽位「强加」后新增「临新」按钮：弹窗手动输入玩家名与角色名即可加入槽位；若玩家名已在成员列表中，提示确认后作为新角色追加到该玩家名下，否则新建成员记录'],
     ['up','「生成所有队伍图片」弹窗上方新增各队伍勾选框：未勾选的队伍不生成对应图片；已标记「已打过」的队伍默认不勾选，其余队伍默认勾选，可手动调整'],
@@ -16586,7 +16587,7 @@ function tmGroupsHtml(obj, owner, isOwner){
       const pointOpts=TM_POINT_OPTS.map(p=>`<option value="${p}" ${p===s.point?'selected':''}>${p}</option>`).join('');
       return `<tr class="${tmPointCls(s.point)}${conf?' tm-conflict-row':''}">
         <td class="tm-idx">${si+1}</td>
-        <td class="${conf?'tm-conflict':''}"><div class="tm-slot-player"><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select><button type="button" class="tm-force" data-force-gi="${gi}" data-force-si="${si}" title="把其他队伍已安排的角色强制加入本队，原队伍不变">强加</button><button type="button" class="tm-new" data-new-gi="${gi}" data-new-si="${si}" title="手动输入添加列表外的玩家和角色；同名玩家将追加到其名下">临新</button>${TM_STATE.undo&&TM_STATE.undo.gi===gi&&TM_STATE.undo.si===si?`<button type="button" class="tm-undo" data-undo-gi="${gi}" data-undo-si="${si}" title="撤回上一步，把被替换的玩家填回">撤回</button>`:''}</div>${confTag}</td>
+        <td class="${conf?'tm-conflict':''}"><div class="tm-slot-player"><select data-gi="${gi}" data-si="${si}" data-f="mid"><option value="">${ph}</option>${opts}</select><button type="button" class="tm-force" data-force-gi="${gi}" data-force-si="${si}" title="把其他队伍已安排的角色强制加入本队，原队伍不变">强加</button><button type="button" class="tm-quick" data-new-gi="${gi}" data-new-si="${si}" title="手动输入添加列表外的玩家和角色；同名玩家将追加到其名下">临新</button>${TM_STATE.undo&&TM_STATE.undo.gi===gi&&TM_STATE.undo.si===si?`<button type="button" class="tm-undo" data-undo-gi="${gi}" data-undo-si="${si}" title="撤回上一步，把被替换的玩家填回">撤回</button>`:''}</div>${confTag}</td>
         <td class="${conf?'tm-conflict':''}">${selMem?esc(selMem.role||'—'):'—'}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="point"><option value="">点位信息</option>${pointOpts}</select></td>
@@ -17114,7 +17115,7 @@ function tmBindGroups(){
       render(true);
     }, true);
   }));
-  document.querySelectorAll('.tm-new').forEach(b=>b.addEventListener('click',async()=>{
+  document.querySelectorAll('.tm-quick').forEach(b=>b.addEventListener('click',async()=>{
     const gi=+b.dataset.newGi, si=+b.dataset.newSi;
     const cur=groups[gi]; if(!cur) return; const curSlot=cur.slots[si]; if(!curSlot) return;
     const input=await tmAskNewMember();
@@ -17138,6 +17139,8 @@ function tmBindGroups(){
       newId=nid;
     }
     const old=curSlot.mid;
+    const oldInAdds=cur.adds.includes(old);
+    TM_STATE.undo={gi, si, oldMid:old, oldInAdds};
     curSlot.mid=newId;
     if(old!==''&&curSlot.mid!==old) cur.adds=cur.adds.filter(x=>x!==old);
     render(true);
