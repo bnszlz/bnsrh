@@ -1848,6 +1848,8 @@ html[data-theme="dark"] mark{background:rgba(130,194,221,.22);color:var(--seal-l
 .tm-img-pic{width:100%;height:auto;border-radius:8px;display:block}
 .tm-img-ops{display:flex;gap:10px;margin-top:12px;justify-content:flex-end}
 .tm-img-ops button{height:38px;padding:0 16px;font:inherit;font-size:13px}
+.tm-img-comb{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+.tm-img-comb button{height:38px;padding:0 16px;font:inherit;font-size:13px}
 .tm-group-img{flex:none;width:32px;height:32px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);cursor:pointer;font-size:15px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .tm-group-img:hover{color:var(--seal);border-color:var(--seal)}
 .tm-basic-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -14067,6 +14069,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['add','「全部队伍图片」弹窗新增合集导出：勾选两队及以上时，底部出现「复制合集图 / 下载合集图」，把所选队伍纵向拼成一张长图，一键复制到剪贴板或下载为单个 PNG；深浅背景与是否标注团队密码跟随当前选择'],
     ['up','团队分组/成员信息页头部与底部操作按钮（修改、返回列表、生成所有队伍图片、修改密码、取消等）收紧外框：高度统一 36px、内边距 14px、字号 13px；队头小按钮与搜索查询按钮尺寸不变'],
     ['up','团队列表页「创建团队」按钮收紧外框：高度 46px 降至 38px、内边距与字号同步收窄，与列表内其他按钮尺寸协调'],
     ['up','首页当前活动自动隐藏已到期活动（长期有效与进行中保留），活动结束后不再展示入口；并移除已结束的「周年相聚」'],
@@ -16257,6 +16260,40 @@ async function tmDrawResultCanvas(items, teamName, theme, teamPw){
   ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
   return cv;
 }
+async function tmDrawCombinedCanvas(items, teamName, theme, teamPw){
+  const list=items.filter(it=>it.checked&&it.cv);
+  if(!list.length) return null;
+  const dpr=2;
+  const W=680, gap=24, topH=80, footH=34;
+  const cssHs=list.map(it=>it.cv.height/dpr);
+  const H=topH+cssHs.reduce((a,b)=>a+b,0)+gap*(list.length-1)+footH;
+  const cv=document.createElement('canvas');
+  cv.width=W*dpr; cv.height=H*dpr;
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const dark=(theme==null)?document.documentElement.getAttribute('data-theme')==='dark':theme==='dark';
+  const p=TM_PAL[dark?'dark':'light'];
+  ctx.fillStyle=p.card; ctx.fillRect(0,0,W,H);
+  const logo=await tmLoadLogo();
+  if(logo){ ctx.drawImage(logo, 24, 16, 28, 28); }
+  ctx.textAlign='left'; ctx.fillStyle=p.ink3; ctx.font='12px sans-serif';
+  ctx.fillText('剑灵资料站怀旧服', 24+38, 30);
+  if(teamPw){
+    ctx.textAlign='right'; ctx.fillStyle=p.seal; ctx.font='600 12px sans-serif';
+    ctx.fillText('团队密码：'+tmTruncate(ctx,teamPw,130), W-24, 30);
+  }
+  const titleText='队伍合集'+(teamName?'-'+teamName:'');
+  ctx.textAlign='center'; ctx.fillStyle=p.seal; ctx.font='600 21px sans-serif';
+  ctx.fillText(tmTruncate(ctx,titleText,W-48), W/2, 56);
+  let y=topH;
+  list.forEach(it=>{
+    const h=it.cv.height/dpr;
+    ctx.drawImage(it.cv, 0, y, W, h);
+    y+=h+gap;
+  });
+  ctx.textAlign='center'; ctx.fillStyle=p.ink3; ctx.font='11.5px sans-serif';
+  ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
+  return cv;
+}
 function tmAskPwChoice(){
   return new Promise(res=>{
     const d=document.createElement('div'); d.className='pwm';
@@ -16303,15 +16340,29 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
           <button type="button" class="mb-out tm-img-copy" data-i="${i}">复制图片</button>
           <button type="button" class="mb-out tm-img-dl" data-i="${i}">下载 PNG</button>
         </div>
-      </div>`).join('')+`</div></div>`;
+      </div>`).join('')+`</div>
+    ${groups.length>1?`<div class="tm-img-comb" hidden>
+      <button type="button" class="mb-out tm-comb-copy">复制合集图</button>
+      <button type="button" class="mb-out tm-comb-dl">下载合集图</button>
+    </div>`:''}</div>`;
   document.body.appendChild(m);
   const pics=[...m.querySelectorAll('.tm-img-pic')];
+  let combCv=null;
   async function drawAll(){
     await Promise.all(items.map(async(it,i)=>{
       if(!it.checked) return;
       it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme, state.showPw?teamPw:'');
       pics[i].src=it.cv.toDataURL('image/png');
     }));
+    await drawComb();
+  }
+  async function drawComb(){
+    const bar=m.querySelector('.tm-img-comb');
+    if(!bar){ combCv=null; return; }
+    const n=items.filter(i=>i.checked).length;
+    bar.hidden=n<2;
+    if(n<2){ combCv=null; return; }
+    combCv=await tmDrawCombinedCanvas(items, teamName, state.theme, state.showPw?teamPw:'');
   }
   async function redrawOne(it, showPw){
     it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme, showPw?teamPw:'');
@@ -16330,6 +16381,7 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
       el.hidden=false;
       if(!it.cv){ it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme, state.showPw?teamPw:''); pics[i].src=it.cv.toDataURL('image/png'); }
     }else{ el.hidden=true; }
+    await drawComb();
   }));
   const pwBtn=m.querySelector('#tmImgPwBtn');
   function syncPwSwitch(){ if(pwBtn){ pwBtn.classList.toggle('on',state.showPw); pwBtn.setAttribute('aria-checked',String(state.showPw)); } }
@@ -16366,6 +16418,31 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
     a.href=it.cv.toDataURL('image/png'); a.download=(it.name||'队伍')+'.png'; a.click();
     toast('已开始下载 PNG');
   }));
+  async function ensureCombPw(){
+    if(!hasPw) return true;
+    const c=await tmAskPwChoice();
+    if(c===null) return false;
+    const show=(c==='show');
+    if(show!==state.showPw){ state.showPw=show; syncPwSwitch(); await drawAll(); }
+    return true;
+  }
+  const combCopy=m.querySelector('.tm-comb-copy'), combDl=m.querySelector('.tm-comb-dl');
+  if(combCopy) combCopy.addEventListener('click',async()=>{
+    if(!await ensureCombPw()) return;
+    if(!combCv){ toast('暂无可合集的队伍'); return; }
+    combCv.toBlob(blob=>{
+      if(blob&&navigator.clipboard&&window.ClipboardItem){
+        navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>toast('合集图已复制')).catch(()=>toast('复制失败，请下载后保存'));
+      } else toast('当前浏览器不支持复制，请下载保存');
+    });
+  });
+  if(combDl) combDl.addEventListener('click',async()=>{
+    if(!await ensureCombPw()) return;
+    if(!combCv){ toast('暂无可合集的队伍'); return; }
+    const a=document.createElement('a');
+    a.href=combCv.toDataURL('image/png'); a.download=(teamName||'队伍')+'-合集.png'; a.click();
+    toast('已开始下载合集 PNG');
+  });
 }
 function tmOpenResultImageModal(title, items, teamName, teamPw){
   const state={theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light', showPw:false};
