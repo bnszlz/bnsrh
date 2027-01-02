@@ -484,6 +484,11 @@ html[data-theme="dark"] .fn::after,html[data-theme="dark"] .boss::after,html[dat
 .news-item .news-pin{display:inline-block;margin-left:8px;padding:1px 6px;font-size:12px;font-weight:700;font-style:normal;letter-spacing:.08em;line-height:16px;color:#fff;background:#c0392b;border-radius:2px;vertical-align:2px}
 .news-item .no.pin{color:#c0392b;font-weight:700}
 .news-item .news-date{font-family:var(--mono);font-size:12px}
+.news-item.news-video{display:block}
+.news-video .nv-top{display:grid;grid-template-columns:38px 1fr;gap:16px;align-items:center;margin-bottom:12px}
+.news-video .arrow{display:none}
+.news-vid{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block}
+.news-video:hover{background:#eef4f7}
 /* 职业平衡文章页 */
 .bal-meta{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 30px;padding:12px 16px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink3)}
 .bal-meta b{color:var(--ink2);font-weight:600}
@@ -12210,7 +12215,7 @@ const NEWS = [
   {tag:'视频', type:'', title:'全网最细冰咒输出流程教学', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1Wrnq6aE47/', date:'2026-11-16'},
   {tag:'视频', type:'', title:'怀旧螺旋寺院老一开荒攻略', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV19Qsv6DEGP/', date:'2026-10-30'},
   {tag:'视频', type:'', title:'怀旧服螺旋寺院开荒攻略，击败黑风魔女！', src:'B站 · 梦珏丶', url:'https://www.bilibili.com/video/BV1X2yVzWE1m/', date:'2026-10-18'},
-  {tag:'视频', type:'', title:'仙幻岛野外 boss 探索消灭任务', src:'抖音', url:'https://www.douyin.com/user/MS4wLjABAAAA1wISNFUubc41fScoUqQEDcXal-A4LKRtHkCbUmXlpH1hwqlrdwi-I7otF9LB4XEr?modal_id=7585682500941401385', date:'2026-10-18', bottom:true}
+  {tag:'视频', type:'', title:'仙幻岛野外 boss 探索消灭任务', src:'抖音 · 攻略', video:'assets/video/xianhuan-boss.mp4', date:'2026-10-18', bottom:true}
 ];
 
 /* 置顶优先，其余按发布时间倒序：新条目直接加在数组里即可，不必手工挪位置 */
@@ -12228,12 +12233,23 @@ function homeNews(){
 }
 /* 共用新闻条目：首页不显示日期，新闻列表页显示日期 */
 function newsItemHtml(n, idx, showDate){
-  const ext=/^https?:/.test(n.url);
   const no=n.pin?'置顶':String(idx+1).padStart(2,'0');
+  const tags=`<span class="tag ${n.type}">${n.tag}</span><span>${esc(n.src)}</span>${showDate&&n.date?`<span class="news-date">${esc(n.date)}</span>`:''}`;
+  if(n.video){
+    return `<div class="news-item news-video">
+      <div class="nv-top">
+        <span class="no${n.pin?' pin':''}">${no}</span>
+        <div><h3>${esc(n.title)}${n.pin?'<span class="news-pin">置顶</span>':''}${newsIsNew(n)?'<span class="news-new">最新</span>':''}</h3>
+          <div class="meta">${tags}</div></div>
+      </div>
+      <video class="news-vid" controls preload="metadata" playsinline src="${n.video}"></video>
+    </div>`;
+  }
+  const ext=/^https?:/.test(n.url);
   return `<a class="news-item" href="${n.url}"${ext?' target="_blank" rel="noopener"':''}>
     <span class="no${n.pin?' pin':''}">${no}</span>
     <div><h3>${esc(n.title)}${n.pin?'<span class="news-pin">置顶</span>':''}${newsIsNew(n)?'<span class="news-new">最新</span>':''}</h3>
-      <div class="meta"><span class="tag ${n.type}">${n.tag}</span><span>${esc(n.src)}</span>${showDate&&n.date?`<span class="news-date">${esc(n.date)}</span>`:''}</div></div>
+      <div class="meta">${tags}</div></div>
     <span class="arrow">${ext?'↗':'→'}</span>
   </a>`;
 }
@@ -14101,6 +14117,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','新闻页底部攻略视频改为站内本地播放器播放（视频已存入站点，左下角旧网页二维码做模糊遮盖），不再跳转抖音'],
     ['up','首页各区块（BOSS/直播、常用功能、技能搭配、活动）之间的上下留白收窄，整体节奏更紧凑'],
     ['up','首页常用功能与新闻两栏卡片统一标题间距、等高拉满，起始线与底部齐平'],
     ['up','首页「最新新闻」标题改为与「常用功能」一致的大标题样式，两栏并排同高对齐'],
