@@ -17190,9 +17190,11 @@ function teamPageBind(){
         return parts.join(' ').toLowerCase();
       };
       const nameOf=tr=>{
-        const nm=tr.querySelector('.tm-slot-name');
-        const pn=nm?nm.innerText.trim():'';
         const tds=tr.querySelectorAll('td');
+        let pn='';
+        const nm=tr.querySelector('.tm-slot-name');
+        if(nm){ pn=nm.innerText.trim(); }
+        else if(tds[1]){ const c=tds[1].cloneNode(true); const cf=c.querySelector('.tm-conf'); if(cf) cf.remove(); pn=c.innerText.trim(); }
         const rn=tds[2]?tds[2].innerText.trim():'';
         return (pn+' '+rn).toLowerCase();
       };
