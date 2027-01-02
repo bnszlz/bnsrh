@@ -14071,6 +14071,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','队伍合集长图精简：LOG 与团队密码只在顶部出现一次、生成页脚只在最底部出现一次，去掉合集总标题；各队伍卡片不再重复 LOG、密码与页脚'],
     ['up','分组槽位玩家选择改为按钮操作：去掉玩家名下拉名单，已选玩家名只读展示；新增「添加」按钮从尚未安排的成员中选择（弹窗可搜索，界面同强加），「强加」「临新」保留，填入后均可撤回'],
     ['add','「全部队伍图片」弹窗新增合集导出：勾选两队及以上时，底部出现「复制合集图 / 下载合集图」，把所选队伍纵向拼成一张长图，一键复制到剪贴板或下载为单个 PNG；深浅背景与是否标注团队密码跟随当前选择'],
     ['up','团队分组/成员信息页头部与底部操作按钮（修改、返回列表、生成所有队伍图片、修改密码、取消等）收紧外框：高度统一 36px、内边距 14px、字号 13px；队头小按钮与搜索查询按钮尺寸不变'],
@@ -16138,14 +16139,14 @@ const TM_PAL={
   dark:{card:'#1c282f',paper:'#10171c',ink:'#e6eef1',ink3:'#8498a1',line:'#2c3a42',seal:'#5fa8c9',bg2:'#1c282f'},
   light:{card:'#fbfdfe',paper:'#eef3f6',ink:'#162027',ink3:'#667984',line:'#d3dfe6',seal:'#2f6f8f',bg2:'#eef3f6'}
 };
-async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
+async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw, bare){
   const rows=(g.slots||[]).filter(s=>s.mid!==''&&s.mid!=null).map(s=>{
     const m=mem.find(x=>String(x.id)===String(s.mid));
     return {player:m&&m.player?m.player:'—', role:m&&m.role?m.role:'—', duty:s.duty||'—', point:s.point||'—'};
   });
   const adds=(g.adds||[]).map(id=>{const m=mem.find(x=>String(x.id)===String(id)); return m?tmMemFull(m):'';}).filter(Boolean);
-  const W=680, pad=24, topH=80, headH=46, rowH=42, addsH=adds.length?40:0, footH=34;
-  const cols=[44,170,150,140,128];
+  const W=680, pad=24, headH=46, rowH=42, addsH=adds.length?40:0;
+  const topH=bare?46:80, footH=bare?0:34;
   const H=topH+headH+rows.length*rowH+addsH+footH;
   const cv=document.createElement('canvas');
   const dpr=2;
@@ -16158,16 +16159,19 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
                  :{'pt-1':'#a6d3ec','pt-2':'#d4c7ef','pt-3':'#9fdbab'};
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
   ctx.textBaseline='middle';
-  const logo=await tmLoadLogo();
-  if(logo){ ctx.drawImage(logo, pad, 16, 28, 28); }
-  ctx.textAlign='left'; ctx.fillStyle=ink3; ctx.font='12px sans-serif';
-  ctx.fillText('剑灵资料站怀旧服', pad+38, 30);
-  if(teamPw){
-    ctx.textAlign='right'; ctx.fillStyle=seal; ctx.font='600 12px sans-serif';
-    ctx.fillText('团队密码：'+tmTruncate(ctx,teamPw,130), W-pad, 30);
+  if(!bare){
+    const logo=await tmLoadLogo();
+    if(logo){ ctx.drawImage(logo, pad, 16, 28, 28); }
+    ctx.textAlign='left'; ctx.fillStyle=ink3; ctx.font='12px sans-serif';
+    ctx.fillText('剑灵资料站怀旧服', pad+38, 30);
+    if(teamPw){
+      ctx.textAlign='right'; ctx.fillStyle=seal; ctx.font='600 12px sans-serif';
+      ctx.fillText('团队密码：'+tmTruncate(ctx,teamPw,130), W-pad, 30);
+    }
   }
   const fullTitle=(g.title||'队伍')+(teamName?'-'+teamName:'');
   const done=tmDoneActive(g);
+  const titleY=bare?24:56;
   ctx.font='600 21px sans-serif';
   const titleText=tmTruncate(ctx,fullTitle,W-2*pad-(done?90:0));
   const titleW=ctx.measureText(titleText).width;
@@ -16176,15 +16180,16 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
   const totalW=titleW+(done?labelW+10:0);
   let tx=W/2-totalW/2;
   ctx.textAlign='left'; ctx.fillStyle=seal; ctx.font='600 21px sans-serif';
-  ctx.fillText(titleText, tx, 56);
+  ctx.fillText(titleText, tx, titleY);
   if(done){
-    const lx=tx+titleW+10, ly=56-11;
+    const lx=tx+titleW+10, ly=titleY-11;
     ctx.fillStyle='rgba(201,162,75,.16)'; ctx.fillRect(lx,ly,labelW,22);
     ctx.strokeStyle='#c9a24b'; ctx.lineWidth=1; ctx.strokeRect(lx,ly,labelW,22);
     ctx.fillStyle='#c9a24b'; ctx.font='600 12px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('已打过', lx+labelW/2, 56);
+    ctx.fillText('已打过', lx+labelW/2, titleY);
   }
   const y0=topH, heads=['#','玩家名称','角色名称','职能','点位信息'];
+  const cols=[44,170,150,140,128];
   ctx.fillStyle=bg2; ctx.fillRect(pad,y0,W-2*pad,headH);
   let x=pad;
   ctx.textAlign='center';
@@ -16208,8 +16213,10 @@ async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw){
     ctx.textAlign='left'; ctx.fillStyle=seal; ctx.font='600 14px sans-serif';
     ctx.fillText('30%小怪组成员：'+adds.join('、'), pad+16, ay);
   }
-  ctx.textAlign='center'; ctx.fillStyle=ink3; ctx.font='11.5px sans-serif';
-  ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
+  if(!bare){
+    ctx.textAlign='center'; ctx.fillStyle=ink3; ctx.font='11.5px sans-serif';
+    ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
+  }
   return cv;
 }
 async function tmDrawResultCanvas(items, teamName, theme, teamPw){
@@ -16263,13 +16270,18 @@ async function tmDrawResultCanvas(items, teamName, theme, teamPw){
   ctx.fillText('图片由 bnszlz.xyz（剑灵资料站怀旧服）生成', W/2, H-16);
   return cv;
 }
-async function tmDrawCombinedCanvas(items, teamName, theme, teamPw){
-  const list=items.filter(it=>it.checked&&it.cv);
+async function tmDrawCombinedCanvas(items, mem, teamName, theme, teamPw){
+  const list=items.filter(it=>it.checked&&it.g);
   if(!list.length) return null;
   const dpr=2;
-  const W=680, gap=24, topH=80, footH=34;
-  const cssHs=list.map(it=>it.cv.height/dpr);
-  const H=topH+cssHs.reduce((a,b)=>a+b,0)+gap*(list.length-1)+footH;
+  const W=680, gap=20, headH=44, footH=34;
+  const bareCvs=[];
+  for(const it of list){
+    const bc=await tmDrawTeamCanvas(it.g, mem, '', theme, '', true);
+    bareCvs.push(bc);
+  }
+  const cssHs=bareCvs.map(c=>c.height/dpr);
+  const H=headH+cssHs.reduce((a,b)=>a+b,0)+gap*(list.length-1)+footH;
   const cv=document.createElement('canvas');
   cv.width=W*dpr; cv.height=H*dpr;
   const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
@@ -16277,20 +16289,17 @@ async function tmDrawCombinedCanvas(items, teamName, theme, teamPw){
   const p=TM_PAL[dark?'dark':'light'];
   ctx.fillStyle=p.card; ctx.fillRect(0,0,W,H);
   const logo=await tmLoadLogo();
-  if(logo){ ctx.drawImage(logo, 24, 16, 28, 28); }
+  if(logo){ ctx.drawImage(logo, 24, 10, 28, 28); }
   ctx.textAlign='left'; ctx.fillStyle=p.ink3; ctx.font='12px sans-serif';
-  ctx.fillText('剑灵资料站怀旧服', 24+38, 30);
+  ctx.fillText('剑灵资料站怀旧服', 24+38, 24);
   if(teamPw){
     ctx.textAlign='right'; ctx.fillStyle=p.seal; ctx.font='600 12px sans-serif';
-    ctx.fillText('团队密码：'+tmTruncate(ctx,teamPw,130), W-24, 30);
+    ctx.fillText('团队密码：'+tmTruncate(ctx,teamPw,130), W-24, 24);
   }
-  const titleText='队伍合集'+(teamName?'-'+teamName:'');
-  ctx.textAlign='center'; ctx.fillStyle=p.seal; ctx.font='600 21px sans-serif';
-  ctx.fillText(tmTruncate(ctx,titleText,W-48), W/2, 56);
-  let y=topH;
-  list.forEach(it=>{
-    const h=it.cv.height/dpr;
-    ctx.drawImage(it.cv, 0, y, W, h);
+  let y=headH;
+  bareCvs.forEach((bc,idx)=>{
+    const h=cssHs[idx];
+    ctx.drawImage(bc, 0, y, W, h);
     y+=h+gap;
   });
   ctx.textAlign='center'; ctx.fillStyle=p.ink3; ctx.font='11.5px sans-serif';
@@ -16365,7 +16374,7 @@ function tmOpenImageModal(title, groups, mem, teamName, teamPw){
     const n=items.filter(i=>i.checked).length;
     bar.hidden=n<2;
     if(n<2){ combCv=null; return; }
-    combCv=await tmDrawCombinedCanvas(items, teamName, state.theme, state.showPw?teamPw:'');
+    combCv=await tmDrawCombinedCanvas(items, mem, teamName, state.theme, state.showPw?teamPw:'');
   }
   async function redrawOne(it, showPw){
     it.cv=await tmDrawTeamCanvas(it.g, mem, teamName, state.theme, showPw?teamPw:'');
