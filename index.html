@@ -14113,6 +14113,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','站内攻略视频弹窗打开时默认音量调为 40%，进入后可手动再调'],
     ['up','新闻页大标题改为「新闻/攻略中心」；内页列表底部与页脚之间补底部留白，避免内容紧贴页脚'],
     ['up','首页技能搭配职业卡片缩为一行十列排列，立绘比例收紧，职业名称上下留白减少'],
     ['data','全部新闻新增两条抖音 BOSS 攻略视频归档：修罗王（2025-01-11）、黑龙教（2024-12-11），不占用首页最新位'],
@@ -18641,6 +18642,8 @@ const QQ_GROUP = '43979815';
     lpState.className='lp-state'; lpState.innerHTML='';
     clearLpFoot();
     lpBody.innerHTML='<video class="lp-frame" controls playsinline preload="metadata" src="'+src+'"></video>';
+    const vv=lpBody.querySelector('video');
+    if(vv){ vv.volume=0.4; vv.addEventListener('loadedmetadata',()=>{ vv.volume=0.4; }); }
     pop.classList.add('on');
     document.body.style.overflow='hidden';
   }
