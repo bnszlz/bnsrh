@@ -14064,6 +14064,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-02', w:'周六', items:[
+    ['up','鼠标悬停到队伍「已打过」标签或「标记已打过 / 取消标记」按钮时，浮出功能释义：本周已通关的队伍角色与小怪成员锁定不可再选、队伍只读，标记每周三 6:00 自动重置'],
     ['fix','修复已标记「已打过」的队伍点队头「图」按钮时图片弹窗为空、无预览：单队入口不再套用批量弹窗的已打过默认不勾选规则，直接生成并预览该队信息图'],
     ['add','分组搜索查询结果弹窗底部新增「生成结果队伍图片」按钮：按命中条目涉及的队伍去重后批量生成信息图，已打过队伍默认不勾选，可在图片弹窗内再调整勾选与深浅背景'],
     ['fix','成员信息表同一玩家名下的多个角色行底色保持一致：修正空名行、玩家名含首尾空格或大小写差异时被误判成另一组导致的跨行翻色，同玩家多行不再深浅不一'],
@@ -16556,6 +16557,7 @@ function tmGroupsHtml(obj, owner, isOwner){
   const isCollapsed=(g,gi)=>TM_STATE.collapsed[gi]!==undefined?!!TM_STATE.collapsed[gi]:tmDoneActive(g);
   const foldBtn=(g,gi)=>`<button type="button" class="tm-group-fold" data-gi="${gi}" title="折叠/展开">${isCollapsed(g,gi)?'▸':'▾'}</button>`;
   const imgBtn=gi=>`<button type="button" class="tm-group-img" data-img-gi="${gi}" title="生成本队图片">图</button>`;
+  const doneTip='「已打过」：该队伍本周已通关，队中角色与小怪成员锁定不可再选、队伍只读；标记每周三 6:00 自动重置。';
   if(!owner){
     if(!groups.length) return '<div class="empty">暂未安排分组。</div>';
     return `<div class="tm-groups">`+groups.map((g,gi)=>{
@@ -16568,7 +16570,7 @@ function tmGroupsHtml(obj, owner, isOwner){
       const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
       return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}" data-gi="${gi}">
         <div class="tm-group-head">
-          <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span>${tmDoneActive(g)?'<span class="tm-done-tag">已打过</span>':''}</span>
+          <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span>${tmDoneActive(g)?`<span class="tm-done-tag" data-tip="${doneTip}">已打过</span>`:''}</span>
           <span class="tm-group-head-r"><button type="button" class="mb-out tm-edit-group">修改</button>${imgBtn(gi)}${foldBtn(g,gi)}</span>
         </div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th class="tm-idx">#</th><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
@@ -16590,7 +16592,7 @@ function tmGroupsHtml(obj, owner, isOwner){
       return `<div class="tm-group is-done${isCollapsed(g,gi)?' is-collapsed':''}" data-gi="${gi}">
         <div class="tm-group-head">
           <span class="tm-group-head-l"><span class="tm-group-title">${esc(g.title)}</span></span>
-          <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<span class="tm-done-tag">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">取消标记</button><button type="button" class="mb-out tm-save-group">保存</button></span>
+          <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<span class="tm-done-tag" data-tip="${doneTip}">已打过 · 周三6点重置</span><button type="button" class="mb-out tm-done-toggle" data-gi="${gi}" data-tip="${doneTip}">取消标记</button><button type="button" class="mb-out tm-save-group">保存</button></span>
         </div>
         <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th class="tm-idx">#</th><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${plainRows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
         ${addNames?`<div class="tm-adds-line">30%小怪组成员：${addNames}</div>`:''}
@@ -16627,7 +16629,7 @@ function tmGroupsHtml(obj, owner, isOwner){
     return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}" data-gi="${gi}">
       <div class="tm-group-head">
         <span class="tm-group-head-l"><input class="tm-g-title" data-gi="${gi}" value="${esc(g.title)}" placeholder="队伍名称" autocomplete="off"></span>
-        <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<button type="button" class="mb-out tm-done-toggle" data-gi="${gi}">标记已打过</button><button type="button" class="mb-out tm-save-group">保存</button><button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button></span>
+        <span class="tm-group-head-r">${imgBtn(gi)}${foldBtn(g,gi)}<button type="button" class="mb-out tm-done-toggle" data-gi="${gi}" data-tip="${doneTip}">标记已打过</button><button type="button" class="mb-out tm-save-group">保存</button><button type="button" class="tm-group-del" data-gi="${gi}">删除队伍</button></span>
       </div>
       <div class="tm-table-wrap"><table class="tm-slot-table"><thead><tr><th class="tm-idx">#</th><th>玩家名称</th><th>角色名称</th><th>职能</th><th>点位信息</th></tr></thead><tbody>${slotRows||'<tr><td colspan="5" class="empty">暂无位置</td></tr>'}</tbody></table></div>
       <div class="tm-adds"><span class="tm-adds-k">30%小怪组成员</span><div class="tm-adds-opts">${addOpts||'<span class="tm-adds-empty">本队暂无可选成员</span>'}</div></div>
