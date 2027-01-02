@@ -2033,8 +2033,6 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
         <div class="more-menu" id="moreMenu" hidden>
           <a href="#/faq" data-faq>常用游戏问题</a>
           <a href="#/price">神石比例查询</a>
-          <a href="#functions" data-scroll="functions">常用功能</a>
-          <a href="#/news">热门新闻</a>
           <a href="#classes" data-scroll="classes">职业技能搭配</a>
           <a href="#events" data-scroll="events">当前活动</a>
           <a href="javascript:void(0)" data-contact>联系站长</a>
@@ -14103,6 +14101,7 @@ function patchPage(){
 /* ================= 站务日志 ================= */
 const CHANGELOG = [
   {d:'2027-01-03', w:'周日', items:[
+    ['up','顶部「更多」下拉移除「常用功能」「热门新闻」两个导航入口'],
     ['data','全部新闻页底部新增一条抖音攻略视频归档链接（仙幻岛野外 boss 探索消灭任务），不占用首页最新位'],
     ['up','首页新闻条目标题前增加分类小标签（职改 / 更新 / 视频），攻略视频类归入视频标签'],
     ['up','首页功能网格、新闻栏、职业卡、活动卡统一改为圆角；新闻标题从栏内脱到列表上方，功能区与新闻栏间距对齐公会/直播卡片间距'],
