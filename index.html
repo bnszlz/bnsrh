@@ -15992,7 +15992,8 @@ function tmAskNewMember(){
       <p>输入不在成员列表中的玩家与角色；若玩家名已存在，将作为新角色追加到该玩家名下。</p>
       <form class="tm-new-form">
         <label>玩家名称<input name="np" type="text" autocomplete="off" placeholder="输入玩家名称"></label>
-        <label>角色名称<input name="nr" type="text" autocomplete="off" placeholder="输入角色名称（职业）"></label>
+        <label>角色名称<input name="nr" type="text" autocomplete="off" placeholder="输入角色名称"></label>
+        <label>职业<input name="nj" type="text" autocomplete="off" placeholder="输入职业（如剑士、气功）"></label>
         <div class="tm-new-ops">
           <button type="button" class="mb-out" data-c="cancel">取消</button>
           <button type="submit">确定</button>
@@ -16008,8 +16009,9 @@ function tmAskNewMember(){
       e.preventDefault();
       const p=m.querySelector('[name="np"]').value.trim();
       const r=m.querySelector('[name="nr"]').value.trim();
+      const j=m.querySelector('[name="nj"]').value.trim();
       if(!p){ toast('请输入玩家名称'); return; }
-      close({player:p, role:r});
+      close({player:p, roleName:r, role:j});
     });
     setTimeout(()=>{const i=m.querySelector('[name="np"]'); if(i)i.focus();},60);
   });
@@ -16145,7 +16147,7 @@ const TM_PAL={
 async function tmDrawTeamCanvas(g, mem, teamName, theme, teamPw, bare){
   const rows=(g.slots||[]).filter(s=>s.mid!==''&&s.mid!=null).map(s=>{
     const m=mem.find(x=>String(x.id)===String(s.mid));
-    return {player:m&&m.player?m.player:'—', role:m&&m.role?m.role:'—', duty:s.duty||'—', point:s.point||'—'};
+    return {player:m&&m.player?m.player:'—', role:m?tmMemRole(m):'—', duty:s.duty||'—', point:s.point||'—'};
   });
   const adds=(g.adds||[]).map(id=>{const m=mem.find(x=>String(x.id)===String(id)); return m?tmMemFull(m):'';}).filter(Boolean);
   const W=680, pad=24, headH=46, rowH=42, addsH=adds.length?40:0;
@@ -16508,8 +16510,8 @@ function tmObj(content){
 function tmNormMembers(list){
   const arr=Array.isArray(list)?list:[];
   return arr.map((m,i)=>{
-    if(typeof m==='string') return {id:i+1,player:'',role:m,atk:'',dps:'',duty:'',other:'',note:''};
-    return Object.assign({id:i+1,player:'',role:'',atk:'',dps:'',duty:'',other:'',note:''}, m||{});
+    if(typeof m==='string') return {id:i+1,player:'',roleName:'',role:m,atk:'',dps:'',duty:'',other:'',note:''};
+    return Object.assign({id:i+1,player:'',roleName:'',role:'',atk:'',dps:'',duty:'',other:'',note:''}, m||{});
   });
 }
 function tmNormGroups(list){
@@ -16532,11 +16534,14 @@ function tmPinyinOf(s){
     return (full+' '+first).toLowerCase();
   }catch(e){ return ''; }
 }
-function tmMemLabel(m){ return m.role||m.player||('成员#'+m.id); }
-function tmMemFull(m){ const p=(m.player||'').trim(), r=(m.role||'').trim(); if(p&&r) return p+' '+r; return p||r||('成员#'+m.id); }
+function tmMemRoleName(m){ return (m.roleName||'').trim(); }
+function tmMemJob(m){ return (m.role||'').trim(); }
+function tmMemRole(m){ const r=tmMemRoleName(m), j=tmMemJob(m); if(r&&j) return r+'（'+j+'）'; return r||j||'—'; }
+function tmMemLabel(m){ return tmMemRole(m)!=='—'?tmMemRole(m):(m.player||('成员#'+m.id)); }
+function tmMemFull(m){ const p=(m.player||'').trim(), r=tmMemRole(m); if(p&&r&&r!=='—') return p+' '+r; return p||r||('成员#'+m.id); }
 function tmMemTip(m){
   const v=x=>x?esc(String(x)):'—';
-  return [`玩家：${v(m.player)}`,`职业：${v(m.role)}`,`攻击力：${v(m.atk)}`,`DPS：${v(m.dps)}`,`极/增益：${v(m.duty)}`,`其他：${v(m.other)}`,`备注：${v(m.note)}`].join('\n');
+  return [`玩家：${v(m.player)}`,`角色：${v(tmMemRoleName(m))}`,`职业：${v(tmMemJob(m))}`,`攻击力：${v(m.atk)}`,`DPS：${v(m.dps)}`,`极/增益：${v(m.duty)}`,`其他：${v(m.other)}`,`备注：${v(m.note)}`].join('\n');
 }
 function tmMemberTeam(groups, mid){
   for(let gi=0;groups&&gi<groups.length;gi++){
@@ -16667,7 +16672,7 @@ function teamPage(){
   </div>`;
 }
 
-const TM_MEM_COLS=[['player','玩家名称'],['role','角色名称或职业'],['atk','攻击力'],['dps','DPS'],['duty','极/增益'],['other','其他信息'],['note','备注']];
+const TM_MEM_COLS=[['player','玩家名称'],['roleName','角色'],['role','职业'],['atk','攻击力'],['dps','DPS'],['duty','极/增益'],['other','其他信息'],['note','备注']];
 const TM_DUTY_OPTS=['主T','内场','QE猫','保护','输出','摇摆'];
 const TM_POINT_OPTS=['12/2','8/10','4/6'];
 const TM_SLOT_COUNT=12;
@@ -16725,7 +16730,7 @@ function tmMembersHtml(obj, owner){
         if(!isFirst(i)) return '';
         return `<td class="tm-player-cell" rowspan="${spans[i]}"><span class="tm-player-inner">${inp(i,'player')}<button type="button" class="tm-role-add" data-mi="${i}" title="为该玩家添加角色">+</button></span></td>`;
       }
-      if(c==='role') return `<td>${inp(i,'role')}</td>`;
+      if(c==='roleName'||c==='role') return `<td>${inp(i,c)}</td>`;
       return `<td>${inp(i,c,c==='atk'||c==='dps')}</td>`;
     }).join('');
     const cg=tmMemberTeam(obj.groups,m.id);
@@ -16760,7 +16765,7 @@ function tmGroupsHtml(obj, owner, isOwner){
         const m=mem.find(x=>x.id===s.mid);
         const conf=conflictOf(s.mid);
         const confTag=conf?`<span class="tm-conf">与队伍「${esc(confPeer(conf,gi))}」冲突</span>`:'';
-        return `<tr class="${tmPointCls(s.point)}${conf?' tm-conflict-row':''}"><td class="tm-idx">${si+1}</td><td class="${conf?'tm-conflict':''}">${m?esc(m.player||'—'):'—'} ${confTag}</td><td class="${conf?'tm-conflict':''}">${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+        return `<tr class="${tmPointCls(s.point)}${conf?' tm-conflict-row':''}"><td class="tm-idx">${si+1}</td><td class="${conf?'tm-conflict':''}">${m?esc(m.player||'—'):'—'} ${confTag}</td><td class="${conf?'tm-conflict':''}">${m?esc(tmMemRole(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
       }).join('');
       const addNames=g.adds.map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
       return `<div class="tm-group${isCollapsed(g,gi)?' is-collapsed':''}" data-gi="${gi}">
@@ -16779,7 +16784,7 @@ function tmGroupsHtml(obj, owner, isOwner){
       const m=mem.find(x=>x.id===s.mid);
       const conf=conflictOf(s.mid);
       const confTag=conf?`<span class="tm-conf">与队伍「${esc(confPeer(conf,gi))}」冲突</span>`:'';
-      return `<tr class="${tmPointCls(s.point)}${conf?' tm-conflict-row':''}"><td class="tm-idx">${si+1}</td><td class="${conf?'tm-conflict':''}">${m?esc(m.player||'—'):'—'} ${confTag}</td><td class="${conf?'tm-conflict':''}">${m?esc(m.role||'—'):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
+      return `<tr class="${tmPointCls(s.point)}${conf?' tm-conflict-row':''}"><td class="tm-idx">${si+1}</td><td class="${conf?'tm-conflict':''}">${m?esc(m.player||'—'):'—'} ${confTag}</td><td class="${conf?'tm-conflict':''}">${m?esc(tmMemRole(m)):'—'}</td><td>${s.duty?esc(s.duty):'—'}</td><td>${s.point?esc(s.point):'—'}</td></tr>`;
     }).join('');
     const addNames=(g.adds||[]).map(id=>{const m=mem.find(x=>x.id===id);return m?esc(tmMemFull(m)):''}).filter(Boolean).join('、');
     if(locked){
@@ -16802,7 +16807,7 @@ function tmGroupsHtml(obj, owner, isOwner){
       return `<tr class="${tmPointCls(s.point)}${conf?' tm-conflict-row':''}">
         <td class="tm-idx">${si+1}</td>
         <td class="${conf?'tm-conflict':''}"><div class="tm-slot-player"><span class="tm-slot-name">${nameHtml}</span><button type="button" class="tm-force tm-pick" data-pick-gi="${gi}" data-pick-si="${si}" title="从尚未安排的成员中选择加入本队">添加</button><button type="button" class="tm-force" data-force-gi="${gi}" data-force-si="${si}" title="把其他队伍已安排的角色强制加入本队，原队伍不变">强加</button><button type="button" class="tm-quick" data-new-gi="${gi}" data-new-si="${si}" title="手动输入添加列表外的玩家和角色；同名玩家将追加到其名下">临新</button>${TM_STATE.undo&&TM_STATE.undo.gi===gi&&TM_STATE.undo.si===si?`<button type="button" class="tm-undo" data-undo-gi="${gi}" data-undo-si="${si}" title="撤回上一步，把被替换的玩家填回">撤回</button>`:''}</div>${confTag}</td>
-        <td class="${conf?'tm-conflict':''}">${selMem?esc(selMem.role||'—'):'—'}</td>
+        <td class="${conf?'tm-conflict':''}">${selMem?esc(tmMemRole(selMem)):'—'}</td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="duty"><option value="">选择职能</option>${dutyOpts}</select></td>
         <td><select data-gi="${gi}" data-si="${si}" data-f="point"><option value="">点位信息</option>${pointOpts}</select></td>
       </tr>`;
@@ -16944,7 +16949,7 @@ async function tmSave(){
   const purEl=document.getElementById('tmPurpose');
   obj.desc=descEl?descEl.value.trim():(obj.desc||'');
   obj.purpose=purEl?purEl.value.trim():(obj.purpose||'');
-  obj.members=tmNormMembers(obj.members).filter(m=>m.player||m.role||m.atk||m.dps||m.duty||m.other||m.note);
+  obj.members=tmNormMembers(obj.members).filter(m=>m.player||m.roleName||m.role||m.atk||m.dps||m.duty||m.other||m.note);
   obj.groups=tmNormGroups(obj.groups).map(g=>{
     const memIds=new Set(obj.members.map(m=>m.id));
     const byId=id=>obj.members.find(x=>x.id===id);
@@ -17133,12 +17138,14 @@ function teamPageBind(){
       const zhQ=/[^\x00-\x7f]/.test(q);
       const nameOf=tr=>{
         const pf=tr.querySelector('[data-f="player"]');
-        const rf=tr.querySelector('[data-f="role"]');
+        const nf=tr.querySelector('[data-f="roleName"]');
+        const jf=tr.querySelector('[data-f="role"]');
         let pn=pf?pf.value.trim():'';
         if(!pn){const pc=tr.querySelector('.tm-player-cell');pn=pc?pc.innerText.trim():'';}
-        let rn=rf?rf.value.trim():'';
-        if(!rn){const tds=tr.querySelectorAll('td');rn=tds[1]?tds[1].innerText.trim():'';}
-        return (pn+rn).toLowerCase();
+        let rn='';
+        if(nf||jf){ rn=(nf?nf.value.trim():'')+' '+(jf?jf.value.trim():''); }
+        else{const tds=tr.querySelectorAll('td');rn=(tds[1]?tds[1].innerText.trim():'')+' '+(tds[2]?tds[2].innerText.trim():'');}
+        return (pn+' '+rn).toLowerCase();
       };
       const hit=trs.find(tr=>{
         const t=rowText(tr);
@@ -17281,7 +17288,7 @@ function tmBindDetail(){
     btn.addEventListener('click',()=>{
       const i=+btn.dataset.mi, src=mem[i];
       const p=src?src.player:'';
-      const np={id:mem.length+1, player:p, role:'', atk:'', dps:'', duty:'', other:'', note:''};
+      const np={id:mem.length+1, player:p, roleName:'', role:'', atk:'', dps:'', duty:'', other:'', note:''};
       let ins=i+1;
       while(ins<mem.length && (mem[ins].player||'').trim()===(p||'').trim()) ins++;
       mem.splice(ins,0,np);
@@ -17290,7 +17297,7 @@ function tmBindDetail(){
   });
   const add=document.getElementById('tmAddMember');
   if(add) add.addEventListener('click',()=>{
-    mem.push({id:mem.length+1,player:'',role:'',atk:'',dps:'',duty:'',other:'',note:''});
+    mem.push({id:mem.length+1,player:'',roleName:'',role:'',atk:'',dps:'',duty:'',other:'',note:''});
     render(true);
   });
   tmBindGroups();
@@ -17327,7 +17334,7 @@ function tmBindGroups(){
       const usedBySamePlayer=!isSelf && m.player&&teamPlayers.has(m.player);
       const usedByDone=!isSelf && done.has(String(m.id));
       if(usedById||usedBySamePlayer||usedByDone) return;
-      items.push({mid:m.id, team:'未安排', player:m.player||'—', role:m.role||'—', duty:m.duty||'—', point:'—'});
+      items.push({mid:m.id, team:'未安排', player:m.player||'—', role:tmMemRole(m), duty:m.duty||'—', point:'—'});
     });
     if(!items.length){ toast('暂无可添加的未安排成员'); return; }
     tmOpenResultModal('添加成员（尚未安排）', items, it=>{
@@ -17351,7 +17358,7 @@ function tmBindGroups(){
         if(s.mid===''||seen.has(s.mid)) return;
         const m=mem.find(x=>x.id===s.mid); if(!m) return;
         seen.add(s.mid);
-        items.push({mid:s.mid, team:g.title||('队伍'+(ogi+1)), player:m.player||'—', role:m.role||'—', duty:s.duty||'—', point:s.point||'—'});
+        items.push({mid:s.mid, team:g.title||('队伍'+(ogi+1)), player:m.player||'—', role:tmMemRole(m), duty:s.duty||'—', point:s.point||'—'});
       });
     });
     if(!items.length){ toast('其他队伍暂无可强加的角色'); return; }
@@ -17376,15 +17383,15 @@ function tmBindGroups(){
     const nid=Math.max(0,...real.map(x=>Number(x.id)||0))+1;
     let newId;
     if(same){
-      const ok=await tmAskSamePlayer(same.player, input.role);
+      const ok=await tmAskSamePlayer(same.player, input.roleName);
       if(!ok) return;
-      const np={id:nid, player:same.player, role:input.role, atk:'',dps:'',duty:'',other:'',note:''};
+      const np={id:nid, player:same.player, roleName:input.roleName, role:input.role, atk:'',dps:'',duty:'',other:'',note:''};
       let ins=real.findIndex(x=>x.id===same.id);
       while(ins+1<real.length && norm(real[ins+1].player)===norm(same.player)) ins++;
       real.splice(ins+1,0,np);
       newId=nid;
     } else {
-      const np={id:nid, player:input.player, role:input.role, atk:'',dps:'',duty:'',other:'',note:''};
+      const np={id:nid, player:input.player, roleName:input.roleName, role:input.role, atk:'',dps:'',duty:'',other:'',note:''};
       real.push(np);
       newId=nid;
     }
