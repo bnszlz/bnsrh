@@ -1624,16 +1624,22 @@ footer li a:hover{color:var(--seal)}
 }
 .faqm-a .fa-go{display:inline-flex;align-items:center;gap:5px;margin-top:13px;font-size:13px;color:var(--seal);border:1px solid rgba(47,111,143,.35);border-radius:20px;padding:5px 13px;text-decoration:none;transition:.15s}
 .faqm-a .fa-go:hover{background:rgba(47,111,143,.07);border-color:var(--seal)}
-.fa-price{margin-top:12px}
-.fa-price-loading{color:var(--ink3)}
-.fa-price-best{background:var(--paper);border:1px solid var(--line2);border-radius:10px;padding:12px 14px}
-.fa-pb-main{font-size:16px;font-weight:700;color:var(--ink)}
-.fa-pb-main b{color:var(--seal);font-size:19px}
-.fa-pb-sub{font-size:12.5px;color:var(--ink3);font-weight:400}
-.fa-pb-meta{margin-top:6px;font-size:12.5px;color:var(--ink3)}
-.fa-price-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
-.fa-price-row{font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.fa-pv{color:var(--seal)}
+.price-wrap{max-width:860px;margin:0 auto}
+.price-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.price-loading{color:var(--ink3);font-size:14px;line-height:1.8}
+.price-empty{color:#d2546a;font-weight:700;font-size:14px;line-height:1.8}
+.price-best{background:var(--paper);border:1px solid var(--line2);border-radius:10px;padding:16px 18px}
+.price-best-main{font-size:18px;font-weight:700;color:var(--ink)}
+.price-best-main b{color:var(--seal);font-size:24px;margin:0 2px}
+.price-best-sub{margin-top:6px;font-size:13px;color:var(--ink3)}
+.price-best-meta{margin-top:8px;font-size:12.5px;color:var(--ink3)}
+.price-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.price-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--ink2)}
+.price-row b{color:var(--seal);font-weight:600;white-space:nowrap}
+.price-link{margin:14px 0 0;font-size:13px}
+.price-link a{color:var(--seal);text-decoration:none}
+.price-link a:hover{text-decoration:underline}
+@media(max-width:640px){.price-card{padding:14px}.price-row{grid-template-columns:1fr;gap:4px}.price-best-main{font-size:16px}.price-best-main b{font-size:21px}}
 html[data-theme="dark"]{
   --ink:#e6eef1;--ink2:#b9c8cf;--ink3:#8498a1;
   --ink:#e6eef1;--ink2:#b9c8cf;--ink3:#8498a1;--ink1:#e6eef1;
@@ -2002,6 +2008,7 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
         <button class="more-btn" type="button" id="moreBtn" aria-expanded="false" aria-haspopup="true">更多 <span class="more-caret">▾</span></button>
         <div class="more-menu" id="moreMenu" hidden>
           <a href="#/faq" data-faq>常用游戏问题</a>
+          <a href="#/price">神石比例查询</a>
           <a href="#functions" data-scroll="functions">常用功能</a>
           <a href="#/news">热门新闻</a>
           <a href="#classes" data-scroll="classes">职业技能搭配</a>
@@ -12022,13 +12029,6 @@ html:not([data-theme="dark"]) .tm-slot-table tr.tm-conflict-row td{box-shadow:in
   },
   "faq": [
     {
-      "q": "现在神石（游戏币）比例是多少？",
-      "k": "交易行情",
-      "a": "这里实时读取 DD373 在售神石（游戏币）的报价与单价比例，仅供参考，实际成交以对方平台为准。",
-      "dynamic": "price",
-      "u": "https://www.dd373.com/s-d5gqt8.html"
-    },
-    {
       "q": "网站上的装备强化数值怎么查？",
       "k": "站内使用",
       "a": "打开「资料库 → 装备成长」，选部位后即可看到五个系列 +0 到 +15 的攻击值与金币、强化石消耗。真·江湖在表内单独列出暴击与爆伤。",
@@ -12447,6 +12447,7 @@ DATAPAGES.forEach(p => PAGES_SEQ.push({id:'data:'+p.key, href:'#/data/'+p.key, l
 TASKPAGES.forEach(p => PAGES_SEQ.push({id:'task:'+p.key, href:'#/task/'+p.key, label:'任务 · '+p.name, group:'任务中心'}));
 PAGES_SEQ.push({id:'changelog', href:'#/changelog', label:'站务日志', group:'关于'});
 PAGES_SEQ.push({id:'news', href:'#/news', label:'全部新闻', group:'资讯'});
+PAGES_SEQ.push({id:'price', href:'#/price', label:'神石比例查询', group:'工具'});
 PAGES_SEQ.push({id:'balance:2701', href:'#/balance/2701', label:'27年1~2月职业平衡内容', group:'资讯'});
 PAGES_SEQ.push({id:'balance:2702', href:'#/balance/2702', label:'27年1~2月职业平衡（二）', group:'资讯'});
 PAGES_SEQ.push({id:'patch:1217', href:'#/patch/1217', label:'12月17日版本更新 · 月色祷歌：祝圣的钟声', group:'资讯'});
@@ -14219,7 +14220,7 @@ const CHANGELOG = [
     ['up','多件合计总汇总新增「强化区间」栏：按武器、戒指/耳环/项链、手镯/腰带/手套三组显示各自当前→目标强化段，随勾选与等级选择即时更新'],
     ['add','新增「27年1~2月职业平衡（二）」资讯页：整理剑士 / 咒术师 / 刺客 / 炎帝职改说明与第 7 组极武功，首页热门新闻置顶'],
     ['up','多件合计：强化石统一折算为紫色强化石（按绿当量 1 紫=4 向上取整）；武器分组上方新增全部已选总汇总，并列紫色强化石、攻击力提升、原价金币与优惠金币'],
-    ['add','问答新增「当前神石比例」：命中该问题时经本站边缘函数实时读取 DD373 在售神石最优报价与单价比例，附区服规格与来源外链；取不到行情时给出兜底入口，60 秒内复用本次结果'],
+    ['up','神石比例查询从问答中独立：顶部「更多」新增「神石比例查询」，进入页面直接读取 DD373 在售报价与单价比例；问答不再返回行情结果，输入相关问题时提供独立页面入口'],
     ['data','补齐雪原功牌 +7 段五档属性：命中、生命、穿刺、暴击、爆伤五档数值录入，登录会员/站长可见全挡位，访客仍仅显示最大值'],
     ['data','补齐雪原功牌 +1 段五档属性：命中、生命、穿刺、暴击、爆伤五档数值录入，登录会员/站长可见全挡位，访客仍仅显示最大值'],
     ['data','补齐雪原功牌 +3 段五档属性：命中、生命、穿刺、暴击、爆伤五档数值录入，登录会员/站长可见全挡位，访客仍仅显示最大值'],
@@ -15323,6 +15324,7 @@ function faqScore(item, T, toks, py){
 function faqSearch(q){
   const T = faqNorm(q), toks = faqTokens(q);
   return faqList()
+    .filter(x=>x.dynamic !== 'price')
     .map(x=>{
       const py={Q:faqPinyinOf(x.q), K:faqPinyinOf(x.k||''), A:faqPinyinOf(x.a||'')};
       return Object.assign({}, x, {_py:py, _s: faqScore(x, T, toks, py)});
@@ -15404,15 +15406,30 @@ function faqAnswer(item, q){
   const parts = String(item.a||'').split('\n').map(t=>t.trim()).filter(Boolean);
   const src = parts.filter(t=>t.indexOf('来自') === 0).pop() || '';
   const body = parts.filter(t=>t !== src);
-  const priceSlot = item && item.dynamic === 'price' ? '<div class="fa-price" data-price></div>' : '';
   return `<p class="fa-q"><span class="fa-k">最匹配</span><span>${q ? faqHl(item.q, q) : esc(item.q)}</span></p>
-    ${body.map(t=>`<p class="fa-t">${faqInline(t)}</p>`).join('')}${img}${priceSlot}${go}${src ? `<p class="fa-src">${esc(src)}</p>` : ''}`;
+    ${body.map(t=>`<p class="fa-t">${faqInline(t)}</p>`).join('')}${img}${go}${src ? `<p class="fa-src">${esc(src)}</p>` : ''}`;
 }
-/* 神石行情：命中该问答时按需拉取本站边缘函数 /api/price，60 秒内复用缓存；失败走兜底外链 */
+/* 神石行情：独立页面按需拉取本站边缘函数 /api/price，60 秒内复用缓存；失败走兜底外链 */
 let PRICE_CACHE = { data: null, ts: 0 };
-async function fillPriceQuote(box){
+function priceQuoteHtml(data){
+  if(!data || !data.best){
+    return '<div class="price-empty">暂时取不到当前行情，可前往 DD373 查看在售报价。</div>'
+      + '<p class="price-link"><a href="https://www.dd373.com/s-d5gqt8.html" target="_blank" rel="noopener">前往 DD373 神石列表 →</a></p>';
+  }
+  const b = data.best;
+  const rows = (data.items||[]).slice(1,5).map(x=>
+    `<div class="price-row"><span>${esc(x.region||'—')}</span><span>${esc(x.qty)} 神石 = ${esc(x.price)} 元</span><b>1 元 ≈ ${esc(x.perYuan)} 神石</b></div>`).join('');
+  return `<div class="price-best">
+      <div class="price-best-main">1 元 ≈ <b>${esc(b.perYuan)}</b> 神石</div>
+      <div class="price-best-sub">1 神石 ≈ ${esc(b.perStone||'—')} 元</div>
+      <div class="price-best-meta">${esc(b.region||'—')} · ${esc(b.qty)} 神石 = ${esc(b.price)} 元 · 来源 DD373</div>
+    </div>
+    ${rows ? `<div class="price-list">${rows}</div>` : ''}
+    <p class="price-link"><a href="${esc(b.url||'https://www.dd373.com/s-d5gqt8.html')}" target="_blank" rel="noopener">查看在售报价 →</a></p>`;
+}
+async function loadPriceQuote(box){
   if(!box) return;
-  box.innerHTML = '<p class="fa-t fa-price-loading">正在查询当前神石比例…</p>';
+  box.innerHTML = '<div class="price-loading">正在查询当前神石比例…</div>';
   let data = PRICE_CACHE.data;
   if(!data || Date.now() - PRICE_CACHE.ts > 60000){
     try{
@@ -15421,26 +15438,27 @@ async function fillPriceQuote(box){
       if(j && j.ok){ data = j; PRICE_CACHE = { data, ts: Date.now() }; } else { data = null; }
     }catch(e){ data = null; }
   }
-  if(!data || !data.best){
-    box.innerHTML = '<p class="fa-t fa-warn">暂时取不到当前行情，可前往 DD373 查看在售报价。</p>'
-      + '<p class="fa-t"><a class="fa-xref" href="https://www.dd373.com/s-d5gqt8.html" target="_blank" rel="noopener">前往 DD373 神石列表 →</a></p>';
-    return;
-  }
-  const b = data.best;
-  const rows = (data.items||[]).slice(1,5).map(x=>
-    `<div class="fa-price-row">${esc(x.region||'—')} · ${esc(x.qty)}神石=${esc(x.price)}元 <span class="fa-pv">1元≈${esc(x.perYuan)}神石</span></div>`).join('');
-  box.innerHTML =
-    `<div class="fa-price-best">
-       <div class="fa-pb-main">1 元 ≈ <b>${esc(b.perYuan)}</b> 神石<span class="fa-pb-sub">（1 神石 ≈ ${esc(b.perStone||'—')} 元）</span></div>
-       <div class="fa-pb-meta">${esc(b.region||'—')} · ${esc(b.qty)}神石=${esc(b.price)}元 · 来源 DD373</div>
-     </div>`
-    + (rows ? `<div class="fa-price-list">${rows}</div>` : '')
-    + `<p class="fa-t"><a class="fa-xref" href="${esc(b.url||'https://www.dd373.com/s-d5gqt8.html')}" target="_blank" rel="noopener">查看在售报价 →</a></p>`;
+  box.innerHTML = priceQuoteHtml(data);
+}
+function pricePage(){
+  return pageHead('', '神石比例查询', '实时读取 DD373 在售神石报价与单价比例，仅供参考，实际成交以对方平台为准。', 'PRICE')
+    + `<div class="price-wrap">
+        <div class="price-card" id="priceBox"><div class="price-loading">正在查询当前神石比例…</div></div>
+        <p class="tbl-note">报价会随市场变化，页面数据 60 秒内复用缓存；点击外链可查看 DD373 原始在售信息。</p>
+      </div>`;
 }
 function faqFill(q){
   const A = document.getElementById('faqA');
   if(!A) return;
   const T = String(q||'').trim();
+  if(/神石|游戏币|比例|汇率|兑换/.test(T)){
+    A.innerHTML = `<p class="fa-q"><span class="fa-k">神石比例</span><span>已改为独立查询页</span></p>
+      <p class="fa-t">点击下方入口直接查看当前 DD373 在售报价与单价比例。</p>
+      <p><a class="fa-go" href="#/price" data-go>查看神石比例 →</a></p>`;
+    const go = A.querySelector('[data-go]');
+    if(go) go.addEventListener('click', ()=>faqCloseModal());
+    return;
+  }
   if(!T){
     const tips = faqList().slice(0,4);
     A.innerHTML = '<p class="fa-empty">输入你的问题，点「查询」看站内是否已收录</p>' +
@@ -15464,7 +15482,6 @@ function faqFill(q){
   const top = res[0], other = res.slice(1);
   A.innerHTML = `<div id="faqAns">${faqAnswer(top, T)}</div>` +
     (other.length ? `<div class="fa-tags">${other.map((x,i)=>`<button type="button" class="fa-tag" data-i="${i}">${esc(x.q)}</button>`).join('')}</div>` : '');
-  if(top.dynamic === 'price') fillPriceQuote(A.querySelector('[data-price]'));
   A.querySelectorAll('[data-i]').forEach(el=>{
     el.onclick = ()=>{
       const it = other[+el.dataset.i];
@@ -15472,7 +15489,6 @@ function faqFill(q){
       if(!it || !box) return;
       box.innerHTML = faqAnswer(it, '');
       bindFaqXref(box);
-      if(it.dynamic === 'price') fillPriceQuote(box.querySelector('[data-price]'));
       el.remove();
     };
   });
@@ -15993,12 +16009,12 @@ function tmAskNewMember(){
     const m=document.createElement('div'); m.className='pwm';
     m.innerHTML=`<div class="pwm-box">
       <button class="pwm-x" type="button" aria-label="关闭">×</button>
-      <h3>手动添加成员</h3>
-      <p>输入不在成员列表中的玩家与角色；若玩家名已存在，将作为新角色追加到该玩家名下。</p>
+      <h3>添加新玩家</h3>
+      <p>先添加玩家；角色名和职业可稍后补填。若玩家名已存在，将作为新角色追加到该玩家名下。</p>
       <form class="tm-new-form">
         <label>玩家名称<input name="np" type="text" autocomplete="off" placeholder="输入玩家名称"></label>
-        <label>角色名称<input name="nr" type="text" autocomplete="off" placeholder="输入角色名称"></label>
-        <label>职业<input name="nj" type="text" autocomplete="off" placeholder="输入职业（如剑士、气功）"></label>
+        <label>角色名称（可选）<input name="nr" type="text" autocomplete="off" placeholder="输入角色名称"></label>
+        <label>职业（可选）<input name="nj" type="text" autocomplete="off" placeholder="输入职业（如剑士、气功）"></label>
         <div class="tm-new-ops">
           <button type="button" class="mb-out" data-c="cancel">取消</button>
           <button type="submit">确定</button>
@@ -17302,8 +17318,30 @@ function tmBindDetail(){
     });
   });
   const add=document.getElementById('tmAddMember');
-  if(add) add.addEventListener('click',()=>{
-    mem.push({id:mem.length+1,player:'',roleName:'',role:'',atk:'',dps:'',duty:'',other:'',note:''});
+  if(add) add.addEventListener('click',async()=>{
+    const input=await tmAskNewMember();
+    if(!input) return;
+    const norm=s=>(s||'').trim().toLowerCase();
+    const same=mem.find(x=>norm(x.player)!=='' && norm(x.player)===norm(input.player));
+    const nid=Math.max(0,...mem.map(x=>Number(x.id)||0))+1;
+    const blank=mem.find(x=>!norm(x.player) && !norm(x.roleName) && !norm(x.role) && !norm(x.atk) && !norm(x.dps) && !norm(x.duty) && !norm(x.other) && !norm(x.note));
+    const fillOrInsert=(insertAt, data)=>{
+      if(blank){
+        Object.assign(blank,data);
+      }else{
+        mem.splice(insertAt,0,data);
+      }
+    };
+    if(same){
+      const ok=await tmAskSamePlayer(same.player, input.roleName);
+      if(!ok) return;
+      const np={id:nid, player:same.player, roleName:input.roleName, role:input.role, atk:'', dps:'', duty:'', other:'', note:''};
+      let ins=mem.findIndex(x=>x.id===same.id);
+      while(ins+1<mem.length && norm(mem[ins+1].player)===norm(same.player)) ins++;
+      fillOrInsert(ins+1,np);
+    }else{
+      fillOrInsert(mem.length,{id:nid, player:input.player, roleName:input.roleName, role:input.role, atk:'', dps:'', duty:'', other:'', note:''});
+    }
     render(true);
   });
   tmBindGroups();
@@ -17843,6 +17881,7 @@ function parseRoute(){
   if(p[0]==='patch') return R({id:'patch:'+(p[1]||'1217'), kind:'patch', args:[p[1]||'1217']});
   if(p[0]==='album-rule') return R({id:'albumrule:'+(p[1]||'1'), kind:'albumrule', args:[p[1]||'1']});
   if(p[0]==='download') return R({id:'download', kind:'download', args:[]});
+  if(p[0]==='price') return R({id:'price', kind:'price', args:[]});
   if(p[0]==='admin') return R({id:'admin', kind:'admin', args:[]});
   if(p[0]==='team') return R({id:'team', kind:'team', args:[]});
   if(p[0]==='bossguide'){
@@ -17914,6 +17953,7 @@ function render(keepScroll){
   else if(r.kind==='changelog') inner = changelogPage();
   else if(r.kind==='news') inner = newsPage();
   else if(r.kind==='download') inner = downloadPage();
+  else if(r.kind==='price') inner = pricePage();
   else if(r.kind==='admin') inner = adminPage();
   else if(r.kind==='team') inner = teamPage();
   else if(r.kind==='bossguide') inner = bossGuidePage();
@@ -17942,6 +17982,7 @@ function render(keepScroll){
   if(r.kind === 'class'){ pveBind(); setTimeout(pveTipOpen, 60); }
   else { const _pv = document.getElementById('pveTip'); if(_pv && _pv.classList.contains('on')) pveTipClose(); }
   if(r.kind === 'data' && r.args[0]==='gongpai'){ gpOpenModal(); }
+  if(r.kind === 'price'){ loadPriceQuote(document.getElementById('priceBox')); }
   if(r.kind === 'admin'){ adminPageBind(); }
   if(r.kind === 'team'){ teamPageBind(); }
   if(r.kind === 'bossdetail'){ initBgDetail(); }
